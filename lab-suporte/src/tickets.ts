@@ -129,6 +129,41 @@ export function buildTicket(
     'Status: ' + status(i),
   ].join('\n')
 }
+export function buildCompactTicket(
+  f: Flow,
+  steps: Step[],
+  finding: Finding,
+  i: Info,
+  date: string,
+  id?: string,
+) {
+  const done = steps.filter((s) => s.answer === 'Sim' || s.answer === 'Não')
+  const skipped = steps.filter((s) => !done.includes(s))
+  const equip = [i.device.trim() || 'Não informado', i.tag.trim() ? 'Pat. ' + i.tag.trim() : '', i.area.trim()]
+    .filter(Boolean)
+    .join(' · ')
+  const cause =
+    i.cause.trim() && i.proof.trim()
+      ? i.cause.trim() + ' (Evidência: ' + i.proof.trim() + ')'
+      : 'Não confirmada'
+  const retest =
+    i.result === 'Sim' ? 'OK' : i.result === 'Não' ? 'Falhou' : 'Sem confirmação'
+  return [
+    '[' + (id ?? 'CHAMADO') + '] ' + f.title + ' · ' + status(i) + ' (' + date + ')',
+    'Estação: ' + equip + (i.system !== 'Não identificado' ? ' · ' + i.system : ''),
+    'Relato: ' + (i.problem.trim() || f.title),
+    'Avaliação: ' +
+      finding.title +
+      ' | Verificações: ' +
+      done.length +
+      (skipped.length ? ' (+' + skipped.length + ' sem teste)' : '') +
+      ' | Causa: ' +
+      cause,
+    'Ação: ' + (i.action.trim() || 'Nenhuma informada') + ' | Reteste: ' + retest,
+    ...(i.result !== 'Sim' && i.team.trim() ? ['Encaminhado: ' + i.team.trim()] : []),
+    ...(i.note.trim() ? ['Obs.: ' + i.note.trim()] : []),
+  ].join('\n')
+}
 export function makeTicket(f: Flow, d: Draft): Ticket {
   const node = current(f, d.steps)
   if ('question' in node || !valid(d)) throw Error('Encerramento incompleto')

@@ -35,6 +35,8 @@ import {
   SearchX,
   LogOut,
   Clock,
+  Eye,
+  EyeOff,
 } from 'lucide-react'
 import { flows, type Flow } from './flows'
 import { match, begin, makeTicket, type Draft, type Ticket } from './tickets'
@@ -167,7 +169,7 @@ function Home({
             </button>
           )}
           {results.map((i) => (
-            <button key={i} className="secondary" onClick={() => go(2, i)}>
+            <button key={i} className="secondary" onClick={() => go(2, i, q)}>
               {tools[i]}
             </button>
           ))}
@@ -250,11 +252,17 @@ function App() {
     [ready, offline] = useState(location.protocol === 'file:')
   const [sessionId, setSessionId] = useState(0)
   const [remaining, setRemaining] = useState(idleLimit / 60000)
+  const [shield, setShield] = useState(false)
+  const shieldBtn = useRef<HTMLButtonElement>(null)
   const last = useRef(0)
+  useEffect(() => {
+    if (shield) shieldBtn.current?.focus()
+  }, [shield])
   const end = useCallback((message: string) => {
     wipe()
     last.current = Date.now()
     setRemaining(idleLimit / 60000)
+    setShield(false)
     setDb(empty)
     setActive(false)
     setSessionId((n) => n + 1)
@@ -327,6 +335,18 @@ function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
+  useEffect(() => {
+    if (shield) {
+      document.title = 'Tela oculta · Lab de Suporte'
+    } else if (active && db.draft) {
+      const title = flows.find((f) => f.id === db.draft?.flow)?.title
+      document.title = (title ? title + ' · ' : '') + 'Lab de Suporte'
+    } else if (page > 0) {
+      document.title = nav[page] + ' · Lab de Suporte'
+    } else {
+      document.title = 'Lab de Suporte'
+    }
+  }, [shield, active, db.draft, page])
   function navigate(p: number, t = 0, q = '', id = '') {
     if (active && failure) {
       window.scrollTo(0, 0)
@@ -419,7 +439,11 @@ function App() {
   }
   return (
     <>
-      <header className={active ? 'attending' : ''}>
+      <a className="skip-link" href="#conteudo">
+        Pular para o conteúdo
+      </a>
+      <div hidden={shield}>
+        <header className={active ? 'attending' : ''}>
         <div className="wrap bar">
           <button className="brand" onClick={() => navigate(0)}>
             <span>
@@ -427,12 +451,17 @@ function App() {
             </span>
             Lab de Suporte
           </button>
-          <nav>
+          <nav aria-label="Navegação principal">
             {nav.map((s, i) => {
               const Icon = icons[i]
               return (
-                <button key={s} className={page === i ? 'active' : ''} onClick={() => navigate(i)}>
-                  <Icon />
+                <button
+                  key={s}
+                  className={page === i && !active ? 'active' : ''}
+                  aria-current={page === i && !active ? 'page' : undefined}
+                  onClick={() => navigate(i)}
+                >
+                  <Icon aria-hidden="true" />
                   {s}
                 </button>
               )
@@ -468,7 +497,7 @@ function App() {
           </div>
         </div>
       </header>
-      <main key={sessionId} className={'wrap ' + (!active && page ? 'compact' : '')}>
+      <main id="conteudo" key={sessionId} className={'wrap ' + (!active && page ? 'compact' : '')}>
         {dirty && (
           <div className={'session-bar' + (remaining <= 3 ? ' warning' : '')} role="status">
             <span>
@@ -477,9 +506,20 @@ function App() {
                 <b>Em memória:</b> {summaryParts.join(' · ')} · expira em {remaining} min
               </span>
             </span>
-            <button className="link danger" onClick={confirmEnd}>
-              Limpar
-            </button>
+            <span className="session-actions">
+              <button
+                className="link"
+                aria-label="Ocultar tela"
+                title="Ocultar dados da tela temporariamente"
+                onClick={() => setShield(true)}
+              >
+                <EyeOff />
+                Ocultar
+              </button>
+              <button className="link danger" onClick={confirmEnd}>
+                Limpar
+              </button>
+            </span>
           </div>
         )}
         {failure && (
@@ -488,7 +528,7 @@ function App() {
           </p>
         )}
         {saved && (
-          <p className="hint" role="status">
+          <p className="hint" role="status" aria-live="polite">
             {saved}
           </p>
         )}
@@ -517,12 +557,14 @@ function App() {
           <Records {...props} />
         ) : page === 2 ? (
           <Tools
+            key={initial}
             tab={tab}
             change={(n) => {
               change(n)
               search('')
             }}
             records={props}
+            startFlow={(f) => open(begin(f))}
           />
         ) : page === 3 ? (
           <Training />
@@ -540,6 +582,29 @@ function App() {
           <ChevronRight />
         </button>
       </footer>
+      </div>
+      {shield && (
+        <div className="shield" role="dialog" aria-modal="true" aria-label="Tela oculta">
+          <div className="panel shield-box">
+            <ShieldCheck />
+            <h2>Tela oculta</h2>
+            <p>
+              Os dados continuam apenas em memória e expiram automaticamente após {idleLimit / 60000}{' '}
+              minutos sem uso.
+            </p>
+            <div className="actions">
+              <button ref={shieldBtn} className="primary" onClick={() => setShield(false)}>
+                <Eye />
+                Voltar à sessão
+              </button>
+              <button className="secondary danger" onClick={confirmEnd}>
+                <LogOut />
+                Encerrar sessão
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   )
 }

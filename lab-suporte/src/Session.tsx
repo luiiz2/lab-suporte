@@ -14,7 +14,15 @@ import {
 import Examples from './Examples'
 import { CopyButton } from './shared'
 import { current, depth, flows, type Flow, type Question, type Step, type Answer } from './flows'
-import { status, valid, makeTicket, type Info, type Draft, type Asset } from './tickets'
+import {
+  status,
+  valid,
+  makeTicket,
+  buildCompactTicket,
+  type Info,
+  type Draft,
+  type Asset,
+} from './tickets'
 const risks: Record<string, string> = {
   rede: 'Use somente destinos autorizados. Trocar DNS ou IP pode interromper o serviço. Alterações de rede podem exigir administrador.',
   impressora:
@@ -55,11 +63,14 @@ type Props = {
 }
 function identify(f: Flow, steps: Step[]) {
   const last = steps.at(-1)
-  return last ? (f.nodes[last.id] as Question)[last.answer === 'Sim' ? 'yes' : 'no'][1] : 'start'
+  if (!last) return 'start'
+  if (last.answer !== 'Sim' && last.answer !== 'Não') return ''
+  return (f.nodes[last.id] as Question)[last.answer === 'Sim' ? 'yes' : 'no'][1]
 }
 export default function Session({ d, assets, change, exit, pause, save, stored }: Props) {
   const [editing, edit] = useState(false)
   const [notes, remember] = useState<Record<string, string>>({})
+  const [compact, setCompact] = useState(false)
   const { steps, previous, info: i, phase } = d
   const f = flows.find((f) => f.id === d.flow)!
   const n = current(f, steps)
@@ -120,6 +131,12 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
     document.querySelector<HTMLElement>('.session h1')?.focus({ preventScroll: true })
   }, [phase, steps.length, editing])
   const ticket = !editing && phase === 'revisar' ? makeTicket(f, d) : null
+  const previewText =
+    ticket && 'title' in n
+      ? compact
+        ? buildCompactTicket(f, steps, n, i, ticket.date, ticket.id)
+        : ticket.text
+      : ''
   return (
     <section className="session">
       <div className="row top">
@@ -394,9 +411,28 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
             ticket && (
               <>
                 <h1 tabIndex={-1}>Confira o chamado</h1>
-                <pre>{ticket.text}</pre>
+                <div className="row" style={{ margin: '10px 0 8px' }}>
+                  <div className="pills" role="group" aria-label="Formato do texto">
+                    <button
+                      type="button"
+                      aria-pressed={!compact}
+                      onClick={() => setCompact(false)}
+                    >
+                      Completo
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={compact}
+                      onClick={() => setCompact(true)}
+                    >
+                      Compacto
+                    </button>
+                  </div>
+                  <span className="small">{previewText.length} caracteres</span>
+                </div>
+                <pre>{previewText}</pre>
                 <div className="actions">
-                  <CopyButton text={ticket.text} label="Copiar chamado" />
+                  <CopyButton text={previewText} label="Copiar chamado" sensitive />
                   <button className="primary" onClick={save}>
                     <Save />
                     Salvar e encerrar

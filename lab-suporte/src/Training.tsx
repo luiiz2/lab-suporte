@@ -47,6 +47,44 @@ const cases: Case[][] = [
         ],
       ],
     },
+    {
+      prompt:
+        'Durante o atendimento presencial, o usuário escreve a senha dele em um papel e entrega a você para testar o login. Como proceder?',
+      correct: 1,
+      answers: [
+        [
+          'Usar a senha para agilizar e descartar o papel depois.',
+          'Credenciais são pessoais e intransferíveis. Recebê-las viola políticas de segurança e rastreabilidade.',
+        ],
+        [
+          'Recusar a senha e pedir que o próprio titular digite quando necessário.',
+          'Mantém a responsabilidade de acesso com o titular e evita exposição ou registro indevido.',
+        ],
+        [
+          'Anotar a senha no chamado para a equipe de N2 continuar.',
+          'Nunca se deve registrar senhas ou códigos de autenticação em chamados.',
+        ],
+      ],
+    },
+    {
+      prompt:
+        'O usuário não ouve nada em uma reunião após conectar um monitor HDMI. O headset USB está conectado. O que conferir primeiro?',
+      correct: 0,
+      answers: [
+        [
+          'Conferir o dispositivo de saída de som selecionado no Windows e no aplicativo.',
+          'Conectar HDMI frequentemente muda o áudio padrão para o monitor, mesmo sem alto-falantes.',
+        ],
+        [
+          'Desinstalar o driver de áudio imediatamente.',
+          'Reinstalar drivers antes de conferir a saída ativa gera risco desnecessário.',
+        ],
+        [
+          'Substituir o headset por defeito confirmado.',
+          'Sem testar a seleção de saída e o volume, não há evidência de falha física.',
+        ],
+      ],
+    },
   ],
   [
     {
@@ -95,6 +133,44 @@ const cases: Case[][] = [
         [
           'Declarar indisponibilidade geral.',
           'A comparação com o webmail indica outra linha de investigação.',
+        ],
+      ],
+    },
+    {
+      prompt:
+        'Três estações do setor exibem erro 0x0000011b ao conectar na impressora compartilhada após uma janela de atualizações. Qual é a ação adequada?',
+      correct: 2,
+      answers: [
+        [
+          'Alterar o Registro do Windows em cada estação sem aprovação.',
+          'Mudanças de segurança RPC/Spooler exigem padronização e autorização da TI.',
+        ],
+        [
+          'Desinstalar a atualização de segurança em todas as máquinas por conta própria.',
+          'Remover patches de segurança sem autorização expõe o ambiente.',
+        ],
+        [
+          'Documentar o erro, o servidor de impressão e o alcance coletivo e encaminhar ao administrador.',
+          'O sintoma coletivo indica ajuste centralizado e homologado no servidor/política.',
+        ],
+      ],
+    },
+    {
+      prompt:
+        'Ao abrir o sistema interno em HTTPS, o navegador exibe alerta de certificado inválido. O que fazer?',
+      correct: 1,
+      answers: [
+        [
+          'Clicar em “Avançar mesmo assim” para liberar o usuário.',
+          'Ignorar avisos de certificado pode expor credenciais ou ocultar interceptação indevida.',
+        ],
+        [
+          'Conferir URL oficial, relógio do sistema e se ocorre em outra estação antes de acionar a TI.',
+          'Data incorreta, proxy ou certificado expirado explicam o aviso sem comprometer a segurança.',
+        ],
+        [
+          'Desativar o antivírus da estação.',
+          'Não se desativa proteção corporativa para contornar erro de certificado.',
         ],
       ],
     },
@@ -147,12 +223,52 @@ const cases: Case[][] = [
         ['Marcar o caso resolvido porque o PC iniciou.', 'Inicialização não comprova integridade.'],
       ],
     },
+    {
+      prompt:
+        'Um notebook corporativo reiniciou após atualização de firmware e exibe tela azul do BitLocker pedindo chave de recuperação. Qual é a conduta correta?',
+      correct: 1,
+      answers: [
+        [
+          'Alterar configurações de TPM e Secure Boot na BIOS por tentativa até iniciar.',
+          'Mudanças aleatórias no firmware podem agravar o bloqueio sem resolver a causa.',
+        ],
+        [
+          'Registrar patrimônio e ID da chave e solicitar a chave pelo canal autorizado após validar o titular.',
+          'A recuperação segue o fluxo controlado de custódia (AD/Entra ID) sem risco aos dados criptografados.',
+        ],
+        [
+          'Reinstalar o Windows imediatamente para liberar a máquina.',
+          'Formatar apaga os dados locais sem autorização e sem avaliar a recuperação.',
+        ],
+      ],
+    },
+    {
+      prompt:
+        'Uma estação do domínio está com o relógio 12 minutos atrasado e falha em autenticação SSO e acessos HTTPS. O que priorizar?',
+      correct: 0,
+      answers: [
+        [
+          'Registrar a divergência de horário e acionar correção de sincronização NTP/domínio.',
+          'O Kerberos tolera desvio limitado (em geral 5 minutos) e certificados TLS dependem do relógio correto.',
+        ],
+        [
+          'Trocar a senha do usuário no Active Directory.',
+          'A diferença de relógio faz o ticket Kerberos falhar mesmo com a senha correta.',
+        ],
+        [
+          'Formatar o perfil local do Windows.',
+          'Recriar o perfil não corrige a dessincronização do relógio do sistema.',
+        ],
+      ],
+    },
   ],
 ]
+
 export default function Training() {
   const [level, choose] = useState(-1),
     [index, next] = useState(0),
-    [results, record] = useState<number[]>([])
+    [results, record] = useState<number[]>([]),
+    [best, setBest] = useState<Record<number, number>>({})
   const items = cases[level] ?? [],
     item = items[index]
   const score = results.filter((v, j) => items[j].correct === v).length
@@ -160,6 +276,14 @@ export default function Training() {
     choose(n)
     record([])
     next(0)
+  }
+  function advance() {
+    const nextIdx = index + 1
+    if (nextIdx >= items.length) {
+      setBest((prev) => ({ ...prev, [level]: Math.max(prev[level] ?? 0, score) }))
+    }
+    next(nextIdx)
+    window.scrollTo(0, 0)
   }
   return (
     <>
@@ -171,11 +295,24 @@ export default function Training() {
       {level < 0 ? (
         levels.map((l, j) => (
           <button key={l} className="panel training" onClick={() => reset(j)}>
-            <strong>{l}</strong> 3 situações práticas
+            <strong>{l}</strong>
+            <span>
+              {cases[j].length} situações práticas
+              {best[j] !== undefined ? ' · melhor: ' + best[j] + '/' + cases[j].length : ''}
+            </span>
           </button>
         ))
       ) : (
         <div className="panel">
+          <div
+            className="progress"
+            style={{ gridTemplateColumns: 'repeat(' + items.length + ', minmax(0, 1fr))' }}
+            aria-label={'Situação ' + Math.min(index + 1, items.length) + ' de ' + items.length}
+          >
+            {items.map((_, j) => (
+              <span key={j} className={j < results.length ? 'reached' : ''} />
+            ))}
+          </div>
           <div className="over">
             {levels[level]} · {score} de {items.length} acertos
           </div>
@@ -222,13 +359,7 @@ export default function Training() {
                 )
               })}
               {results.length > index && (
-                <button
-                  className="primary"
-                  onClick={() => {
-                    next(index + 1)
-                    window.scrollTo(0, 0)
-                  }}
-                >
+                <button className="primary" style={{ marginTop: 14 }} onClick={advance}>
                   {index === items.length - 1 ? 'Ver desempenho' : 'Próxima situação'}
                 </button>
               )}
@@ -237,11 +368,30 @@ export default function Training() {
             <>
               <h2>{Math.round((100 * score) / items.length)}% de aproveitamento</h2>
               <p>
-                Você acertou {score} de {items.length} situações simuladas.
+                Você acertou {score} de {items.length} situações simuladas no nível {levels[level]}.
               </p>
-              <button className="primary" onClick={() => reset(level)}>
-                Repetir nível
-              </button>
+              {items.map((c, j) => {
+                const ok = results[j] === c.correct
+                return (
+                  <div className="entry" key={j}>
+                    <div className="error-head">
+                      <span className="small">Situação {j + 1}</span>
+                      <span className="badge" data-status={ok ? 'Resolvido' : 'Não resolvido'}>
+                        {ok ? 'Correta' : 'Revisar'}
+                      </span>
+                    </div>
+                    <p className="error-summary">{c.prompt}</p>
+                    <p className="small">
+                      <b>Conduta indicada:</b> {c.answers[c.correct][0]} — {c.answers[c.correct][1]}
+                    </p>
+                  </div>
+                )
+              })}
+              <div className="actions">
+                <button className="primary" onClick={() => reset(level)}>
+                  Repetir nível
+                </button>
+              </div>
             </>
           )}
           <div>

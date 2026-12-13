@@ -1,7 +1,16 @@
 import { useEffect, useState } from 'react'
 import { ChevronDown, Trash2, History, Plus, Pencil } from 'lucide-react'
 import { type Data } from './storage'
-import { match, statuses, uid, localDate, type Ticket, type Asset } from './tickets'
+import {
+  match,
+  statuses,
+  uid,
+  localDate,
+  buildCompactTicket,
+  type Ticket,
+  type Asset,
+} from './tickets'
+import { flows, current } from './flows'
 import { SearchBox, CopyButton } from './shared'
 type Props = {
   db: Data
@@ -157,7 +166,8 @@ export default function Records(props: Props) {
     [category, choose] = useState('')
   const [from, since] = useState(''),
     [to, until] = useState(''),
-    [equip, select] = useState(asset)
+    [equip, select] = useState(asset),
+    [compactIds, setCompactIds] = useState<string[]>([])
   const a = db.assets.find((x) => x.id === equip)
   const list = db.tickets.filter((t) => {
     const day = localDate(t.time)
@@ -264,42 +274,73 @@ export default function Records(props: Props) {
             : 'Salve um atendimento para consultar o histórico.'}
         </p>
       )}
-      {list.map((t) => (
-        <details key={t.id} className="panel record">
-          <summary>
-            <div>
-              <div className="record-meta">
-                <span className="ticket-id">{t.id}</span>
-                <span>{t.date}</span>
-                <span className="badge" data-status={t.status}>
-                  {t.status}
-                </span>
+      {list.map((t) => {
+        const isCompact = compactIds.includes(t.id)
+        const flow = t.draft ? flows.find((f) => f.id === t.draft!.flow) : undefined
+        const node = flow && t.draft ? current(flow, t.draft.steps) : undefined
+        const canCompact = !!(flow && t.draft && node && 'title' in node)
+        const display =
+          isCompact && canCompact && node && 'title' in node
+            ? buildCompactTicket(flow!, t.draft!.steps, node, t.draft!.info, t.date, t.id)
+            : t.text
+        return (
+          <details key={t.id} className="panel record">
+            <summary>
+              <div>
+                <div className="record-meta">
+                  <span className="ticket-id">{t.id}</span>
+                  <span>{t.date}</span>
+                  <span className="badge" data-status={t.status}>
+                    {t.status}
+                  </span>
+                </div>
+                {t.title}
               </div>
-              {t.title}
+              <ChevronDown />
+            </summary>
+            {canCompact && (
+              <div className="row" style={{ margin: '10px 0 8px' }}>
+                <div className="pills" role="group" aria-label="Formato do texto">
+                  <button
+                    type="button"
+                    aria-pressed={!isCompact}
+                    onClick={() => setCompactIds((xs) => xs.filter((x) => x !== t.id))}
+                  >
+                    Completo
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={isCompact}
+                    onClick={() => setCompactIds((xs) => (xs.includes(t.id) ? xs : [...xs, t.id]))}
+                  >
+                    Compacto
+                  </button>
+                </div>
+                <span className="small">{display.length} caracteres</span>
+              </div>
+            )}
+            <pre>{display}</pre>
+            <div className="actions">
+              <CopyButton text={display} sensitive />
+              <button className="secondary" onClick={() => edit(t)}>
+                <Pencil />
+                Editar
+              </button>
+              <button
+                className="link danger"
+                disabled={db.draft?.id === t.id}
+                onClick={() => {
+                  if (confirm('Apagar este chamado?'))
+                    commit({ ...db, tickets: db.tickets.filter((x) => x.id !== t.id) })
+                }}
+              >
+                <Trash2 />
+                Apagar
+              </button>
             </div>
-            <ChevronDown />
-          </summary>
-          <pre>{t.text}</pre>
-          <div className="actions">
-            <CopyButton text={t.text} />
-            <button className="secondary" onClick={() => edit(t)}>
-              <Pencil />
-              Editar
-            </button>
-            <button
-              className="link danger"
-              disabled={db.draft?.id === t.id}
-              onClick={() => {
-                if (confirm('Apagar este chamado?'))
-                  commit({ ...db, tickets: db.tickets.filter((x) => x.id !== t.id) })
-              }}
-            >
-              <Trash2 />
-              Apagar
-            </button>
-          </div>
-        </details>
-      ))}
+          </details>
+        )
+      })}
     </>
   )
 }

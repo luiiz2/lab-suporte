@@ -180,6 +180,12 @@ footer span {
   white-space: nowrap;
   flex-shrink: 0;
 }
+.session-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
 
 /* Cabeçalho operacional da tela inicial */
 .workspace-head {
@@ -264,6 +270,41 @@ footer span {
   border: 0;
   width: 28px;
   height: 28px;
+}
+.kbd-hint {
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 1px 6px;
+  flex-shrink: 0;
+}
+.shield {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+.shield-box {
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+.shield-box > svg {
+  width: 32px;
+  height: 32px;
+  color: var(--blue);
+  margin-bottom: 10px;
+}
+.shield-box .actions {
+  justify-content: center;
+  margin-bottom: 0;
 }
 
 .sectionTitle {
@@ -716,6 +757,39 @@ details[open] > summary > svg:last-child {
 .record:not(.panel) {
   padding: 14px 0;
   border-bottom: 1px solid var(--line);
+}
+.error-item {
+  padding: 12px 0;
+}
+.error-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.error-code {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  padding: 2px 7px;
+  border-radius: 4px;
+}
+.error-summary {
+  color: var(--ink);
+  margin: 4px 0 4px;
+  font-weight: 500;
+}
+.error-item .small {
+  margin: 0;
+}
+.error-item .link {
+  margin-top: 4px;
+  font-size: 12.5px;
+  min-height: 30px;
 }
 .cmd {
   margin-top: 18px;
@@ -1172,6 +1246,9 @@ th {
     min-height: 44px;
     padding: 0 10px;
   }
+  .kbd-hint {
+    display: none;
+  }
   .sectionTitle {
     gap: 8px;
     margin-bottom: 10px;
@@ -1277,6 +1354,9 @@ th {
 }
 
 @media (max-width: 380px) {
+  .session-bar {
+    flex-wrap: wrap;
+  }
   .brand {
     font-size: 14px;
     gap: 6px;

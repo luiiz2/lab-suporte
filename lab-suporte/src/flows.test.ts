@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { current, flows, type Question, type Step } from './flows'
-import { blank, buildTicket, status } from './tickets'
-import { subnet } from './subnet'
+import { blank, buildTicket, buildCompactTicket, status } from './tickets'
+import { subnet, subnetDetails, sameSubnet, ipv4Scope } from './subnet'
+import { examples } from './examplesData'
+import { commands, errorCodes, indexes, tools } from './library'
 describe('Diagnóstico guiado', () => {
   for (const flow of flows)
     it(flow.title, () => {
@@ -56,4 +58,65 @@ it('calcula blocos IPv4 e rejeita entradas inválidas', () => {
   expect(subnet('0.0.0.0/0')?.[3][1]).toBe('4294967296')
   expect(subnet('256.0.0.1/24')).toBeUndefined()
   expect(subnet('1.1.1.1/33')).toBeUndefined()
+})
+it('calcula detalhes completos de sub-rede, wildcard, RFC 3021 (/31), /32, escopo e mesma sub-rede', () => {
+  const s24 = subnetDetails('192.168.10.45/24')!
+  expect(s24).toMatchObject({
+    mask: '255.255.255.0',
+    wildcard: '0.0.0.255',
+    network: '192.168.10.0',
+    broadcast: '192.168.10.255',
+    firstHost: '192.168.10.1',
+    lastHost: '192.168.10.254',
+    usableHosts: 254,
+    total: 256,
+    scope: 'Privado (RFC 1918)',
+  })
+  expect(subnetDetails('10.0.0.1/31')).toMatchObject({
+    firstHost: '10.0.0.0',
+    lastHost: '10.0.0.1',
+    usableHosts: 2,
+  })
+  expect(subnetDetails('10.0.0.5/32')).toMatchObject({
+    firstHost: '10.0.0.5',
+    lastHost: '10.0.0.5',
+    usableHosts: 1,
+  })
+  expect(ipv4Scope('169.254.12.3')).toContain('APIPA')
+  expect(ipv4Scope('127.0.0.1')).toContain('Loopback')
+  expect(ipv4Scope('100.64.1.1')).toContain('CGNAT')
+  expect(ipv4Scope('192.0.2.15')).toContain('RFC 5737')
+  expect(ipv4Scope('224.0.0.1')).toContain('Multicast')
+  expect(ipv4Scope('8.8.8.8')).toContain('Público')
+  expect(sameSubnet('192.168.1.212/25', '192.168.1.129')).toBe(true)
+  expect(sameSubnet('192.168.1.212/25', '192.168.1.1')).toBe(false)
+  expect(sameSubnet('192.168.1.212/25', 'invalido')).toBeUndefined()
+})
+it('exemplos, códigos de erro e biblioteca mantêm integridade com os roteiros', () => {
+  const flowMap = new Map(flows.map((f) => [f.id, f]))
+  for (const key of Object.keys(examples)) {
+    const [fid, nid] = key.split('.')
+    const node = flowMap.get(fid)?.nodes[nid]
+    expect(node && 'question' in node, 'Exemplo órfão: ' + key).toBe(true)
+  }
+  expect(tools.length).toBe(indexes.length)
+  expect(new Set(errorCodes.map((e) => e.code)).size).toBe(errorCodes.length)
+  for (const e of errorCodes) {
+    if (e.flowId) expect(flowMap.has(e.flowId), 'Flow ausente em ' + e.code).toBe(true)
+  }
+  expect(new Set(commands.map((c) => c[1])).size).toBe(commands.length)
+})
+it('formato compacto preserva rigor de evidência e é mais enxuto que o completo', () => {
+  const f = flows[0]
+  const steps: Step[] = [{ id: 'start', answer: 'Não se aplica' }]
+  const finding = current(f, steps)
+  if ('question' in finding) throw Error('Esperado resultado')
+  const info = { ...blank, device: 'PC-01', tag: 'PAT-10', result: 'Não', team: 'Redes' }
+  const full = buildTicket(f, steps, finding, info, '13/12/2026', 'LS-123')
+  const short = buildCompactTicket(f, steps, finding, info, '13/12/2026', 'LS-123')
+  expect(short).toContain('[LS-123]')
+  expect(short).toContain('Encaminhado')
+  expect(short).toContain('Causa: Não confirmada')
+  expect(short).toContain('Encaminhado: Redes')
+  expect(short.length).toBeLessThan(full.length)
 })

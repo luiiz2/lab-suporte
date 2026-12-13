@@ -87,6 +87,7 @@ export const additional: Flow[] = [
         'O aviso merece investigação. Uma resposta da infraestrutura também pode acionar a detecção de duplicidade.',
         ['Existe alerta de conflito ou registro compatível.', 'duplicado'],
         ['Sem alerta, mas há falha na configuração de rede.', 'auto'],
+        'eventvwr.msc',
       ),
       auto: q(
         'O adaptador em uso está com DHCP habilitado?',
@@ -108,6 +109,7 @@ export const additional: Flow[] = [
         'Um endereço local automático sugere que a configuração IPv4 esperada não foi obtida. Não identifica sozinho o motivo.',
         ['Sem IPv4 esperado ou aparece 169.254.x.x.', 'dhcp'],
         ['Outro IPv4 está configurado.', 'rota'],
+        'ipconfig /all',
       ),
       duplicado: r(
         'Possível conflito de endereço',
@@ -206,6 +208,7 @@ export const additional: Flow[] = [
         'O código é uma pista, não uma identificação definitiva de componente defeituoso.',
         ['Há um código de parada associado ao incidente.', 'repete'],
         ['Só houve reinício sem código observado.', 'sem'],
+        'eventvwr.msc',
       ),
       repete: q(
         'O mesmo código apareceu mais de uma vez?',
@@ -250,6 +253,7 @@ export const additional: Flow[] = [
         'Ocupação alta não comprova defeito físico. Um teste anterior com erros merece análise de hardware.',
         ['O registro relata erro em um teste de memória.', 'erro'],
         ['Não há confirmação de erro.', 'uso'],
+        'eventvwr.msc',
       ),
       uso: q(
         'A memória disponível fica baixa durante a falha?',
@@ -382,6 +386,7 @@ export const additional: Flow[] = [
         'Um item ausente pode indicar falha de conexão ou detecção, antes de qualquer instalação.',
         ['O item correto aparece pelo nome.', 'aviso'],
         ['O item não aparece ou não pode ser identificado.', 'ausente'],
+        'devmgmt.msc',
       ),
       aviso: q(
         'A guia Geral indica um problema?',

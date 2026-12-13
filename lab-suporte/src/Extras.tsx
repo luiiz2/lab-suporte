@@ -1,7 +1,18 @@
 import { useState } from 'react'
-import { ChevronDown, BookOpen, LockKeyhole } from 'lucide-react'
-import { subnet, cidr } from './subnet'
-import { checklists, commands, glossary, parts, pins, ports, ranges, tools } from './library'
+import { ChevronDown, BookOpen, LockKeyhole, ArrowRight } from 'lucide-react'
+import { subnetDetails, sameSubnet, cidr } from './subnet'
+import {
+  checklists,
+  commands,
+  errorCodes,
+  glossary,
+  parts,
+  pins,
+  ports,
+  ranges,
+  tools,
+} from './library'
+import { flows, type Flow } from './flows'
 import { match } from './tickets'
 import { SearchBox, CopyButton } from './shared'
 import Records from './Records'
@@ -29,23 +40,44 @@ function Table({ heads, rows }: { heads: string[]; rows: string[][] }) {
     </table>
   )
 }
+const errorAreas = [
+  'Todos',
+  'Rede/DNS',
+  'Impressão',
+  'Domínio/Acesso',
+  'Sistema/BSOD',
+  'Dispositivos',
+  'Windows Update',
+] as const
+
 export function Tools({
   tab,
   change,
   records,
+  startFlow,
 }: {
   tab: number
   change: (n: number) => void
   records: ComponentProps<typeof Records>
+  startFlow?: (f: Flow) => void
 }) {
   const [ip, set] = useState(''),
+    [peer, setPeer] = useState(''),
     [mask, convert] = useState(''),
-    [term, find] = useState('')
+    [term, find] = useState(records.initial),
+    [shell, setShell] = useState<'Todos' | 'CMD' | 'PowerShell'>('Todos'),
+    [area, setArea] = useState<string>('Todos')
   const { db, commit } = records
-  const block = subnet(ip),
+  const block = subnetDetails(ip),
+    same = block && peer.trim() ? sameSubnet(ip, peer) : undefined,
     converted = cidr(mask)
-  const list = (tab === 0 ? commands : tab === 7 ? parts : glossary).filter((row) =>
-    match(row.join(' '), term),
+  const list = (tab === 0 ? commands : tab === 7 ? parts : glossary).filter(
+    (row) => (tab !== 0 || shell === 'Todos' || row[0] === shell) && match(row.join(' '), term),
+  )
+  const filteredErrors = errorCodes.filter(
+    (e) =>
+      (area === 'Todos' || e.area === area) &&
+      match([e.code, e.area, e.summary, e.check].join(' '), term),
   )
   return (
     <>
@@ -89,8 +121,17 @@ export function Tools({
               <SearchBox
                 value={term}
                 onChange={find}
-                placeholder={tab === 0 ? 'Buscar comando (CMD ou PowerShell)' : 'Buscar termo'}
+                placeholder={tab === 0 ? 'Buscar CMD ou PowerShell' : 'Buscar termo'}
               />
+              {tab === 0 && (
+                <div className="pills" style={{ marginBottom: 10 }}>
+                  {(['Todos', 'CMD', 'PowerShell'] as const).map((s) => (
+                    <button key={s} aria-pressed={shell === s} onClick={() => setShell(s)}>
+                      {s}
+                    </button>
+                  ))}
+                </div>
+              )}
               {!list.length && <p>Nenhum resultado.</p>}
               {list.map(([k, v, t]) =>
                 t ? (
@@ -122,15 +163,59 @@ export function Tools({
                   onChange={(e) => set(e.target.value)}
                 />
               </label>
-              {block
-                ? block.map(([k, v]) => (
+              {block ? (
+                <>
+                  {(
+                    [
+                      ['Máscara', block.mask],
+                      ['Máscara wildcard', block.wildcard],
+                      ['Endereço de rede (início)', block.network],
+                      ['Broadcast (fim)', block.broadcast],
+                      [
+                        'Faixa de hosts utilizáveis',
+                        block.firstHost === block.lastHost
+                          ? block.firstHost
+                          : block.firstHost + ' – ' + block.lastHost,
+                      ],
+                      ['Hosts utilizáveis', block.usableHosts.toLocaleString('pt-BR')],
+                      ['Total de endereços', block.total.toLocaleString('pt-BR')],
+                      ['Classificação', block.scope],
+                    ] as const
+                  ).map(([k, v]) => (
                     <div className="entry row" key={k}>
-                      {k}
+                      <span>{k}</span>
                       <b>{v}</b>
                     </div>
-                  ))
-                : ip && <p>Digite quatro números de 0 a 255 e um prefixo de 0 a 32 após a barra.</p>}
-              <p>O total inclui todos os endereços do bloco, inclusive os reservados.</p>
+                  ))}
+                  {block.note && <p className="small">{block.note}</p>}
+                  <label>
+                    Comparar com outro IPv4 (ex.: gateway)
+                    <input
+                      autoComplete="off"
+                      placeholder="Exemplo · 192.168.1.1"
+                      value={peer}
+                      onChange={(e) => setPeer(e.target.value)}
+                    />
+                  </label>
+                  {peer.trim() && (
+                    <p
+                      className={'hint' + (same === false ? ' danger' : '')}
+                      role="status"
+                    >
+                      {same === undefined
+                        ? 'Informe um IPv4 válido sem barra para comparar.'
+                        : same
+                          ? 'Pertence à mesma sub-rede (' + block.network + '/' + block.prefix + ').'
+                          : 'Fora desta sub-rede. Confira a máscara ou o gateway configurado.'}
+                    </p>
+                  )}
+                </>
+              ) : (
+                ip && <p>Digite quatro números de 0 a 255 e um prefixo de 0 a 32 após a barra.</p>
+              )}
+              <p className="small">
+                O total inclui todos os endereços do bloco, inclusive rede e broadcast.
+              </p>
             </>
           )}
           {tab === 3 && (
@@ -230,6 +315,46 @@ export function Tools({
               })}
             </>
           )}
+          {tab === 10 && (
+            <>
+              <p>
+                Referência rápida de códigos frequentes no Windows, Event Viewer, rede e impressão.
+                Use o código como ponto de partida — confirme no contexto antes de concluir a causa.
+              </p>
+              <SearchBox
+                value={term}
+                onChange={find}
+                placeholder="Buscar código (ex.: 4199, 0x0000011b, WHEA)"
+              />
+              <div className="pills" style={{ marginBottom: 12 }}>
+                {errorAreas.map((a) => (
+                  <button key={a} aria-pressed={area === a} onClick={() => setArea(a)}>
+                    {a}
+                  </button>
+                ))}
+              </div>
+              {!filteredErrors.length && <p>Nenhum código encontrado.</p>}
+              {filteredErrors.map((e) => {
+                const related = e.flowId ? flows.find((f) => f.id === e.flowId) : undefined
+                return (
+                  <div key={e.code} className="entry error-item">
+                    <div className="error-head">
+                      <code className="error-code">{e.code}</code>
+                      <span className="badge">{e.area}</span>
+                    </div>
+                    <p className="error-summary">{e.summary}</p>
+                    <p className="small">{e.check}</p>
+                    {related && startFlow && (
+                      <button className="link" onClick={() => startFlow(related)}>
+                        Abrir roteiro: {related.title}
+                        <ArrowRight />
+                      </button>
+                    )}
+                  </div>
+                )
+              })}
+            </>
+          )}
         </div>
       )}
     </>
@@ -252,7 +377,7 @@ export function Guide() {
             'Siga apenas procedimentos autorizados. Testes de consulta normalmente não precisam de elevação. Se houver restrição, peça apoio à equipe responsável.',
             'Use Voltar para corrigir o caminho ou Pausar para deixar o atendimento de lado. Há espaço para um rascunho por sessão.',
             'Descreva somente ações realizadas. Sim no reteste significa resolvido, Não significa não resolvido e Não testei indica pendência. Só confirme encaminhamento após a equipe receber o caso.',
-            'Revise, copie e salve o chamado. O envio ao sistema da organização é manual e deve ser feito antes de encerrar a sessão. Para simulações use Treino.',
+            'Revise no formato Completo ou Compacto, copie e cole no sistema oficial antes de encerrar a sessão. Após colar, use Limpar cópia se quiser apagar a área de transferência. Para simulações use Treino (15 situações em 3 níveis).',
           ].map((s) => (
             <li key={s}>{s}</li>
           ))}
@@ -264,9 +389,10 @@ export function Guide() {
         <p>
           Nada é gravado no aparelho nem enviado pela internet. Histórico, inventário, rascunho e listas
           existem só na memória desta aba e são apagados ao fechar ou recarregar, ao tocar em Encerrar
-          sessão ou após 15 minutos sem uso. Cada aba tem sua própria sessão. O único registro que sai do
-          app é o texto que você copia para o sistema oficial. Não registre senhas nem dados de pacientes.
-          Só a preferência de tema fica salva.
+          sessão ou após 15 minutos sem uso. Use Ocultar na barra de sessão para proteger a tela
+          temporariamente enquanto atende no setor. Cada aba tem sua própria sessão. O único registro que
+          sai do app é o texto que você copia para o sistema oficial. Não registre senhas nem dados de
+          pacientes. Só a preferência de tema fica salva.
         </p>
         <h3>Instalar e usar offline</h3>
         <p>
