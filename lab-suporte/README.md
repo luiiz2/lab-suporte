@@ -108,8 +108,8 @@ Não há banco de dados, autenticação, acesso remoto, sincronização ou integ
 | Item | Situação | Próximo passo |
 | --- | --- | --- |
 | Privacidade (somente sessão em memória) | Implementado (v2.1) | Validar o comportamento de segundo plano no iPhone físico |
-| Publicação no GitHub | Em preparação | Configurar o repositório remoto e enviar o branch main |
-| GitHub Pages | Fluxo de publicação configurado | Confirmar o deploy automático em Settings → Pages |
+| Publicação no GitHub | Concluída | Repositório em https://github.com/luiiz2/lab-suporte |
+| GitHub Pages | Publicado | App ativo em https://luiiz2.github.io/lab-suporte/ (atualização automática no push para `main`) |
 | Teste em iPhone físico | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
 | Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows reais |
 | Validação interna dos procedimentos da empresa | Pendente | Comparar os roteiros com os procedimentos aprovados, especialmente VPN, domínio, impressoras e privilégios |
