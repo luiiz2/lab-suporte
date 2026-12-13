@@ -98,22 +98,18 @@ Em **Histórico → Backup e restauração**, baixe o JSON antes de mudar de apa
 
 Não há autenticação própria, acesso remoto, sincronização ou integração com o sistema oficial. Use somente dados autorizados. Nunca registre senhas, códigos de autenticação ou dados de pacientes. Proteja a área de transferência e os arquivos exportados. Use dados fictícios para demonstração.
 
-## Situação do projeto
+## Situação e próximas etapas
 
-| Item | Situação |
-| --- | --- |
-| Publicação no GitHub | Preparada, sem publicação externa |
-| GitHub Pages | Fluxo de publicação configurado |
-| Teste em iPhone físico | Pendente |
-| Validação em equipamentos reais | Pendente |
-| Validação interna dos procedimentos da empresa | Pendente |
-| Leitura automática de patrimônio por câmera | Futura melhoria |
-| Banco de dados centralizado | Futura melhoria |
-| Autenticação e sincronização entre aparelhos | Futura melhoria |
-
-## Próximas etapas
-
-1. Homologar em iPhone e estações Windows reais com procedimentos aprovados pela organização.
-2. Ampliar exemplos e cenários a partir de incidentes anonimizados.
-3. Avaliar armazenamento transacional para volumes maiores, acessibilidade com leitores de tela e recuperação de versões de backup.
-4. Avaliar integração autorizada com o sistema de chamados, com controle de acesso e rastreabilidade.
+| Item | Situação | Próximo passo |
+| --- | --- | --- |
+| Publicação no GitHub | Preparada, sem publicação externa | Criar o repositório remoto e enviar o branch main |
+| GitHub Pages | Fluxo de publicação configurado | Selecionar GitHub Actions em Settings → Pages após o primeiro envio |
+| Teste em iPhone físico | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
+| Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows reais |
+| Validação interna dos procedimentos da empresa | Pendente | Comparar os roteiros com os procedimentos aprovados, especialmente VPN, domínio, impressoras e privilégios |
+| Exemplos e cenários de treino | Contínuo | Ampliar a partir de incidentes anonimizados |
+| Acessibilidade e recuperação de backup | Futura melhoria | Avaliar leitores de tela e versões anteriores de backup |
+| Leitura automática de patrimônio por câmera | Futura melhoria | Definir o formato da etiqueta (código de barras, QR ou texto) |
+| Banco de dados centralizado | Futura melhoria | Avaliar armazenamento transacional para volumes maiores |
+| Autenticação e sincronização entre aparelhos | Futura melhoria | Depende do banco centralizado, com controle de acesso e rastreabilidade |
+| Integração com o sistema de chamados | Futura melhoria | Avaliar integração autorizada com o sistema oficial |
