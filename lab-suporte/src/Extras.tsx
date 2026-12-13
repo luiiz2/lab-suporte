@@ -89,7 +89,7 @@ export function Tools({
               <SearchBox
                 value={term}
                 onChange={find}
-                placeholder={tab === 0 ? 'Procurar comando, CMD ou PowerShell' : 'Buscar termo'}
+                placeholder={tab === 0 ? 'Buscar comando (CMD ou PowerShell)' : 'Buscar termo'}
               />
               {!list.length && <p>Nenhum resultado.</p>}
               {list.map(([k, v, t]) =>
@@ -116,6 +116,7 @@ export function Tools({
               <label>
                 IPv4/prefixo
                 <input
+                  autoComplete="off"
                   placeholder="Exemplo fictício · 192.168.1.20/24"
                   value={ip}
                   onChange={(e) => set(e.target.value)}
@@ -137,6 +138,7 @@ export function Tools({
               <label>
                 Prefixo ou máscara IPv4
                 <input
+                  autoComplete="off"
                   value={mask}
                   onChange={(e) => convert(e.target.value)}
                   placeholder="Exemplo · /24 ou 255.255.255.0"

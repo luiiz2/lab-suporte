@@ -182,10 +182,18 @@ export default function Records(props: Props) {
       </p>
       <div className="metrics">
         {statuses.map((s) => (
-          <div key={s}>
-            <b>{list.filter((t) => t.status === s).length}</b>
-            {s}
-          </div>
+          <button
+            key={s}
+            type="button"
+            aria-pressed={filter === s}
+            onClick={() => set(filter === s ? '' : s)}
+          >
+            <b>
+              <i className="dot" data-status={s} aria-hidden="true" />
+              {list.filter((t) => t.status === s).length}
+            </b>
+            <span>{s}</span>
+          </button>
         ))}
       </div>
       <SearchBox value={term} onChange={find} placeholder="Número, solicitante, texto ou patrimônio" />
@@ -260,9 +268,13 @@ export default function Records(props: Props) {
         <details key={t.id} className="panel record">
           <summary>
             <div>
-              <small>
-                {t.id} · {t.date} · {t.status}
-              </small>
+              <div className="record-meta">
+                <span className="ticket-id">{t.id}</span>
+                <span>{t.date}</span>
+                <span className="badge" data-status={t.status}>
+                  {t.status}
+                </span>
+              </div>
               {t.title}
             </div>
             <ChevronDown />

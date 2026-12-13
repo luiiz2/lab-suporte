@@ -34,6 +34,7 @@ import {
   CloudOff,
   SearchX,
   LogOut,
+  Clock,
 } from 'lucide-react'
 import { flows, type Flow } from './flows'
 import { match, begin, makeTicket, type Draft, type Ticket } from './tickets'
@@ -53,7 +54,6 @@ import { tools, indexes } from './library'
 import { Guide, Tools } from './Extras'
 import { SearchBox } from './shared'
 import Session from './Session'
-import Art from './Art'
 import './App.css'
 const nav = ['Diagnóstico', 'Histórico', 'Ferramentas', 'Treino', 'Guia']
 const icons = [LayoutGrid, History, Wrench, GraduationCap, BookOpen]
@@ -130,25 +130,28 @@ function Home({
           </button>
         </div>
       )}
-      <div className="hero">
-        <div>
-          <div className="over">
-            <span />
-            Novo atendimento
+      <div className="workspace-head">
+        <div className="workspace-top">
+          <div>
+            <h1>Qual é o problema?</h1>
+            <p>
+              Selecione o sintoma para iniciar o diagnóstico guiado em estações Windows 10 e 11.
+            </p>
           </div>
-          <h1>Qual é o problema?</h1>
-          <p>Escolha o sintoma para iniciar um atendimento.</p>
-          <p className="small">
-            Nada é gravado no aparelho. Os dados somem ao fechar ou recarregar, em Encerrar sessão ou
-            após {idleLimit / 60000} minutos sem uso.
-          </p>
-          <SearchBox
-            value={term}
-            onChange={find}
-            placeholder="Buscar problema, ferramenta ou registro"
-          />
+          {!hasData(db) && (
+            <div className="workspace-meta">
+              <span className="meta-chip">
+                <ShieldCheck />
+                Sessão em memória · {idleLimit / 60000} min
+              </span>
+            </div>
+          )}
         </div>
-        <Art />
+        <SearchBox
+          value={term}
+          onChange={find}
+          placeholder="Buscar problema, ferramenta ou registro"
+        />
       </div>
 
       {q && (
@@ -189,13 +192,16 @@ function Home({
       </div>
       <div className="cards">
         {items.map((flow) => {
-          const [Icon] = topics[flow.id]
+          const [Icon, cat] = topics[flow.id]
           return (
             <button key={flow.id} className="card" onClick={() => start(flow)}>
-              <span className="tile">
-                <Icon />
-              </span>
-              <ChevronRight className="go" />
+              <div className="card-head">
+                <span className="tile">
+                  <Icon />
+                </span>
+                <span className="card-cat">{categories[cat]}</span>
+                <ChevronRight className="go" />
+              </div>
               <strong>{flow.title}</strong>
               <span>{flow.description}</span>
             </button>
@@ -243,10 +249,12 @@ function App() {
   const [online, connected] = useState(navigator.onLine),
     [ready, offline] = useState(location.protocol === 'file:')
   const [sessionId, setSessionId] = useState(0)
+  const [remaining, setRemaining] = useState(idleLimit / 60000)
   const last = useRef(0)
   const end = useCallback((message: string) => {
     wipe()
     last.current = Date.now()
+    setRemaining(idleLimit / 60000)
     setDb(empty)
     setActive(false)
     setSessionId((n) => n + 1)
@@ -270,8 +278,14 @@ function App() {
     }
     function expireIfIdle(reset: boolean) {
       const now = Date.now()
-      const idle = now - last.current >= idleLimit
-      if (reset || idle) last.current = now
+      const elapsed = now - last.current
+      const idle = elapsed >= idleLimit
+      if (reset || idle) {
+        last.current = now
+        setRemaining(idleLimit / 60000)
+      } else {
+        setRemaining(Math.max(1, Math.ceil((idleLimit - elapsed) / 60000)))
+      }
       if (idle && hasData(readData()))
         end('Sessão encerrada após ' + idleLimit / 60000 + ' minutos sem uso. Os dados foram apagados.')
     }
@@ -377,6 +391,21 @@ function App() {
       notice('Chamado salvo · ' + t.id)
     } else window.scrollTo(0, 0)
   }
+  const dirty = hasData(db)
+  const summaryParts = [
+    db.tickets.length ? db.tickets.length + ' chamado(s)' : '',
+    db.assets.length ? db.assets.length + ' equipamento(s)' : '',
+    db.draft ? '1 rascunho' : '',
+    db.checks.length ? db.checks.length + ' item(ns) de checklist' : '',
+  ].filter(Boolean)
+  function confirmEnd() {
+    if (
+      confirm(
+        'Encerrar a sessão? Chamados, inventário, rascunho e listas desta sessão serão apagados. Copie antes o que precisar.',
+      )
+    )
+      end('Sessão encerrada. Os dados foram apagados.')
+  }
   const props = {
     db,
     commit,
@@ -429,17 +458,10 @@ function App() {
               {dark ? <Sun /> : <Moon />}
             </button>
             <button
-              className="icon"
+              className={dirty ? 'icon end-active' : 'icon'}
               aria-label="Encerrar sessão"
               title="Encerrar sessão e apagar os dados"
-              onClick={() => {
-                if (
-                  confirm(
-                    'Encerrar a sessão? Chamados, inventário, rascunho e listas desta sessão serão apagados. Copie antes o que precisar.',
-                  )
-                )
-                  end('Sessão encerrada. Os dados foram apagados.')
-              }}
+              onClick={confirmEnd}
             >
               <LogOut />
             </button>
@@ -447,6 +469,19 @@ function App() {
         </div>
       </header>
       <main key={sessionId} className={'wrap ' + (!active && page ? 'compact' : '')}>
+        {dirty && (
+          <div className={'session-bar' + (remaining <= 3 ? ' warning' : '')} role="status">
+            <span>
+              <Clock />
+              <span>
+                <b>Em memória:</b> {summaryParts.join(' · ')} · expira em {remaining} min
+              </span>
+            </span>
+            <button className="link danger" onClick={confirmEnd}>
+              Limpar
+            </button>
+          </div>
+        )}
         {failure && (
           <p className="hint danger" role="alert">
             {failure}

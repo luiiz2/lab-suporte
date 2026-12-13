@@ -185,31 +185,42 @@ export default function Training() {
                 Situação {index + 1} de {items.length}
               </small>
               <h2>{item.prompt}</h2>
-              {item.answers.map(([answer, reason], i) => (
-                <div className="case" key={i}>
-                  <button
-                    className="secondary"
-                    disabled={results.length > index}
-                    aria-pressed={results[index] === i}
-                    onClick={() => record([...results, i])}
-                  >
-                    {answer}
-                  </button>
-                  {results.length > index && (
-                    <p>
-                      <b>
-                        {i === item.correct
-                          ? 'Correta'
-                          : i === results[index]
-                            ? 'Sua escolha · incorreta'
-                            : 'Incorreta'}{' '}
-                        ·{' '}
-                      </b>
-                      {reason}
-                    </p>
-                  )}
-                </div>
-              ))}
+              {item.answers.map(([answer, reason], i) => {
+                const answered = results.length > index
+                const state = !answered
+                  ? undefined
+                  : i === item.correct
+                    ? 'ok'
+                    : i === results[index]
+                      ? 'wrong'
+                      : undefined
+                return (
+                  <div className="case" key={i}>
+                    <button
+                      className="secondary"
+                      data-state={state}
+                      disabled={answered}
+                      aria-pressed={results[index] === i}
+                      onClick={() => record([...results, i])}
+                    >
+                      {answer}
+                    </button>
+                    {answered && (
+                      <p data-state={state}>
+                        <b>
+                          {i === item.correct
+                            ? 'Correta'
+                            : i === results[index]
+                              ? 'Sua escolha · incorreta'
+                              : 'Incorreta'}{' '}
+                          ·{' '}
+                        </b>
+                        {reason}
+                      </p>
+                    )}
+                  </div>
+                )
+              })}
               {results.length > index && (
                 <button
                   className="primary"

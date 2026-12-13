@@ -30,7 +30,7 @@ O código de identificação é gerado localmente. Salvar ou marcar Encaminhado 
 ## Recursos
 
 - **23 roteiros** com 73 perguntas, 93 avaliações específicas e 102 caminhos completos de Sim ou Não. Cobrem conectividade, IP, DNS, DHCP, VPN, domínio, impressão, programas, login, e-mail, pastas, inicialização, vídeo, temperatura, áudio, armazenamento, memória, drivers e atualizações.
-- **Histórico da sessão** com filtros cumulativos, contagens por status, busca, edição, cópia e exclusão confirmada. Nenhum arquivo é exportado e tudo é apagado ao encerrar a sessão.
+- **Histórico da sessão** com filtros cumulativos, indicadores clicáveis por status, busca, edição, cópia e exclusão confirmada. Nenhum arquivo é exportado e tudo é apagado ao encerrar a sessão.
 - **Ferramentas › Inventário** permite cadastrar, editar e consultar ativos por patrimônio durante a sessão. Use Ver chamados para abrir o histórico vinculado. A foto serve só para transcrição manual e não é salva.
 - **Treino** contém nove situações fictícias em três níveis. Você recebe justificativas e a pontuação da sessão. A simulação não gera chamados.
 - **Ferramentas** reúne comandos de CMD e PowerShell, IPv4, conversão de máscara e CIDR, portas, protocolos, IPs privados, T568A e T568B, hardware, glossário e checklists de manutenção, configuração de computadores e instalação de impressoras.
@@ -95,7 +95,7 @@ O React monta a interface responsiva a partir de perguntas e destinos tipados em
 Por segurança e responsabilidade sobre os dados atendidos, **nenhuma informação de chamado, inventário, rascunho ou checklist é gravada no aparelho nem enviada pela rede**:
 
 - **Apenas em memória:** tudo existe somente na memória da aba aberta e some ao fechar ou recarregar a página. No iPhone, se o sistema suspender o aplicativo em segundo plano por muito tempo, os dados da sessão podem ser descartados.
-- **Limpeza automática por inatividade:** após **15 minutos** sem interação, a sessão é encerrada e todos os dados são apagados.
+- **Limpeza automática por inatividade:** uma barra discreta indica os dados em memória e o tempo restante; após **15 minutos** sem interação, a sessão é encerrada e todos os dados são apagados.
 - **Encerramento manual:** o botão **Encerrar sessão** no cabeçalho limpa chamados, inventário, rascunho, buscas, formulários e checklists imediatamente.
 - **Limpeza de dados antigos:** ao abrir, o app remove automaticamente chaves gravadas no `localStorage` por versões anteriores (`lab-suporte-dados-v2` e `lab-suporte-chamados`). Apenas a preferência de tema (`lab-tema`) é mantida.
 - **Sem arquivos exportados:** exportações CSV e backup JSON foram removidas para evitar arquivos residuais no aparelho. O único registro que sai do app é o texto copiado pelo técnico para o sistema oficial.
