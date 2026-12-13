@@ -98,6 +98,19 @@ Em **Histórico → Backup e restauração**, baixe o JSON antes de mudar de apa
 
 Não há autenticação própria, acesso remoto, sincronização ou integração com o sistema oficial. Use somente dados autorizados. Nunca registre senhas, códigos de autenticação ou dados de pacientes. Proteja a área de transferência e os arquivos exportados. Use dados fictícios para demonstração.
 
+## Situação do projeto
+
+| Item | Situação |
+| --- | --- |
+| Publicação no GitHub | Preparada, sem publicação externa |
+| GitHub Pages | Fluxo de publicação configurado |
+| Teste em iPhone físico | Pendente |
+| Validação em equipamentos reais | Pendente |
+| Validação interna dos procedimentos da empresa | Pendente |
+| Leitura automática de patrimônio por câmera | Futura melhoria |
+| Banco de dados centralizado | Futura melhoria |
+| Autenticação e sincronização entre aparelhos | Futura melhoria |
+
 ## Próximas etapas
 
 1. Homologar em iPhone e estações Windows reais com procedimentos aprovados pela organização.
