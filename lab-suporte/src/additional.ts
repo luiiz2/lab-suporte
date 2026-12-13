@@ -547,4 +547,178 @@ export const additional: Flow[] = [
       ),
     },
   },
+  {
+    id: 'bitlocker',
+    title: 'BitLocker e chave de recuperação',
+    description: 'Tela azul de recuperação, TPM e unidade protegida.',
+    keywords: 'bitlocker chave recuperação tpm bios criptografia bloqueado',
+    test: 'Após desbloqueio autorizado com a chave oficial, confirme que o Windows inicia normalmente sem pedir a chave novamente ao reiniciar.',
+    nodes: {
+      start: q(
+        'Há algum dispositivo USB externo conectado ao computador agora?',
+        [
+          'Observe todas as portas USB, hubs e docas ligadas à estação. Pendrives, HDs externos ou docas podem alterar a ordem de inicialização.',
+          'Não desconecte dispositivos desconhecidos de servidores ou equipamentos médicos. Em estações comuns, remova apenas mídia removível autorizada e teste uma reinicialização limpa.',
+        ],
+        'Alterações na ordem de boot ou dispositivos externos podem disparar o modo de recuperação do BitLocker sem indicar falha de disco.',
+        ['Havia mídia USB externa conectada.', 'usb'],
+        ['Não há mídia externa ou o pedido persiste sem USB.', 'id'],
+      ),
+      usb: q(
+        'Sem o dispositivo USB, o Windows iniciou normalmente?',
+        [
+          'Desligue e ligue novamente a estação sem o pendrive ou HD externo.',
+          'Observe se a tela de recuperação desaparece. Não altere configurações de BIOS ou TPM.',
+        ],
+        'Confirmar o boot limpo evita abrir solicitação desnecessária de chave de recuperação.',
+        ['O sistema iniciou sem pedir a chave.', 'resolvido'],
+        ['A tela de recuperação do BitLocker continua aparecendo.', 'id'],
+      ),
+      id: q(
+        'A tela exibe o ID da chave de recuperação (8 caracteres iniciais)?',
+        [
+          'Leia o campo “ID da chave de recuperação” exibido na tela do BitLocker. Anote apenas os 8 primeiros caracteres e o patrimônio do equipamento.',
+          'Não fotografe a chave completa quando recebida e nunca altere opções de TPM, Secure Boot ou modo de disco por tentativa.',
+        ],
+        'O ID da chave permite à equipe de identidade localizar a chave correta no Active Directory ou Microsoft Entra ID.',
+        ['O ID da chave está visível na tela.', 'custodia'],
+        ['Não há ID visível ou aparece erro de leitura da unidade.', 'disco'],
+      ),
+      resolvido: r(
+        'Inicialização restaurada sem mídia externa',
+        'Oriente o usuário a remover pendrives antes de reiniciar o equipamento.',
+        'Se o aviso voltar sem dispositivos externos, solicite verificação do TPM e do firmware.',
+      ),
+      custodia: r(
+        'Chave de recuperação necessária pelo canal autorizado',
+        'Valide a identidade do titular, anote patrimônio, ID da chave (8 caracteres) e se houve atualização recente de BIOS ou Windows.',
+        'Solicite a chave de recuperação no fluxo oficial (AD/Entra ID). Não formate a unidade.',
+      ),
+      disco: r(
+        'Falha ao ler volume protegido pelo BitLocker',
+        'Preserve a unidade intacta. Não tente reparar partições nem reinstalar o sistema.',
+        'Encaminhe com urgência à equipe de infraestrutura/dados informando patrimônio e mensagem exata.',
+      ),
+    },
+  },
+  {
+    id: 'onedrive',
+    title: 'OneDrive ou nuvem não sincroniza',
+    description: 'Arquivos pendentes, conflito ou conta desconectada.',
+    keywords: 'onedrive sharepoint nuvem sincronização sync conflito pasta',
+    test: 'Com o titular, crie ou edite um arquivo de teste simples na pasta sincronizada e confirme o ícone verde e a atualização no portal web.',
+    nodes: {
+      start: q(
+        'Os arquivos abrem normalmente no portal web (OneDrive / SharePoint)?',
+        [
+          'Peça ao titular para abrir o portal corporativo da nuvem no navegador homologado.',
+          'Verifique se consegue visualizar uma pasta recente sem erro de licença, acesso ou indisponibilidade.',
+        ],
+        'Testar no navegador separa um problema de conta/serviço em nuvem de uma falha do aplicativo local no Windows.',
+        ['O portal web funciona normalmente.', 'app'],
+        ['O portal web também apresenta erro ou não carrega.', 'web'],
+      ),
+      app: q(
+        'O ícone do OneDrive na bandeja mostra erro, pausa ou conta desconectada?',
+        [
+          'Clique no ícone da nuvem ao lado do relógio do Windows e leia a mensagem no topo do painel.',
+          'Observe se indica “Sincronização pausada”, “Entrar”, “Conflito de sincronização” ou “Sem espaço”. Não desvincule a conta sem conferir arquivos pendentes.',
+        ],
+        'A mensagem do próprio cliente indica diretamente se o bloqueio é pausa, autenticação, espaço ou nome/conflito de arquivo.',
+        ['Há aviso explícito de pausa, autenticação, espaço ou erro de arquivo.', 'motivo'],
+        ['O ícone desapareceu ou o aplicativo não abre.', 'fechado'],
+      ),
+      motivo: q(
+        'O espaço em disco da estação e a cota na nuvem estão disponíveis?',
+        [
+          'Confira o espaço livre em Windows + E › Este Computador e o indicador de armazenamento no painel do OneDrive.',
+          'Observe também se o aviso aponta um nome de arquivo muito longo ou caractere inválido (como *, :, ?, <, >).',
+        ],
+        'Falta de espaço local ou na nuvem impede o envio e o download de novos arquivos.',
+        ['Há espaço livre local e na nuvem.', 'conflito'],
+        ['O disco local ou a cota da nuvem está cheia.', 'espaco'],
+      ),
+      web: r(
+        'Falha também no portal web',
+        'Anote a mensagem exibida, horário e se outro colega sofre o mesmo bloqueio.',
+        'Confira conectividade/VPN ou acione a equipe de colaboração e identidades.',
+      ),
+      fechado: r(
+        'Cliente local de sincronização inativo',
+        'Abra o aplicativo oficial OneDrive pelo menu Iniciar e aguarde a verificação de alterações sem reiniciar forçadamente.',
+        'Se travar ou fechar sozinho, registre a versão e encaminhe para reparo autorizado do cliente.',
+      ),
+      conflito: r(
+        'Ajuste pontual no cliente ou conflito de arquivo',
+        'Retome a sincronização se estiver pausada, peça ao titular para reautenticar se solicitado ou revise o arquivo específico citado no aviso sem apagar dados.',
+        'Se o erro persistir após a ação reversível, encaminhe com o texto do erro para análise da equipe de colaboração.',
+      ),
+      espaco: r(
+        'Espaço insuficiente para sincronizar',
+        'Identifique se o limite é no disco local (C:) ou na cota da nuvem. Não apague arquivos do usuário.',
+        'Combine liberação de espaço autorizada (como arquivos sob demanda) ou revisão de cota.',
+      ),
+    },
+  },
+  {
+    id: 'certificado',
+    title: 'Certificado digital ou aviso HTTPS',
+    description: 'Erro de segurança no navegador, token A3 ou relógio.',
+    keywords: 'certificado tls ssl https token smartcard a3 relógio ntp segurança',
+    test: 'Reabra a URL oficial ou o portal que usa o certificado e confirme o acesso sem alertas de segurança.',
+    nodes: {
+      start: q(
+        'A data, a hora e o fuso horário do Windows estão corretos?',
+        [
+          'Observe o relógio na barra de tarefas ou execute Get-Date no PowerShell.',
+          'Compare minutos, dia, ano e fuso horário com uma referência confiável. Desvios grandes invalidam certificados TLS e autenticação corporativa.',
+        ],
+        'Certificados digitais têm janela estrita de validade; um relógio errado faz certificados legítimos parecerem vencidos ou futuros.',
+        ['Data, hora e fuso estão corretos.', 'tipo'],
+        ['O relógio ou a data do computador está incorreto.', 'relogio'],
+        'Get-Date',
+      ),
+      tipo: q(
+        'O problema envolve token USB, cartão A3 ou certificado instalado do usuário?',
+        [
+          'Confirme se a tarefa exige assinatura digital/certificado cliente (A1/A3) ou se é um alerta de segurança de site HTTPS no navegador.',
+          'Nunca clique em “Continuar mesmo assim” diante de um alerta de certificado em site corporativo ou bancário.',
+        ],
+        'Certificado de cliente (token/smartcard) e certificado de servidor HTTPS seguem caminhos de investigação diferentes.',
+        ['Envolve token USB, leitora ou certificado do usuário.', 'token'],
+        ['É alerta de certificado de site HTTPS no navegador.', 'site'],
+      ),
+      token: q(
+        'O Windows reconhece o token/leitora e o certificado aparece válido?',
+        [
+          'Verifique o encaixe em porta USB nativa do computador (sem hub). No Gerenciador de Dispositivos, confira Leitores de cartão inteligente.',
+          'Se autorizado, consulte Certificados do Usuário (certmgr.msc) e confira a data de validade. Não peça a senha PIN do token.',
+        ],
+        'Token não detectado indica porta/driver; certificado vencido ou revogado exige renovação junto à autoridade certificadora.',
+        ['O dispositivo é reconhecido e o certificado está dentro da validade.', 'appcert'],
+        ['O token não aparece ou o certificado está vencido/ausente.', 'tokenerro'],
+        'certmgr.msc',
+      ),
+      relogio: r(
+        'Relógio do sistema dessincronizado',
+        'Registre a diferença de horário observada. Em estações do domínio, o horário segue o controlador/NTP corporativo.',
+        'Acione a correção de sincronização NTP/domínio conforme a política local e reteste o acesso.',
+      ),
+      site: r(
+        'Alerta de certificado em site HTTPS',
+        'Confirme se o endereço digitado é oficial, compare em outro navegador homologado e em outra estação. Não ignore o alerta de segurança.',
+        'Registre o domínio e o detalhe do erro (expirado, nome divergente ou emissor não confiável) e acione redes/segurança.',
+      ),
+      appcert: r(
+        'Certificado válido não utilizado pelo aplicativo',
+        'Confirme se o navegador/assinador homologado está atualizado e se há extensão ou serviço local exigido pelo portal.',
+        'Encaminhe com o nome do portal e do assinador ao suporte de aplicativos.',
+      ),
+      tokenerro: r(
+        'Token não reconhecido ou certificado vencido',
+        'Teste outra porta USB traseira/nativa. Se o certificado estiver expirado, informe a data de vencimento ao titular.',
+        'Para driver de leitora/token, solicite instalação do pacote homologado pela TI; para validade, oriente renovação oficial.',
+      ),
+    },
+  },
 ]

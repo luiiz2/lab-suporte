@@ -1,5 +1,15 @@
 import { flows, current, answers } from './flows'
-import { blank, statuses, valid, makeTicket, type Ticket, type Asset, type Draft, uid } from './tickets'
+import {
+  blank,
+  statuses,
+  priorities,
+  valid,
+  makeTicket,
+  type Ticket,
+  type Asset,
+  type Draft,
+  uid,
+} from './tickets'
 export const key = 'lab-suporte-dados'
 /** Chaves gravadas no localStorage pelas versões 1 e 2. São apagadas ao abrir. */
 export const legacyKeys = ['lab-suporte-dados-v2', 'lab-suporte-chamados']
@@ -67,6 +77,7 @@ function checkDraft(d: Draft) {
   const i = d.info
   ensure(
     ['', 'Sim', 'Não', 'Não testei'].includes(i.result) &&
+      priorities.includes(i.priority) &&
       (!d.forward ? !i.team : i.result !== 'Sim' && !!i.result),
   )
   const f = flows.find((f) => f.id === d.flow)
@@ -107,6 +118,7 @@ export function parseData(raw: string): Data {
     strings(t, ['id', 'title', 'date', 'category', 'text', 'device', 'tag', 'assetId'])
     ensure(
       statuses.includes(t.status) &&
+        priorities.includes(t.priority) &&
         Number.isSafeInteger(t.time) &&
         t.time >= 0 &&
         t.time < 8640000000000000,

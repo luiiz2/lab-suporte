@@ -4,6 +4,7 @@ import { type Data } from './storage'
 import {
   match,
   statuses,
+  priorities,
   uid,
   localDate,
   buildCompactTicket,
@@ -11,6 +12,7 @@ import {
   type Asset,
 } from './tickets'
 import { flows, current } from './flows'
+import { buildSessionSummary } from './utils'
 import { SearchBox, CopyButton } from './shared'
 type Props = {
   db: Data
@@ -163,6 +165,7 @@ export default function Records(props: Props) {
   const { db, initial, asset, commit, edit } = props
   const [term, find] = useState(initial),
     [filter, set] = useState(''),
+    [prio, setPrio] = useState(''),
     [category, choose] = useState('')
   const [from, since] = useState(''),
     [to, until] = useState(''),
@@ -173,6 +176,7 @@ export default function Records(props: Props) {
     const day = localDate(t.time)
     return (
       (!filter || t.status === filter) &&
+      (!prio || t.priority === prio) &&
       (!category || t.category === category) &&
       (!from || day >= from) &&
       (!to || (day && day <= to)) &&
@@ -185,6 +189,15 @@ export default function Records(props: Props) {
     <>
       <div className="row">
         <h1>Histórico</h1>
+        {list.length > 0 && (
+          <div className="actions" style={{ margin: 0 }}>
+            <CopyButton
+              text={buildSessionSummary(list)}
+              label="Copiar resumo"
+              sensitive
+            />
+          </div>
+        )}
       </div>
       <p>
         {list.length} de {db.tickets.length} registros · somente desta sessão. Copie cada chamado para o
@@ -217,6 +230,12 @@ export default function Records(props: Props) {
             <option value="">Todos os status</option>
             {statuses.map((s) => (
               <option key={s}>{s}</option>
+            ))}
+          </select>
+          <select aria-label="Prioridade" value={prio} onChange={(e) => setPrio(e.target.value)}>
+            <option value="">Todas as prioridades</option>
+            {priorities.map((p) => (
+              <option key={p}>{p}</option>
             ))}
           </select>
           <select aria-label="Categoria" value={category} onChange={(e) => choose(e.target.value)}>
@@ -252,7 +271,7 @@ export default function Records(props: Props) {
           <p role="alert">A data inicial deve ser anterior ou igual à final.</p>
         )}
       </details>
-      {(from || to || filter || category || term || equip) && (
+      {(from || to || filter || prio || category || term || equip) && (
         <button
           className="link"
           onClick={() => {
@@ -260,6 +279,7 @@ export default function Records(props: Props) {
             select('')
             choose('')
             set('')
+            setPrio('')
             since('')
             until('')
           }}
@@ -293,6 +313,14 @@ export default function Records(props: Props) {
                   <span className="badge" data-status={t.status}>
                     {t.status}
                   </span>
+                  {t.priority !== 'Normal' && (
+                    <span
+                      className="badge"
+                      data-status={t.priority === 'Crítica' ? 'Não resolvido' : 'Pendente'}
+                    >
+                      {t.priority}
+                    </span>
+                  )}
                 </div>
                 {t.title}
               </div>

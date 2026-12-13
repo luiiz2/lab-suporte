@@ -3,7 +3,14 @@ import { current, flows, type Question, type Step } from './flows'
 import { blank, buildTicket, buildCompactTicket, status } from './tickets'
 import { subnet, subnetDetails, sameSubnet, ipv4Scope } from './subnet'
 import { examples } from './examplesData'
-import { commands, errorCodes, indexes, tools } from './library'
+import { commands, errorCodes, indexes, shortcuts, specialRanges, tools } from './library'
+import {
+  sanitizeHost,
+  sanitizePort,
+  formatCommand,
+  convertStorage,
+  buildSessionSummary,
+} from './utils'
 describe('Diagnóstico guiado', () => {
   for (const flow of flows)
     it(flow.title, () => {
@@ -92,12 +99,18 @@ it('calcula detalhes completos de sub-rede, wildcard, RFC 3021 (/31), /32, escop
   expect(sameSubnet('192.168.1.212/25', '192.168.1.1')).toBe(false)
   expect(sameSubnet('192.168.1.212/25', 'invalido')).toBeUndefined()
 })
-it('exemplos, códigos de erro e biblioteca mantêm integridade com os roteiros', () => {
+it('exemplos, códigos de erro e biblioteca mantêm integridade com os 26 roteiros', () => {
   const flowMap = new Map(flows.map((f) => [f.id, f]))
+  expect(flows.length).toBe(26)
+  const coveredFlows = new Set<string>()
   for (const key of Object.keys(examples)) {
     const [fid, nid] = key.split('.')
     const node = flowMap.get(fid)?.nodes[nid]
     expect(node && 'question' in node, 'Exemplo órfão: ' + key).toBe(true)
+    coveredFlows.add(fid)
+  }
+  for (const f of flows) {
+    expect(coveredFlows.has(f.id), 'Roteiro sem exemplo específico: ' + f.id).toBe(true)
   }
   expect(tools.length).toBe(indexes.length)
   expect(new Set(errorCodes.map((e) => e.code)).size).toBe(errorCodes.length)
@@ -105,6 +118,78 @@ it('exemplos, códigos de erro e biblioteca mantêm integridade com os roteiros'
     if (e.flowId) expect(flowMap.has(e.flowId), 'Flow ausente em ' + e.code).toBe(true)
   }
   expect(new Set(commands.map((c) => c[1])).size).toBe(commands.length)
+  expect(shortcuts.length).toBeGreaterThanOrEqual(8)
+  expect(specialRanges.length).toBeGreaterThanOrEqual(5)
+})
+it('sanitiza destino e porta contra injeção de comandos e formata comandos de rede', () => {
+  expect(sanitizeHost('10.0.0.1')).toBe('10.0.0.1')
+  expect(sanitizeHost('srv-print01.empresa.local')).toBe('srv-print01.empresa.local')
+  for (const bad of [
+    '',
+    '   ',
+    '10.0.0.1; calc',
+    'host && whoami',
+    'host | dir',
+    '$(whoami)',
+    '`id`',
+    '-n',
+    'a..b',
+    '10.0.0.1 > out.txt',
+    'host com espaco',
+  ]) {
+    expect(sanitizeHost(bad), 'Devia rejeitar: ' + bad).toBeUndefined()
+  }
+  expect(sanitizePort('443')).toBe(443)
+  expect(sanitizePort('1')).toBe(1)
+  expect(sanitizePort('65535')).toBe(65535)
+  for (const bad of ['', '0', '65536', '-1', '443;calc', 'abc']) {
+    expect(sanitizePort(bad), 'Devia rejeitar porta: ' + bad).toBeUndefined()
+  }
+  expect(formatCommand('ping 192.168.1.1', '10.20.30.1')).toBe('ping 10.20.30.1')
+  expect(
+    formatCommand('Test-NetConnection -ComputerName example.com -Port 443', 'intranet.local', 8443),
+  ).toBe('Test-NetConnection -ComputerName intranet.local -Port 8443')
+})
+it('converte unidades de armazenamento/memória e gera resumo da sessão', () => {
+  const s500 = convertStorage('500', 'GB')!
+  expect(s500.gib).toContain('465,7')
+  const s1gib = convertStorage('1073741824', 'B')!
+  expect(s1gib.gib).toContain('1 GiB')
+  expect(convertStorage('-5', 'GB')).toBeUndefined()
+  expect(convertStorage('abc', 'MB')).toBeUndefined()
+
+  const summary = buildSessionSummary([
+    {
+      id: 'LS-AAA',
+      time: 1000,
+      date: '13/12/2026',
+      text: 't1',
+      title: 'Sem internet — Falha DNS',
+      status: 'Resolvido',
+      priority: 'Normal',
+      category: 'Sem internet',
+      tag: 'PAT-01',
+      device: 'PC-01',
+      assetId: '',
+    },
+    {
+      id: 'LS-BBB',
+      time: 2000,
+      date: '13/12/2026',
+      text: 't2',
+      title: 'BitLocker — Chave necessária',
+      status: 'Encaminhado',
+      priority: 'Crítica',
+      category: 'BitLocker',
+      tag: 'PAT-02',
+      device: 'NB-02',
+      assetId: '',
+    },
+  ])
+  expect(summary).toContain('Total: 2 atendimento(s)')
+  expect(summary).toContain('LS-AAA · Resolvido')
+  expect(summary).not.toContain('LS-AAA · Resolvido [Prioridade')
+  expect(summary).toContain('LS-BBB · Encaminhado [Prioridade Crítica]')
 })
 it('formato compacto preserva rigor de evidência e é mais enxuto que o completo', () => {
   const f = flows[0]

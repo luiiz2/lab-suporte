@@ -668,8 +668,52 @@ details[open] > summary > svg:last-child {
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
 }
+.fields.host-fields {
+  margin-top: 10px;
+  grid-template-columns: 2fr 1fr;
+}
 .fields label {
   margin: 0;
+}
+.wire-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.wire {
+  display: inline-block;
+  width: 18px;
+  height: 11px;
+  border-radius: 3px;
+  border: 1px solid rgba(17, 22, 31, 0.28);
+  flex-shrink: 0;
+}
+:root[data-theme='dark'] .wire {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.wire[data-wire='Verde'] {
+  background: #1d8348;
+}
+.wire[data-wire='Branco/verde'] {
+  background: repeating-linear-gradient(-45deg, #ffffff 0 4px, #1d8348 4px 8px);
+}
+.wire[data-wire='Laranja'] {
+  background: #d96b1f;
+}
+.wire[data-wire='Branco/laranja'] {
+  background: repeating-linear-gradient(-45deg, #ffffff 0 4px, #d96b1f 4px 8px);
+}
+.wire[data-wire='Azul'] {
+  background: #1f5fa8;
+}
+.wire[data-wire='Branco/azul'] {
+  background: repeating-linear-gradient(-45deg, #ffffff 0 4px, #1f5fa8 4px 8px);
+}
+.wire[data-wire='Marrom'] {
+  background: #7c4d2b;
+}
+.wire[data-wire='Branco/marrom'] {
+  background: repeating-linear-gradient(-45deg, #ffffff 0 4px, #7c4d2b 4px 8px);
 }
 .check {
   display: flex;
@@ -1167,7 +1211,8 @@ th {
     padding: 9px 11px;
   }
   .session .fields,
-  .fields {
+  .fields,
+  .fields.host-fields {
     grid-template-columns: 1fr;
   }
   .filters select {
@@ -1382,5 +1427,40 @@ th {
   th {
     font-size: 12px;
     padding: 8px 4px;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    padding-bottom: 0 !important;
+  }
+  header,
+  footer,
+  nav,
+  .skip-link,
+  .session-bar,
+  .search,
+  .pills,
+  .tooltabs,
+  .actions,
+  .shield,
+  button.link {
+    display: none !important;
+  }
+  .wrap,
+  .wrap.compact {
+    width: 100%;
+    max-width: none;
+    padding-top: 0;
+  }
+  .panel,
+  .card,
+  pre {
+    box-shadow: none !important;
+    border-color: #cccccc !important;
+    background: #ffffff !important;
+    color: #000000 !important;
   }
 }

@@ -1,6 +1,6 @@
 # Lab de Suporte
 
-**Versão 2.1 · Desenvolvido por Luiz Artur**
+**Versão 2.2 · Desenvolvido por Luiz Artur**
 
 Guia de atendimento presencial para técnicos que usam o celular enquanto verificam estações Windows. Reúne diagnóstico, registro de evidências, inventário e treinamento. O objetivo é reduzir consultas dispersas, orientar decisões e evitar que uma sugestão seja registrada como procedimento executado.
 
@@ -29,11 +29,11 @@ O código de identificação é gerado localmente. Salvar ou marcar Encaminhado 
 
 ## Recursos
 
-- **23 roteiros** com 73 perguntas, 93 avaliações específicas e 102 caminhos completos de Sim ou Não. Cobrem conectividade, IP, DNS, DHCP, VPN, domínio, impressão, programas, login, e-mail, pastas, inicialização, vídeo, temperatura, áudio, armazenamento, memória, drivers e atualizações.
-- **Histórico da sessão** com filtros cumulativos, indicadores clicáveis por status, busca, edição, cópia e exclusão confirmada. Nenhum arquivo é exportado e tudo é apagado ao encerrar a sessão.
+- **26 roteiros** com 82 perguntas, 104 avaliações específicas, 115 caminhos completos de Sim ou Não e 57 exemplos práticos cobrindo todos os roteiros. Cobrem conectividade, IP, DNS, DHCP, VPN, domínio, impressão local e compartilhada, programas, login, e-mail, pastas, inicialização, vídeo, temperatura, áudio, armazenamento, memória, drivers, atualizações, BitLocker, OneDrive/nuvem e certificado digital/HTTPS.
+- **Histórico da sessão** com filtros cumulativos (status, prioridade, categoria, equipamento e período), indicadores clicáveis por status, busca, edição, alternância de formato Completo/Compacto, resumo de passagem de turno (**Copiar resumo**), limpeza da área de transferência e exclusão confirmada. Nenhum arquivo é exportado e tudo é apagado ao encerrar a sessão.
 - **Ferramentas › Inventário** permite cadastrar, editar e consultar ativos por patrimônio durante a sessão. Use Ver chamados para abrir o histórico vinculado. A foto serve só para transcrição manual e não é salva.
-- **Treino** contém nove situações fictícias em três níveis. Você recebe justificativas e a pontuação da sessão. A simulação não gera chamados.
-- **Ferramentas** reúne comandos de CMD e PowerShell, IPv4, conversão de máscara e CIDR, portas, protocolos, IPs privados, T568A e T568B, hardware, glossário e checklists de manutenção, configuração de computadores e instalação de impressoras.
+- **Treino** contém 15 situações corporativas fictícias em três níveis (Iniciante, Intermediário e Avançado), com justificativas, revisão completa ao final e registro da melhor marca na sessão. A simulação não gera chamados.
+- **Ferramentas** reúne 27 comandos de CMD e PowerShell (com filtro e construtor seguro de destino/porta), calculadora IPv4 avançada com comparador de sub-rede/gateway, conversor CIDR, 16 portas/protocolos, IPs privados e endereços especiais IPv4/IPv6, pinagem RJ-45 visual T568A/T568B, hardware com conversor Bytes/MB/GB/GiB, glossário (27 termos), guia de 22 códigos de erro (Event Viewer, impressão, AD, dispositivos, Windows Update e BSOD) e 4 checklists (manutenção, configuração, troca/migração de computador e instalação de impressoras).
 
 ## Execução a partir do código
 
@@ -81,10 +81,10 @@ O React monta a interface responsiva a partir de perguntas e destinos tipados em
 | --- | --- |
 | src/App.tsx, App.css e index.css | Navegação, busca, temas e apresentação |
 | src/model.ts, flows.ts e additional.ts | Tipos, decisões, trajetos originais e complementares |
-| src/Session.tsx e Examples.tsx | Atendimento, exemplos, instruções e revisão |
-| src/tickets.ts, storage.ts e Records.tsx | Geração, histórico, inventário e armazenamento temporário em memória |
-| src/Training.tsx | Simulações e pontuação |
-| src/Extras.tsx, library.ts e subnet.ts | Consultas, guia, checklists e cálculos |
+| src/Session.tsx, Examples.tsx e examplesData.ts | Atendimento, 57 exemplos práticos, instruções, prioridade e revisão |
+| src/tickets.ts, storage.ts e Records.tsx | Geração (completo/compacto), histórico, inventário e armazenamento temporário em memória |
+| src/Training.tsx | 15 simulações em 3 níveis, pontuação e revisão final |
+| src/Extras.tsx, library.ts, subnet.ts e utils.ts | 11 ferramentas, códigos de erro, construtor sanitizado de comandos, cálculos e atalhos |
 | public/ | Manifesto, ícones e modelo do service worker |
 | pack.mjs | Cache versionado pelo conteúdo, arquivo portátil e licenças |
 | src/*.test.ts e verify.cjs | Testes automatizados e navegação no Chrome |
@@ -96,7 +96,7 @@ Por segurança e responsabilidade sobre os dados atendidos, **nenhuma informaç�
 
 - **Apenas em memória:** tudo existe somente na memória da aba aberta e some ao fechar ou recarregar a página. No iPhone, se o sistema suspender o aplicativo em segundo plano por muito tempo, os dados da sessão podem ser descartados.
 - **Limpeza automática por inatividade:** uma barra discreta indica os dados em memória e o tempo restante; após **15 minutos** sem interação, a sessão é encerrada e todos os dados são apagados.
-- **Encerramento manual:** o botão **Encerrar sessão** no cabeçalho limpa chamados, inventário, rascunho, buscas, formulários e checklists imediatamente.
+- **Encerramento manual e tela oculta:** o botão **Encerrar sessão** no cabeçalho limpa tudo imediatamente; o botão **Ocultar** na barra de sessão cobre a interface e oculta o título da aba temporariamente sem encerrar o atendimento em curso. Após copiar um chamado ou resumo, **Limpar cópia** apaga o texto da área de transferência.
 - **Limpeza de dados antigos:** ao abrir, o app remove automaticamente chaves gravadas no `localStorage` por versões anteriores (`lab-suporte-dados-v2` e `lab-suporte-chamados`). Apenas a preferência de tema (`lab-tema`) é mantida.
 - **Sem arquivos exportados:** exportações CSV e backup JSON foram removidas para evitar arquivos residuais no aparelho. O único registro que sai do app é o texto copiado pelo técnico para o sistema oficial.
 - **Proteções do navegador:** política de segurança de conteúdo (CSP) bloqueia conexões externas, `referrer` é `no-referrer` e os campos usam `autocomplete="off"` para evitar gravação no preenchimento automático.
@@ -107,13 +107,13 @@ Não há banco de dados, autenticação, acesso remoto, sincronização ou integ
 
 | Item | Situação | Próximo passo |
 | --- | --- | --- |
-| Privacidade (somente sessão em memória) | Implementado (v2.1) | Validar o comportamento de segundo plano no iPhone físico |
+| Privacidade (somente sessão em memória) | Implementado (v2.2) | Validar o comportamento de segundo plano no iPhone físico |
 | Publicação no GitHub | Concluída | Repositório em https://github.com/luiiz2/lab-suporte |
 | GitHub Pages | Publicado | App ativo em https://luiiz2.github.io/lab-suporte/ (atualização automática no push para `main`) |
 | Teste em iPhone físico | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
 | Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows reais |
-| Validação interna dos procedimentos da empresa | Pendente | Comparar os roteiros com os procedimentos aprovados, especialmente VPN, domínio, impressoras e privilégios |
-| Exemplos e cenários de treino | Contínuo | Ampliar a partir de incidentes anonimizados |
-| Acessibilidade | Futura melhoria | Avaliar uso com leitores de tela |
+| Validação interna dos procedimentos da empresa | Pendente | Comparar os roteiros com os procedimentos aprovados, especialmente VPN, domínio, BitLocker, impressoras e privilégios |
+| Exemplos e cenários de treino | Ampliado (57 exemplos e 15 casos) | Expandir conforme novos incidentes anonimizados |
+| Acessibilidade | Melhorias WCAG AA aplicadas | Testar navegação completa com NVDA e VoiceOver reais |
 | Leitura automática de patrimônio por câmera | Futura melhoria | Definir o formato da etiqueta (código de barras, QR ou texto) |
 | Integração com o sistema de chamados | Futura melhoria | Avaliar integração autorizada com o sistema oficial, sem persistência no aparelho |

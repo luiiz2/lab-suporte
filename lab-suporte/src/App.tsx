@@ -10,8 +10,11 @@ import {
   Thermometer,
   Settings,
   Shield,
+  ShieldAlert,
   Globe,
   RefreshCw,
+  Cloud,
+  Lock,
   BookOpen,
   ChevronRight,
   History,
@@ -84,6 +87,9 @@ const topics: Record<string, [typeof Activity, number]> = {
   dominio: [Shield, 1],
   vpn: [Globe, 1],
   atualizacao: [RefreshCw, 3],
+  bitlocker: [Lock, 2],
+  onedrive: [Cloud, 3],
+  certificado: [ShieldAlert, 1],
 }
 const categories = ['Todos', 'Rede e acesso', 'Equipamentos', 'Aplicativos']
 function Home({
@@ -176,6 +182,11 @@ function Home({
           {match('treino treinamento simulador simulação aprendizado', q) && (
             <button className="secondary" onClick={() => go(3)}>
               Treinamento
+            </button>
+          )}
+          {match('atalho atalhos guia manual ajuda win+r win+i win+x', q) && (
+            <button className="secondary" onClick={() => go(4)}>
+              Guia e atalhos
             </button>
           )}
         </div>
@@ -575,7 +586,7 @@ function App() {
       <footer className="wrap row">
         <span>
           <ShieldCheck />
-          Sessão temporária · v2.1
+          Sessão temporária · v2.2
         </span>
         <button className="link" onClick={() => navigate(4)}>
           Como usar

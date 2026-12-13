@@ -22,6 +22,7 @@ import {
   type Info,
   type Draft,
   type Asset,
+  type Priority,
 } from './tickets'
 const risks: Record<string, string> = {
   rede: 'Use somente destinos autorizados. Trocar DNS ou IP pode interromper o serviço. Alterações de rede podem exigir administrador.',
@@ -51,6 +52,12 @@ const risks: Record<string, string> = {
   vpn: 'Não desative proteções, não mude perfis e não registre códigos de autenticação.',
   atualizacao:
     'Reiniciar pode causar perda de trabalho. Reparos e mudanças de política cabem ao administrador.',
+  bitlocker:
+    'Nunca formate o disco nem altere TPM/Secure Boot por tentativa. A chave de recuperação exige validação de identidade.',
+  onedrive:
+    'Não desvincule a conta nem apague pastas sincronizadas sem verificar arquivos ainda não enviados à nuvem.',
+  certificado:
+    'Nunca ignore alertas de certificado HTTPS nem solicite a senha PIN de tokens ou cartões digitais.',
 }
 type Props = {
   d: Draft
@@ -218,6 +225,17 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
                     {['Não identificado', 'Windows 11', 'Windows 10', 'Outro'].map((v) => (
                       <option key={v}>{v}</option>
                     ))}
+                  </select>
+                </label>
+                <label>
+                  Prioridade
+                  <select
+                    value={i.priority}
+                    onChange={(e) => update({ priority: e.target.value as Priority })}
+                  >
+                    <option value="Normal">Normal (individual)</option>
+                    <option value="Alta">Alta (setor ou urgente)</option>
+                    <option value="Crítica">Crítica (parada ou risco de dados)</option>
                   </select>
                 </label>
               </div>

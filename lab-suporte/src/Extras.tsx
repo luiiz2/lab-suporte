@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ChevronDown, BookOpen, LockKeyhole, ArrowRight } from 'lucide-react'
 import { subnetDetails, sameSubnet, cidr } from './subnet'
+import { sanitizeHost, sanitizePort, formatCommand, convertStorage, type StorageUnit } from './utils'
 import {
   checklists,
   commands,
@@ -10,6 +11,8 @@ import {
   pins,
   ports,
   ranges,
+  shortcuts,
+  specialRanges,
   tools,
 } from './library'
 import { flows, type Flow } from './flows'
@@ -66,8 +69,15 @@ export function Tools({
     [mask, convert] = useState(''),
     [term, find] = useState(records.initial),
     [shell, setShell] = useState<'Todos' | 'CMD' | 'PowerShell'>('Todos'),
+    [targetHost, setTargetHost] = useState(''),
+    [targetPort, setTargetPort] = useState(''),
+    [sizeRaw, setSizeRaw] = useState(''),
+    [sizeUnit, setSizeUnit] = useState<StorageUnit>('GB'),
     [area, setArea] = useState<string>('Todos')
   const { db, commit } = records
+  const safeHost = sanitizeHost(targetHost),
+    safePort = sanitizePort(targetPort),
+    storage = convertStorage(sizeRaw, sizeUnit)
   const block = subnetDetails(ip),
     same = block && peer.trim() ? sameSubnet(ip, peer) : undefined,
     converted = cidr(mask)
@@ -124,22 +134,61 @@ export function Tools({
                 placeholder={tab === 0 ? 'Buscar CMD ou PowerShell' : 'Buscar termo'}
               />
               {tab === 0 && (
-                <div className="pills" style={{ marginBottom: 10 }}>
-                  {(['Todos', 'CMD', 'PowerShell'] as const).map((s) => (
-                    <button key={s} aria-pressed={shell === s} onClick={() => setShell(s)}>
-                      {s}
-                    </button>
-                  ))}
-                </div>
+                <>
+                  <div className="pills" style={{ marginBottom: 10 }}>
+                    {(['Todos', 'CMD', 'PowerShell'] as const).map((s) => (
+                      <button key={s} aria-pressed={shell === s} onClick={() => setShell(s)}>
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                  <details className="why">
+                    <summary>
+                      Personalizar destino e porta nos comandos
+                      <ChevronDown />
+                    </summary>
+                    <div className="fields host-fields">
+                      <label>
+                        Destino autorizado (IP ou host)
+                        <input
+                          autoComplete="off"
+                          placeholder="Ex.: 10.0.0.1 ou intranet.local"
+                          value={targetHost}
+                          onChange={(e) => setTargetHost(e.target.value)}
+                        />
+                      </label>
+                      <label>
+                        Porta TCP
+                        <input
+                          autoComplete="off"
+                          placeholder="443"
+                          value={targetPort}
+                          onChange={(e) => setTargetPort(e.target.value)}
+                        />
+                      </label>
+                    </div>
+                    {targetHost.trim() && !safeHost && (
+                      <p className="small danger" role="alert">
+                        Use apenas letras, números, ponto e hífen (sem espaços ou símbolos).
+                      </p>
+                    )}
+                    {targetPort.trim() && safePort === undefined && (
+                      <p className="small danger" role="alert">
+                        Informe uma porta entre 1 e 65535.
+                      </p>
+                    )}
+                  </details>
+                </>
               )}
               {!list.length && <p>Nenhum resultado.</p>}
-              {list.map(([k, v, t]) =>
-                t ? (
+              {list.map(([k, v, t]) => {
+                const cmdText = tab === 0 ? formatCommand(v, safeHost, safePort) : v
+                return t ? (
                   <div className="cmd" key={v}>
                     <b>{k}</b>
                     <div className="command">
-                      <code>{v}</code>
-                      <CopyButton text={v} />
+                      <code>{cmdText}</code>
+                      <CopyButton text={cmdText} />
                     </div>
                     <p>{t}</p>
                   </div>
@@ -148,7 +197,66 @@ export function Tools({
                     <b>{k}</b>
                     <p>{v}</p>
                   </div>
-                ),
+                )
+              })}
+              {tab === 7 && (
+                <details className="why" style={{ marginTop: 18 }}>
+                  <summary>
+                    Conversor de armazenamento e memória (Bytes / MB / GB / GiB)
+                    <ChevronDown />
+                  </summary>
+                  <p className="small">
+                    Útil para converter WorkingSet64 (bytes) ou explicar a diferença entre GB decimal
+                    (fabricante) e GiB binário (Windows).
+                  </p>
+                  <div className="fields host-fields">
+                    <label>
+                      Valor numérico
+                      <input
+                        autoComplete="off"
+                        placeholder="Ex.: 500 ou 524288000"
+                        value={sizeRaw}
+                        onChange={(e) => setSizeRaw(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Unidade
+                      <select
+                        value={sizeUnit}
+                        onChange={(e) => setSizeUnit(e.target.value as StorageUnit)}
+                      >
+                        <option value="GB">GB (decimal)</option>
+                        <option value="GiB">GiB (Windows)</option>
+                        <option value="MB">MB (decimal)</option>
+                        <option value="B">Bytes (B)</option>
+                      </select>
+                    </label>
+                  </div>
+                  {storage ? (
+                    <div style={{ marginTop: 10 }}>
+                      {(
+                        [
+                          ['Bytes', storage.bytes],
+                          ['Megabytes (decimal)', storage.mb],
+                          ['Mebibytes (Windows)', storage.mib],
+                          ['Gigabytes (fabricante)', storage.gb],
+                          ['Gibibytes (Windows)', storage.gib],
+                        ] as const
+                      ).map(([k, v]) => (
+                        <div className="entry row" key={k}>
+                          <span>{k}</span>
+                          <b>{v}</b>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    sizeRaw.trim() && (
+                      <p className="small danger" role="alert">
+                        Digite um número positivo (ex.: 500 ou 1024).
+                      </p>
+                    )
+                  )}
+                </details>
               )}
             </>
           )}
@@ -250,23 +358,50 @@ export function Tools({
           {tab === 5 && (
             <>
               <p>
-                Blocos IPv4 de uso privado definidos na RFC 1918. O intervalo 169.254.x.x é de enlace
-                local e não faz parte desses blocos.
+                Blocos IPv4 de uso privado definidos na RFC 1918 para redes internas corporativas.
               </p>
-              <Table heads={['Bloco', 'Faixa']} rows={ranges} />
+              <Table heads={['Bloco', 'Faixa', 'Escala']} rows={ranges} />
+              <h3>Endereços especiais de diagnóstico</h3>
+              <Table heads={['Bloco', 'Tipo', 'Uso prático']} rows={specialRanges} />
             </>
           )}
           {tab === 6 && (
             <>
               <p>
-                Conector de oito posições. Observe os contatos de frente para você, trava para trás e
-                cabo apontando para baixo. Leia do pino 1 à esquerda ao 8 à direita. Em cabos diretos,
-                use o mesmo padrão nas duas pontas. Em tomadas, siga a legenda do fabricante.
+                Conector RJ-45 de oito posições (contatos voltados para você, trava para trás e cabo
+                para baixo, pino 1 à esquerda ao 8 à direita). Em cabos diretos, use o mesmo padrão nas
+                duas pontas (T568B é o mais comum em ambientes corporativos).
               </p>
-              <Table
-                heads={['Pino', 'T568A', 'T568B']}
-                rows={pins.map((r, i) => [String(i + 1), ...r])}
-              />
+              <table>
+                <thead>
+                  <tr>
+                    <th style={{ width: '16%' }}>Pino</th>
+                    <th>T568A</th>
+                    <th>T568B</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {pins.map(([a, b], i) => (
+                    <tr key={i}>
+                      <td>
+                        <code>{i + 1}</code>
+                      </td>
+                      <td>
+                        <span className="wire-cell">
+                          <i className="wire" data-wire={a} aria-hidden="true" />
+                          {a}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="wire-cell">
+                          <i className="wire" data-wire={b} aria-hidden="true" />
+                          {b}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </>
           )}
           {tab === 8 && (
@@ -409,9 +544,11 @@ export function Guide() {
           Instalação, atualização, abertura de sites, VPN, e-mail e envio a serviços externos dependem de
           conexão. Um teste de rede é realizado manualmente na estação atendida.
         </p>
+        <h3>Atalhos úteis no Windows 10 e 11</h3>
+        <Table heads={['Atalho', 'Função']} rows={shortcuts} />
         <h3>Sobre a aplicação</h3>
         <p>
-          Lab de Suporte 2.1 · Luiz Artur. React e TypeScript apresentam as decisões. Vite gera a
+          Lab de Suporte 2.2 · Luiz Artur. React e TypeScript apresentam as decisões. Vite gera a
           distribuição e o service worker guarda os recursos da PWA.
         </p>
       </div>

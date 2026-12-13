@@ -95,6 +95,34 @@ export const examples: Record<string, [string, string]> = {
     'Configurações › Som › Entrada: Headset USB\nBarra de volume de teste oscila ao falar',
     'Marque Sim se a barra de nível reagir à voz no Windows. Isso indica que o microfone funciona no sistema e o ajuste está no aplicativo de chamada.',
   ],
+  'usb.start': [
+    'No sistema ERP → teclado não digita\nNo Bloco de Notas / menu Iniciar → teclado digita normalmente',
+    'Marque Sim se o teclado ou mouse responder normalmente fora do aplicativo com falha. Isso afasta defeito físico do periférico.',
+  ],
+  'usb.carga': [
+    'Mouse sem fio · chave inferior em ON · LED acende ao clicar\nReceptor USB conectado diretamente à porta da estação',
+    'Marque Sim somente após confirmar chave ligada e pilhas/bateria com carga. Se não acender nada ou falhar ao trocar pilhas, marque Não.',
+  ],
+  'energia.start': [
+    'Botão power pressionado → LED frontal acende e ventoinha gira\nvs.\nNenhum LED, som ou resposta elétrica',
+    'Marque Sim se houver qualquer sinal elétrico (LED, ventoinha, bipe ou teclado acendendo). Ausência total de sinal conta como Não.',
+  ],
+  'energia.tela': [
+    'Logo do fabricante aparece → trava em “Preparando Reparo Automático”\nvs.\nTela totalmente apagada mesmo com LED do gabinete aceso',
+    'Marque Sim se aparecer qualquer imagem, logo ou texto na tela durante a inicialização. Tela preta total conta como Não.',
+  ],
+  'bitlocker.start': [
+    'Portas USB da estação: 1 pendrive pessoal conectado\nTela exibida: “Recuperação do BitLocker”',
+    'Marque Sim se houver qualquer pendrive, HD externo ou mídia removível conectada que possa alterar a ordem de inicialização.',
+  ],
+  'onedrive.start': [
+    'Navegador → OneDrive Web / SharePoint → Pastas abrem normalmente\nComputador → Pasta local não recebe arquivos novos',
+    'Marque Sim quando o portal web funciona com a conta do titular. Isso isola o foco no cliente local do Windows.',
+  ],
+  'onedrive.motivo': [
+    'Disco C: 42 GB livres · Cota OneDrive: 180 GB de 1 TB usados\nAviso: “Não é possível sincronizar: nome com caractere inválido”',
+    'Marque Sim quando há espaço livre local e na nuvem (o bloqueio é pausa, login ou conflito/nome de arquivo). Se algum espaço estiver esgotado, marque Não.',
+  ],
   'instavel.start': [
     'Portal A · 12 segundos\nPortal B · 15 segundos\nPasta local · sem atraso',
     'Neste cenário, marque Sim. As duas consultas apresentam atraso, mas a comparação não localiza sozinha a falha.',
@@ -178,5 +206,21 @@ export const examples: Record<string, [string, string]> = {
   'atualizacao.falha': [
     'Mesmo pacote KB · ontem falhou (0x80240034), hoje instalado com êxito',
     'Marque Não. Considere o registro mais recente do pacote correto.',
+  ],
+  'bitlocker.id': [
+    'Recuperação do BitLocker\nID da chave de recuperação: A1B2C3D4-…',
+    'Marque Sim se o ID aparecer na tela. Anote os 8 primeiros caracteres e o patrimônio para a equipe localizar a chave no AD/Entra ID.',
+  ],
+  'onedrive.app': [
+    'OneDrive · Ícone com X vermelho ou pausa\n“Sincronização pausada” ou “1 arquivo não pôde ser sincronizado”',
+    'Marque Sim quando o cliente exibir um aviso claro de pausa, login, espaço ou arquivo. Se o ícone sumiu da bandeja, marque Não.',
+  ],
+  'certificado.start': [
+    'Get-Date → 13/12/2026 14:22:10\nRelógio de referência → 13/12/2026 14:22:12',
+    'Marque Sim quando data, hora e fuso conferem (desvio pequeno). Diferenças de vários minutos, dia ou ano contam como Não.',
+  ],
+  'certificado.token': [
+    'certmgr.msc › Pessoal › Certificados\nEmitido para: Titular · Válido até: 10/11/2027',
+    'Marque Sim se a leitora/token estiver reconhecida e a data de validade do certificado não estiver vencida.',
   ],
 }

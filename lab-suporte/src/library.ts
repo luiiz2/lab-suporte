@@ -126,9 +126,16 @@ export const ports = [
   ['RAW / JetDirect', '9100 · TCP', 'Envio direto de impressão para porta TCP/IP'],
 ]
 export const ranges = [
-  ['10.0.0.0/8', '10.0.0.0 – 10.255.255.255'],
-  ['172.16.0.0/12', '172.16.0.0 – 172.31.255.255'],
-  ['192.168.0.0/16', '192.168.0.0 – 192.168.255.255'],
+  ['10.0.0.0/8', '10.0.0.0 – 10.255.255.255', 'Classe A · 16.777.216 endereços'],
+  ['172.16.0.0/12', '172.16.0.0 – 172.31.255.255', '16 blocos /16 · 1.048.576 endereços'],
+  ['192.168.0.0/16', '192.168.0.0 – 192.168.255.255', '256 blocos /24 · 65.536 endereços'],
+]
+export const specialRanges = [
+  ['127.0.0.0/8', 'Loopback IPv4', 'Testa a pilha TCP/IP local da própria estação'],
+  ['169.254.0.0/16', 'APIPA (RFC 3927)', 'Atribuído automaticamente quando falha a concessão DHCP'],
+  ['100.64.0.0/10', 'CGNAT (RFC 6598)', 'NAT compartilhado de provedores (não é RFC 1918)'],
+  ['fe80::/10', 'IPv6 Enlace local', 'Comunicação automática no segmento local (não roteável)'],
+  ['::1/128', 'Loopback IPv6', 'Equivalente ao 127.0.0.1 em IPv6'],
 ]
 export const pins = [
   ['Branco/verde', 'Branco/laranja'],
@@ -409,6 +416,32 @@ export const errorCodes: ErrorCode[] = [
       'Consulte Get-Volume ou Este Computador. Não apague arquivos do usuário sem autorização; avalie limpeza aprovada ou suporte.',
     flowId: 'disco',
   },
+  {
+    code: 'BitLocker Recovery',
+    area: 'Sistema/BSOD',
+    summary: 'O TPM detectou mudança no estado de inicialização (mídia USB, atualização de BIOS/firmware ou hardware) e exige chave de recuperação.',
+    check:
+      'Remova mídias USB removíveis e teste reiniciar. Persistindo, anote o ID da chave (8 caracteres) e acione o fluxo autorizado AD/Entra ID.',
+    flowId: 'bitlocker',
+  },
+  {
+    code: 'NET::ERR_CERT_DATE_INVALID',
+    area: 'Rede/DNS',
+    summary: 'Certificado TLS rejeitado por divergência de data/hora ou validade expirada.',
+    check:
+      'Verifique o relógio da estação (Get-Date) e o fuso horário. Nunca clique em avançar ignorando o alerta de segurança.',
+    flowId: 'certificado',
+  },
+]
+export const shortcuts = [
+  ['Windows + I', 'Abre Configurações (Rede, Som, Bluetooth, Windows Update)'],
+  ['Windows + R', 'Abre Executar (cmd, winver, devmgmt.msc, eventvwr.msc, certmgr.msc)'],
+  ['Windows + X', 'Menu rápido de ferramentas administrativas e sistema'],
+  ['Ctrl + Shift + Esc', 'Abre o Gerenciador de Tarefas diretamente'],
+  ['Windows + E', 'Abre o Explorador de Arquivos (espaço em disco e pastas de rede)'],
+  ['Windows + P', 'Alterna modo de projeção e segundo monitor'],
+  ['Windows + Ctrl + Shift + B', 'Reinicia o driver de vídeo sem fechar aplicativos abertos'],
+  ['Windows + L', 'Bloqueia a sessão imediatamente ao se afastar da estação'],
 ]
 export const tools = [
   'Comandos',
@@ -424,14 +457,14 @@ export const tools = [
   'Códigos de erro',
 ]
 export const indexes = [
-  commands.flat().join(' '),
-  'calculadora ipv4 máscara sub-rede broadcast wildcard',
-  'patrimônio equipamento etiqueta',
-  'conversor máscara prefixo',
+  commands.flat().join(' ') + ' destino porta tcp personalizado',
+  'calculadora ipv4 máscara sub-rede broadcast wildcard gateway',
+  'patrimônio equipamento etiqueta inventário',
+  'conversor máscara prefixo cidr',
   ports.flat().join(' '),
-  ranges.flat().join(' '),
-  'T568A T568B cabo RJ45',
-  parts.flat().join(' '),
+  ranges.flat().join(' ') + ' ' + specialRanges.flat().join(' '),
+  'T568A T568B cabo RJ45 pinagem cores',
+  parts.flat().join(' ') + ' conversor bytes mb gb gib mib armazenamento memória',
   checklists.flat().join(' '),
   glossary.flat().join(' '),
   errorCodes.map((e) => [e.code, e.area, e.summary, e.check].join(' ')).join(' '),

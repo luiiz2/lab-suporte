@@ -63,6 +63,7 @@ it('rejeita dados estranhos, status inválido, passos contraditórios e patrimô
     { ...empty, version: 3 },
     { ...empty, draft: { ...d, steps: [...d.steps, ...d.steps] } },
     { ...empty, tickets: [{ ...item, status: 'Resolvido' }] },
+    { ...empty, tickets: [{ ...item, priority: 'Urgente' }] },
     { ...empty, tickets: [item, item] },
     { ...empty, assets: [asset, { ...asset, id: '2', tag: ' a ' }] },
   ]) {

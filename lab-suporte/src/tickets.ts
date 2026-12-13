@@ -1,6 +1,8 @@
 import { current, trail, type Flow, type Step, type Finding } from './model'
 export const statuses = ['Pendente', 'Resolvido', 'Encaminhado', 'Não resolvido'] as const
 export type Status = (typeof statuses)[number]
+export const priorities = ['Normal', 'Alta', 'Crítica'] as const
+export type Priority = (typeof priorities)[number]
 export const blank = {
   user: '',
   area: '',
@@ -16,6 +18,7 @@ export const blank = {
   proof: '',
   assetId: '',
   system: 'Não identificado',
+  priority: 'Normal' as Priority,
 }
 export type Info = typeof blank
 export interface Draft {
@@ -36,6 +39,7 @@ export interface Ticket {
   text: string
   title: string
   status: Status
+  priority: Priority
   category: string
   tag: string
   device: string
@@ -99,6 +103,7 @@ export function buildTicket(
   return [
     'CHAMADO ' + (id ?? '') + ' — ' + f.title,
     'Abertura: ' + date,
+    ...(i.priority !== 'Normal' ? ['Prioridade: ' + i.priority] : []),
     'Equipamento: ' + (i.device.trim() || 'Não informado'),
     ...show('Patrimônio', i.tag),
     ...show('Setor', i.area),
@@ -149,7 +154,16 @@ export function buildCompactTicket(
   const retest =
     i.result === 'Sim' ? 'OK' : i.result === 'Não' ? 'Falhou' : 'Sem confirmação'
   return [
-    '[' + (id ?? 'CHAMADO') + '] ' + f.title + ' · ' + status(i) + ' (' + date + ')',
+    '[' +
+      (id ?? 'CHAMADO') +
+      '] ' +
+      f.title +
+      ' · ' +
+      status(i) +
+      (i.priority !== 'Normal' ? ' · Prioridade ' + i.priority : '') +
+      ' (' +
+      date +
+      ')',
     'Estação: ' + equip + (i.system !== 'Não identificado' ? ' · ' + i.system : ''),
     'Relato: ' + (i.problem.trim() || f.title),
     'Avaliação: ' +
@@ -177,6 +191,7 @@ export function makeTicket(f: Flow, d: Draft): Ticket {
     category: f.title,
     text: buildTicket(f, d.steps, node, i, date, d.id),
     status: status(i),
+    priority: i.priority,
     tag: i.tag.trim(),
     device: i.device.trim(),
     assetId: i.assetId,
