@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Activity,
   GraduationCap,
@@ -33,10 +33,20 @@ import {
   ShieldCheck,
   CloudOff,
   SearchX,
+  LogOut,
 } from 'lucide-react'
 import { flows, type Flow } from './flows'
 import { match, begin, makeTicket, type Draft, type Ticket } from './tickets'
-import { readData, empty, commit as persist, key, type Data } from './storage'
+import {
+  readData,
+  empty,
+  commit as persist,
+  wipe,
+  purgeLegacy,
+  hasData,
+  idleLimit,
+  type Data,
+} from './storage'
 import Records from './Records'
 import Training from './Training'
 import { tools, indexes } from './library'
@@ -128,6 +138,10 @@ function Home({
           </div>
           <h1>Qual é o problema?</h1>
           <p>Escolha o sintoma para iniciar um atendimento.</p>
+          <p className="small">
+            Nada é gravado no aparelho. Os dados somem ao fechar ou recarregar, em Encerrar sessão ou
+            após {idleLimit / 60000} minutos sem uso.
+          </p>
           <SearchBox
             value={term}
             onChange={find}
@@ -228,28 +242,57 @@ function App() {
   })
   const [online, connected] = useState(navigator.onLine),
     [ready, offline] = useState(location.protocol === 'file:')
+  const [sessionId, setSessionId] = useState(0)
+  const last = useRef(0)
+  const end = useCallback((message: string) => {
+    wipe()
+    last.current = Date.now()
+    setDb(empty)
+    setActive(false)
+    setSessionId((n) => n + 1)
+    pageTo(0)
+    change(0)
+    search('')
+    choose('')
+    warn('')
+    notice(message)
+    window.scrollTo(0, 0)
+  }, [])
   useEffect(() => {
-    function read() {
-      try {
-        setDb(readData())
-        warn('')
-      } catch {
-        warn(
-          'Dados locais indisponíveis ou inválidos. Os registros foram preservados. Não feche a tela antes de copiar o texto.',
-        )
-      }
+    last.current = Date.now()
+    try {
+      purgeLegacy()
+    } catch {
+      /* Sem acesso ao localStorage: não há dados antigos para apagar */
     }
     function update() {
       connected(navigator.onLine)
     }
-    read()
-    function conflict(e: StorageEvent) {
-      if (e.key === key || !e.key)
-        warn('Os dados mudaram em outra aba. Preserve seu texto e recarregue.')
+    function expireIfIdle(reset: boolean) {
+      const now = Date.now()
+      const idle = now - last.current >= idleLimit
+      if (reset || idle) last.current = now
+      if (idle && hasData(readData()))
+        end('Sessão encerrada após ' + idleLimit / 60000 + ' minutos sem uso. Os dados foram apagados.')
     }
-    window.addEventListener('storage', conflict)
+    const touch = () => expireIfIdle(true)
+    const check = () => expireIfIdle(false)
+    function leave(e: BeforeUnloadEvent) {
+      if (hasData(readData())) e.preventDefault()
+    }
+    function gone() {
+      if (hasData(readData())) end('Sessão encerrada ao sair da página. Os dados foram apagados.')
+      else wipe()
+    }
+    const activity = ['pointerdown', 'keydown', 'input', 'wheel', 'touchstart']
+    for (const t of activity) window.addEventListener(t, touch, { capture: true, passive: true })
+    document.addEventListener('visibilitychange', check)
+    window.addEventListener('focus', check)
+    window.addEventListener('beforeunload', leave)
+    window.addEventListener('pagehide', gone)
     window.addEventListener('online', update)
     window.addEventListener('offline', update)
+    const timer = setInterval(check, 15000)
     if (import.meta.env.PROD && location.protocol !== 'file:' && 'serviceWorker' in navigator)
       navigator.serviceWorker
         .register('./sw.js')
@@ -257,11 +300,16 @@ function App() {
         .then(() => offline(true))
         .catch(() => offline(false))
     return () => {
-      window.removeEventListener('storage', conflict)
+      for (const t of activity) window.removeEventListener(t, touch, { capture: true })
+      document.removeEventListener('visibilitychange', check)
+      window.removeEventListener('focus', check)
+      window.removeEventListener('beforeunload', leave)
+      window.removeEventListener('pagehide', gone)
       window.removeEventListener('online', update)
       window.removeEventListener('offline', update)
+      clearInterval(timer)
     }
-  }, [])
+  }, [end])
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
@@ -288,7 +336,7 @@ function App() {
       warn(
         e instanceof Error && e.message.startsWith('Os dados')
           ? e.message
-          : 'Não foi possível salvar. Verifique o espaço e as permissões do navegador. Copie seu texto antes de sair.',
+          : 'Não foi possível registrar na sessão. Copie seu texto antes de sair.',
       )
       return false
     }
@@ -380,10 +428,25 @@ function App() {
             >
               {dark ? <Sun /> : <Moon />}
             </button>
+            <button
+              className="icon"
+              aria-label="Encerrar sessão"
+              title="Encerrar sessão e apagar os dados"
+              onClick={() => {
+                if (
+                  confirm(
+                    'Encerrar a sessão? Chamados, inventário, rascunho e listas desta sessão serão apagados. Copie antes o que precisar.',
+                  )
+                )
+                  end('Sessão encerrada. Os dados foram apagados.')
+              }}
+            >
+              <LogOut />
+            </button>
           </div>
         </div>
       </header>
-      <main className={'wrap ' + (!active && page ? 'compact' : '')}>
+      <main key={sessionId} className={'wrap ' + (!active && page ? 'compact' : '')}>
         {failure && (
           <p className="hint danger" role="alert">
             {failure}
@@ -435,7 +498,7 @@ function App() {
       <footer className="wrap row">
         <span>
           <ShieldCheck />
-          Dados locais · v2.0
+          Sessão temporária · v2.1
         </span>
         <button className="link" onClick={() => navigate(4)}>
           Como usar

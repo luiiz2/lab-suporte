@@ -432,7 +432,7 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
           ))}
           <p className="small">
             {stored
-              ? 'Rascunho local salvo. Pause para retomar depois.'
+              ? 'Rascunho só nesta sessão. Pause para retomar enquanto o app estiver aberto.'
               : 'Rascunho em memória. Não feche esta tela.'}
           </p>
           <button className="link danger" onClick={exit}>

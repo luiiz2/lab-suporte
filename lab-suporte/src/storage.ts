@@ -1,7 +1,36 @@
 import { flows, current, answers } from './flows'
 import { blank, statuses, valid, makeTicket, type Ticket, type Asset, type Draft, uid } from './tickets'
-export const key = 'lab-suporte-dados-v2'
-export const oldKey = 'lab-suporte-chamados'
+export const key = 'lab-suporte-dados'
+/** Chaves gravadas no localStorage pelas versões 1 e 2. São apagadas ao abrir. */
+export const legacyKeys = ['lab-suporte-dados-v2', 'lab-suporte-chamados']
+/** Tempo sem uso, em milissegundos, antes de apagar a sessão. */
+export const idleLimit = 15 * 60 * 1000
+/** Armazenamento apenas em memória: nada é gravado em disco e tudo some ao fechar ou recarregar. */
+export function memoryStorage(): Storage {
+  const data = new Map<string, string>()
+  return {
+    get length() {
+      return data.size
+    },
+    key: (i: number) => [...data.keys()][i] ?? null,
+    getItem: (k: string) => data.get(k) ?? null,
+    setItem: (k: string, v: string) => void data.set(k, String(v)),
+    removeItem: (k: string) => void data.delete(k),
+    clear: () => data.clear(),
+  }
+}
+export const session = memoryStorage()
+/** Apaga a sessão atual. */
+export function wipe(store: Storage = session) {
+  store.clear()
+}
+/** Remove dados que versões anteriores deixaram gravados no aparelho. */
+export function purgeLegacy(store: Storage = localStorage) {
+  for (const k of legacyKeys) store.removeItem(k)
+}
+export function hasData(d: Data) {
+  return !!(d.tickets.length || d.assets.length || d.draft || d.checks.length)
+}
 export type Data = {
   version: 2
   revision: string
@@ -57,7 +86,7 @@ function checkDraft(d: Draft) {
   ensure(d.phase !== 'revisar' || valid(d))
   return f
 }
-export function parseBackup(raw: string): Data {
+export function parseData(raw: string): Data {
   const obj: Data = JSON.parse(raw)
   ensure(
     obj?.version === 2 &&
@@ -95,48 +124,17 @@ export function parseBackup(raw: string): Data {
   unique(obj.tickets)
   return obj
 }
-function legacyTime(date: string) {
-  const m = /^(\d\d)\/(\d\d)\/(\d{4}),?\s+(\d\d):(\d\d)(?::(\d\d))?/.exec(date)
-  return m ? new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5], +(m[6] ?? 0)).getTime() : 0
-}
-export function readData(store: Storage = localStorage): Data {
+export function readData(store: Storage = session): Data {
   const raw = store.getItem(key)
-  if (raw !== null) return parseBackup(raw)
-  const old = JSON.parse(store.getItem(oldKey) ?? '[]')
-  ensure(Array.isArray(old))
-  const tickets = old.map((t) => {
-    strings(t, ['id', 'title', 'date', 'text'])
-    const st =
-      t.status === 'Escalado' || /Status: escalado/i.test(t.text)
-        ? 'Encaminhado'
-        : statuses.includes(t.status)
-          ? t.status
-          : /Status: resolvido/i.test(t.text)
-            ? 'Resolvido'
-            : 'Pendente'
-    return {
-      id: t.id,
-      date: t.date,
-      title: t.title,
-      text: t.text,
-      time: t.time || legacyTime(t.date),
-      category: t.title.split(' — ')[0],
-      status: st,
-      device: '',
-      tag: t.text.match(/^Patrimônio: (.+)$/m)?.[1] ?? '',
-      assetId: '',
-    }
-  })
-  return parseBackup(JSON.stringify({ ...empty, tickets }))
+  return raw === null ? empty : parseData(raw)
 }
-export function commit(previous: Data, next: Data, store: Storage = localStorage) {
+export function commit(previous: Data, next: Data, store: Storage = session) {
   const current = readData(store)
   if (current.revision !== previous.revision)
-    throw Error('Os dados mudaram em outra aba. Copie o texto e recarregue antes de continuar.')
+    throw Error('Os dados mudaram durante a operação. Copie o texto antes de continuar.')
   const saved = { ...next, revision: uid() }
   const raw = JSON.stringify(saved)
-  parseBackup(raw)
+  parseData(raw)
   store.setItem(key, raw)
-  if (store.getItem(oldKey) !== null) store.removeItem(oldKey)
   return saved
 }

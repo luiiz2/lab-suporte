@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { Download, ChevronDown, Trash2, History, Plus, Pencil } from 'lucide-react'
-import { parseBackup, type Data } from './storage'
-import { match, download, file, statuses, uid, localDate, type Ticket, type Asset } from './tickets'
+import { ChevronDown, Trash2, History, Plus, Pencil } from 'lucide-react'
+import { type Data } from './storage'
+import { match, statuses, uid, localDate, type Ticket, type Asset } from './tickets'
 import { SearchBox, CopyButton } from './shared'
 type Props = {
   db: Data
@@ -50,7 +50,10 @@ function Inventory({ db, commit, initial, history }: Props) {
           Cadastrar
         </button>
       </div>
-      <p>Identifique cada equipamento pelo patrimônio único. As fichas ficam neste navegador.</p>
+      <p>
+        Identifique cada equipamento pelo patrimônio único. As fichas existem só nesta sessão e são
+        apagadas ao encerrar.
+      </p>
       {draft ? (
         <div className="panel">
           <h2>{draft.id ? 'Editar equipamento' : 'Novo equipamento'}</h2>
@@ -77,6 +80,7 @@ function Inventory({ db, commit, initial, history }: Props) {
             <label key={k}>
               {l}
               <input
+                autoComplete="off"
                 value={draft[k]}
                 maxLength={180}
                 onChange={(e) => fill({ ...draft, [k]: e.target.value })}
@@ -105,19 +109,6 @@ function Inventory({ db, commit, initial, history }: Props) {
           />
           <div className="row">
             <span>{list.length} equipamento(s)</span>
-            <button
-              className="link"
-              disabled={!list.length}
-              onClick={() =>
-                download('inventario', [
-                  ['Patrimônio', 'Equipamento', 'Setor', 'Série', 'Observações'],
-                  ...list.map((a) => [a.tag, a.device, a.area, a.serial, a.note]),
-                ])
-              }
-            >
-              <Download />
-              Exportar CSV
-            </button>
           </div>
           {list.map((a) => (
             <article className="panel record" key={a.id}>
@@ -159,66 +150,6 @@ function Inventory({ db, commit, initial, history }: Props) {
     </>
   )
 }
-function Backup({ db, commit }: { db: Data; commit: Props['commit'] }) {
-  const [message, say] = useState('')
-  return (
-    <details className="panel record">
-      <summary>
-        Backup e restauração
-        <ChevronDown />
-      </summary>
-      <p>
-        O arquivo JSON inclui chamados, rascunho, inventário e listas de verificação. Guarde-o em local
-        autorizado. Não é criptografado.
-      </p>
-      <button
-        className="secondary"
-        onClick={() =>
-          file('lab-suporte-' + localDate(Date.now()) + '.json', JSON.stringify(db), 'application/json')
-        }
-      >
-        <Download />
-        Baixar backup
-      </button>
-      <label>
-        Restaurar arquivo JSON
-        <input
-          type="file"
-          accept=".json,application/json"
-          onChange={async (e) => {
-            const f = e.currentTarget.files?.[0]
-            e.currentTarget.value = ''
-            if (!f) return
-            try {
-              if (f.size > 16 * 1024 * 1024) throw Error()
-              const data = parseBackup(await f.text())
-              if (
-                !confirm(
-                  'Substituir todos os dados locais, inclusive o rascunho? O arquivo contém ' +
-                    data.tickets.length +
-                    ' chamado(s) e ' +
-                    data.assets.length +
-                    ' equipamento(s). Faça backup antes de continuar.',
-                )
-              ) {
-                say('Restauração cancelada.')
-                return
-              }
-              say(
-                commit(data)
-                  ? 'Backup restaurado. Limpe os filtros para ver todos os registros.'
-                  : 'Não foi possível restaurar.',
-              )
-            } catch {
-              say('Arquivo inválido ou incompatível. Dados locais preservados.')
-            }
-          }}
-        />
-      </label>
-      <span role="status">{message}</span>
-    </details>
-  )
-}
 export default function Records(props: Props) {
   const { db, initial, asset, commit, edit } = props
   const [term, find] = useState(initial),
@@ -227,7 +158,6 @@ export default function Records(props: Props) {
   const [from, since] = useState(''),
     [to, until] = useState(''),
     [equip, select] = useState(asset)
-  const [legacy, revise] = useState<Ticket | null>(null)
   const a = db.assets.find((x) => x.id === equip)
   const list = db.tickets.filter((t) => {
     const day = localDate(t.time)
@@ -245,22 +175,10 @@ export default function Records(props: Props) {
     <>
       <div className="row">
         <h1>Histórico</h1>
-        <button
-          className="secondary"
-          disabled={!list.length}
-          onClick={() =>
-            download('chamados', [
-              ['Número', 'Abertura', 'Categoria', 'Patrimônio', 'Equipamento', 'Status', 'Chamado'],
-              ...list.map((t) => [t.id, t.date, t.category, t.tag, t.device, t.status, t.text]),
-            ])
-          }
-        >
-          <Download />
-          Exportar CSV
-        </button>
       </div>
       <p>
-        {list.length} de {db.tickets.length} registros · CSV conforme os filtros
+        {list.length} de {db.tickets.length} registros · somente desta sessão. Copie cada chamado para o
+        sistema oficial antes de encerrar.
       </p>
       <div className="metrics">
         {statuses.map((s) => (
@@ -331,7 +249,6 @@ export default function Records(props: Props) {
           Limpar filtros
         </button>
       )}
-      <Backup db={db} commit={commit} />
       {!list.length && (
         <p>
           {db.tickets.length
@@ -350,64 +267,25 @@ export default function Records(props: Props) {
             </div>
             <ChevronDown />
           </summary>
-          {legacy?.id === t.id ? (
-            <>
-              <label>
-                Registro anterior à versão 2
-                <textarea
-                  rows={10}
-                  value={legacy.text}
-                  onChange={(e) => revise({ ...legacy, text: e.target.value })}
-                />
-              </label>
-              <button
-                className="primary"
-                disabled={!legacy.text.trim()}
-                onClick={() => {
-                  if (commit({ ...db, tickets: db.tickets.map((x) => (x.id === t.id ? legacy : x)) }))
-                    revise(null)
-                }}
-              >
-                Salvar texto
-              </button>{' '}
-              <button className="secondary" onClick={() => revise(null)}>
-                Cancelar
-              </button>
-            </>
-          ) : (
-            <>
-              <pre>{t.text}</pre>
-              <div className="actions">
-                <CopyButton text={t.text} />
-                <button className="secondary" onClick={() => (t.draft ? edit(t) : revise(t))}>
-                  <Pencil />
-                  Editar
-                </button>
-                <button
-                  className="secondary"
-                  onClick={() =>
-                    download('chamado', [
-                      ['Número', 'Chamado'],
-                      [t.id, t.text],
-                    ])
-                  }
-                >
-                  CSV
-                </button>
-                <button
-                  className="link danger"
-                  disabled={db.draft?.id === t.id}
-                  onClick={() => {
-                    if (confirm('Apagar este chamado permanentemente?'))
-                      commit({ ...db, tickets: db.tickets.filter((x) => x.id !== t.id) })
-                  }}
-                >
-                  <Trash2 />
-                  Apagar
-                </button>
-              </div>
-            </>
-          )}
+          <pre>{t.text}</pre>
+          <div className="actions">
+            <CopyButton text={t.text} />
+            <button className="secondary" onClick={() => edit(t)}>
+              <Pencil />
+              Editar
+            </button>
+            <button
+              className="link danger"
+              disabled={db.draft?.id === t.id}
+              onClick={() => {
+                if (confirm('Apagar este chamado?'))
+                  commit({ ...db, tickets: db.tickets.filter((x) => x.id !== t.id) })
+              }}
+            >
+              <Trash2 />
+              Apagar
+            </button>
+          </div>
         </details>
       ))}
     </>

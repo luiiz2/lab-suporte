@@ -1,6 +1,6 @@
 # Lab de Suporte
 
-**Versão 2.0 · Desenvolvido por Luiz Artur**
+**Versão 2.1 · Desenvolvido por Luiz Artur**
 
 Guia de atendimento presencial para técnicos que usam o celular enquanto verificam estações Windows. Reúne diagnóstico, registro de evidências, inventário e treinamento. O objetivo é reduzir consultas dispersas, orientar decisões e evitar que uma sugestão seja registrada como procedimento executado.
 
@@ -12,11 +12,11 @@ Guia de atendimento presencial para técnicos que usam o celular enquanto verifi
 
 Para experimentar a distribuição portátil, abra **Lab-de-Suporte.html** em um navegador compatível com JavaScript. O arquivo é gerado pela compilação, acompanha o pacote de entrega e não precisa de servidor para as consultas locais. Para instalar no celular, use a publicação HTTPS descrita abaixo.
 
-1. Em Diagnóstico, pesquise o sintoma, uma ferramenta ou um registro local. Selecione uma categoria de atendimento.
-2. Selecione um ativo cadastrado ou preencha os campos autorizados. Confirme o relato. Só o relato é obrigatório.
+1. Em Diagnóstico, pesquise o sintoma, uma ferramenta ou um registro da sessão. Selecione uma categoria de atendimento.
+2. Selecione um ativo cadastrado na sessão ou preencha os campos autorizados. Confirme o relato. Só o relato é obrigatório.
 3. Siga o guia no computador atendido, anote o resultado observado e compare com as duas respostas. Os exemplos são fictícios. O aplicativo não executa comandos nem lê o computador.
-4. Se não puder testar ou o teste não se aplicar, marque a opção correspondente. A investigação é interrompida sem atribuir causa. Voltar permite corrigir o caminho. Pausar mantém um rascunho local por vez.
-5. Registre a ação efetiva. Uma causa confirmada exige evidência escrita. Repita a tarefa original se for seguro. Revise o texto antes de salvar ou copiar para o sistema oficial.
+4. Se não puder testar ou o teste não se aplicar, marque a opção correspondente. A investigação é interrompida sem atribuir causa. Voltar permite corrigir o caminho. Pausar mantém um rascunho em memória enquanto a sessão estiver aberta.
+5. Registre a ação efetiva. Uma causa confirmada exige evidência escrita. Repita a tarefa original se for seguro. Revise o texto e copie para o sistema oficial antes de encerrar a sessão.
 
 | Condição no encerramento | Status |
 | --- | --- |
@@ -30,8 +30,8 @@ O código de identificação é gerado localmente. Salvar ou marcar Encaminhado 
 ## Recursos
 
 - **23 roteiros** com 73 perguntas, 93 avaliações específicas e 102 caminhos completos de Sim ou Não. Cobrem conectividade, IP, DNS, DHCP, VPN, domínio, impressão, programas, login, e-mail, pastas, inicialização, vídeo, temperatura, áudio, armazenamento, memória, drivers e atualizações.
-- **Histórico** com filtros cumulativos, contagens por status, busca, edição, exclusão confirmada e exportação CSV individual ou filtrada. No Excel, importe como UTF-8 separado por ponto e vírgula. Defina patrimônio como texto para manter zeros à esquerda.
-- **Ferramentas › Inventário** permite cadastrar, editar e consultar ativos por patrimônio. Use Ver chamados para abrir o histórico vinculado. A foto serve para transcrição manual e não entra no backup.
+- **Histórico da sessão** com filtros cumulativos, contagens por status, busca, edição, cópia e exclusão confirmada. Nenhum arquivo é exportado e tudo é apagado ao encerrar a sessão.
+- **Ferramentas › Inventário** permite cadastrar, editar e consultar ativos por patrimônio durante a sessão. Use Ver chamados para abrir o histórico vinculado. A foto serve só para transcrição manual e não é salva.
 - **Treino** contém nove situações fictícias em três níveis. Você recebe justificativas e a pontuação da sessão. A simulação não gera chamados.
 - **Ferramentas** reúne comandos de CMD e PowerShell, IPv4, conversão de máscara e CIDR, portas, protocolos, IPs privados, T568A e T568B, hardware, glossário e checklists de manutenção, configuração de computadores e instalação de impressoras.
 
@@ -71,7 +71,7 @@ Para GitHub Pages, use o código-fonte com a pasta oculta .github incluída. No 
 - **Computador ou Android** — no Chrome ou Edge, abra o site e use a opção de instalar quando disponível.
 - **Primeiro uso** — abra pelo ícone ainda conectado. Aguarde Offline disponível. Feche, desligue as conexões e reabra. Confira um roteiro e um chamado fictício antes do trabalho. Para receber atualizações, volte à rede e feche as abas antigas.
 
-O service worker de produção prepara os recursos locais durante a instalação. Roteiros, treinamento, consultas, inventário, histórico, backup e calculadoras usam dados locais. Instalação, atualizações, consultas a serviços externos e envio ao sistema da empresa exigem conexão. Os testes de rede são executados pelo técnico na estação atendida.
+O service worker de produção prepara apenas os arquivos do aplicativo durante a instalação. Roteiros, treinamento, consultas, inventário da sessão, histórico da sessão e calculadoras funcionam sem conexão. Nenhum dado de atendimento é gravado em disco nem enviado pela rede. Instalação, atualizações, consultas a serviços externos e envio ao sistema da empresa exigem conexão. Os testes de rede são executados pelo técnico na estação atendida.
 
 ## Arquitetura e pastas
 
@@ -82,7 +82,7 @@ O React monta a interface responsiva a partir de perguntas e destinos tipados em
 | src/App.tsx, App.css e index.css | Navegação, busca, temas e apresentação |
 | src/model.ts, flows.ts e additional.ts | Tipos, decisões, trajetos originais e complementares |
 | src/Session.tsx e Examples.tsx | Atendimento, exemplos, instruções e revisão |
-| src/tickets.ts, storage.ts e Records.tsx | Geração, histórico, inventário, migração e recuperação |
+| src/tickets.ts, storage.ts e Records.tsx | Geração, histórico, inventário e armazenamento temporário em memória |
 | src/Training.tsx | Simulações e pontuação |
 | src/Extras.tsx, library.ts e subnet.ts | Consultas, guia, checklists e cálculos |
 | public/ | Manifesto, ícones e modelo do service worker |
@@ -90,26 +90,30 @@ O React monta a interface responsiva a partir de perguntas e destinos tipados em
 | src/*.test.ts e verify.cjs | Testes automatizados e navegação no Chrome |
 | docs/ | Capturas, fontes e relatório |
 
-## Armazenamento e limitações
+## Privacidade, sessão temporária e limitações
 
-O localStorage fica no perfil e na origem do navegador. A versão 2 lê chamados locais antigos no mesmo endereço e os migra ao gravar. O histórico antigo preserva o texto original e permite edição textual. Arquivos movidos, perfis diferentes, Safari e aplicativo instalado podem manter dados separados. Há verificação de revisão para reduzir conflitos. Evite edição simultânea entre abas.
+Por segurança e responsabilidade sobre os dados atendidos, **nenhuma informação de chamado, inventário, rascunho ou checklist é gravada no aparelho nem enviada pela rede**:
 
-Em **Histórico → Backup e restauração**, baixe o JSON antes de mudar de aparelho, limpar dados ou atualizar. Restaurar exige confirmação e substitui o conjunto local, sem mesclar. O arquivo inclui chamados, inventário, rascunho e checklists. Os dados e as exportações não têm criptografia própria. Limpeza do perfil, falta de espaço ou políticas do sistema podem afetar a persistência.
+- **Apenas em memória:** tudo existe somente na memória da aba aberta e some ao fechar ou recarregar a página. No iPhone, se o sistema suspender o aplicativo em segundo plano por muito tempo, os dados da sessão podem ser descartados.
+- **Limpeza automática por inatividade:** após **15 minutos** sem interação, a sessão é encerrada e todos os dados são apagados.
+- **Encerramento manual:** o botão **Encerrar sessão** no cabeçalho limpa chamados, inventário, rascunho, buscas, formulários e checklists imediatamente.
+- **Limpeza de dados antigos:** ao abrir, o app remove automaticamente chaves gravadas no `localStorage` por versões anteriores (`lab-suporte-dados-v2` e `lab-suporte-chamados`). Apenas a preferência de tema (`lab-tema`) é mantida.
+- **Sem arquivos exportados:** exportações CSV e backup JSON foram removidas para evitar arquivos residuais no aparelho. O único registro que sai do app é o texto copiado pelo técnico para o sistema oficial.
+- **Proteções do navegador:** política de segurança de conteúdo (CSP) bloqueia conexões externas, `referrer` é `no-referrer` e os campos usam `autocomplete="off"` para evitar gravação no preenchimento automático.
 
-Não há autenticação própria, acesso remoto, sincronização ou integração com o sistema oficial. Use somente dados autorizados. Nunca registre senhas, códigos de autenticação ou dados de pacientes. Proteja a área de transferência e os arquivos exportados. Use dados fictícios para demonstração.
+Não há banco de dados, autenticação, acesso remoto, sincronização ou integração com o sistema oficial. Use somente dados autorizados. Nunca registre senhas, códigos de autenticação ou dados de pacientes. Proteja a área de transferência após colar o chamado no sistema oficial. Use dados fictícios para demonstração.
 
 ## Situação e próximas etapas
 
 | Item | Situação | Próximo passo |
 | --- | --- | --- |
-| Publicação no GitHub | Preparada, sem publicação externa | Criar o repositório remoto e enviar o branch main |
-| GitHub Pages | Fluxo de publicação configurado | Selecionar GitHub Actions em Settings → Pages após o primeiro envio |
+| Privacidade (somente sessão em memória) | Implementado (v2.1) | Validar o comportamento de segundo plano no iPhone físico |
+| Publicação no GitHub | Em preparação | Configurar o repositório remoto e enviar o branch main |
+| GitHub Pages | Fluxo de publicação configurado | Confirmar o deploy automático em Settings → Pages |
 | Teste em iPhone físico | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
 | Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows reais |
 | Validação interna dos procedimentos da empresa | Pendente | Comparar os roteiros com os procedimentos aprovados, especialmente VPN, domínio, impressoras e privilégios |
 | Exemplos e cenários de treino | Contínuo | Ampliar a partir de incidentes anonimizados |
-| Acessibilidade e recuperação de backup | Futura melhoria | Avaliar leitores de tela e versões anteriores de backup |
+| Acessibilidade | Futura melhoria | Avaliar uso com leitores de tela |
 | Leitura automática de patrimônio por câmera | Futura melhoria | Definir o formato da etiqueta (código de barras, QR ou texto) |
-| Banco de dados centralizado | Futura melhoria | Avaliar armazenamento transacional para volumes maiores |
-| Autenticação e sincronização entre aparelhos | Futura melhoria | Depende do banco centralizado, com controle de acesso e rastreabilidade |
-| Integração com o sistema de chamados | Futura melhoria | Avaliar integração autorizada com o sistema oficial |
+| Integração com o sistema de chamados | Futura melhoria | Avaliar integração autorizada com o sistema oficial, sem persistência no aparelho |

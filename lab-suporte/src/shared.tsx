@@ -48,6 +48,7 @@ export function SearchBox({
     <div className="search">
       <Search />
       <input
+        autoComplete="off"
         aria-label={placeholder}
         placeholder={placeholder}
         value={value}

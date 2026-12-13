@@ -1,16 +1,20 @@
 import { it, expect } from 'vitest'
 import { flows, current, type Step } from './flows'
-import { commit, readData, parseBackup, oldKey, key, empty } from './storage'
-import { begin, makeTicket, csv, valid, type Draft } from './tickets'
+import {
+  commit,
+  readData,
+  parseData,
+  key,
+  empty,
+  legacyKeys,
+  memoryStorage,
+  purgeLegacy,
+  wipe,
+  hasData,
+} from './storage'
+import { begin, makeTicket, valid, type Draft } from './tickets'
 import { subnet, cidr } from './subnet'
-function memory() {
-  const data = new Map<string, string>()
-  return {
-    getItem: (k: string) => data.get(k) ?? null,
-    setItem: (k: string, v: string) => data.set(k, v),
-    removeItem: (k: string) => data.delete(k),
-  } as unknown as Storage
-}
+const memory = memoryStorage
 function end(): Draft {
   const d = begin(flows[0])
   d.phase = 'revisar'
@@ -18,25 +22,24 @@ function end(): Draft {
   d.info.result = 'Não testei'
   return d
 }
-it('migra o formato anterior apenas após uma gravação bem-sucedida', () => {
+it('apaga os dados gravados por versões anteriores e preserva o tema', () => {
+  const disk = memory()
+  for (const k of legacyKeys) disk.setItem(k, '[]')
+  disk.setItem('lab-tema', 'dark')
+  purgeLegacy(disk)
+  for (const k of legacyKeys) expect(disk.getItem(k)).toBeNull()
+  expect(disk.getItem('lab-tema')).toBe('dark')
+})
+it('encerrar a sessão apaga tudo e não permite ressuscitar dados com cópia antiga', () => {
   const mem = memory()
-  mem.setItem(
-    oldKey,
-    JSON.stringify([
-      {
-        id: 'a',
-        title: 'Rede — Wi-Fi',
-        date: '01/02/2025, 10:11:12',
-        text: 'Patrimônio: 0001\nStatus: escalado',
-      },
-    ]),
-  )
-  const old = readData(mem)
-  expect(old.tickets[0]).toMatchObject({ tag: '0001', status: 'Encaminhado', category: 'Rede' })
-  expect(mem.getItem(oldKey)).not.toBeNull()
-  commit(old, old, mem)
-  expect(mem.getItem(oldKey)).toBeNull()
-  expect(readData(mem).tickets).toEqual(old.tickets)
+  const db = commit(empty, { ...empty, draft: end(), checks: ['1-0'] }, mem)
+  expect(hasData(readData(mem))).toBe(true)
+  wipe(mem)
+  expect(mem.length).toBe(0)
+  expect(readData(mem)).toEqual(empty)
+  expect(hasData(readData(mem))).toBe(false)
+  expect(() => commit(db, db, mem)).toThrow(/mudaram/)
+  expect(readData(mem)).toEqual(empty)
 })
 it('preserva origem corrompida e recusa sobrescrita', () => {
   const mem = memory()
@@ -44,13 +47,13 @@ it('preserva origem corrompida e recusa sobrescrita', () => {
   expect(() => commit(empty, empty, mem)).toThrow()
   expect(mem.getItem(key)).toBe('{')
 })
-it('a cópia obsoleta de outra aba não apaga registros', () => {
+it('uma cópia obsoleta não apaga registros', () => {
   const mem = memory()
   const db = commit(empty, { ...empty, draft: end() }, mem)
-  expect(() => commit(empty, empty, mem)).toThrow(/outra aba/)
+  expect(() => commit(empty, empty, mem)).toThrow(/mudaram/)
   expect(readData(mem)).toEqual(db)
 })
-it('rejeita arquivos estranhos, status inválido, passos contraditórios e patrimônio repetido', () => {
+it('rejeita dados estranhos, status inválido, passos contraditórios e patrimônio repetido', () => {
   const d = end()
   const item = makeTicket(flows[0], d)
   const asset = { id: '1', tag: 'A', device: 'estação', area: '', serial: '', note: '' }
@@ -63,10 +66,10 @@ it('rejeita arquivos estranhos, status inválido, passos contraditórios e patri
     { ...empty, tickets: [item, item] },
     { ...empty, assets: [asset, { ...asset, id: '2', tag: ' a ' }] },
   ]) {
-    expect(() => parseBackup(JSON.stringify(data))).toThrow()
+    expect(() => parseData(JSON.stringify(data))).toThrow()
   }
 })
-it('restaura inventário, atendimento, histórico e checklist juntos', () => {
+it('mantém inventário, atendimento, histórico e checklist juntos na sessão', () => {
   const d = end()
   const snapshot = {
     ...empty,
@@ -75,7 +78,7 @@ it('restaura inventário, atendimento, histórico e checklist juntos', () => {
     draft: begin(flows[4]),
     tickets: [makeTicket(flows[0], d)],
   }
-  expect(parseBackup(JSON.stringify(snapshot))).toEqual(snapshot)
+  expect(parseData(JSON.stringify(snapshot))).toEqual(snapshot)
 })
 it('não registra ação presumida, causa sem evidência ou teste não aplicável como executado', () => {
   const d = end()
@@ -87,11 +90,6 @@ it('não registra ação presumida, causa sem evidência ou teste não aplicáve
   d.info.proof = 'Inspeção'
   expect(makeTicket(flows[0], d).text).toContain('Evidência: Inspeção')
 })
-it('CSV inclui BOM, aspas, quebras de linha e neutralização de fórmulas', () => {
-  expect(csv([['Olá;"um"\nlinha', '=1', '+A', ' -B', '@C']])).toBe(
-    '\uFEFF"Olá;""um""\nlinha";"\'=1";"\'+A";"\' -B";"\'@C"',
-  )
-})
 it('converte os 33 prefixos nas duas direções, inclusive /31 e /32', () => {
   for (let i = 0; i <= 32; i++) {
     const m = cidr('/' + i)!
@@ -102,7 +100,7 @@ it('converte os 33 prefixos nas duas direções, inclusive /31 e /32', () => {
   expect(cidr('/33')).toBeUndefined()
   expect(cidr('255.255.255.254')?.prefix).toBe(31)
 })
-it('todos os trajetos podem gerar chamados e passam pelo validador de backup', () => {
+it('todos os trajetos podem gerar chamados e passam pelo validador', () => {
   let tests = 0,
     paths = 0,
     leaves = 0
@@ -117,7 +115,7 @@ it('todos os trajetos podem gerar chamados e passam pelo validador de backup', (
       } else {
         const d = { ...end(), flow: f.id, steps: path }
         const t = makeTicket(f, d)
-        expect(parseBackup(JSON.stringify({ ...empty, tickets: [t] })).tickets[0]).toEqual(t)
+        expect(parseData(JSON.stringify({ ...empty, tickets: [t] })).tickets[0]).toEqual(t)
         paths++
       }
     }

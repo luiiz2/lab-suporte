@@ -185,8 +185,8 @@ export function Tools({
           {tab === 8 && (
             <>
               <p>
-                Listas pessoais salvas neste navegador. A marcação não altera chamados. Limpe a lista
-                antes de atender outro equipamento.
+                Listas desta sessão, apagadas ao encerrar. A marcação não altera chamados. Limpe a
+                lista antes de atender outro equipamento.
               </p>
               {checklists.map(([title, ...rows], i) => {
                 const prefix = i + '-'
@@ -248,9 +248,9 @@ export function Guide() {
             'Leia Como verificar e compare o que vê com Sim e Não. Windows é a tecla com o símbolo da janela. O sinal + significa pressionar as teclas juntas.',
             'Anote evidências antes de responder. Se não conseguiu executar, marque Não consegui verificar. Se o teste não faz sentido para o caso, marque Não se aplica. Ambas as opções registram o limite da investigação sem atribuir uma causa.',
             'Siga apenas procedimentos autorizados. Testes de consulta normalmente não precisam de elevação. Se houver restrição, peça apoio à equipe responsável.',
-            'Use Voltar para corrigir o caminho ou Pausar para guardar o atendimento. Há espaço para um rascunho neste navegador.',
+            'Use Voltar para corrigir o caminho ou Pausar para deixar o atendimento de lado. Há espaço para um rascunho por sessão.',
             'Descreva somente ações realizadas. Sim no reteste significa resolvido, Não significa não resolvido e Não testei indica pendência. Só confirme encaminhamento após a equipe receber o caso.',
-            'Revise, copie e salve o chamado. O envio ao sistema da organização é manual. Para simulações use Treino.',
+            'Revise, copie e salve o chamado. O envio ao sistema da organização é manual e deve ser feito antes de encerrar a sessão. Para simulações use Treino.',
           ].map((s) => (
             <li key={s}>{s}</li>
           ))}
@@ -260,10 +260,11 @@ export function Guide() {
           Armazenamento e privacidade
         </h3>
         <p>
-          O histórico, o inventário e o rascunho ficam neste perfil do navegador sem criptografia
-          adicional. Não registre senhas, dados de pacientes nem informações confidenciais. Limpar dados
-          do site pode apagar tudo. Em Histórico, use Backup e restauração. Não use duas abas para editar
-          simultaneamente.
+          Nada é gravado no aparelho nem enviado pela internet. Histórico, inventário, rascunho e listas
+          existem só na memória desta aba e são apagados ao fechar ou recarregar, ao tocar em Encerrar
+          sessão ou após 15 minutos sem uso. Cada aba tem sua própria sessão. O único registro que sai do
+          app é o texto que você copia para o sistema oficial. Não registre senhas nem dados de pacientes.
+          Só a preferência de tema fica salva.
         </p>
         <h3>Instalar e usar offline</h3>
         <p>
@@ -276,13 +277,13 @@ export function Guide() {
           HTML portátil funciona em navegadores compatíveis, separado da instalação.
         </p>
         <p>
-          Roteiros, histórico, inventário, treino, calculadoras e biblioteca usam dados locais.
+          Roteiros, histórico, inventário, treino, calculadoras e biblioteca funcionam sem conexão.
           Instalação, atualização, abertura de sites, VPN, e-mail e envio a serviços externos dependem de
           conexão. Um teste de rede é realizado manualmente na estação atendida.
         </p>
         <h3>Sobre a aplicação</h3>
         <p>
-          Lab de Suporte 2.0 · Luiz Artur. React e TypeScript apresentam as decisões. Vite gera a
+          Lab de Suporte 2.1 · Luiz Artur. React e TypeScript apresentam as decisões. Vite gera a
           distribuição e o service worker guarda os recursos da PWA.
         </p>
       </div>

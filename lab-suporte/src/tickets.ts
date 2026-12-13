@@ -148,29 +148,6 @@ export function makeTicket(f: Flow, d: Draft): Ticket {
     draft: d,
   }
 }
-export function csv(rows: string[][]) {
-  return (
-    '\uFEFF' +
-    rows
-      .map((row) =>
-        row
-          .map((v) => '"' + (/^\s*[=+@-]/.test(v) ? "'" : '') + v.replaceAll('"', '""') + '"')
-          .join(';'),
-      )
-      .join('\r\n')
-  )
-}
-export function file(name: string, content: string, type: string) {
-  const a = document.createElement('a')
-  a.href = URL.createObjectURL(new Blob([content], { type }))
-  a.download = name
-  document.body.append(a)
-  a.click()
-  a.remove()
-  setTimeout(() => URL.revokeObjectURL(a.href), 30000)
-}
-export const download = (name: string, rows: string[][]) =>
-  file(name + '.csv', csv(rows), 'text/csv;charset=utf-8')
 export const normalize = (s: string) =>
   s
     .normalize('NFD')
