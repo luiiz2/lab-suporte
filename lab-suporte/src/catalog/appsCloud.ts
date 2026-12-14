@@ -171,7 +171,7 @@ export const appsCloudFlows: Flow[] = [
         ],
         'Reinicie o aplicativo do Office e confirme que a barra de aviso sumiu e a edição de um documento novo funciona normalmente.',
         'Se o erro de autenticação continuar em loop após renovar a credencial, acione o N2 com a saída do comando `dsregcmd /status` e o código exato exibido na janela de login.',
-        { command: 'dsregcmd /status', visual: 'win-outlook-office' },
+        { command: 'dsregcmd /status', visual: 'cmd-net-dsreg' },
       ),
       licenca: r(
         'Licença Microsoft 365 sem aplicativos desktop ou expirada',

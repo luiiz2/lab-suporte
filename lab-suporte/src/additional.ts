@@ -102,7 +102,7 @@ export const additional: Flow[] = [
         ],
         'Abra duas páginas e faça um ping de 10 pacotes confirmando 0% de perda e carregamento estável.',
         'Se persistir com outro cabo, acione Redes/Suporte N2 informando o patrimônio, o número do ponto de parede e o resultado do teste de ping.',
-        { command: 'ipconfig /release && ipconfig /renew && ipconfig /flushdns', visual: 'hw-safety-dock' },
+        { command: 'ipconfig /release && ipconfig /renew && ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
       ),
     },
   },
@@ -156,7 +156,7 @@ export const additional: Flow[] = [
         ],
         'Execute ipconfig /all e confirme que o IPv4 obtido funciona para abrir a intranet sem novos eventos 4199.',
         'Se o conflito voltar após o renew, acione Redes levando o IP duplicado, o endereço MAC exibido no evento 4199 e o setor/ponto de rede.',
-        { command: 'ipconfig /release && ipconfig /renew', visual: 'win-eventvwr' },
+        { command: 'ipconfig /release && ipconfig /renew', visual: 'cmd-ipconfig-renew' },
       ),
       fixo: r(
         'Placa de rede configurada com IP manual (sem DHCP)',
@@ -169,7 +169,7 @@ export const additional: Flow[] = [
         ],
         'Verifique se o ícone de rede mostra "Conectado" e teste abrir um site ou sistema interno.',
         'Se a estação exigir IP fixo (ex.: equipamento de laboratório ou servidor local), peça a faixa correta para a equipe de Redes antes de alterar os números.',
-        { command: 'ipconfig /all', visual: 'win-network' },
+        { command: 'ipconfig /all', visual: 'cmd-ipconfig' },
       ),
       dhcp: r(
         'Computador não recebeu IP do DHCP (endereço 169.254 / APIPA)',
@@ -182,7 +182,7 @@ export const additional: Flow[] = [
         ],
         'Confirme no ipconfig que surgiu um IPv4 válido com Gateway Padrão preenchido e abra uma página.',
         'Se continuar em 169.254 mesmo em outro cabo ou em outros PCs da sala, acione Redes informando o ponto de parede, o patrimônio e o MAC da placa.',
-        { command: 'ipconfig /release && ipconfig /renew', visual: 'cmd-ipconfig' },
+        { command: 'ipconfig /release && ipconfig /renew', visual: 'cmd-ipconfig-renew' },
       ),
       rota: r(
         'IP válido recebido — testar gateway e DNS',
@@ -194,7 +194,7 @@ export const additional: Flow[] = [
         ],
         'Reabra o site ou sistema que falhou e confirme o carregamento normal.',
         'Se o gateway não responder ou o DNS falhar, siga o roteiro "Sem internet" ou acione Redes levando o IPv4, Gateway e DNS exibidos no ipconfig.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig' },
+        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
       ),
     },
   },
@@ -328,7 +328,7 @@ export const additional: Flow[] = [
         ],
         'Deixe a estação ligada em uso leve por alguns minutos acompanhando estabilidade e temperatura sem desligar sozinha.',
         'Se o reinício súbito repetir, retire a máquina de operação e acione Manutenção/Hardware levando o patrimônio, os horários dos eventos Kernel-Power 41 e se houve calor anormal.',
-        { command: 'eventvwr.msc', visual: 'hw-safety-dock' },
+        { command: 'eventvwr.msc', visual: 'win-eventvwr' },
       ),
       recorrente: r(
         'Tela azul recorrente (driver, sistema corrompido ou hardware)',
@@ -341,7 +341,7 @@ export const additional: Flow[] = [
         ],
         'Após corrigir o driver/integridade ou isolar o periférico, acompanhe o uso normal sem novas reinicializações.',
         'Se a tela azul persistir, troque a estação para não parar o usuário e acione o N2 levando o Stop Code exato, o nome do arquivo .sys (se houver) e a pasta C:\\Windows\\Minidump.',
-        { command: 'sfc /scannow', visual: 'win-bsod' },
+        { command: 'sfc /scannow', visual: 'cmd-dism-sfc' },
       ),
       unico: r(
         'Tela azul isolada (evento único)',
@@ -353,7 +353,7 @@ export const additional: Flow[] = [
         ],
         'Use normalmente o aplicativo que estava aberto antes da queda e confirme funcionamento estável.',
         'Se o mesmo Stop Code voltar a acontecer, acione o N2 levando o código anotado, o horário e o que estava aberto na hora.',
-        { command: 'devmgmt.msc', visual: 'win-bsod' },
+        { command: 'devmgmt.msc', visual: 'win-devmgmt' },
       ),
     },
   },
@@ -609,7 +609,7 @@ export const additional: Flow[] = [
         ],
         'Confira no Gerenciador de Dispositivos se o item reapareceu e teste sua função principal.',
         'Se não for detectado em outro PC (periférico) ou se for componente interno (Wi-Fi/webcam do notebook) que sumiu após reiniciar, acione Hardware levando o modelo e patrimônio.',
-        { command: 'devmgmt.msc', visual: 'hw-ports' },
+        { command: 'devmgmt.msc', visual: 'win-devmgmt' },
       ),
       codigo: r(
         'Driver com erro ou dispositivo desabilitado',
@@ -743,7 +743,7 @@ export const additional: Flow[] = [
         ],
         'Reabra o sistema interno ou pasta de rede que falhou e confirme o acesso normal.',
         'Se o nslookup falhar ou apenas um sistema específico não abrir, acione Redes/VPN informando o cliente de VPN, o IP recebido no túnel (ipconfig) e o endereço que falhou.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-nslookup' },
+        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
       ),
       falha: r(
         'Cliente de VPN não consegue estabelecer conexão',
@@ -787,6 +787,7 @@ export const additional: Flow[] = [
         'Muitas falhas de drivers, áudio e aplicativos somem assim que o reinício pendente da atualização é concluído.',
         ['Sim, pede para reiniciar o PC.', 'reinicio'],
         ['Não, está dando erro ao baixar/instalar ou não encontra pacotes.', 'falha'],
+        { visual: 'win-update' },
       ),
       falha: q(
         'A última tentativa de atualização mostra "Falha na instalação" no histórico?',
@@ -797,6 +798,7 @@ export const additional: Flow[] = [
         'Se uma tentativa antiga falhou mas a última já aparece como "Instalada com êxito", o pacote já está aplicado.',
         ['Sim, a tentativa mais recente falhou com código de erro.', 'erro'],
         ['Não há erro atual — está travado baixando ou sem pacotes novos.', 'estado'],
+        { visual: 'win-update' },
       ),
       reinicio: r(
         'Atualização pronta aguardando reinicialização',
@@ -808,6 +810,7 @@ export const additional: Flow[] = [
         ],
         'Após o Windows voltar, abra Configurações › Windows Update e confirme o status "Você está atualizado".',
         'Se após reiniciar a atualização voltar a falhar ou entrar em loop, acione o N2 informando o código KB e o patrimônio.',
+        { visual: 'win-update' },
       ),
       erro: r(
         'Falha ao instalar pacote do Windows Update',
@@ -819,7 +822,7 @@ export const additional: Flow[] = [
         ],
         'Clique em "Verificar se há atualizações" e confira se o pacote KB conclui a instalação sem erro.',
         'Se o mesmo código de erro persistir (ex.: erro de partição WinRE ou bloqueio de servidor WSUS), acione o N2 levando o número KB, o código 0x... e o espaço livre em C:.',
-        { command: 'DISM /Online /Cleanup-Image /RestoreHealth && sfc /scannow', visual: 'win-update' },
+        { command: 'DISM /Online /Cleanup-Image /RestoreHealth && sfc /scannow', visual: 'cmd-dism-sfc' },
       ),
       estado: r(
         'Windows Update parado ou gerenciado por política corporativa',
@@ -832,7 +835,7 @@ export const additional: Flow[] = [
         ],
         'Confirme se a verificação conclui sem ficar travada indefinidamente em 0%.',
         'Se um pacote obrigatório do setor não aparecer ou travar por mais de 1 hora, acione o N2/Infra informando o patrimônio e a versão exibida em winver.',
-        { command: 'winver' },
+        { command: 'winver', visual: 'win-update' },
       ),
     },
   },
@@ -1050,7 +1053,7 @@ export const additional: Flow[] = [
         'Se não aparece na lista, falta reconhecer o token ou o driver; se aparece vencido, só uma renovação oficial resolve.',
         ['Sim, aparece na lista e está dentro da validade.', 'appcert'],
         ['Não aparece na lista ou já está vencido.', 'tokenerro'],
-        { command: 'certmgr.msc', visual: 'hw-ports' },
+        { command: 'certmgr.msc', visual: 'win-cert-proxy-profile' },
       ),
       relogio: r(
         'Relógio do Windows atrasado ou com data incorreta',
@@ -1063,7 +1066,7 @@ export const additional: Flow[] = [
         ],
         'Acesse novamente o site HTTPS e confirme que abre com o cadeado normal sem alertas.',
         'Se o Windows bloquear a alteração ou o relógio voltar a atrasar todo dia (bateria CMOS fraca), acione Infraestrutura/Hardware.',
-        { command: 'w32tm /resync', visual: 'win-datetime' },
+        { command: 'w32tm /resync', visual: 'cmd-w32tm' },
       ),
       site: r(
         'Alerta de certificado HTTPS no navegador',
@@ -1104,7 +1107,7 @@ export const additional: Flow[] = [
         ],
         'Abra certmgr.msc › Pessoal › Certificados e confirme que o certificado válido reapareceu.',
         'Se o token não acender ou precisar instalar o driver homologado do fabricante, acione o N2 informando o modelo do token (ex.: eToken 5110, GD Burti).',
-        { command: 'certmgr.msc', visual: 'hw-ports' },
+        { command: 'certmgr.msc', visual: 'win-cert-proxy-profile' },
       ),
     },
   },

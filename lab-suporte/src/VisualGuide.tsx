@@ -16,10 +16,18 @@ import winBsod from './assets/visuals/win-bsod.webp'
 import winOutlookOffice from './assets/visuals/win-outlook-office.webp'
 import winCertProxyProfile from './assets/visuals/win-cert-proxy-profile.webp'
 import cmdIpconfig from './assets/visuals/cmd-ipconfig.webp'
+import cmdIpconfigRenew from './assets/visuals/cmd-ipconfig-renew.webp'
+import cmdNetreset from './assets/visuals/cmd-netreset.webp'
 import cmdPing from './assets/visuals/cmd-ping.webp'
 import cmdNslookup from './assets/visuals/cmd-nslookup.webp'
 import cmdWlan from './assets/visuals/cmd-wlan.webp'
 import cmdNetDsreg from './assets/visuals/cmd-net-dsreg.webp'
+import cmdTnc from './assets/visuals/cmd-tnc.webp'
+import cmdServices from './assets/visuals/cmd-services.webp'
+import cmdW32tm from './assets/visuals/cmd-w32tm.webp'
+import cmdDismSfc from './assets/visuals/cmd-dism-sfc.webp'
+import cmdGpupdate from './assets/visuals/cmd-gpupdate.webp'
+import cmdNetuse from './assets/visuals/cmd-netuse.webp'
 import hwPorts from './assets/visuals/hw-ports.webp'
 import hwMonitorBack from './assets/visuals/hw-monitor-back.webp'
 import hwLaptopKeys from './assets/visuals/hw-laptop-keys.webp'
@@ -222,6 +230,28 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
       'Servidores DNS traduzem nomes de sites em IP.',
     ],
   },
+  'cmd-ipconfig-renew': {
+    src: cmdIpconfigRenew,
+    title: 'Renovar IP e limpar cache DNS (ipconfig /release, /renew e /flushdns)',
+    alt: 'Prompt de Comando mostrando ipconfig /release deixando Gateway vazio, ipconfig /renew recebendo IPv4 e Gateway válidos e ipconfig /flushdns liberando cache DNS com êxito',
+    caption: 'Como confirmar se o PC pegou um IP novo do DHCP e limpou o cache DNS corretamente.',
+    points: [
+      'No /release, o Gateway ficar vazio é normal porque o PC devolveu o endereço antigo.',
+      'No /renew, confira se voltou um IPv4 da rede (fora de 169.254.x.x) e o Gateway Padrão preenchido.',
+      'No /flushdns, “Cache do DNS Resolver liberado com êxito” confirma limpeza sem apagar nada do usuário.',
+    ],
+  },
+  'cmd-netreset': {
+    src: cmdNetreset,
+    title: 'Redefinir pilha de rede (netsh winsock reset e netsh int ip reset)',
+    alt: 'Prompt de Comando mostrando erro de elevação sem administrador, execução como administrador de netsh winsock reset e netsh int ip reset com êxito e aviso para reiniciar',
+    caption: 'Execute sempre em Prompt como Administrador e reinicie o PC ao terminar.',
+    points: [
+      'Se aparecer “requer elevação”, feche e abra o Prompt com botão direito › Executar como administrador.',
+      '“Catálogo do Winsock redefinido com êxito” confirma a limpeza da pilha de rede do Windows.',
+      'Reinicie o computador para aplicar (se o PC usava IP fixo manual, reconfigure depois).',
+    ],
+  },
   'cmd-ping': {
     src: cmdPing,
     title: 'Como ler o comando ping',
@@ -257,11 +287,77 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
   'cmd-net-dsreg': {
     src: cmdNetDsreg,
     title: 'Test-NetConnection e dsregcmd /status (PowerShell)',
-    alt: 'Terminal escuro do PowerShell mostrando Test-NetConnection com TcpTestSucceeded True e dsregcmd /status com AzureAdJoined e AzureAdPrt',
+    alt: 'Terminal azul do PowerShell mostrando Test-NetConnection com TcpTestSucceeded True e dsregcmd /status com AzureAdJoined e AzureAdPrt',
     caption: 'Dois comandos essenciais de PowerShell para testar portas TCP e login corporativo Entra ID.',
     points: [
       'TcpTestSucceeded : True confirma que a porta TCP está aberta até o servidor (False indica bloqueio ou serviço fora).',
       'AzureAdJoined : YES e AzureAdPrt : YES confirmam vínculo Entra ID e token SSO ativos.',
+    ],
+  },
+  'cmd-tnc': {
+    src: cmdTnc,
+    title: 'Testar porta TCP no PowerShell (Test-NetConnection)',
+    alt: 'PowerShell azul comparando Test-NetConnection com TcpTestSucceeded True na porta 445 e False na porta 3389 com aviso de falha',
+    caption: 'Funciona mesmo quando o ping comum está bloqueado pelo firewall — foque na linha TcpTestSucceeded.',
+    points: [
+      'TcpTestSucceeded : True confirma que a porta responde (445 pasta, 3389 RDP, 443 HTTPS, 22 SFTP).',
+      'TcpTestSucceeded : False aponta bloqueio de firewall, serviço parado, VPN desligada ou host/porta errados.',
+      'Ignore “PingSucceeded : False” se o TcpTestSucceeded deu True — o ping pode estar bloqueado e o serviço ativo.',
+    ],
+  },
+  'cmd-services': {
+    src: cmdServices,
+    title: 'Consultar e reiniciar serviços (Get-Service, Restart-Service e net stop/start)',
+    alt: 'PowerShell como Administrador mostrando Get-Service com Spooler Stopped, Restart-Service voltando para Running e net stop spooler no CMD',
+    caption: 'Use para destravar impressão (Spooler), scanner (stisvc), busca (WSearch) e áudio (Audiosrv).',
+    points: [
+      'Status Stopped significa serviço parado — a função correspondente para de responder no Windows.',
+      'Após Restart-Service (ou net stop / net start como administrador), confirme se voltou para Running.',
+      'Se voltar a parar em segundos, anote o erro no Visualizador de Eventos.',
+    ],
+  },
+  'cmd-w32tm': {
+    src: cmdW32tm,
+    title: 'Sincronizar relógio do Windows (w32tm /resync e /query /status)',
+    alt: 'Prompt de Comando mostrando w32tm /resync concluído com êxito, w32tm /query /status com Fonte DC01.empresa.local e exemplo de erro sem dados de tempo disponíveis',
+    caption: 'Confirme se o relógio está sincronizando com o servidor da empresa (e não com o relógio local CMOS).',
+    points: [
+      '“O comando foi concluído com êxito” confirma que o horário foi ressincronizado.',
+      'Em w32tm /query /status, a Fonte deve ser o servidor da empresa (se mostrar “Local CMOS Clock”, não sincronizou).',
+      'Se der erro sem dados de tempo disponíveis, conecte a rede/VPN corporativa, confira o fuso e tente de novo.',
+    ],
+  },
+  'cmd-dism-sfc': {
+    src: cmdDismSfc,
+    title: 'Reparar arquivos do Windows (DISM e sfc /scannow)',
+    alt: 'Prompt de Comando como Administrador mostrando DISM /Online /Cleanup-Image /RestoreHealth em 100% com êxito seguido por sfc /scannow reparando arquivos corrompidos',
+    caption: 'Rode sempre o DISM antes do SFC em Prompt como Administrador para reparar componentes corrompidos.',
+    points: [
+      'É normal o DISM pausar alguns minutos em 20% ou 62% — aguarde chegar a 100% sem fechar a janela.',
+      'Em seguida, rode sfc /scannow (leva de 5 a 15 minutos) para verificar e substituir arquivos do sistema.',
+      '“Reparou com êxito” ou “não encontrou violações” indica sucesso; se “não pôde corrigir”, acione o N2.',
+    ],
+  },
+  'cmd-gpupdate': {
+    src: cmdGpupdate,
+    title: 'Atualizar e conferir políticas da empresa (gpupdate /force e gpresult /r)',
+    alt: 'Prompt de Comando mostrando gpupdate /force concluído com êxito para computador e usuário e gpresult /r listando Objetos de Política de Grupo aplicados',
+    caption: 'Confirme se o PC recebeu as políticas (GPO) do Active Directory sem erro de comunicação.',
+    points: [
+      'As duas linhas “concluída com êxito” (Computador e Usuário) confirmam comunicação com o domínio.',
+      'No gpresult /r, verifique em “Objetos de Política de Grupo aplicados” se a regra esperada aparece.',
+      'Se der erro de controlador de domínio, conecte à rede interna ou VPN e execute novamente.',
+    ],
+  },
+  'cmd-netuse': {
+    src: cmdNetuse,
+    title: 'Pastas de rede mapeadas (net use)',
+    alt: 'Prompt de Comando exibindo net use com unidade Z: OK, unidades S: Indisponível e P: Desconectado, seguido por net use /delete e remapeamento',
+    caption: 'Veja em segundos quais letras de rede estão OK, indisponíveis ou presas em servidor antigo.',
+    points: [
+      'Status OK indica pasta de rede mapeada e acessível normalmente.',
+      'Indisponível ou Desconectado aponta servidor fora, caminho antigo, VPN desligada ou senha vencida.',
+      'Para limpar um mapeamento travado, use net use LETRA: /delete e mapeie novamente o caminho atual.',
     ],
   },
   'hw-ports': {
@@ -717,7 +813,9 @@ export default function VisualGuide({
         <div className="visual-head">
           <span>
             <ImageIcon aria-hidden="true" />
-            <b>Guia visual:</b> {guide.title}
+            <span className="visual-title">
+              <b>Guia visual:</b> {guide.title}
+            </span>
           </span>
           <button
             type="button"

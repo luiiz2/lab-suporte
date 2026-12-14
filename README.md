@@ -1,6 +1,6 @@
 # Lab de Suporte
 
-**Guia operacional de suporte técnico presencial para estações Windows 10 e 11 — 100 roteiros diretos ao diagnóstico, 307 soluções práticas passo a passo, 56 guias visuais anotados com zoom (telas reais do Windows 11, terminal e 11 guias de partes físicas), PWA offline-first e sessão estritamente em memória.**
+**Guia operacional de suporte técnico presencial para estações Windows 10 e 11 — 100 roteiros diretos ao diagnóstico, 307 soluções práticas passo a passo, 64 guias visuais anotados com zoom (telas reais do Windows 11, 13 saídas de terminal e 11 fotos de partes físicas), PWA offline-first com carregamento dividido e sessão estritamente em memória.**
 
 **App publicado:** https://luiiz2.github.io/lab-suporte/ · **Versão:** 3.1 · **Autor:** Luiz Artur
 
@@ -16,7 +16,7 @@ No atendimento presencial de suporte N1/N2, técnicos alternam entre anotações
 
 O **Lab de Suporte** organiza o atendimento direto no celular (Android ou iPhone) e no desktop, com **explicações simplificadas ao lado dos termos técnicos**, sem executar comandos nem coletar dados da estação atendida:
 
-- **100 roteiros diretos ao ponto** (**212 perguntas**, **307 soluções práticas passo a passo**, **319 caminhos completos**, **149 exemplos reais na tela** sem fallback robótico e **56 guias visuais anotados `.webp`** com toque para ampliar), organizados em **7 filtros de categoria**:
+- **100 roteiros diretos ao ponto** (**212 perguntas**, **307 soluções práticas passo a passo**, **319 caminhos completos**, **149 exemplos reais na tela** sem fallback robótico e **64 guias visuais anotados `.webp`** com toque para ampliar), organizados em **7 filtros de categoria**:
   - **Rede e VPN (17):** Wi-Fi, cabo, instabilidade, IP/DHCP, DNS, proxy/407, sinal/roaming, portal cativo, MAC/802.1X, velocidade/link 100 Mbps, IPv6, VPN, split tunnel/rotas, perfil Público, ponto de parede, pasta de rede, SFTP/FTPS e certificado/HTTPS.
   - **Acesso e contas (13):** login/bloqueio, domínio/AD, MFA/autenticador, PIN/Windows Hello, senha expirada/remota, perfil temporário, UAC/admin, Entra ID/SSO, RDP, cache de credenciais, GPO, ativação do Windows e troca de usuário bloqueado.
   - **Impressão (10):** fila/offline, compartilhada, scanner/SMB, papel atolado, qualidade/toner, Spooler parando, impressora térmica/etiquetas, liberação por crachá/PIN, Print to PDF e frente e verso/cor/bandeja.
@@ -26,7 +26,7 @@ O **Lab de Suporte** organiza o atendimento direto no celular (Android ou iPhone
   - **Aplicativos (16):** e-mail/Outlook, sistema web, OneDrive, Excel, licença Office/365, navegador/cache, PDF/assinatura, Teams chat, SharePoint, anexos grandes/bloqueados, calendário, assinatura/Novo Outlook, app congelado, instalação/Portal da Empresa, arquivo em uso na rede e ZIP/RAR.
 - **Fluxo direto Diagnóstico → Solução prática:** ao tocar em qualquer problema, o app abre direto na **Pergunta 1** (sem formulário inicial obrigatório). Botões com rótulos diretos (ex.: *Wi-Fi (sem fio)* vs *Cabo de rede*) eliminam perguntas ambíguas. Cada resultado entrega causa explicada, passo a passo executável no Windows 10/11, comando pronto para copiar, como confirmar se resolveu e quando escalar.
 - **Texto para chamado 100% opcional (sem inventar protocolo):** o app não gera códigos fictícios (`LS-...`). Só se o técnico precisar registrar no sistema oficial, clica em **Gerar texto para chamado (opcional)** na tela de solução, preenche o que quiser (inclusive nº de chamado real) e copia no formato **Completo** ou **Compacto** com botão **Limpar cópia**.
-- **56 guias visuais anotados (100% offline):** telas reais do Windows 10/11 (Configurações, MMC/Serviços, Painel de Controle, WinRE, Chrome, Teams, OneDrive), saídas autênticas de CMD e PowerShell (`ipconfig /all`, `ping`, `nslookup`, `netsh wlan`, `Get-NetAdapter`, `Test-NetConnection`, `dsregcmd`) e **11 guias de partes físicas** (portas e conectores, traseira do monitor e do gabinete desktop, conector RJ-45 T568B e LEDs da porta, peças internas RAM/SSD/CMOS/cooler, entradas e saídas de ar do notebook, teclado ABNT2, tampa física da webcam/headset P2/dongle USB, multifuncional, vidro do ADF/toner/roletes e sinais físicos de risco), todos com zoom (lightbox) e legenda numerada.
+- **64 guias visuais anotados (100% offline):** telas reais do Windows 10/11 (Configurações, MMC/Serviços, Painel de Controle, WinRE, Chrome, Teams, OneDrive), **13 saídas autênticas de CMD e PowerShell** (`ipconfig /all`, `ipconfig /release /renew /flushdns`, `netsh winsock/int ip reset`, `ping`, `nslookup`, `netsh wlan`, `Get-NetAdapter`, `Test-NetConnection`, `dsregcmd`, `Get-Service`/`Restart-Service`, `w32tm`, `DISM`/`sfc`, `gpupdate`/`gpresult` e `net use`) e **11 fotos reais anotadas de partes físicas** (portas e conectores, traseira do monitor e do gabinete desktop, conector RJ-45 T568B e LEDs da porta, peças internas RAM/SSD/CMOS/cooler, entradas e saídas de ar do notebook, teclado ABNT2, tampa física da webcam/headset P2/dongle USB, multifuncional, vidro do ADF/toner/roletes e sinais físicos de risco), todos com zoom (lightbox) e legenda numerada.
 - **11 ferramentas de campo com linguagem acessível:** 27 comandos CMD/PowerShell + construtor seguro de destino/porta (sanitizado contra shell injection), calculadora IPv4 explicada + comparador de gateway, conversor CIDR com hosts, 16 portas + 8 códigos HTTP, IPs privados/especiais + **analisador de MAC** (detecção de MAC aleatório), pinagem RJ-45 visual T568A/T568B, hardware + conversor Bytes/MB/GB/GiB, 4 checklists, glossário didático (27 termos), guia de 22 códigos de erro com link ao roteiro e inventário temporário.
 - **Treinamento independente:** 18 cenários corporativos em 3 níveis (Iniciante, Intermediário, Avançado) com correção explicada e revisão completa das condutas.
 
@@ -56,7 +56,7 @@ npm ci
 npm run dev
 ```
 
-Validação completa (**Oxlint**, **115 testes Vitest**, build de produção + HTML portátil com 56 imagens `.webp` embutidas e **Playwright E2E** no Chrome em 10 larguras cobrindo 100 roteiros, 319 caminhos e 438 saídas parciais):
+Validação completa (**Oxlint**, **116 testes Vitest** incluindo coerência comando ↔ guia visual, build de produção com code-splitting + HTML portátil com 64 imagens `.webp` embutidas e **Playwright E2E** no Chrome em 10 larguras cobrindo 100 roteiros, 319 caminhos e 438 saídas parciais):
 
 ```sh
 cd lab-suporte

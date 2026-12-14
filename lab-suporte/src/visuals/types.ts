@@ -13,12 +13,20 @@ export const visualIds = [
   'win-bsod',
   'win-outlook-office',
   'win-cert-proxy-profile',
-  // Saídas de terminal (base)
+  // Saídas de terminal (base + comandos operacionais)
   'cmd-ipconfig',
+  'cmd-ipconfig-renew',
+  'cmd-netreset',
   'cmd-ping',
   'cmd-nslookup',
   'cmd-wlan',
   'cmd-net-dsreg',
+  'cmd-tnc',
+  'cmd-services',
+  'cmd-w32tm',
+  'cmd-dism-sfc',
+  'cmd-gpupdate',
+  'cmd-netuse',
   // Hardware, portas e físico (base + partes físicas detalhadas)
   'hw-ports',
   'hw-monitor-back',

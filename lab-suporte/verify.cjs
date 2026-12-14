@@ -140,7 +140,7 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('Diagnóstico pausado')
     await p.reload()
     assert.equal(await p.getByText('Diagnóstico pausado').count(), 0)
-    console.log('HTML portátil, 10 larguras, 56 visuais, lightbox, solução prática, chamado opcional e reload OK')
+    console.log('HTML portátil, 10 larguras, 64 visuais, lightbox, solução prática, chamado opcional e reload OK')
 
     // 2. PWA offline, limpeza de legado, 7 categorias, Inventário e Ferramentas
     const base = 'http://127.0.0.1:4389/'

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
   GraduationCap,
@@ -42,7 +42,12 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react'
-import { flows, flowById, flowSearch, type Flow } from './flows'
+import {
+  flowSummaries,
+  flowSummaryById,
+  flowSummarySearch,
+  type FlowSummary,
+} from './catalogIndex'
 import { match, matchNormalized, queryWords, begin, type Draft, type Asset } from './tickets'
 import {
   readData,
@@ -53,13 +58,27 @@ import {
   hasData,
   type Data,
 } from './storage'
-import Training from './Training'
-import { tools, normalizedToolIndexes } from './library'
-import Tools from './Tools'
-import Guide from './Guide'
 import { SearchBox } from './shared'
-import Session from './Session'
 import './App.css'
+
+const Session = lazy(() => import('./Session'))
+const Tools = lazy(() => import('./Tools'))
+const Training = lazy(() => import('./Training'))
+const Guide = lazy(() => import('./Guide'))
+
+type ToolIndexData = { tools: string[]; normalizedToolIndexes: string[] }
+let toolIndexCache: ToolIndexData | null = null
+let toolIndexPromise: Promise<ToolIndexData> | null = null
+function loadToolIndex(): Promise<ToolIndexData> {
+  if (toolIndexCache) return Promise.resolve(toolIndexCache)
+  if (!toolIndexPromise) {
+    toolIndexPromise = import('./library').then((m) => {
+      toolIndexCache = { tools: m.tools, normalizedToolIndexes: m.normalizedToolIndexes }
+      return toolIndexCache
+    })
+  }
+  return toolIndexPromise
+}
 
 const nav = ['Diagnóstico', 'Ferramentas', 'Treino', 'Guia']
 const icons = [LayoutGrid, Wrench, GraduationCap, BookOpen]
@@ -138,7 +157,7 @@ const topics: Record<string, [typeof Activity, number]> = {
   onedrive: [Cloud, 7],
 }
 
-function flowMeta(f: Flow): [typeof Activity, number] {
+function flowMeta(f: FlowSummary): [typeof Activity, number] {
   const mapped = topics[f.id]
   if (mapped) return mapped
   return [(f.icon && iconMap[f.icon]) || Activity, f.category ?? 4]
@@ -153,7 +172,7 @@ function Home({
   discard,
   go,
 }: {
-  start: (f: Flow) => void
+  start: (f: FlowSummary) => void
   db: Data
   selectedAsset?: Asset
   clearAsset: () => void
@@ -163,32 +182,45 @@ function Home({
 }) {
   const [term, find] = useState('')
   const [group, filter] = useState(0)
+  const [toolIdx, setToolIdx] = useState<ToolIndexData | null>(toolIndexCache)
   const q = term.trim()
   const words = useMemo(() => queryWords(term), [term])
+  useEffect(() => {
+    if (!words.length || toolIdx) return
+    let active = true
+    void loadToolIndex().then((data) => {
+      if (active) setToolIdx(data)
+    })
+    return () => {
+      active = false
+    }
+  }, [words.length, toolIdx])
   const categoryCounts = useMemo(
     () =>
       categories.map((_, idx) =>
-        idx === 0 ? flows.length : flows.filter((f) => flowMeta(f)[1] === idx).length,
+        idx === 0
+          ? flowSummaries.length
+          : flowSummaries.filter((f) => flowMeta(f)[1] === idx).length,
       ),
     [],
   )
   const items = useMemo(
     () =>
-      flows.filter(
+      flowSummaries.filter(
         (f) =>
           (!group || flowMeta(f)[1] === group) &&
-          (!words.length || matchNormalized(flowSearch.get(f.id) ?? '', words)),
+          (!words.length || matchNormalized(flowSummarySearch.get(f.id) ?? '', words)),
       ),
     [group, words],
   )
   const results = useMemo(
     () =>
-      words.length
-        ? tools
+      words.length && toolIdx
+        ? toolIdx.tools
             .map((_, i) => i)
-            .filter((i) => matchNormalized(normalizedToolIndexes[i], words))
+            .filter((i) => matchNormalized(toolIdx.normalizedToolIndexes[i], words))
         : [],
-    [words],
+    [words, toolIdx],
   )
   const assets = useMemo(
     () =>
@@ -219,7 +251,7 @@ function Home({
           <div>
             <b>Diagnóstico pausado</b>
             <div>
-              {flowById.get(db.draft.flow)?.title} · {db.draft.steps.length} resposta(s)
+              {flowSummaryById.get(db.draft.flow)?.title} · {db.draft.steps.length} resposta(s)
             </div>
           </div>
           <button className="primary" onClick={resume}>
@@ -250,11 +282,12 @@ function Home({
               Equipamentos ({assets})
             </button>
           )}
-          {results.map((i) => (
-            <button key={i} className="secondary" onClick={() => go(1, i, q)}>
-              {tools[i]}
-            </button>
-          ))}
+          {toolIdx &&
+            results.map((i) => (
+              <button key={i} className="secondary" onClick={() => go(1, i, q)}>
+                {toolIdx.tools[i]}
+              </button>
+            ))}
           {match('treino treinamento simulador simulação aprendizado', q) && (
             <button className="secondary" onClick={() => go(2)}>
               Treinamento
@@ -423,13 +456,23 @@ function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute('content', dark ? '#0c0e12' : '#181c22')
   }, [dark])
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      void import('./Session')
+    }, 1200)
+    return () => clearTimeout(t)
+  }, [])
 
   useEffect(() => {
     if (shield) {
       document.title = 'Tela oculta · Lab de Suporte'
     } else if (active && db.draft) {
-      const title = flowById.get(db.draft.flow)?.title
+      const title = flowSummaryById.get(db.draft.flow)?.title
       document.title = (title ? title + ' · ' : '') + 'Lab de Suporte'
     } else if (page > 0) {
       document.title = nav[page] + ' · Lab de Suporte'
@@ -646,15 +689,17 @@ function App() {
             </p>
           )}
           {active && db.draft ? (
-            <Session
-              d={db.draft}
-              stored={!failure}
-              assets={db.assets}
-              change={draft}
-              exit={discard}
-              pause={() => navigate(0)}
-              finish={finish}
-            />
+            <Suspense fallback={<div className="panel small">Carregando diagnóstico…</div>}>
+              <Session
+                d={db.draft}
+                stored={!failure}
+                assets={db.assets}
+                change={draft}
+                exit={discard}
+                pause={() => navigate(0)}
+                finish={finish}
+              />
+            </Suspense>
           ) : page === 0 ? (
             <Home
               db={db}
@@ -669,20 +714,26 @@ function App() {
               discard={discard}
             />
           ) : page === 1 ? (
-            <Tools
-              key={initial}
-              tab={tab}
-              change={(n) => {
-                change(n)
-                search('')
-              }}
-              inventory={inventoryProps}
-              startFlow={(f) => open(begin(f))}
-            />
+            <Suspense fallback={<div className="panel small">Carregando ferramentas…</div>}>
+              <Tools
+                key={initial}
+                tab={tab}
+                change={(n) => {
+                  change(n)
+                  search('')
+                }}
+                inventory={inventoryProps}
+                startFlow={(f) => open(begin(f))}
+              />
+            </Suspense>
           ) : page === 2 ? (
-            <Training />
+            <Suspense fallback={<div className="panel small">Carregando treinamento…</div>}>
+              <Training />
+            </Suspense>
           ) : (
-            <Guide />
+            <Suspense fallback={<div className="panel small">Carregando guia…</div>}>
+              <Guide />
+            </Suspense>
           )}
         </main>
         <footer className="wrap row">

@@ -20,6 +20,7 @@ import {
 } from './tickets'
 import { subnet, subnetDetails, sameSubnet, ipv4Scope } from './subnet'
 import { examples } from './examplesData'
+import { flowSummaries } from './catalogIndex'
 import { visualIds } from './visuals/types'
 import {
   commands,
@@ -146,8 +147,8 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
       if (node.visual) usedVisuals.add(node.visual)
     }
   }
-  expect(visualIds.length).toBe(56)
-  expect(usedVisuals.size).toBe(56)
+  expect(visualIds.length).toBe(64)
+  expect(usedVisuals.size).toBe(64)
   for (const [key, sample] of Object.entries(examples)) {
     const [fid, nid] = key.split('.')
     const node = flowById.get(fid)?.nodes[nid]
@@ -165,6 +166,50 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
   expect(specialRanges.length).toBeGreaterThanOrEqual(5)
   expect(httpCodes.length).toBeGreaterThanOrEqual(8)
   expect(matchNormalized(flowSearch.get('bitlocker') ?? '', queryWords('recuperação tpm'))).toBe(true)
+  expect(flowSummaries.length).toBe(flows.length)
+  for (let i = 0; i < flows.length; i++) {
+    expect(flowSummaries[i]).toEqual({
+      id: flows[i].id,
+      title: flows[i].title,
+      description: flows[i].description,
+      keywords: flows[i].keywords,
+      ...(flows[i].category !== undefined ? { category: flows[i].category } : {}),
+      ...(flows[i].icon ? { icon: flows[i].icon } : {}),
+    })
+  }
+})
+
+it('garante coerência entre comando exibido e guia visual em todos os 100 roteiros', () => {
+  const rules: [RegExp, RegExp, string][] = [
+    [/Test-NetConnection/i, /^(cmd-tnc|cmd-net-dsreg)$/, 'Test-NetConnection deve usar cmd-tnc ou cmd-net-dsreg'],
+    [/dsregcmd/i, /^cmd-net-dsreg$/, 'dsregcmd deve usar cmd-net-dsreg'],
+    [/ipconfig \/(release|renew|flushdns)/i, /^(cmd-ipconfig-renew|cmd-wlan)$/, 'ipconfig /release|/renew|/flushdns deve usar cmd-ipconfig-renew'],
+    [/netsh (winsock|int ip)/i, /^cmd-netreset$/, 'netsh winsock/int ip deve usar cmd-netreset'],
+    [/netsh wlan/i, /^cmd-wlan$/, 'netsh wlan deve usar cmd-wlan'],
+    [/\b(Get-Service|Restart-Service|Stop-Service|net stop|net start)\b/i, /^(cmd-services|win-services-spooler|win-printer-queue)$/, 'comandos de serviço devem usar cmd-services ou win-services-spooler'],
+    [/w32tm/i, /^cmd-w32tm$/, 'w32tm deve usar cmd-w32tm'],
+    [/(DISM|sfc \/scannow)/i, /^cmd-dism-sfc$/, 'DISM e sfc /scannow devem usar cmd-dism-sfc'],
+    [/(gpupdate|gpresult)/i, /^cmd-gpupdate$/, 'gpupdate e gpresult devem usar cmd-gpupdate'],
+    [/\bnet use\b/i, /^cmd-netuse$/, 'net use deve usar cmd-netuse'],
+    [/(CredentialManager|cmdkey)/i, /^win-credman$/, 'CredentialManager/cmdkey deve usar win-credman'],
+    [/certmgr\.msc/i, /^win-cert-proxy-profile$/, 'certmgr.msc deve usar win-cert-proxy-profile'],
+    [/\b(ping|tracert)\b/i, /^cmd-ping$/, 'ping/tracert deve usar cmd-ping'],
+    [/\b(nslookup|Resolve-DnsName)\b/i, /^cmd-nslookup$/, 'nslookup/Resolve-DnsName deve usar cmd-nslookup'],
+  ]
+  for (const flow of flows) {
+    for (const [nid, node] of Object.entries(flow.nodes)) {
+      if (!node.command || !node.visual) continue
+      const ctx = `${flow.id}.${nid} (${node.command} -> ${node.visual})`
+      if (node.visual === 'cmd-ping') {
+        expect(/\b(ping|tracert)\b/i.test(node.command), `cmd-ping sem comando de ping em ${ctx}`).toBe(true)
+      }
+      for (const [cmdRe, visRe, msg] of rules) {
+        if (cmdRe.test(node.command)) {
+          expect(visRe.test(node.visual), `${msg}: ${ctx}`).toBe(true)
+        }
+      }
+    }
+  }
 })
 
 it('analisa endereços MAC e pré-preenche equipamento em begin() sem inventar protocolo', () => {

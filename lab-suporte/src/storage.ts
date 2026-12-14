@@ -1,4 +1,5 @@
-import { flowById, current, answers } from './flows'
+import { current, answers, type Flow } from './model'
+import { flowSummaryById } from './catalogIndex'
 import {
   blank,
   statuses,
@@ -7,6 +8,11 @@ import {
   type Draft,
   uid,
 } from './tickets'
+
+let flowLookup: ((id: string) => Flow | undefined) | null = null
+export function registerFlowLookup(fn: (id: string) => Flow | undefined) {
+  flowLookup = fn
+}
 
 export const key = 'lab-suporte-dados'
 /** Chaves gravadas no localStorage pelas versões 1 e 2. São apagadas ao abrir. */
@@ -75,15 +81,18 @@ function checkDraft(d: Draft) {
   ensure(Number.isSafeInteger(d.time) && d.time > 0 && d.time < 8640000000000000)
   strings(d.info, Object.keys(blank))
   ensure(statuses.includes(d.info.status) && priorities.includes(d.info.priority))
-  const f = flowById.get(d.flow)
-  ensure(f && Array.isArray(d.steps) && Array.isArray(d.previous))
+  const summary = flowSummaryById.get(d.flow)
+  ensure(summary && Array.isArray(d.steps) && Array.isArray(d.previous))
   for (const s of [...d.steps, ...d.previous]) {
     strings(s, ['id', 'answer'])
     ensure(answers.includes(s.answer) && (s.note === undefined || typeof s.note === 'string'))
   }
-  current(f, d.steps)
-  current(f, [...d.steps, ...d.previous])
-  return f
+  const f = flowLookup?.(d.flow)
+  if (f) {
+    current(f, d.steps)
+    current(f, [...d.steps, ...d.previous])
+  }
+  return summary
 }
 
 export function parseData(raw: string): Data {

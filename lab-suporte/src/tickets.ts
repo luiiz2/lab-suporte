@@ -50,7 +50,7 @@ export function uid() {
   )
 }
 
-export function begin(f: Flow, asset?: Asset): Draft {
+export function begin(f: Pick<Flow, 'id' | 'title'>, asset?: Asset): Draft {
   return {
     flow: f.id,
     time: Date.now(),

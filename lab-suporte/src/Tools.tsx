@@ -26,7 +26,7 @@ import {
   specialRanges,
   tools,
 } from './library'
-import { flowById, type Flow } from './flows'
+import { flowSummaryById, type FlowSummary } from './catalogIndex'
 import { matchNormalized, queryWords } from './tickets'
 import { SearchBox, CopyButton, DataTable } from './shared'
 import Inventory, { type InventoryProps } from './Inventory'
@@ -51,7 +51,7 @@ export default function Tools({
   tab: number
   change: (n: number) => void
   inventory: InventoryProps
-  startFlow?: (f: Flow) => void
+  startFlow?: (f: FlowSummary) => void
 }) {
   const [ip, set] = useState(''),
     [peer, setPeer] = useState(''),
@@ -600,7 +600,7 @@ export default function Tools({
               </div>
               {!filteredErrors.length && <p>Nenhum código encontrado.</p>}
               {filteredErrors.map((e) => {
-                const related = e.flowId ? flowById.get(e.flowId) : undefined
+                const related = e.flowId ? flowSummaryById.get(e.flowId) : undefined
                 return (
                   <div key={e.code} className="entry error-item">
                     <div className="error-head">

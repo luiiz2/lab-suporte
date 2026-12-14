@@ -22,7 +22,7 @@ O aplicativo não inventa números de protocolo, não transmite dados externos e
 
 ## Recursos
 
-- **100 roteiros práticos** organizados em **7 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo* e *Aplicativos*), com **212 perguntas**, **307 soluções passo a passo**, **319 caminhos completos**, **149 exemplos reais na tela** e **56 guias visuais anotados (`.webp`)** — incluindo telas fiéis ao Windows 11, terminal e **11 guias de partes físicas** — com zoom (lightbox).
+- **100 roteiros práticos** organizados em **7 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo* e *Aplicativos*), com **212 perguntas**, **307 soluções passo a passo**, **319 caminhos completos**, **149 exemplos reais na tela** e **64 guias visuais anotados (`.webp`)** — telas fiéis ao Windows 11, **13 saídas reais de terminal** e **11 fotos de partes físicas** — com zoom (lightbox).
 - **Chamado 100% opcional (sem protocolo inventado e sem histórico):** na tela de solução, o botão **Gerar texto para chamado (opcional)** abre campos livres (incluindo nº de chamado real se já existir) e formata em **Completo** ou **Compacto** com **Copiar texto** e **Limpar cópia**. Ao concluir, o rascunho é limpo sem salvar histórico.
 - **Ferramentas › Inventário** permite cadastrar, editar e iniciar **Novo atendimento** já vinculado ao equipamento durante a sessão. A foto serve só para transcrição manual e não é salva.
 - **Treino** contém 18 situações corporativas fictícias em três níveis (Iniciante, Intermediário e Avançado), com justificativas, revisão completa ao final e registro da melhor marca na sessão. A simulação não gera chamados.
@@ -75,7 +75,7 @@ O React monta a interface responsiva a partir de perguntas e destinos tipados em
 | --- | --- |
 | src/App.tsx, ErrorBoundary.tsx, App.css e index.css | Navegação, busca O(1), recuperação segura de erros, temas e apresentação |
 | src/model.ts, flows.ts, additional.ts e catalog/ | Tipos, decisões com depth() O(1), 100 trajetos em módulos por domínio e índices pré-normalizados |
-| src/Session.tsx, VisualGuide.tsx, Examples.tsx e assets/visuals/ | Diagnóstico direto na Pergunta 1, 307 soluções práticas, 56 guias visuais WebP com zoom (incluindo 11 de partes físicas), 149 exemplos e chamado opcional |
+| src/Session.tsx, VisualGuide.tsx, Examples.tsx e assets/visuals/ | Diagnóstico direto na Pergunta 1, 307 soluções práticas, 64 guias visuais WebP com zoom (13 de terminal e 11 fotos físicas), 149 exemplos e chamado opcional |
 | src/tickets.ts, storage.ts e Inventory.tsx | Formatação do chamado (completo/compacto), inventário temporário e memória da sessão |
 | src/Training.tsx | 18 simulações em 3 níveis, pontuação e revisão final |
 | src/Tools.tsx, Guide.tsx, library.ts, subnet.ts e utils.ts | 11 ferramentas didáticas, códigos de erro/HTTP, MAC, comandos sanitizados e guia Android/iOS |
@@ -106,7 +106,7 @@ Não há banco de dados, autenticação, acesso remoto, sincronização ou integ
 | Teste em Android e iPhone físicos | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
 | Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows reais |
 | Validação interna dos procedimentos da empresa | Pendente | Comparar os roteiros com os procedimentos aprovados, especialmente VPN, domínio, BitLocker, impressoras e privilégios |
-| Exemplos, soluções e guias visuais | Ampliado (56 guias visuais, 149 exemplos, 307 soluções e 18 casos) | Expandir conforme novos incidentes anonimizados |
+| Exemplos, soluções e guias visuais | Ampliado (64 guias visuais, 149 exemplos, 307 soluções e 18 casos) | Expandir conforme novos incidentes anonimizados |
 | Acessibilidade | Melhorias WCAG AA aplicadas | Testar navegação completa com NVDA e VoiceOver reais |
 | Leitura automática de patrimônio por câmera | Futura melhoria | Definir o formato da etiqueta (código de barras, QR ou texto) |
 | Integração com o sistema de chamados | Futura melhoria | Avaliar integração autorizada com o sistema oficial, sem persistência no aparelho |

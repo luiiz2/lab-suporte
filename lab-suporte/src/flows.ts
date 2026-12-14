@@ -5,6 +5,7 @@ import { printSystemFlows } from './catalog/printSystem'
 import { hardwareMediaFlows } from './catalog/hardwareMedia'
 import { appsCloudFlows } from './catalog/appsCloud'
 import { normalize } from './tickets'
+import { registerFlowLookup } from './storage'
 export * from './model'
 
 const internet: Flow = {
@@ -135,7 +136,7 @@ const internet: Flow = {
       ],
       'Confirme se o status volta para “Conectado, seguro” na rede certa e se um site ou sistema interno abre normalmente.',
       'Se após reabilitar o adaptador e reiniciar o Wi-Fi ainda não detectar redes (ou mostrar triângulo amarelo no Gerenciador de Dispositivos), acione o N2/Hardware levando o modelo do notebook, o nome do adaptador Wi-Fi e o código de erro do driver.',
-      { command: 'netsh winsock reset && netsh int ip reset', visual: 'win-devmgmt' },
+      { command: 'netsh winsock reset && netsh int ip reset', visual: 'cmd-netreset' },
     ),
     setor: result(
       'Indisponibilidade do Wi-Fi no setor',
@@ -173,7 +174,7 @@ const internet: Flow = {
       ],
       'Execute ipconfig e confirme IPv4 válido da rede corporativa, Gateway preenchido e acesso a um site ou sistema interno.',
       'Se continuar em 169.254.x.x após renovar o IP e conferir o TCP/IPv4, acione a equipe de Redes levando o endereço físico/MAC (de ipconfig /all), o número do ponto de parede/SSID e se colegas próximos também perderam o IP.',
-      { command: 'ipconfig /release && ipconfig /renew', visual: 'cmd-ipconfig' },
+      { command: 'ipconfig /release && ipconfig /renew', visual: 'cmd-ipconfig-renew' },
     ),
     local: result(
       'Falha de comunicação com o Gateway local',
@@ -186,7 +187,7 @@ const internet: Flow = {
       ],
       'Rode ping no Gateway Padrão novamente e pressione Ctrl + F5 no sistema ou site que estava fora.',
       'Se o PC continuar sem alcançar o gateway após renovar o IP e fechar a VPN, acione Redes informando o IPv4 da máquina, o Gateway Padrão, o ponto/SSID e se outros PCs do setor estão normais.',
-      { command: 'ipconfig /flushdns && ipconfig /release && ipconfig /renew', visual: 'cmd-ping' },
+      { command: 'ipconfig /flushdns && ipconfig /release && ipconfig /renew', visual: 'cmd-ipconfig-renew' },
     ),
     saida: result(
       'Rede local ok, mas sem saída para a internet',
@@ -199,7 +200,7 @@ const internet: Flow = {
       ],
       'Abra uma aba anônima e confirme se dois sites externos carregam normalmente e sem erro de proxy.',
       'Se nenhum site abrir (especialmente em mais de um PC do setor), acione Redes/Infra com o horário, a saída do Test-NetConnection, o IP da estação e a mensagem exata do navegador.',
-      { command: 'Test-NetConnection -ComputerName www.google.com -Port 443', visual: 'win-cert-proxy-profile' },
+      { command: 'Test-NetConnection -ComputerName www.google.com -Port 443', visual: 'cmd-tnc' },
     ),
     dnsFalha: result(
       'Corrigir falha de DNS (nomes de sites não resolvem)',
@@ -212,7 +213,7 @@ const internet: Flow = {
       ],
       'Rode nslookup <site> sem especificar servidor e confirme se retorna o IP e se o site abre no navegador.',
       'Se o DNS corporativo listado no ipconfig /all continuar dando timeout após limpar o cache, acione Redes/Infra levando o IP do servidor DNS configurado, o domínio testado e o resultado do nslookup.',
-      { command: 'ipconfig /flushdns', visual: 'cmd-nslookup' },
+      { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
     ),
     app: result(
       'Conexão normal — isolar falha no navegador ou aplicativo',
@@ -352,7 +353,7 @@ const printer: Flow = {
       ],
       'Confirme se o ping responde, se o status sai de Offline e se a página de teste imprime.',
       'Se o ping não responder (ou todos no setor estiverem sem imprimir), acione Redes/Infra de Impressão levando o IP da impressora, o nome da fila/servidor e se o problema afeta mais de um PC.',
-      { command: 'net stop spooler && net start spooler', visual: 'cmd-ping' },
+      { command: 'net stop spooler && net start spooler', visual: 'cmd-services' },
     ),
     travada: result(
       'Destravar a fila e reiniciar o Spooler de Impressão',
@@ -651,7 +652,7 @@ const login: Flow = {
       ],
       'Confirme se o relógio bate com a hora oficial, se a rede está conectada e peça ao usuário para testar o acesso.',
       'Se o computador continuar exibindo “Não há servidores de logon disponíveis” mesmo na rede corporativa, acione Infra/N2 informando o nome da máquina (hostname), o usuário e se o problema ocorre na rede cabeada ou VPN.',
-      { command: 'w32tm /resync', visual: 'win-taskbar' },
+      { command: 'w32tm /resync', visual: 'cmd-w32tm' },
     ),
     identidade: result(
       'Validar conta e autenticação na equipe de Acessos',
@@ -867,7 +868,7 @@ const system: Flow = {
       ],
       'Recarregue a página com Ctrl + F5 após limpar o DNS e conferir rede e relógio.',
       'Se outros sistemas abrirem normalmente mas só este continuar bloqueado nesta máquina, acione o N2 levando a URL exata, o print do erro, a saída do nslookup do domínio e a confirmação de que no PC vizinho abre.',
-      { command: 'ipconfig /flushdns', visual: 'cmd-nslookup' },
+      { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
     ),
     app: result(
       'Destravar aplicativo instalado no Windows',
@@ -880,7 +881,7 @@ const system: Flow = {
       ],
       'Confirme se o aplicativo abre até a tela inicial e executa uma consulta simples sem travar.',
       'Se o aplicativo fechar sozinho ao abrir ou exibir erro de DLL/banco de dados após reiniciar, acione o suporte do aplicativo/N2 informando o nome e versão do software, o erro exato e o evento registrado em Aplicativo no Visualizador de Eventos.',
-      { command: 'eventvwr.msc', visual: 'win-taskmgr' },
+      { command: 'eventvwr.msc', visual: 'win-eventvwr' },
     ),
   },
 }
@@ -935,7 +936,7 @@ const folder: Flow = {
       ],
       'Após novo logon ou ajuste de permissão, abra a pasta pelo Explorador com a conta do usuário e confirme o acesso.',
       'Se o usuário nunca teve acesso ou continua bloqueado após logoff/login, solicite aprovação do gestor da pasta e encaminhe à equipe de Acessos/Arquivos levando o login do usuário, o caminho UNC exato e o tipo de acesso (leitura ou gravação).',
-      { command: 'control /name Microsoft.CredentialManager', visual: 'win-explorer' },
+      { command: 'control /name Microsoft.CredentialManager', visual: 'win-credman' },
     ),
     conexao: result(
       'Conectar na rede corporativa ou VPN antes de abrir a pasta',
@@ -960,7 +961,7 @@ const folder: Flow = {
       ],
       'Feche e reabra o Explorador de Arquivos e confirme se a letra mapeada abre os arquivos sem erro.',
       'Se o mapeamento for gerenciado automaticamente por script de logon/GPO e sumir a cada reinicialização, acione o N2 levando a saída do comando net use e o caminho oficial da pasta.',
-      { command: 'net use', visual: 'cmd-net-dsreg' },
+      { command: 'net use', visual: 'cmd-netuse' },
     ),
     servidor: result(
       'Testar alcance do servidor de arquivos (DNS e porta SMB)',
@@ -973,7 +974,7 @@ const folder: Flow = {
       ],
       'Confirme se TcpTestSucceeded retorna True e se \\\\servidor\\pasta abre no Explorador de Arquivos.',
       'Se TcpTestSucceeded for False ou se mais de um PC do setor não alcançar o servidor, acione Infra/Servidores de Arquivos levando o caminho UNC, o código de erro (ex.: 0x80070035), a saída do Test-NetConnection e se afeta outros colegas.',
-      { command: 'Test-NetConnection -ComputerName servidor-arquivos -Port 445', visual: 'cmd-ping' },
+      { command: 'Test-NetConnection -ComputerName servidor-arquivos -Port 445', visual: 'cmd-tnc' },
     ),
   },
 }
@@ -1288,7 +1289,7 @@ const audio: Flow = {
       ],
       'Rode novamente o botão “Testar” em Sistema › Som (com volume baixo) e confirme se o tom é ouvido.',
       'Se o segundo fone também não sair som após reiniciar o serviço de áudio (ou se o driver mostrar erro no Gerenciador de Dispositivos), acione o N2/Hardware levando o resultado do teste cruzado e o nome do driver listado em devmgmt.msc.',
-      { command: 'net stop audiosrv && net start audiosrv', visual: 'win-devmgmt' },
+      { command: 'net stop audiosrv && net start audiosrv', visual: 'cmd-services' },
     ),
   },
 }
@@ -1379,7 +1380,7 @@ const mic: Flow = {
       ],
       'Fale normalmente e confirme se as barrinhas verdes sobem ao lado do microfone na aba Gravação (mmsys.cpl) e no aplicativo de chamada.',
       'Se outro fone também não captar voz na máquina após checar mmsys.cpl e reiniciar o serviço de áudio, acione N2/Hardware com o modelo do PC, o modelo do headset e se o microfone interno do notebook também falhou.',
-      { command: 'net stop audiosrv && net start audiosrv', visual: 'win-sound' },
+      { command: 'net stop audiosrv && net start audiosrv', visual: 'cmd-services' },
     ),
   },
 }
@@ -1450,7 +1451,7 @@ const input: Flow = {
       ],
       'Abra o Bloco de Notas e teste digitar letras/números ou mover o cursor e clicar com os dois botões.',
       'Se nem outro mouse/teclado bom funcionar em nenhuma porta USB (ou se o teclado interno do notebook falhar mesmo na tela da BIOS), acione Suporte de Hardware informando modelo, patrimônio e o resultado do teste cruzado.',
-      { command: 'devmgmt.msc', visual: 'hw-ports' },
+      { command: 'devmgmt.msc', visual: 'win-devmgmt' },
     ),
     receptor: result(
       'Reconectar o receptor USB ou emparelhamento Bluetooth',
@@ -1500,6 +1501,7 @@ export const flows: Flow[] = [
   ...appsCloudFlows,
 ]
 export const flowById = new Map<string, Flow>(flows.map((f) => [f.id, f]))
+registerFlowLookup((id) => flowById.get(id))
 export const flowSearch = new Map<string, string>(
   flows.map((f) => [f.id, normalize([f.title, f.keywords, f.description].join(' '))]),
 )

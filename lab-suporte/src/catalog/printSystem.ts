@@ -83,7 +83,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Realize uma digitalização de teste no aplicativo usado pelo usuário e confirme que o arquivo salvo abre legível.',
         'Se o serviço WIA não iniciar por falta de permissão ou o software corporativo continuar fechando com erro, encaminhe ao N2 informando o modelo do scanner e o texto exato do erro.',
-        { command: 'Restart-Service stisvc', visual: 'cmd-ping' },
+        { command: 'Restart-Service stisvc', visual: 'cmd-services' },
       ),
       driver_pc: r(
         'Cabo USB desconectado ou driver de scanner ausente',
@@ -229,7 +229,7 @@ export const printSystemFlows: Flow[] = [
         'Quando o serviço Spooler cai, todas as impressoras somem das Configurações e qualquer programa retorna erro imediato ao tentar imprimir.',
         ['Status aparece como Stopped (Parado).', 'travado'],
         ['Status aparece como Running (Em execução).', 'ativo'],
-        { command: 'Get-Service Spooler', visual: 'cmd-ping' },
+        { command: 'Get-Service Spooler', visual: 'cmd-services' },
       ),
       travado: q(
         'Após iniciar o serviço Spooler manualmente, ele volta a parar sozinho em poucos segundos?',
@@ -256,7 +256,7 @@ export const printSystemFlows: Flow[] = [
         {
           command:
             'Stop-Service Spooler -Force; Remove-Item C:\\Windows\\System32\\spool\\PRINTERS\\* -Force; Start-Service Spooler',
-          visual: 'cmd-ping',
+          visual: 'cmd-services',
         },
       ),
       recuperado: r(
@@ -452,7 +452,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Gere um novo teste.pdf na pasta Documentos usando “Microsoft Print to PDF” e confirme que tem conteúdo e abre normalmente.',
         'Se não houver acesso administrativo para reativar o recurso ou se o erro continuar após recriar a impressora virtual, encaminhe ao N2 informando a mensagem exata de erro.',
-        { command: 'Get-Service Spooler; Get-Volume C', visual: 'cmd-ping' },
+        { command: 'Get-Service Spooler; Get-Volume C', visual: 'cmd-services' },
       ),
     },
   },
@@ -565,7 +565,7 @@ export const printSystemFlows: Flow[] = [
         'Se não entrar nem em Modo de Segurança ou o erro voltar após remover a atualização, encaminhe ao N2 informando patrimônio, se houve queda de energia/update e qualquer código de parada exibido.',
         {
           command: 'sfc /scannow',
-          visual: 'win-winre',
+          visual: 'cmd-dism-sfc',
           danger:
             'Não use “Restaurar o PC” removendo arquivos nem apague partições — utilize apenas as opções não destrutivas (Desinstalar atualização e Modo de Segurança).',
         },
@@ -748,7 +748,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Pressione a tecla Windows, digite “Bloco de Notas” e confirme que as letras aparecem na hora e o aplicativo surge nos resultados.',
         'Se a busca continuar quebrada após reiniciar o Windows Search e reiniciar o PC, encaminhe ao N2 para reconstruir o índice de pesquisa ou reparar arquivos do sistema (DISM/SFC).',
-        { command: 'Restart-Service WSearch', visual: 'cmd-ping' },
+        { command: 'Restart-Service WSearch', visual: 'cmd-services' },
       ),
       iniciar: r(
         'Falha no componente do Menu Iniciar ou perfil do Windows',
@@ -761,7 +761,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Clique no Menu Iniciar, abra um aplicativo pela lista e faça uma busca rápida confirmando resposta imediata.',
         'Se o Menu Iniciar funcionar em outro usuário do mesmo computador mas continuar quebrado neste, encaminhe ao N2 para reparo ou recriação do perfil do Windows.',
-        { command: 'sfc /scannow', visual: 'win-taskmgr' },
+        { command: 'sfc /scannow', visual: 'cmd-dism-sfc' },
       ),
       teclado: r(
         'Tecla Windows bloqueada (Win Lock) ou defeito no teclado',
@@ -878,7 +878,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Rode Get-Date no PowerShell e confirme que data e hora conferem com o horário oficial e que sites HTTPS e login corporativo abrem normalmente.',
         'Se w32tm /resync falhar por bloqueio de rede/permissão, encaminhe à infraestrutura/AD com o desvio medido; se o horário se perder ao desligar da tomada, acione manutenção de hardware para troca da bateria CMOS.',
-        { command: 'w32tm /resync', visual: 'cmd-ping' },
+        { command: 'w32tm /resync', visual: 'cmd-w32tm' },
       ),
     },
   },
@@ -941,7 +941,7 @@ export const printSystemFlows: Flow[] = [
         'Se não houver permissão administrativa ou o SSD continuar no limite com programas obrigatórios, encaminhe ao N2 informando o tamanho total de C:, espaço livre e maiores categorias.',
         {
           command: 'Dism.exe /online /Cleanup-Image /StartComponentCleanup',
-          visual: 'cmd-ping',
+          visual: 'cmd-dism-sfc',
         },
       ),
       outro: r(
