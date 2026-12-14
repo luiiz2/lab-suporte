@@ -754,7 +754,7 @@ export const hardwareMediaFlows: Flow[] = [
         'Confirme que os arquivos críticos foram resguardados (quando possível) e que a estação foi desligada e separada para manutenção.',
         'Encaminhe com prioridade alta à manutenção de hardware informando patrimônio, tipo de ruído e se havia arquivos locais críticos.',
         {
-          visual: 'hw-safety-dock',
+          visual: 'hw-internal-parts',
           danger:
             'Em suspeita de HD estalando, não rode chkdsk, desfragmentação nem testes pesados — cada tentativa de leitura acelera a perda definitiva dos dados.',
         },
@@ -770,7 +770,7 @@ export const hardwareMediaFlows: Flow[] = [
         ],
         'Com o computador em repouso (CPU abaixo de 20% no Gerenciador de Tarefas), confirme se a ventoinha desacelera e fica silenciosa em até 2 minutos.',
         'Se continuar fazendo ruído alto ou vibrando mesmo em repouso e com saídas livres, encaminhe à manutenção de hardware para limpeza interna e troca do cooler/pasta térmica.',
-        { command: 'taskmgr', visual: 'win-taskmgr' },
+        { command: 'taskmgr', visual: 'hw-cooling-vents' },
       ),
     },
   },
@@ -792,7 +792,7 @@ export const hardwareMediaFlows: Flow[] = [
         ['A imagem aparece nítida no app Câmera do Windows.', 'app'],
         ['Continua preta, com ícone cortado ou dá erro (ex.: 0xA00F4244) no app Câmera.', 'privacidade'],
         {
-          visual: 'hw-laptop-keys',
+          visual: 'hw-audio-webcam',
           yesLabel: 'Sim, funciona no app Câmera',
           noLabel: 'Não, fica preta ou dá erro',
         },
@@ -979,7 +979,7 @@ export const hardwareMediaFlows: Flow[] = [
         ['Sim, plugue único P2 TRRS em desktop de duas entradas.', 'divisor'],
         ['É headset USB, Bluetooth ou entrada P2 combinada de notebook.', 'teste_win'],
         {
-          visual: 'hw-ports',
+          visual: 'hw-audio-webcam',
           yesLabel: 'Sim, 1 pino P2 em desktop',
           noLabel: 'Não, é USB ou entrada única',
         },
@@ -1009,7 +1009,7 @@ export const hardwareMediaFlows: Flow[] = [
         ],
         'Reproduza um áudio de teste e fale acompanhando a barra de nível do microfone em Configurações › Sistema › Som confirmando ambos ativos.',
         'Anote o modelo da estação e solicite o adaptador divisor P2 (TRRS → 2× P2) ou a troca por um headset USB homologado.',
-        { visual: 'hw-ports' },
+        { visual: 'hw-audio-webcam' },
       ),
       app_audio: r(
         'Headset funcional no Windows — ajuste no aplicativo de chamada',

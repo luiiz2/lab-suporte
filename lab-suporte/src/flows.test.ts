@@ -146,8 +146,8 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
       if (node.visual) usedVisuals.add(node.visual)
     }
   }
-  expect(visualIds.length).toBe(50)
-  expect(usedVisuals.size).toBe(50)
+  expect(visualIds.length).toBe(56)
+  expect(usedVisuals.size).toBe(56)
   for (const [key, sample] of Object.entries(examples)) {
     const [fid, nid] = key.split('.')
     const node = flowById.get(fid)?.nodes[nid]

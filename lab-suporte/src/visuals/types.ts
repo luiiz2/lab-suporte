@@ -19,12 +19,18 @@ export const visualIds = [
   'cmd-nslookup',
   'cmd-wlan',
   'cmd-net-dsreg',
-  // Hardware, portas e físico (base)
+  // Hardware, portas e físico (base + partes físicas detalhadas)
   'hw-ports',
   'hw-monitor-back',
   'hw-laptop-keys',
   'hw-printer-body',
   'hw-safety-dock',
+  'hw-rj45-leds',
+  'hw-pc-backpanel',
+  'hw-internal-parts',
+  'hw-cooling-vents',
+  'hw-audio-webcam',
+  'hw-printer-consumables',
   // Rede & VPN (novos dedicados)
   'win-vpn',
   'win-proxy',

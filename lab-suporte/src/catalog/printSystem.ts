@@ -132,7 +132,7 @@ export const printSystemFlows: Flow[] = [
         'Papel úmido, amassado ou com guias folgadas causa a maioria dos atolamentos; se repetir mesmo com papel novo e alinhado, indica desgaste mecânico nos roletes ou pedaço preso lá dentro.',
         ['Continua atolando ou puxando várias folhas juntas mesmo com papel bom.', 'manutencao'],
         ['As páginas de teste passaram normalmente sem enroscar.', 'ok'],
-        { visual: 'hw-printer-body' },
+        { visual: 'hw-printer-consumables' },
       ),
       ok: r(
         'Atolamento resolvido e bandeja ajustada',
@@ -195,7 +195,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Após trocar o suprimento ou concluir a limpeza, imprima nova página de status pelo painel e confirme texto uniforme e sem manchas.',
         'Acione o fornecedor/manutenção informando patrimônio, modelo, níveis de suprimento do relatório e o tipo de defeito (clara, risco vertical contínuo ou mancha repetida).',
-        { visual: 'hw-printer-body' },
+        { visual: 'hw-printer-consumables' },
       ),
       driver: r(
         'Modo rascunho, economia de toner ou ajuste no computador',

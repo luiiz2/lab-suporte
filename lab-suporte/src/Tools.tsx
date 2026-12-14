@@ -219,6 +219,8 @@ export default function Tools({
               {tab === 7 && (
                 <>
                   <VisualGuide id="hw-ports" />
+                  <VisualGuide id="hw-pc-backpanel" />
+                  <VisualGuide id="hw-internal-parts" />
                   <details className="why block-spaced">
                   <summary>
                     Conversor de armazenamento e memória (Bytes / MB / GB / GiB)
@@ -528,6 +530,7 @@ export default function Tools({
                   ))}
                 </tbody>
               </table>
+              <VisualGuide id="hw-rj45-leds" />
               <VisualGuide id="hw-safety-dock" />
             </>
           )}

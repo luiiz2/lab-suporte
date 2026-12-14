@@ -235,18 +235,10 @@ function Home({
           <div>
             <h1>Qual é o problema?</h1>
             <p>
-              Toque no sintoma para ir direto às perguntas e chegar à solução prática no Windows 10 e
+              Selecione o sintoma para ir direto ao diagnóstico e à solução prática no Windows 10 e
               11.
             </p>
           </div>
-          {!hasData(db) && (
-            <div className="workspace-meta">
-              <span className="meta-chip">
-                <ShieldCheck />
-                Sem gravação · sem histórico
-              </span>
-            </div>
-          )}
         </div>
         <SearchBox value={term} onChange={find} placeholder="Buscar problema ou ferramenta" />
       </div>
@@ -301,11 +293,11 @@ function Home({
           return (
             <button key={flow.id} className="card" onClick={() => start(flow)}>
               <div className="card-head">
-                <span className="tile">
+                <span className="card-ico" aria-hidden="true">
                   <Icon />
                 </span>
                 <span className="card-cat">{categories[cat]}</span>
-                <ChevronRight className="go" />
+                <ChevronRight className="go" aria-hidden="true" />
               </div>
               <strong>{flow.title}</strong>
               <span>{flow.description}</span>
@@ -548,8 +540,8 @@ function App() {
         <header className={active ? 'attending' : ''}>
           <div className="wrap bar">
             <button className="brand" onClick={() => navigate(0)}>
-              <span>
-                <Activity />
+              <span className="brand-mark" aria-hidden="true">
+                LS
               </span>
               Lab de Suporte
             </button>
@@ -599,11 +591,11 @@ function App() {
             </div>
           </div>
         </header>
-        <main id="conteudo" key={sessionId} className={'wrap ' + (!active && page ? 'compact' : '')}>
-          {dirty && (
-            <div className="session-bar" role="status">
+        {dirty && (
+          <div className="session-bar" role="status">
+            <div className="wrap session-bar-inner">
               <span>
-                <ShieldCheck />
+                <ShieldCheck aria-hidden="true" />
                 <span>
                   <b>Em memória:</b> {summaryParts.join(' · ')} · apaga ao recarregar ou encerrar
                 </span>
@@ -623,7 +615,9 @@ function App() {
                 </button>
               </span>
             </div>
-          )}
+          </div>
+        )}
+        <main id="conteudo" key={sessionId} className={'wrap ' + (!active && page ? 'compact' : '')}>
           {waitingSw && (
             <div className="hint row" role="status" aria-live="polite">
               <span>

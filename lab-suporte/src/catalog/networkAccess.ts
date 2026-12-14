@@ -636,7 +636,7 @@ export const networkAccessFlows: Flow[] = [
         'Testar outro patch cord separa rapidamente um cabo de mesa rompido de um ponto de parede inativo.',
         ['Com o outro cabo o link Ethernet subiu normalmente.', 'cabo'],
         ['Continua “Cabo desconectado” mesmo com outro cabo bom.', 'placa'],
-        { command: 'Get-NetAdapter', visual: 'hw-ports' },
+        { command: 'Get-NetAdapter', visual: 'hw-rj45-leds' },
       ),
       placa: q(
         'Ao testar em outra tomada vizinha, o problema acompanha a tomada da parede ou acompanha este computador?',
@@ -648,7 +648,7 @@ export const networkAccessFlows: Flow[] = [
         ['O PC funciona em outra tomada (ou outro notebook também fica sem sinal nessa tomada).', 'tomada'],
         ['A tomada funciona em outro PC, mas este computador não detecta nenhum cabo.', 'adaptador'],
         {
-          visual: 'hw-ports',
+          visual: 'hw-rj45-leds',
           yesLabel: 'Acompanha a tomada',
           noLabel: 'Acompanha este PC',
         },
@@ -663,7 +663,7 @@ export const networkAccessFlows: Flow[] = [
         ],
         'Confirme IPv4 corporativo ativo e abertura normal de um sistema interno pela rede cabeada.',
         'Se o link ficar limitado a 100 Mbps mesmo com cabo Cat6 novo, acione Infraestrutura informando a etiqueta da tomada para revisão.',
-        { command: 'ipconfig', visual: 'hw-ports' },
+        { command: 'ipconfig', visual: 'hw-rj45-leds' },
       ),
       tomada: r(
         'Ponto de parede inativo ou porta do switch desligada',

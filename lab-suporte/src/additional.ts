@@ -420,7 +420,7 @@ export const additional: Flow[] = [
         ],
         'Se executar o mdsched.exe, confira o resultado em eventvwr.msc › Sistema › MemoryDiagnostics-Results após o reinício.',
         'Se o mdsched.exe acusar erro ou o travamento continuar sem causa aparente, acione Hardware/N2 levando o patrimônio e os sintomas.',
-        { command: 'mdsched.exe', visual: 'win-taskmgr' },
+        { command: 'mdsched.exe', visual: 'hw-internal-parts' },
       ),
     },
   },
@@ -494,7 +494,7 @@ export const additional: Flow[] = [
         ],
         'Aguarde 2 minutos e confira no Gerenciador de Tarefas se o uso de Disco caiu abaixo de 30% em repouso.',
         'Se o equipamento ainda usar HD mecânico com tempo de resposta muito alto ou o PowerShell indicar status diferente de Healthy/OK, solicite troca para SSD.',
-        { command: 'Get-PhysicalDisk | Select FriendlyName, MediaType, HealthStatus', visual: 'win-taskmgr' },
+        { command: 'Get-PhysicalDisk | Select FriendlyName, MediaType, HealthStatus', visual: 'hw-internal-parts' },
       ),
     },
   },
@@ -526,6 +526,7 @@ export const additional: Flow[] = [
         'Bloquear a entrada de ar faz a temperatura subir rapidamente mesmo com o cooler funcionando perfeitamente.',
         ['Sim, a ventilação está bloqueada ou abafada.', 'bloqueio'],
         ['Não, o equipamento está em mesa rígida e com saídas livres.', 'carga'],
+        { visual: 'hw-cooling-vents' },
       ),
       pare: r(
         'Parar uso imediatamente — risco térmico ou de bateria',
@@ -552,6 +553,7 @@ export const additional: Flow[] = [
         ],
         'Verifique após 5 minutos de uso normal se a temperatura da carcaça baixou e o cooler reduziu a rotação.',
         'Se mesmo em local bem ventilado continuar esquentando muito, acione Manutenção para limpeza interna de poeira e troca de pasta térmica.',
+        { visual: 'hw-cooling-vents' },
       ),
       carga: r(
         'Aquecimento por uso intenso de CPU ou sujeira interna',

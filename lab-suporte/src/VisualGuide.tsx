@@ -25,6 +25,12 @@ import hwMonitorBack from './assets/visuals/hw-monitor-back.webp'
 import hwLaptopKeys from './assets/visuals/hw-laptop-keys.webp'
 import hwPrinterBody from './assets/visuals/hw-printer-body.webp'
 import hwSafetyDock from './assets/visuals/hw-safety-dock.webp'
+import hwRj45Leds from './assets/visuals/hw-rj45-leds.webp'
+import hwPcBackpanel from './assets/visuals/hw-pc-backpanel.webp'
+import hwInternalParts from './assets/visuals/hw-internal-parts.webp'
+import hwCoolingVents from './assets/visuals/hw-cooling-vents.webp'
+import hwAudioWebcam from './assets/visuals/hw-audio-webcam.webp'
+import hwPrinterConsumables from './assets/visuals/hw-printer-consumables.webp'
 import winVpn from './assets/visuals/win-vpn.webp'
 import winProxy from './assets/visuals/win-proxy.webp'
 import winWifiMac from './assets/visuals/win-wifi-mac.webp'
@@ -312,6 +318,77 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
       'Confira o LED da fonte e da entrada de carga (2) para separar defeito do carregador ou da tomada.',
       'Na dock USB-C (3), teste tirar o cabo de força por 30s ou ligar o monitor/rede direto no notebook.',
       'No ponto de parede (4), teste outro patch cord ou outro ponto próximo.',
+    ],
+  },
+  'hw-rj45-leds': {
+    src: hwRj45Leds,
+    title: 'Conector RJ-45 (T568B) e LEDs da porta Ethernet',
+    alt: 'Guia físico de conector RJ-45 mostrando ordem de cores T568B, trava plástica quebrada e 3 estados dos LEDs da porta Ethernet (1 Gbps, 100 Mbps e apagado)',
+    caption: 'Compare os fios do cabo, a trava plástica e as luzes da placa de rede antes de mexer no Windows.',
+    points: [
+      'Confira se todos os 8 fios encostam no topo sob as lâminas douradas no padrão T568B (1).',
+      'Trava plástica quebrada (2) deixa o cabo escorregar e derruba a rede aleatoriamente.',
+      'Verde fixo + âmbar piscando (3) confirma enlace físico Gigabit (1 Gbps) normal.',
+      'LEDs apagados (4) indicam cabo solto, rompido, porta desativada ou ponto de parede morto.',
+    ],
+  },
+  'hw-pc-backpanel': {
+    src: hwPcBackpanel,
+    title: 'Traseira do gabinete desktop (Fonte, Placa-mãe vs Placa de vídeo)',
+    alt: 'Mapa físico da traseira de gabinete desktop destacando chave da fonte I/O, vídeo onboard da placa-mãe, portas USB 3.0/RJ-45/P2 e saídas horizontais da placa de vídeo dedicada',
+    caption: 'Localize a chave física da fonte e evite ligar o monitor na porta onboard quando há placa dedicada.',
+    points: [
+      'Chave I / O na fonte (1): precisa estar em I (ligado) com o cabo de força firme nos 3 pinos.',
+      'Vídeo onboard (2): em desktops com placa de vídeo dedicada, essas portas verticais costumam ficar desativadas.',
+      'Portas USB 3.0 azuis, RJ-45 e P2 (3): verde = fone/caixa de som, rosa = microfone.',
+      'Placa de vídeo dedicada (4): saídas horizontais inferiores — ligue o monitor aqui quando houver GPU.',
+    ],
+  },
+  'hw-internal-parts': {
+    src: hwInternalParts,
+    title: 'Peças internas (RAM, SSD M.2 / SATA, Bateria CMOS e Cooler)',
+    alt: 'Guia físico em 4 quadros mostrando pente de memória RAM DDR4/DDR5, SSD M.2 NVMe vs SSD 2,5 SATA, bateria CMOS CR2032 na placa-mãe e cooler da CPU com conector 4 pinos',
+    caption: 'Referência visual de identificação física das principais peças internas em bancada.',
+    points: [
+      'Memória RAM (1): observe o chanfro guia e as travas laterais (mau contato causa tela preta ou bipes).',
+      'SSD M.2 NVMe vs SATA 2,5" (2): M.2 vai direto na placa com parafuso; SATA usa cabos em “L” de dados e energia.',
+      'Bateria CMOS CR2032 (3): quando fraca, o relógio zera toda vez que o PC desliga da tomada.',
+      'Cooler da CPU (4): poeira nas aletas ou ventoinha parada provoca travamento e desligamento térmico.',
+    ],
+  },
+  'hw-cooling-vents': {
+    src: hwCoolingVents,
+    title: 'Ventilação e entradas/saídas de ar do notebook',
+    alt: 'Comparativo físico da base inferior do notebook com entradas de ar livres em mesa rígida versus obstruídas por poeira ou tecido e macro da saída lateral de ar quente',
+    caption: 'Identifique rapidamente bloqueio de fluxo de ar e sinais de superaquecimento sem abrir a máquina.',
+    points: [
+      'Entradas inferiores (1): use sempre em mesa plana e rígida — nunca sobre tecido, colo ou papéis.',
+      'Poeira visível nas grades (2) abafa o fluxo e dispara a rotação da ventoinha.',
+      'Saída lateral/traseira (3): aproxime a mão para sentir se o ar quente está saindo com fluxo livre.',
+      'Ventoinha no máximo em repouso, base muito quente ou desligamento súbito (4) pedem limpeza interna.',
+    ],
+  },
+  'hw-audio-webcam': {
+    src: hwAudioWebcam,
+    title: 'Tampa da webcam, botão mute do headset, P2 e dongle USB',
+    alt: 'Guia físico em 4 quadros mostrando trava física fechada/aberta da webcam, botão mute com LED vermelho no cabo do headset, diferença entre plugue P2 TRRS 3 anéis e TRS 2 anéis e receptor USB/chave ON-OFF de mouse sem fio',
+    caption: 'Os 4 detalhes físicos que mais causam câmera preta, microfone mudo e mouse sem fio parado.',
+    points: [
+      'Tampa física da webcam (1): confira a trava deslizante no topo da tela antes de mexer em drivers.',
+      'Botão mute no cabo (2): LED vermelho aceso ou haste do microfone levantada cortam a voz fisicamente.',
+      'Plugue P2 (3): 3 anéis pretos (TRRS) = fone + microfone; 2 anéis (TRS) = apenas fone (ou precisa divisor Y no desktop).',
+      'Periféricos sem fio (4): confira o receptor USB (dongle), a chave ON/OFF na base e as pilhas.',
+    ],
+  },
+  'hw-printer-consumables': {
+    src: hwPrinterConsumables,
+    title: 'Partes físicas da impressora (vidro do ADF, toner/cilindro e roletes)',
+    alt: 'Guia físico de impressora multifuncional destacando faixa estreita de vidro do ADF à esquerda, cartucho de toner com cilindro verde fotossensível e lacre laranja, e roletes puxadores de papel gastos vs bons',
+    caption: 'O que inspecionar diante de listra vertical no ADF, manchas repetidas ou bandeja patinando.',
+    points: [
+      'Vidro estreito do ADF (1): sujeira minúscula nessa faixa fina à esquerda risca TODAS as cópias/scans feitos pelo alimentador superior.',
+      'Toner e cilindro verde (2): retire lacres laranjas e nunca toque no cilindro verde — riscos nele geram mancha repetida.',
+      'Roletes puxadores (3): borracha lisa ou empoeirada faz a bandeja puxar várias folhas ou não puxar nenhuma.',
     ],
   },
   'win-vpn': {

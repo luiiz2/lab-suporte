@@ -55,7 +55,7 @@ const internet: Flow = {
       'Sem enlace físico (link) entre a placa de rede e o ponto de parede, o Windows nem tenta pedir endereço IP — compensa atacar cabo, porta ou ponto direto.',
       ['Ethernet detectada (mesmo indicando “Sem acesso à internet”).', 'ip'],
       ['Mostra “Cabo desconectado”, “Não conectado” ou adaptador Ethernet sumiu.', 'fisico'],
-      { visual: 'hw-ports' },
+      { visual: 'hw-rj45-leds' },
     ),
     ip: q(
       'O computador recebeu um endereço IPv4 válido e um Gateway Padrão?',
@@ -160,7 +160,7 @@ const internet: Flow = {
       ],
       'Em ncpa.cpl, o adaptador Ethernet deve mudar para “Identificando...” e depois mostrar o nome da rede sem X vermelho.',
       'Se outro cabo funcionar em outro ponto mas não no ponto da mesa, acione Infraestrutura/Redes informando o número da etiqueta do ponto de parede, a sala e o resultado do teste com cabo reserva.',
-      { command: 'ncpa.cpl', visual: 'hw-ports' },
+      { command: 'ncpa.cpl', visual: 'hw-rj45-leds' },
     ),
     dhcp: result(
       'Renovar endereço IP (falha de DHCP / APIPA)',
@@ -1090,7 +1090,7 @@ const display: Flow = {
       ],
       'Confirme se a tela exibe o logotipo da fabricante ao ligar e chega estável à área de trabalho.',
       'Se continuar “Sem sinal” com cabo reserva e outro monitor testado na mesma máquina, acione Suporte de Hardware levando o patrimônio, o tipo de conexão usada e se o Caps Lock responde.',
-      { visual: 'hw-monitor-back' },
+      { visual: 'hw-pc-backpanel' },
     ),
   },
 }
@@ -1193,7 +1193,7 @@ const power: Flow = {
       'Confirme se os LEDs do gabinete acendem, a ventoinha gira e o sistema inicia até o login.',
       'Se continuar completamente sem sinal com cabo e tomada testados, acione Hardware/Manutenção levando o patrimônio e informando se outras máquinas da bancada estão energizadas.',
       {
-        visual: 'hw-safety-dock',
+        visual: 'hw-pc-backpanel',
         danger: 'Não abra o gabinete nem mexa em fontes de alimentação, chaves de voltagem 110/220V ou instalações elétricas — risco real de choque elétrico.',
       },
     ),
@@ -1308,7 +1308,7 @@ const mic: Flow = {
       'O mudo físico do headset ou a tecla dedicada do notebook cortam a voz antes mesmo de chegar ao Windows, mesmo quando o Teams mostra o microfone aberto.',
       ['Algum botão físico, tecla ou controle da chamada está no mudo.', 'mudo'],
       ['Nenhum controle físico nem o aplicativo estão no mudo.', 'entrada'],
-      { visual: 'hw-laptop-keys' },
+      { visual: 'hw-audio-webcam' },
     ),
     entrada: q(
       'A barra de teste do microfone nas Configurações do Windows se mexe ao falar?',
@@ -1342,7 +1342,7 @@ const mic: Flow = {
       ],
       'Faça uma chamada de teste (ex.: “Fazer uma chamada de teste” no Teams) e confirme se a voz é ouvida com clareza.',
       'Se o botão de mudo físico do headset não responder ou voltar para o vermelho sozinho, teste outro headset e acione Hardware para troca do acessório.',
-      { visual: 'hw-laptop-keys' },
+      { visual: 'hw-audio-webcam' },
     ),
     app: result(
       'Selecionar o microfone certo no aplicativo ou navegador',
