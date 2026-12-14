@@ -24,9 +24,7 @@ export default class ErrorBoundary extends Component<Props, State> {
       const db = readData()
       if (hasData(db) && db.draft) {
         recovered =
-          'RASCUNHO EM ANDAMENTO (' +
-          db.draft.id +
-          ')\nRelato: ' +
+          'ATENDIMENTO EM ANDAMENTO\nProblema: ' +
           db.draft.info.problem +
           (db.draft.info.action ? '\nAção: ' + db.draft.info.action : '') +
           (db.draft.info.note ? '\nObs.: ' + db.draft.info.note : '')

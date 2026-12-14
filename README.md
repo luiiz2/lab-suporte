@@ -1,13 +1,13 @@
 # Lab de Suporte
 
-**Guia operacional de suporte técnico presencial para estações Windows 10 e 11 — 100 roteiros de diagnóstico organizados em 7 categorias técnicas, PWA offline-first (Android, iPhone e desktop) e sessão estritamente em memória.**
+**Guia operacional de suporte técnico presencial para estações Windows 10 e 11 — 100 roteiros diretos ao diagnóstico, 307 soluções práticas passo a passo, 50 guias visuais anotados com zoom, PWA offline-first e sessão estritamente em memória.**
 
-**App publicado:** https://luiiz2.github.io/lab-suporte/ · **Versão:** 3.0 · **Autor:** Luiz Artur
+**App publicado:** https://luiiz2.github.io/lab-suporte/ · **Versão:** 3.1 · **Autor:** Luiz Artur
 
 <p>
   <img src="lab-suporte/docs/telas/inicio.png" alt="Tela inicial no celular com 100 roteiros e filtros" width="245">
-  <img src="lab-suporte/docs/telas/diagnostico.png" alt="Fluxo guiado de diagnóstico" width="245">
-  <img src="lab-suporte/docs/telas/ferramentas.png" alt="Ferramentas técnicas com explicações simplificadas" width="245">
+  <img src="lab-suporte/docs/telas/diagnostico.png" alt="Diagnóstico direto na Pergunta 1 com comando e guia visual" width="245">
+  <img src="lab-suporte/docs/telas/solucao.png" alt="Tela de solução prática passo a passo" width="245">
 </p>
 
 ## O problema que resolve
@@ -16,7 +16,7 @@ No atendimento presencial de suporte N1/N2, técnicos alternam entre anotações
 
 O **Lab de Suporte** organiza o atendimento direto no celular (Android ou iPhone) e no desktop, com **explicações simplificadas ao lado dos termos técnicos**, sem executar comandos nem coletar dados da estação atendida:
 
-- **100 roteiros tipados de decisão** (175 perguntas, 270 avaliações específicas, 282 caminhos completos de Sim/Não e **131 exemplos práticos cobrindo 100% dos roteiros**), organizados em **7 filtros de categoria**:
+- **100 roteiros diretos ao ponto** (**212 perguntas**, **307 soluções práticas passo a passo**, **319 caminhos completos**, **149 exemplos reais na tela** sem fallback robótico e **50 guias visuais anotados `.webp`** com toque para ampliar), organizados em **7 filtros de categoria**:
   - **Rede e VPN (17):** Wi-Fi, cabo, instabilidade, IP/DHCP, DNS, proxy/407, sinal/roaming, portal cativo, MAC/802.1X, velocidade/link 100 Mbps, IPv6, VPN, split tunnel/rotas, perfil Público, ponto de parede, pasta de rede, SFTP/FTPS e certificado/HTTPS.
   - **Acesso e contas (13):** login/bloqueio, domínio/AD, MFA/autenticador, PIN/Windows Hello, senha expirada/remota, perfil temporário, UAC/admin, Entra ID/SSO, RDP, cache de credenciais, GPO, ativação do Windows e troca de usuário bloqueado.
   - **Impressão (10):** fila/offline, compartilhada, scanner/SMB, papel atolado, qualidade/toner, Spooler parando, impressora térmica/etiquetas, liberação por crachá/PIN, Print to PDF e frente e verso/cor/bandeja.
@@ -24,8 +24,9 @@ O **Lab de Suporte** organiza o atendimento direto no celular (Android ou iPhone
   - **Equipamentos (18):** monitor sem imagem, não liga, superaquecimento, RAM, SSD/HD, drivers, Bluetooth, Dock/múltiplos monitores, teclado/mouse USB, bateria/carregador, touchpad, teclado de notebook, USB-C/energia, tela piscando, suspensão/hibernação, biometria, pendrive/DLP e ruídos/cooler.
   - **Áudio e vídeo (10):** sem som, microfone, reuniões (Teams/Zoom/Meet), webcam, eco/microfonia, headset P2/USB, projetor/TV de sala, compartilhamento de tela, som baixo/um lado e vídeo travando.
   - **Aplicativos (16):** e-mail/Outlook, sistema web, OneDrive, Excel, licença Office/365, navegador/cache, PDF/assinatura, Teams chat, SharePoint, anexos grandes/bloqueados, calendário, assinatura/Novo Outlook, app congelado, instalação/Portal da Empresa, arquivo em uso na rede e ZIP/RAR.
-- **Produtividade em campo:** busca O(1) instantânea (`/`), botão **Novo atendimento** direto do equipamento no Inventário temporário, cronômetro na sessão e teclas `1` (Sim) / `2` (Não) no diagnóstico.
-- **Rigor de evidência e ITSM:** distingue `Não consegui verificar` e `Não se aplica` de evidência negativa, exige evidência escrita para causa confirmada, inclui prioridade ITIL (`Normal`, `Alta`, `Crítica`) e alternância **Completo / Compacto** com contador de caracteres pronta para copiar ao sistema oficial — sem acumular histórico no app.
+- **Fluxo direto Diagnóstico → Solução prática:** ao tocar em qualquer problema, o app abre direto na **Pergunta 1** (sem formulário inicial obrigatório). Botões com rótulos diretos (ex.: *Wi-Fi (sem fio)* vs *Cabo de rede*) eliminam perguntas ambíguas. Cada resultado entrega causa explicada, passo a passo executável no Windows 10/11, comando pronto para copiar, como confirmar se resolveu e quando escalar.
+- **Texto para chamado 100% opcional (sem inventar protocolo):** o app não gera códigos fictícios (`LS-...`). Só se o técnico precisar registrar no sistema oficial, clica em **Gerar texto para chamado (opcional)** na tela de solução, preenche o que quiser (inclusive nº de chamado real) e copia no formato **Completo** ou **Compacto** com botão **Limpar cópia**.
+- **50 guias visuais anotados (100% offline):** telas do Windows 10/11, saídas de terminal (`ipconfig /all`, `ping`, `nslookup`, `netsh wlan`, `Get-NetAdapter`, `Test-NetConnection`, `dsregcmd`) e referências fotográficas de portas, monitor, teclado ABNT2, multifuncional e sinais físicos de risco (bateria estufada, dock, ponto de rede), todos com zoom (lightbox) e legenda numerada.
 - **11 ferramentas de campo com linguagem acessível:** 27 comandos CMD/PowerShell + construtor seguro de destino/porta (sanitizado contra shell injection), calculadora IPv4 explicada + comparador de gateway, conversor CIDR com hosts, 16 portas + 8 códigos HTTP, IPs privados/especiais + **analisador de MAC** (detecção de MAC aleatório), pinagem RJ-45 visual T568A/T568B, hardware + conversor Bytes/MB/GB/GiB, 4 checklists, glossário didático (27 termos), guia de 22 códigos de erro com link ao roteiro e inventário temporário.
 - **Treinamento independente:** 18 cenários corporativos em 3 níveis (Iniciante, Intermediário, Avançado) com correção explicada e revisão completa das condutas.
 
@@ -55,7 +56,7 @@ npm ci
 npm run dev
 ```
 
-Validação completa (**Oxlint**, **117 testes Vitest**, build de produção + HTML portátil e **Playwright E2E** no Chrome em 10 larguras cobrindo 100 roteiros, 282 caminhos e 364 saídas parciais):
+Validação completa (**Oxlint**, **115 testes Vitest**, build de produção + HTML portátil com 50 imagens `.webp` embutidas e **Playwright E2E** no Chrome em 10 larguras cobrindo 100 roteiros, 319 caminhos e 438 saídas parciais):
 
 ```sh
 cd lab-suporte
@@ -67,7 +68,7 @@ npm run test:e2e
 
 ## Estrutura e documentação
 
-- [`lab-suporte/`](lab-suporte/) — código-fonte modular (`App.tsx`, `Session.tsx`, `Inventory.tsx`, `Tools.tsx`, `Guide.tsx`, `Training.tsx`, `ErrorBoundary.tsx`, `flows.ts`, `additional.ts`, `catalog/*.ts`, `examplesData.ts`, `library.ts`, `subnet.ts`, `utils.ts`, `storage.ts`)
+- [`lab-suporte/`](lab-suporte/) — código-fonte modular (`App.tsx`, `Session.tsx`, `VisualGuide.tsx`, `Inventory.tsx`, `Tools.tsx`, `Guide.tsx`, `Training.tsx`, `ErrorBoundary.tsx`, `flows.ts`, `additional.ts`, `catalog/*.ts`, `assets/visuals/*.webp`, `examplesData.ts`, `library.ts`, `subnet.ts`, `utils.ts`, `storage.ts`)
 - [`lab-suporte/README.md`](lab-suporte/README.md) — guia detalhado de uso, arquitetura e situação do projeto
 - [`lab-suporte/docs/RELATORIO.md`](lab-suporte/docs/RELATORIO.md) — relatório técnico de validação e roteiro de homologação
 - [`lab-suporte/docs/REFERENCIAS.md`](lab-suporte/docs/REFERENCIAS.md) — referências técnicas utilizadas nos roteiros

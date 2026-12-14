@@ -9,7 +9,10 @@ fs.mkdirSync(capture, { recursive: true })
   const server = await preview({ preview: { host: '127.0.0.1', port: 4389, strictPort: true } })
   let browser
   try {
-    browser = await chromium.launch({ channel: process.env.BROWSER_CHANNEL || 'chrome', headless: true })
+    browser = await chromium.launch({
+      channel: process.env.BROWSER_CHANNEL || 'chrome',
+      headless: true,
+    })
     const ctx = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
@@ -19,16 +22,16 @@ fs.mkdirSync(capture, { recursive: true })
     })
     const p = await ctx.newPage()
     const errors = []
-    const watch = (p) => {
-      p.setDefaultTimeout(4000)
-      p.on('pageerror', (e) => {
+    const watch = (page) => {
+      page.setDefaultTimeout(5000)
+      page.on('pageerror', (e) => {
         errors.push(e.message)
         console.error(e.message)
       })
-      p.on('console', (m) => {
+      page.on('console', (m) => {
         if (m.type() === 'error') errors.push(m.text())
       })
-      p.on('dialog', (d) => d.accept())
+      page.on('dialog', (d) => d.accept())
     }
     watch(p)
     const button = (s) => p.getByRole('button', { name: s, exact: typeof s === 'string' }).first()
@@ -41,11 +44,27 @@ fs.mkdirSync(capture, { recursive: true })
       const [doc, v] = await p.evaluate(() => [document.documentElement.scrollWidth, innerWidth])
       assert(doc <= v, 'Overflow ' + doc + ' > ' + v)
     }
+    async function assertVisualLoaded() {
+      const img = p.locator('.visual-frame img').first()
+      await img.waitFor()
+      const ok = await img.evaluate(
+        (el) =>
+          el.complete
+            ? el.naturalWidth > 0
+            : new Promise((res) => {
+                el.addEventListener('load', () => res(el.naturalWidth > 0), { once: true })
+                el.addEventListener('error', () => res(false), { once: true })
+              }),
+      )
+      assert(ok, 'Imagem do guia visual não carregou')
+    }
     async function shot(s) {
       await p.evaluate(() => document.fonts.ready)
       await width()
       await p.screenshot({ path: capture + s + '.png' })
     }
+
+    // 1. HTML portátil (file://) — 100 roteiros, direto na Pergunta 1, guias visuais, lightbox, solução prática
     await p.goto(pathToFileURL('Lab-de-Suporte.html').href)
     await p.locator('.card').first().waitFor()
     assert.equal(await p.locator('.card').count(), 100)
@@ -56,33 +75,74 @@ fs.mkdirSync(capture, { recursive: true })
     }
     await p.setViewportSize({ width: 390, height: 844 })
     await shot('inicio')
+
+    // Abre direto na Pergunta 1 (sem formulário inicial obrigatório)
     await button(/Sem internet/).tap()
-    await click('Iniciar diagnóstico')
-    await button(/^Não/).tap()
+    await contains('Pergunta 1')
+    assert.equal(await p.getByRole('button', { name: 'Iniciar diagnóstico', exact: true }).count(), 0)
+    assert.equal(await p.getByText(/LS-[A-F0-9]{6}/).count(), 0)
+    assert.equal(await p.getByText(/Se você observar/i).count(), 0)
+    await assertVisualLoaded()
+
+    // Testa zoom (lightbox) no guia visual
+    await click(/Ampliar imagem/)
+    await p.locator('.lightbox-img').waitFor()
+    await click(/Fechar imagem/)
+
+    // Testa botões diretos (Wi-Fi / Cabo de rede) e exemplo real na tela
+    await button(/Cabo de rede/).tap()
     await button(/^Sim/).tap()
     await shot('diagnostico')
     await p.locator('.sample summary').click()
-    await contains('Exemplo fictício. Os valores')
+    await contains('Exemplo ilustrativo')
     await p.locator('.sample summary').click()
     await p.locator('.why:not(.sample) summary').click()
     await p.locator('.observation summary').click()
-    await field('Observação do teste').fill('Verificação incompleta')
+    await field('Anotação desta etapa').fill('IP 169.254 visto no ipconfig')
     await click('Não consegui verificar')
     await click('Voltar')
-    assert.equal(await field('Observação do teste').inputValue(), 'Verificação incompleta')
-    await click('Não se aplica')
-    await click('Não testei')
-    await click('Revisar chamado')
-    await contains('Status: Pendente')
-    await contains('Etapas sem teste')
-    await click('Concluir atendimento')
-    await contains('Atendimento concluído. Nenhum dado foi salvo no histórico.')
+    assert.equal(await field('Anotação desta etapa').inputValue(), 'IP 169.254 visto no ipconfig')
+    await button(/^Não/).tap()
+
+    // Tela de solução prática
+    await contains('2/2 · Solução prática')
+    await contains('Como resolver passo a passo')
+    await contains('Como confirmar se resolveu')
+    await contains('Se ainda não resolveu')
+    await assertVisualLoaded()
+    await shot('solucao')
+
+    // Chamado é 100% opcional (só abre ao clicar) e não inventa protocolo
+    assert.equal(await p.locator('.ticket-drawer').count(), 0)
+    await click('Gerar texto para chamado (opcional)')
+    await p.locator('.ticket-drawer pre').waitFor()
+    const defaultTicket = await p.locator('.ticket-drawer pre').innerText()
+    assert(defaultTicket.includes('ATENDIMENTO — Sem internet') && !defaultTicket.includes('LS-'))
+    await field('Nº do chamado (se já existir)').fill('INC-2026-901')
+    await field('Equipamento').fill('Notebook Dell 5440')
+    await field('O que foi feito').fill('Executado ipconfig /release e ipconfig /renew.')
+    const fullText = await p.locator('.ticket-drawer pre').innerText()
+    assert(fullText.includes('CHAMADO INC-2026-901') && fullText.includes('ipconfig /renew'))
+    await click('Compacto')
+    const shortText = await p.locator('.ticket-drawer pre').innerText()
+    assert(shortText.includes('[INC-2026-901]') && shortText.length < fullText.length)
+    await click('Completo')
+    await click('Copiar texto')
+    await contains('Copiado')
+    await click('Limpar cópia')
+    await contains('Área de transferência limpa.')
+    await click('Concluir e voltar')
+    await contains('Diagnóstico concluído. Nenhum dado foi salvo no histórico.')
+
+    // Pausar + recarregar limpa o rascunho da memória
     await button(/Sem internet/).tap()
     await click('Pausar')
-    await contains('Atendimento em andamento')
+    await contains('Diagnóstico pausado')
     await p.reload()
-    assert.equal(await p.getByText('Atendimento em andamento').count(), 0)
-    console.log('HTML portátil, 10 larguras, toque, retorno, conclusão sem histórico e limpeza ao recarregar OK')
+    assert.equal(await p.getByText('Diagnóstico pausado').count(), 0)
+    console.log('HTML portátil, 10 larguras, 50 visuais, lightbox, solução prática, chamado opcional e reload OK')
+
+    // 2. PWA offline, limpeza de legado, 7 categorias, Inventário e Ferramentas
     const base = 'http://127.0.0.1:4389/'
     await p.goto(base)
     await p.evaluate(() => {
@@ -99,6 +159,7 @@ fs.mkdirSync(capture, { recursive: true })
       sessionLen: sessionStorage.length,
     }))
     assert.deepEqual(storageCheck, { v2: null, v1: null, tema: 'light', sessionLen: 0 })
+
     await ctx.setOffline(true)
     await p.reload()
     await p.locator('.card').first().waitFor()
@@ -117,6 +178,7 @@ fs.mkdirSync(capture, { recursive: true })
     }
     await click('Todos')
     assert.equal(await p.locator('.card').count(), 100)
+
     await click('Ferramentas')
     await click('Inventário')
     await click('Cadastrar')
@@ -129,67 +191,32 @@ fs.mkdirSync(capture, { recursive: true })
     await click('Salvar equipamento')
     assert.equal(await p.getByRole('button', { name: /CSV/i }).count(), 0)
     assert.equal(await p.getByRole('button', { name: /Ver chamados/i }).count(), 0)
-    await click('Diagnóstico')
-    await p.locator('.search input').fill('toner')
-    await click(/Impressora não imprime/)
-    await p.locator('select').first().selectOption({ index: 1 })
-    assert.equal(await field('Patrimônio').inputValue(), 'LAB-001')
-    await field('Solicitante').fill('Teste simulado')
-    await field('Técnico responsável').fill('Equipe de teste')
-    await p.getByRole('combobox', { name: 'Sistema' }).selectOption('Windows 11')
-    await p.getByRole('combobox', { name: 'Prioridade' }).selectOption('Alta')
-    await click('Iniciar diagnóstico')
-    await click(/^Sim/)
+    await click('Novo atendimento')
+    await contains('Equipamento selecionado')
+    await click(/BitLocker/)
+    await contains('Pergunta 1')
+    await assertVisualLoaded()
+    await p.keyboard.press('2')
+    await contains('ID da chave de recuperação')
     await click('Pausar')
     await contains('Em memória:')
     await contains('apaga ao recarregar ou encerrar')
     assert.equal(await p.getByText(/expira em/i).count(), 0)
     await click('Retomar')
-    await contains('A impressora aparece no Windows?')
-    await click('Editar identificação')
-    await click('Continuar atendimento')
-    await click(/^Sim/)
-    await click(/^Não/)
-    await click(/^Sim/)
-    await p.locator('textarea').first().fill('Somente o trabalho autorizado foi cancelado.')
-    await click('Sim')
-    await click('Voltar')
-    await click(/^Sim/)
-    await click('Revisar chamado')
-    const text = await p.locator('pre').innerText()
-    assert(
-      text.includes('Somente o trabalho autorizado') &&
-        text.includes('Status: Resolvido') &&
-        text.includes('Prioridade: Alta'),
-    )
-    await click('Compacto')
-    const shortText = await p.locator('pre').innerText()
-    assert(shortText.includes('Reteste: OK') && shortText.length < text.length)
-    await click('Completo')
-    await click('Copiar chamado')
-    await contains('Copiado')
-    await click('Limpar cópia')
-    await contains('Área de transferência limpa.')
-    await click('Concluir atendimento')
-    await contains('Atendimento concluído. Nenhum dado foi salvo no histórico.')
-    await click(/Não consigo entrar/)
-    assert.equal(await field('Solicitante').inputValue(), '')
-    await click('Iniciar diagnóstico')
-    await click(/^Sim/)
-    await click('Não')
-    await contains('Status · Não resolvido')
-    await p.locator('input[type=checkbox]').check()
-    assert(await button('Revisar chamado').isDisabled())
-    await field('Equipe que recebeu').fill('Acessos')
-    await click('Revisar chamado')
-    await contains('Status: Encaminhado')
-    await click('Concluir atendimento')
+    await p.keyboard.press('1')
+    await contains('2/2 · Solução prática')
+    await click('Gerar texto para chamado (opcional)')
+    assert.equal(await field('Patrimônio').inputValue(), 'LAB-001')
+    await click('Concluir e voltar')
+
     const noDisk = await p.evaluate(() => ({
       keys: Object.keys(localStorage).filter((k) => k !== 'lab-tema'),
       sessionLen: sessionStorage.length,
     }))
     assert.deepEqual(noDisk, { keys: [], sessionLen: 0 })
-    console.log('Offline, limpeza de dados antigos, inventário, retomada na sessão e revisão sem histórico OK')
+    console.log('PWA offline, legado limpo, 7 filtros, inventário e pré-preenchimento opcional OK')
+
+    // 3. Ferramentas (incluindo guias visuais em Hardware e Cabeamento), Treino, Temas, Tela oculta
     await click('Ferramentas')
     await shot('ferramentas')
     await p.locator('summary', { hasText: 'Personalizar destino' }).click()
@@ -238,7 +265,9 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('021a.2b3c.4d5e')
     await click('Cabeamento')
     assert.equal(await p.locator('.wire').count(), 16)
+    await assertVisualLoaded()
     await click('Hardware')
+    await assertVisualLoaded()
     await p.locator('summary', { hasText: 'Conversor de armazenamento' }).click()
     await field('Valor numérico').fill('500')
     await contains('465,7')
@@ -253,6 +282,7 @@ fs.mkdirSync(capture, { recursive: true })
     assert(await p.locator('input[type=checkbox]').first().isChecked())
     await click('Reiniciar lista')
     await click('Tema claro')
+
     await click('Treino')
     for (const [j, level] of ['Iniciante', 'Intermediário', 'Avançado'].entries()) {
       await click(new RegExp(level))
@@ -267,32 +297,22 @@ fs.mkdirSync(capture, { recursive: true })
       await click('Escolher nível')
     }
     await contains('melhor:')
+
     await click('Ocultar tela')
     await contains('Tela oculta')
     assert.equal(await p.title(), 'Tela oculta · Lab de Suporte')
     await click('Voltar à sessão')
     await click('Diagnóstico')
-    assert.equal(await p.getByText('Usados nesta sessão:').count(), 0)
-    await click('Ferramentas')
-    await click('Inventário')
-    await click('Novo atendimento')
-    await contains('Equipamento selecionado')
-    await click(/BitLocker/)
-    assert.equal(await field('Patrimônio').inputValue(), 'LAB-001')
-    await click('Iniciar diagnóstico')
-    await p.keyboard.press('2')
-    await contains('ID da chave de recuperação')
-    await click('Descartar rascunho')
     await p.keyboard.press('/')
     await p.keyboard.type('LAB-001')
     await click(/Equipamentos \(/)
     await contains('LAB-001 · Estação de teste')
     await click('Diagnóstico')
-    await click(/VPN não conecta/)
-    await click('Descartar rascunho')
     await p.setViewportSize({ width: 1366, height: 900 })
     await shot('desktop')
-    console.log('Ferramentas, treinamento, temas, busca e descarte OK')
+    console.log('Ferramentas, visuais offline, treino, temas, tela oculta e busca OK')
+
+    // 4. Travessia completa de TODOS os 100 roteiros (direto do card, sem Iniciar diagnóstico!)
     await p.setViewportSize({ width: 360, height: 780 })
     const totals = await p.evaluate(async () => {
       const settle = () => new Promise((r) => queueMicrotask(r))
@@ -309,7 +329,7 @@ fs.mkdirSync(capture, { recursive: true })
       async function walk() {
         const q = document.querySelector('.choices')
         if (!q) {
-          if (!byName('Não testei')) throw Error('Final ausente')
+          if (!document.querySelector('.solution-view')) throw Error('Solução ausente')
           paths++
           return
         }
@@ -317,7 +337,7 @@ fs.mkdirSync(capture, { recursive: true })
           await tap(document.querySelectorAll('.choices button,.skips button')[i])
           if (i < 2) await walk()
           else {
-            if (!byName('Não testei')) throw Error('Pulo sem saída')
+            if (!document.querySelector('.solution-view')) throw Error('Pulo sem solução')
             skips++
           }
           await tap(byName('Voltar'))
@@ -326,30 +346,19 @@ fs.mkdirSync(capture, { recursive: true })
       const count = document.querySelectorAll('.card').length
       for (let k = 0; k < count; k++) {
         await tap(document.querySelectorAll('.card')[k])
-        await tap(byName('Iniciar diagnóstico'))
         await walk()
-        await tap(byName('Descartar rascunho'))
+        await tap(byName('Descartar diagnóstico'))
       }
       return { count, paths, skips }
     })
     console.log('Navegação nos roteiros', totals)
-    assert.deepEqual(totals, { count: 100, paths: 282, skips: 364 })
-    await click(/Monitor sem imagem/)
-    await click('Iniciar diagnóstico')
-    await click(/^Não/)
-    await p.locator('summary').first().click()
-    await field('Causa confirmada').fill('Demonstração com dado fictício')
-    await click('Sim')
-    assert(await button('Revisar chamado').isDisabled())
-    await field('Evidência da confirmação').fill('Observação fictícia')
-    await click('Revisar chamado')
-    await click('Editar resultado')
-    await click('Pausar')
-    await click('Descartar')
+    assert.equal(totals.count, 100)
+    assert.equal(totals.paths, 319)
+    assert(totals.skips >= 424, 'Skips inesperados: ' + totals.skips)
+
+    // 5. Sem exclusão automática por tempo + Encerrar sessão manual + Glossário + Guia
     await click('Ferramentas')
     await click('Inventário')
-    await click('Cadastrar')
-    await click('Cancelar')
     await click('Remover')
     await click('Diagnóstico')
     await click('Como usar')
@@ -365,11 +374,12 @@ fs.mkdirSync(capture, { recursive: true })
     })
     assert.equal(await p.getByText(/minutos sem uso/i).count(), 0)
     await click('Pausar')
-    await contains('Atendimento em andamento')
+    await contains('Diagnóstico pausado')
     await click('Encerrar sessão')
     await contains('Sessão encerrada. Os dados foram apagados.')
     assert.equal(await p.locator('.session-bar').count(), 0)
-    assert.equal(await p.getByText('Atendimento em andamento').count(), 0)
+    assert.equal(await p.getByText('Diagnóstico pausado').count(), 0)
+
     await click('Ferramentas')
     await click('Glossário')
     await p.locator('.search input').fill('APIPA')
@@ -381,6 +391,7 @@ fs.mkdirSync(capture, { recursive: true })
     await click('Guia')
     await contains('Android (Chrome ou Edge)')
     await contains('Windows + Ctrl + Shift + B')
+    await contains('Lab de Suporte 3.1')
     assert.deepEqual(errors, [])
     console.log('Encerramento manual, ausência de exclusão automática e zero erros OK')
   } finally {

@@ -43,14 +43,7 @@ import {
   EyeOff,
 } from 'lucide-react'
 import { flows, flowById, flowSearch, type Flow } from './flows'
-import {
-  match,
-  matchNormalized,
-  queryWords,
-  begin,
-  type Draft,
-  type Asset,
-} from './tickets'
+import { match, matchNormalized, queryWords, begin, type Draft, type Asset } from './tickets'
 import {
   readData,
   empty,
@@ -67,6 +60,7 @@ import Guide from './Guide'
 import { SearchBox } from './shared'
 import Session from './Session'
 import './App.css'
+
 const nav = ['Diagnóstico', 'Ferramentas', 'Treino', 'Guia']
 const icons = [LayoutGrid, Wrench, GraduationCap, BookOpen]
 
@@ -149,6 +143,7 @@ function flowMeta(f: Flow): [typeof Activity, number] {
   if (mapped) return mapped
   return [(f.icon && iconMap[f.icon]) || Activity, f.category ?? 4]
 }
+
 function Home({
   start,
   db,
@@ -208,10 +203,10 @@ function Home({
       {selectedAsset && (
         <div className="hint row" role="status">
           <div>
-            <b>Equipamento selecionado para o próximo atendimento</b>
+            <b>Equipamento selecionado para o próximo diagnóstico</b>
             <div>
               {selectedAsset.tag} · {selectedAsset.device}
-              {selectedAsset.area ? ' · ' + selectedAsset.area : ''} — escolha o sintoma abaixo.
+              {selectedAsset.area ? ' · ' + selectedAsset.area : ''} — escolha o problema abaixo.
             </div>
           </div>
           <button className="link" onClick={clearAsset}>
@@ -222,7 +217,7 @@ function Home({
       {db.draft && (
         <div className="hint row">
           <div>
-            <b>Atendimento em andamento</b>
+            <b>Diagnóstico pausado</b>
             <div>
               {flowById.get(db.draft.flow)?.title} · {db.draft.steps.length} resposta(s)
             </div>
@@ -240,7 +235,8 @@ function Home({
           <div>
             <h1>Qual é o problema?</h1>
             <p>
-              Selecione o sintoma para iniciar o diagnóstico guiado em estações Windows 10 e 11.
+              Toque no sintoma para ir direto às perguntas e chegar à solução prática no Windows 10 e
+              11.
             </p>
           </div>
           {!hasData(db) && (
@@ -252,11 +248,7 @@ function Home({
             </div>
           )}
         </div>
-        <SearchBox
-          value={term}
-          onChange={find}
-          placeholder="Buscar problema ou ferramenta"
-        />
+        <SearchBox value={term} onChange={find} placeholder="Buscar problema ou ferramenta" />
       </div>
 
       {q && (
@@ -365,9 +357,11 @@ function App() {
   const [pickedAsset, setPickedAsset] = useState<Asset | undefined>(undefined)
   const [shield, setShield] = useState(false)
   const shieldBtn = useRef<HTMLButtonElement>(null)
+
   useEffect(() => {
     if (shield) shieldBtn.current?.focus()
   }, [shield])
+
   const end = useCallback((message: string) => {
     wipe()
     setShield(false)
@@ -382,6 +376,7 @@ function App() {
     notice(message)
     window.scrollTo(0, 0)
   }, [])
+
   useEffect(() => {
     try {
       purgeLegacy()
@@ -433,9 +428,11 @@ function App() {
       window.removeEventListener('offline', update)
     }
   }, [])
+
   useEffect(() => {
     document.documentElement.dataset.theme = dark ? 'dark' : 'light'
   }, [dark])
+
   useEffect(() => {
     if (shield) {
       document.title = 'Tela oculta · Lab de Suporte'
@@ -448,6 +445,7 @@ function App() {
       document.title = 'Lab de Suporte'
     }
   }, [shield, active, db.draft, page])
+
   function navigate(p: number, t = 0, q = '') {
     if (active && failure) {
       window.scrollTo(0, 0)
@@ -460,6 +458,7 @@ function App() {
     notice('')
     window.scrollTo(0, 0)
   }
+
   function commit(data: Data) {
     try {
       setDb(persist(db, data))
@@ -475,13 +474,15 @@ function App() {
       return false
     }
   }
+
   function draft(d: Draft) {
     if (!commit({ ...db, draft: d })) setDb({ ...db, draft: d })
   }
+
   function open(d: Draft) {
     if (
       db.draft &&
-      !confirm('Substituir o rascunho em andamento? Para mantê-lo, cancele e use Retomar.')
+      !confirm('Substituir o diagnóstico pausado? Para mantê-lo, cancele e toque em Retomar.')
     )
       return
     draft(d)
@@ -489,8 +490,9 @@ function App() {
     setActive(true)
     window.scrollTo(0, 0)
   }
+
   function discard() {
-    if (!confirm('Descartar este atendimento em andamento?')) return
+    if (!confirm('Descartar este diagnóstico em andamento?')) return
     if (commit({ ...db, draft: null })) {
       setActive(false)
       window.scrollTo(0, 0)
@@ -504,30 +506,29 @@ function App() {
       window.scrollTo(0, 0)
     }
   }
+
   function finish() {
-    if (commit({ ...db, draft: null })) {
-      navigate(0)
-      notice('Atendimento concluído. Nenhum dado foi salvo no histórico.')
-    } else {
-      setDb({ ...db, draft: null })
-      navigate(0)
-      notice('Atendimento concluído. Nenhum dado foi salvo no histórico.')
-    }
+    if (!commit({ ...db, draft: null })) setDb({ ...db, draft: null })
+    navigate(0)
+    notice('Diagnóstico concluído. Nenhum dado foi salvo no histórico.')
   }
+
   const dirty = hasData(db)
   const summaryParts = [
-    db.draft ? '1 rascunho' : '',
+    db.draft ? '1 diagnóstico aberto' : '',
     db.assets.length ? db.assets.length + ' equipamento(s)' : '',
     db.checks.length ? db.checks.length + ' item(ns) de checklist' : '',
   ].filter(Boolean)
+
   function confirmEnd() {
     if (
       confirm(
-        'Encerrar a sessão? O atendimento em andamento, o inventário e as listas desta sessão serão apagados. Copie antes o que precisar.',
+        'Encerrar a sessão? O diagnóstico em andamento, o inventário e as listas desta sessão serão apagados.',
       )
     )
       end('Sessão encerrada. Os dados foram apagados.')
   }
+
   const inventoryProps = {
     db,
     commit,
@@ -537,6 +538,7 @@ function App() {
       navigate(0)
     },
   }
+
   return (
     <>
       <a className="skip-link" href="#conteudo">
@@ -626,7 +628,7 @@ function App() {
             <div className="hint row" role="status" aria-live="polite">
               <span>
                 {dirty
-                  ? 'Nova versão pronta. Copie o atendimento em andamento e encerre a sessão para atualizar sem perder dados.'
+                  ? 'Nova versão pronta. Conclua ou encerre a sessão para atualizar.'
                   : 'Nova versão do aplicativo disponível.'}
               </span>
               {!dirty && (
@@ -692,7 +694,7 @@ function App() {
         <footer className="wrap row">
           <span>
             <ShieldCheck />
-            Sessão em memória · v3.0
+            Sessão em memória · v3.1
           </span>
           <button className="link" onClick={() => navigate(3)}>
             Como usar

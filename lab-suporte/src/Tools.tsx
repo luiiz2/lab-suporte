@@ -30,6 +30,7 @@ import { flowById, type Flow } from './flows'
 import { matchNormalized, queryWords } from './tickets'
 import { SearchBox, CopyButton, DataTable } from './shared'
 import Inventory, { type InventoryProps } from './Inventory'
+import VisualGuide from './VisualGuide'
 
 const errorAreas = [
   'Todos',
@@ -130,9 +131,9 @@ export default function Tools({
           </h2>
           {tab === 0 && (
             <p>
-              Windows + R → digite cmd ou powershell conforme a indicação → Enter. São consultas
-              locais ou testes de conectividade. Copiar não executa o comando. Use apenas destinos
-              permitidos. Se faltarem permissões ou módulos, solicite apoio ao administrador.
+              Pressione <b>Windows + R</b>, digite <code>cmd</code> ou <code>powershell</code>{' '}
+              conforme indicado e tecle Enter. Copiar não executa nada sozinho — você só cola no
+              terminal da estação atendida.
             </p>
           )}
           {[0, 7, 9].includes(tab) && (
@@ -187,6 +188,13 @@ export default function Tools({
                       </p>
                     )}
                   </details>
+                  <details className="why">
+                    <summary>
+                      Ver guia visual de ipconfig /all (o que observar na tela)
+                      <ChevronDown />
+                    </summary>
+                    <VisualGuide id="cmd-ipconfig" compact />
+                  </details>
                 </>
               )}
               {!list.length && <p>Nenhum resultado.</p>}
@@ -209,7 +217,9 @@ export default function Tools({
                 )
               })}
               {tab === 7 && (
-                <details className="why block-spaced">
+                <>
+                  <VisualGuide id="hw-ports" />
+                  <details className="why block-spaced">
                   <summary>
                     Conversor de armazenamento e memória (Bytes / MB / GB / GiB)
                     <ChevronDown />
@@ -266,6 +276,7 @@ export default function Tools({
                     )
                   )}
                 </details>
+                </>
               )}
             </>
           )}
@@ -517,6 +528,7 @@ export default function Tools({
                   ))}
                 </tbody>
               </table>
+              <VisualGuide id="hw-safety-dock" />
             </>
           )}
           {tab === 8 && (

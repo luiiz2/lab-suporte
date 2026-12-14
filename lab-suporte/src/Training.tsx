@@ -5,316 +5,344 @@ type Case = { prompt: string; answers: [string, string][]; correct: number }
 const cases: Case[][] = [
   [
     {
-      prompt: 'A impressora não imprime e mostra “Sem papel”. O que fazer primeiro?',
+      prompt: 'A impressora não imprime e o visor mostra “Sem papel”. O que você faz primeiro?',
       correct: 1,
       answers: [
         [
-          'Reinstalar o driver.',
-          'O aviso já indica um impedimento físico. A reinstalação muda a estação sem verificar a indicação.',
+          'Reinstalar o driver da impressora.',
+          'O painel já avisou que o problema é falta de papel. Mexer no driver não resolve nada aqui.',
         ],
         [
-          'Confirmar a bandeja indicada e repor o papel autorizado.',
-          'O painel informa o primeiro impedimento. Depois, confirme uma impressão com o titular.',
+          'Conferir a bandeja indicada e repor o papel.',
+          'Sempre comece pelo aviso do painel. Depois de repor, faça um teste rápido de impressão com o usuário.',
         ],
-        ['Apagar todos os trabalhos da fila.', 'Isso afeta terceiros sem corrigir a bandeja.'],
+        [
+          'Apagar todos os documentos da fila.',
+          'Você vai derrubar impressões de outras pessoas sem resolver a falta de papel.',
+        ],
       ],
     },
     {
       prompt:
-        'O monitor exibe “Sem sinal”, mas o menu aparece. O computador está ligado. Qual é a primeira comparação?',
+        'O monitor mostra “Sem sinal”, mas o menu interno dele abre normalmente. O PC está ligado. O que conferir primeiro?',
       correct: 0,
       answers: [
         [
-          'Comparar a entrada selecionada com a porta em uso.',
-          'O menu funciona de forma independente. Uma entrada divergente pode explicar o sintoma.',
+          'Conferir se a entrada escolhida no monitor (HDMI/DisplayPort/VGA) bate com o cabo conectado.',
+          'Se o menu do monitor aparece, a tela funciona. Muitas vezes o monitor só está olhando para a entrada errada.',
         ],
-        ['Registrar que o monitor queimou.', 'O menu visível não sustenta essa conclusão.'],
-        ['Forçar o desligamento da estação.', 'Há risco de perder trabalho antes de testar o sinal.'],
-      ],
-    },
-    {
-      prompt: 'O usuário entrou no sistema, mas uma tela diz “Acesso negado”. Qual é a melhor ação?',
-      correct: 2,
-      answers: [
         [
-          'Redefinir a senha.',
-          'A autenticação funcionou. A senha não explica por si só a recusa de uma função.',
+          'Condenar o monitor como queimado.',
+          'O menu na tela já mostra que o monitor liga e gera imagem normalmente.',
         ],
-        ['Repetir o login várias vezes.', 'Isso pode bloquear a conta sem esclarecer o acesso.'],
         [
-          'Registrar a função e solicitar revisão do perfil.',
-          'O teste distingue autenticação de autorização. A revisão cabe à equipe responsável.',
+          'Segurar o botão para desligar o PC à força.',
+          'Você pode fazer o usuário perder trabalho aberto antes mesmo de checar o cabo e a entrada de vídeo.',
         ],
       ],
     },
     {
       prompt:
-        'Durante o atendimento presencial, o usuário escreve a senha dele em um papel e entrega a você para testar o login. Como proceder?',
+        'O usuário conseguiu entrar no sistema, mas uma tela específica mostra “Acesso negado”. Qual é o caminho certo?',
+      correct: 2,
+      answers: [
+        [
+          'Resetar a senha do usuário.',
+          'A senha funcionou, tanto que ele entrou no sistema. O bloqueio é só nessa tela.',
+        ],
+        [
+          'Pedir para ele tentar logar várias vezes seguidas.',
+          'Ficar repetindo login pode bloquear a conta sem liberar a permissão que falta.',
+        ],
+        [
+          'Anotar qual tela deu bloqueio e pedir revisão de permissão do perfil.',
+          'Entrar no sistema é autenticação; abrir a função é permissão. Quem ajusta isso é a equipe responsável pelo acesso.',
+        ],
+      ],
+    },
+    {
+      prompt:
+        'No atendimento presencial, o usuário anota a senha dele num papel e entrega para você testar o login. Como agir?',
       correct: 1,
       answers: [
         [
-          'Usar a senha para agilizar e descartar o papel depois.',
-          'Credenciais são pessoais e intransferíveis. Recebê-las viola políticas de segurança e rastreabilidade.',
+          'Usar a senha para andar mais rápido e rasgar o papel depois.',
+          'Senha é pessoal e intransferível. Aceitar ou usar a senha do colega fere a política de segurança.',
         ],
         [
-          'Recusar a senha e pedir que o próprio titular digite quando necessário.',
-          'Mantém a responsabilidade de acesso com o titular e evita exposição ou registro indevido.',
+          'Recusar o papel e pedir para o próprio usuário digitar a senha quando precisar.',
+          'Assim a responsabilidade do acesso fica com o titular e você evita expor a senha dele.',
         ],
         [
-          'Anotar a senha no chamado para a equipe de N2 continuar.',
-          'Nunca se deve registrar senhas ou códigos de autenticação em chamados.',
+          'Colocar a senha no chamado para a equipe de N2 continuar depois.',
+          'Nunca coloque senhas ou códigos de verificação em chamados ou anotações.',
         ],
       ],
     },
     {
       prompt:
-        'O usuário não ouve nada em uma reunião após conectar um monitor HDMI. O headset USB está conectado. O que conferir primeiro?',
+        'O usuário ficou sem som na reunião logo depois de ligar um monitor HDMI, mesmo com o headset USB plugado. O que olhar primeiro?',
       correct: 0,
       answers: [
         [
-          'Conferir o dispositivo de saída de som selecionado no Windows e no aplicativo.',
-          'Conectar HDMI frequentemente muda o áudio padrão para o monitor, mesmo sem alto-falantes.',
+          'Conferir qual saída de som está selecionada no Windows e no app da reunião.',
+          'Ao conectar um cabo HDMI, o Windows costuma jogar o áudio para o monitor sozinho — mesmo quando ele não tem alto-falante.',
         ],
         [
-          'Desinstalar o driver de áudio imediatamente.',
-          'Reinstalar drivers antes de conferir a saída ativa gera risco desnecessário.',
+          'Desinstalar o driver de áudio na hora.',
+          'Mexer no driver antes de olhar a saída selecionada é trabalho à toa e pode piorar o problema.',
         ],
         [
-          'Substituir o headset por defeito confirmado.',
-          'Sem testar a seleção de saída e o volume, não há evidência de falha física.',
+          'Trocar o headset achando que queimou.',
+          'Antes de condenar o fone, confira se o som não foi desviado para o monitor ou deixado no mudo.',
         ],
       ],
     },
     {
       prompt:
-        'A webcam funciona no aplicativo Câmera do Windows, mas fica preta no Microsoft Teams. Qual é o próximo passo mais adequado?',
+        'A webcam mostra imagem normal no app Câmera do Windows, mas fica toda preta no Microsoft Teams. Qual é o próximo passo?',
       correct: 2,
       answers: [
         [
-          'Trocar a tela ou a webcam do notebook imediatamente.',
-          'O funcionamento no aplicativo Câmera já demonstra que o hardware captura imagem.',
+          'Mandar trocar a webcam ou a tela do notebook.',
+          'Se funcionou no app Câmera, a lente e o hardware estão bons.',
         ],
         [
-          'Formatar o computador para corrigir o Teams.',
-          'Reinstalar o sistema sem checar permissões e seleção de dispositivo é desproporcional.',
+          'Formatar o notebook para consertar o Teams.',
+          'Reinstalar o Windows inteiro sem checar permissões e ajustes do Teams é exagero.',
         ],
         [
-          'Conferir a câmera selecionada no Teams, fechar outros apps usando a lente e validar permissões de privacidade.',
-          'Isola configuração do aplicativo, disputa exclusiva da câmera e permissões do Windows.',
+          'Conferir qual câmera está escolhida no Teams, fechar outros apps usando a câmera e checar as permissões de privacidade.',
+          'Na maioria das vezes o Teams está apontando para outra câmera, outro app segurou a lente ou o Windows bloqueou o acesso.',
         ],
       ],
     },
   ],
   [
     {
-      prompt: 'O gateway não respondeu ao ping, mas o portal abre. Qual conclusão é defensável?',
+      prompt:
+        'O gateway não respondeu ao ping, mas o portal interno da empresa abre normalmente. O que dá para concluir?',
       correct: 2,
       answers: [
-        ['O cabo está rompido.', 'Acesso ao portal não sustenta essa conclusão.'],
-        ['O DNS está indisponível.', 'O ping numérico não testa o DNS.'],
+        ['O cabo de rede está rompido.', 'Se o portal abriu, tem rede passando pelo cabo normalmente.'],
         [
-          'O ping não confirmou resposta. É preciso comparar os serviços afetados.',
-          'Uma política pode limitar ICMP mesmo com tráfego web funcional.',
+          'O DNS caiu.',
+          'Ping direto para número IP não testa DNS — e o portal já abriu pelo nome.',
+        ],
+        [
+          'O ping não respondeu, mas a rede funciona — vale comparar quais serviços realmente falham.',
+          'Muitos firewalls bloqueiam resposta de ping (ICMP) por segurança sem bloquear navegação nem sistemas.',
         ],
       ],
     },
     {
-      prompt: 'O Windows indica 100% de disco e o Explorador mostra 80 GB livres. O que comparar?',
+      prompt:
+        'O Gerenciador de Tarefas mostra Disco em 100%, mas a unidade C: ainda tem 80 GB livres. O que conferir?',
       correct: 1,
       answers: [
         [
-          'Excluir arquivos imediatamente.',
-          'O percentual mede atividade. Não há evidência suficiente de falta de espaço.',
+          'Apagar arquivos do usuário para liberar espaço.',
+          '100% no Gerenciador mede uso de leitura e gravação agora, não falta de espaço — sobram 80 GB livres.',
         ],
         [
-          'Observar a coluna Disco durante a tarefa lenta.',
-          'O uso por processo e a duração ajudam a identificar o padrão sem alterar os dados.',
+          'Ordenar a coluna Disco para ver qual processo está puxando tanto uso durante a lentidão.',
+          'Assim você descobre se é atualização do Windows, antivírus ou algum app travando o disco, sem apagar nada.',
         ],
         [
-          'Confirmar defeito físico.',
-          'É necessária evidência adicional sobre a integridade do dispositivo.',
+          'Cravar que o SSD/HD queimou.',
+          'Uso alto de disco sozinho não prova defeito físico; precisa ver o processo causador e checar a saúde do disco.',
         ],
       ],
     },
     {
       prompt:
-        'O webmail atualiza, mas a Caixa de Entrada do Outlook clássico não muda. Qual teste priorizar?',
+        'Os e-mails novos chegam no webmail pelo navegador, mas a Caixa de Entrada do Outlook instalado no PC parou de atualizar. O que testar primeiro?',
       correct: 0,
       answers: [
         [
-          'Comparar conta, filtros e estado Trabalhar Offline.',
-          'O webmail funciona. Esses testes locais ajudam a avaliar a diferença sem remover o perfil.',
+          'Conferir se é a mesma conta, se há filtros ativos e se o botão Trabalhar Offline está ligado.',
+          'Como o webmail funciona, o problema está no Outlook local. Checar isso é rápido e não coloca nenhum dado em risco.',
         ],
         [
-          'Excluir a conta local.',
-          'Pode haver dados não sincronizados. Comece pelas verificações reversíveis.',
+          'Remover a conta do Outlook na hora.',
+          'Pode haver rascunhos ou e-mails presos só no PC. Sempre teste ajustes reversíveis antes de recriar o perfil.',
         ],
         [
-          'Declarar indisponibilidade geral.',
-          'A comparação com o webmail indica outra linha de investigação.',
+          'Avisar que o servidor de e-mail caiu para a empresa toda.',
+          'O webmail atualizado já mostra que o servidor de e-mail está funcionando normal.',
         ],
       ],
     },
     {
       prompt:
-        'Três estações do setor exibem erro 0x0000011b ao conectar na impressora compartilhada após uma janela de atualizações. Qual é a ação adequada?',
+        'Três computadores do mesmo setor passaram a dar erro 0x0000011b ao conectar na impressora compartilhada depois de uma atualização do Windows. O que fazer?',
       correct: 2,
       answers: [
         [
-          'Alterar o Registro do Windows em cada estação sem aprovação.',
-          'Mudanças de segurança RPC/Spooler exigem padronização e autorização da TI.',
+          'Alterar o Registro do Windows em cada PC por conta própria.',
+          'Mexer em chaves de segurança de impressão (RPC/Spooler) sem autorização da TI quebra o padrão e abre brecha.',
         ],
         [
-          'Desinstalar a atualização de segurança em todas as máquinas por conta própria.',
-          'Remover patches de segurança sem autorização expõe o ambiente.',
+          'Desinstalar a atualização de segurança em todas as máquinas.',
+          'Remover patch de segurança sem aprovação deixa a rede exposta.',
         ],
         [
-          'Documentar o erro, o servidor de impressão e o alcance coletivo e encaminhar ao administrador.',
-          'O sintoma coletivo indica ajuste centralizado e homologado no servidor/política.',
+          'Registrar o código 0x0000011b, o servidor de impressão e que afeta vários PCs, e encaminhar para o administrador.',
+          'Quando o erro aparece em vários PCs ao mesmo tempo após update, o ajuste certo é centralizado no servidor ou na política da TI.',
         ],
       ],
     },
     {
       prompt:
-        'Ao abrir o sistema interno em HTTPS, o navegador exibe alerta de certificado inválido. O que fazer?',
+        'Ao abrir um sistema interno em HTTPS, o navegador mostra aviso de certificado inválido. Qual é a conduta segura?',
       correct: 1,
       answers: [
         [
-          'Clicar em “Avançar mesmo assim” para liberar o usuário.',
-          'Ignorar avisos de certificado pode expor credenciais ou ocultar interceptação indevida.',
+          'Clicar em “Avançar mesmo assim” para o usuário conseguir trabalhar.',
+          'Pular aviso de certificado pode expor login e senha ou esconder uma conexão interceptada.',
         ],
         [
-          'Conferir URL oficial, relógio do sistema e se ocorre em outra estação antes de acionar a TI.',
-          'Data incorreta, proxy ou certificado expirado explicam o aviso sem comprometer a segurança.',
+          'Conferir o endereço oficial, a data/hora do PC e se o alerta também aparece em outra máquina antes de acionar a TI.',
+          'Relógio errado, proxy ou certificado vencido no servidor costumam causar esse alerta — e você investiga sem abrir brecha.',
         ],
         [
-          'Desativar o antivírus da estação.',
-          'Não se desativa proteção corporativa para contornar erro de certificado.',
+          'Desligar o antivírus do computador.',
+          'Nunca desative a proteção corporativa para tentar contornar erro de certificado.',
         ],
       ],
     },
     {
       prompt:
-        'Ao abrir um portal externo no computador da empresa, o navegador retorna erro HTTP 407 (Proxy Authentication Required). O que isso indica?',
+        'Ao tentar abrir um site externo no PC da empresa, o navegador devolve erro HTTP 407 (Proxy Authentication Required). O que isso quer dizer?',
       correct: 0,
       answers: [
         [
-          'O servidor proxy corporativo exigiu autenticação de rede para liberar o acesso.',
-          'Códigos 407 apontam autenticação no proxy; confirme credenciais de rede e política de acesso antes de mexer no site.',
+          'O servidor proxy da empresa pediu autenticação de rede antes de liberar o acesso.',
+          'O código 407 aponta direto para o proxy corporativo; confira o login de rede e a regra de acesso antes de culpar o site.',
         ],
         [
-          'A placa de rede do computador queimou.',
-          'Receber um código HTTP 407 prova que há comunicação local com o servidor proxy.',
+          'A placa de rede do PC queimou.',
+          'Se chegou a responder HTTP 407, o computador está conversando normalmente com o proxy na rede.',
         ],
         [
-          'O site de destino foi excluído da internet.',
-          'Site inexistente retorna 404, não 407.',
+          'O site foi apagado da internet.',
+          'Página que não existe retorna 404, não 407.',
         ],
       ],
     },
   ],
   [
     {
-      prompt: 'O PC usa DHCP, recebeu 169.254.x.x e há evento 4199. O que os dados permitem registrar?',
+      prompt:
+        'O PC usa DHCP, apareceu com IP 169.254.x.x e registrou o evento 4199 no log. O que faz sentido registrar e encaminhar?',
       correct: 1,
       answers: [
-        ['Servidor DHCP parado em toda a empresa.', 'Uma estação não comprova o alcance.'],
         [
-          'Há indício de conflito ou falha na atribuição. Solicitar análise da concessão.',
-          'Cruze horário, interface e registros da rede antes de concluir duplicidade.',
+          'Que o servidor DHCP parou na empresa inteira.',
+          'Um único PC sem IP não prova queda geral; outros setores podem estar funcionando normal.',
         ],
-        ['Configurar um endereço fixo qualquer.', 'Um endereço não reservado pode causar conflito.'],
+        [
+          'Indício de conflito de IP ou falha na entrega do DHCP, pedindo análise das concessões pela equipe de rede.',
+          'Junte horário, placa ativa e o evento 4199 para a equipe de rede cruzar nos logs do DHCP antes de cravar IP duplicado.',
+        ],
+        [
+          'Colocar qualquer IP fixo manualmente para voltar a navegar.',
+          'Chutar um IP fixo sem reserva pode derrubar outro equipamento ou impressora da rede.',
+        ],
       ],
     },
     {
       prompt:
-        'Um computador do domínio exibe falha na relação de confiança. Outros usuários acessam normalmente em outras estações. Como agir?',
+        'Um PC do domínio mostra “Falha na relação de confiança entre esta estação e o domínio primário”. Em outras máquinas o login funciona normal. Como agir?',
       correct: 2,
       answers: [
         [
-          'Solicitar nova senha do titular.',
-          'O erro pode estar no vínculo da máquina. Nunca peça a senha.',
+          'Pedir uma senha nova para o usuário.',
+          'O problema está na conta do computador no domínio, não na senha da pessoa — e nunca peça a senha dela.',
         ],
         [
-          'Retirar a estação do domínio imediatamente.',
-          'Isso pode impedir o acesso e exige planejamento administrativo.',
+          'Tirar o PC do domínio na hora para tentar resolver.',
+          'Remover do domínio sem autorização pode travar o acesso local e exige credencial administrativa do AD.',
         ],
         [
-          'Documentar estação e erro e encaminhar à equipe do domínio.',
-          'A equipe poderá validar a conta do computador e a conexão corporativa.',
+          'Anotar o nome da máquina e o erro exato e encaminhar para a equipe de Active Directory.',
+          'Só a equipe do domínio tem permissão para reparar a conta da estação e restabelecer o vínculo com segurança.',
         ],
       ],
     },
     {
       prompt:
-        'Um SSD mostra aviso crítico e surgem falhas de leitura. O sistema ainda inicia. Qual é a prioridade?',
+        'O SSD está dando alerta crítico de saúde e falhas de leitura, mas o Windows ainda consegue ligar. Qual é a prioridade?',
       correct: 0,
       answers: [
         [
-          'Suspender atividades e acionar a equipe de proteção dos dados.',
-          'A proteção dos dados precede reparos ou testes intensivos.',
+          'Parar o uso normal e acionar logo a equipe responsável para salvar os dados (backup).',
+          'Quando o disco dá sinal de falha grave, proteger os arquivos vem antes de qualquer reparo ou teste.',
         ],
         [
-          'Executar um teste de gravação prolongado.',
-          'A carga adicional pode dificultar a recuperação.',
+          'Rodar um teste pesado de gravação para confirmar o defeito.',
+          'Forçar leitura e gravação num SSD falhando pode terminar de travá-lo e impedir a recuperação dos arquivos.',
         ],
-        ['Marcar o caso resolvido porque o PC iniciou.', 'Inicialização não comprova integridade.'],
+        [
+          'Encerrar o chamado como resolvido porque o Windows ainda ligou.',
+          'O PC ligar não significa que o disco está saudável; ele pode parar de vez a qualquer momento.',
+        ],
       ],
     },
     {
       prompt:
-        'Um notebook corporativo reiniciou após atualização de firmware e exibe tela azul do BitLocker pedindo chave de recuperação. Qual é a conduta correta?',
+        'Um notebook corporativo reiniciou após atualização de firmware e parou na tela azul do BitLocker pedindo a chave de recuperação. O que fazer?',
       correct: 1,
       answers: [
         [
-          'Alterar configurações de TPM e Secure Boot na BIOS por tentativa até iniciar.',
-          'Mudanças aleatórias no firmware podem agravar o bloqueio sem resolver a causa.',
+          'Ficar mexendo em TPM e Secure Boot na BIOS até o Windows subir.',
+          'Alterar ajustes de segurança na BIOS por tentativa e erro pode piorar o bloqueio sem resolver o pedido da chave.',
         ],
         [
-          'Registrar patrimônio e ID da chave e solicitar a chave pelo canal autorizado após validar o titular.',
-          'A recuperação segue o fluxo controlado de custódia (AD/Entra ID) sem risco aos dados criptografados.',
+          'Anotar patrimônio e os 8 primeiros dígitos do ID da chave e solicitar a recuperação pelo canal oficial após confirmar quem é o titular.',
+          'A chave de recuperação fica guardada no AD ou Entra ID da empresa e libera o disco sem perder nenhum arquivo.',
         ],
         [
-          'Reinstalar o Windows imediatamente para liberar a máquina.',
-          'Formatar apaga os dados locais sem autorização e sem avaliar a recuperação.',
+          'Formatar e reinstalar o Windows logo para liberar o notebook.',
+          'Formatar apaga todos os arquivos locais do usuário sem necessidade, sendo que a chave existe na TI.',
         ],
       ],
     },
     {
       prompt:
-        'Uma estação do domínio está com o relógio 12 minutos atrasado e falha em autenticação SSO e acessos HTTPS. O que priorizar?',
+        'Uma estação no domínio está com o relógio 12 minutos atrasado e começou a falhar no login único (SSO) e em sites HTTPS. O que corrigir primeiro?',
       correct: 0,
       answers: [
         [
-          'Registrar a divergência de horário e acionar correção de sincronização NTP/domínio.',
-          'O Kerberos tolera desvio limitado (em geral 5 minutos) e certificados TLS dependem do relógio correto.',
+          'Registrar a diferença de horário e acionar a correção do relógio/sincronização NTP com o domínio.',
+          'O Kerberos normalmente só tolera até 5 minutos de diferença, e certificados HTTPS também falham com o relógio fora do horário.',
         ],
         [
           'Trocar a senha do usuário no Active Directory.',
-          'A diferença de relógio faz o ticket Kerberos falhar mesmo com a senha correta.',
+          'Mesmo com a senha certa, o ticket Kerberos continua sendo recusado enquanto o relógio estiver fora de sincronia.',
         ],
         [
-          'Formatar o perfil local do Windows.',
-          'Recriar o perfil não corrige a dessincronização do relógio do sistema.',
+          'Apagar e recriar o perfil do usuário no Windows.',
+          'Trocar o perfil não acerta o relógio do sistema, então os erros vão continuar iguais.',
         ],
       ],
     },
     {
       prompt:
-        'Um notebook com Windows 11 não consegue conectar em uma rede Wi-Fi corporativa com controle por endereço MAC. O endereço informado começa com 02:1A:2B…. O que verificar?',
+        'Um notebook com Windows 11 não entra no Wi-Fi corporativo que filtra por endereço MAC. O MAC mostrado começa com 02:1A:2B…. O que checar?',
       correct: 1,
       answers: [
         [
-          'Trocar a placa Wi-Fi por defeito físico no endereço de fábrica.',
-          'Um prefixo com bit local ativo (ex.: 02, 06, 0A, 0E) não significa placa defeituosa.',
+          'Trocar a placa Wi-Fi achando que o endereço de fábrica veio corrompido.',
+          'Prefixos como 02, 06, 0A ou 0E indicam endereço gerado localmente pelo sistema — não defeito físico na placa.',
         ],
         [
-          'Verificar se a opção “Endereços de hardware aleatórios” (privacidade de Wi-Fi) está ativa para essa rede.',
-          'O MAC aleatório altera o endereço apresentado ao ponto de acesso, causando recusa em filtros MAC/NAC.',
+          'Ver se a opção “Endereços de hardware aleatórios” (privacidade de Wi-Fi) está ativada para essa rede.',
+          'Quando essa opção está ligada, o Windows inventa outro MAC para o Wi-Fi e o filtro da empresa (MAC/NAC) bloqueia a entrada.',
         ],
         [
-          'Mudar o DNS da estação para 8.8.8.8.',
-          'Filtro MAC bloqueia a associação na camada de enlace, antes mesmo de DNS ou IP.',
+          'Trocar o DNS da placa para 8.8.8.8.',
+          'O filtro por MAC barra o notebook antes mesmo de ele conectar no Wi-Fi ou pegar IP e DNS.',
         ],
       ],
     },
@@ -346,8 +374,8 @@ export default function Training() {
     <>
       <h1>Treinamento</h1>
       <p className="hint">
-        <GraduationCap /> Simulação · Nenhum teste real ou chamado será registrado. O desempenho vale
-        para esta sessão.
+        <GraduationCap /> Simulação prática · Nada aqui altera o computador nem gera chamado. A
+        pontuação vale só para esta sessão.
       </p>
       {level < 0 ? (
         levels.map((l, j) => (
@@ -433,7 +461,7 @@ export default function Training() {
                   <div className="entry" key={j}>
                     <div className="error-head">
                       <span className="small">Situação {j + 1}</span>
-                      <span className="badge" data-status={ok ? 'Resolvido' : 'Não resolvido'}>
+                      <span className="badge" data-state={ok ? 'ok' : 'wrong'}>
                         {ok ? 'Correta' : 'Revisar'}
                       </span>
                     </div>

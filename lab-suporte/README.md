@@ -1,36 +1,29 @@
 # Lab de Suporte
 
-**Versão 3.0 · Desenvolvido por Luiz Artur**
+**Versão 3.1 · Desenvolvido por Luiz Artur**
 
 Guia de atendimento presencial para técnicos que usam o celular enquanto verificam estações Windows. Reúne diagnóstico, registro de evidências, inventário e treinamento. O objetivo é reduzir consultas dispersas, orientar decisões e evitar que uma sugestão seja registrada como procedimento executado.
 
-<img src="docs/telas/inicio.png" alt="Lista de problemas no celular" width="245"> <img src="docs/telas/diagnostico.png" alt="Guia de diagnóstico" width="245"> <img src="docs/telas/treino.png" alt="Treinamento simulado" width="245">
+<img src="docs/telas/inicio.png" alt="Lista de problemas no celular" width="245"> <img src="docs/telas/diagnostico.png" alt="Diagnóstico direto na pergunta com guia visual" width="245"> <img src="docs/telas/solucao.png" alt="Solução prática passo a passo" width="245">
 
-[Ferramentas](docs/telas/ferramentas.png) · [Desktop](docs/telas/desktop.png) · [Relatório de validação](docs/RELATORIO.md) · [Referências técnicas](docs/REFERENCIAS.md)
+[Ferramentas](docs/telas/ferramentas.png) · [Treino](docs/telas/treino.png) · [Desktop](docs/telas/desktop.png) · [Relatório de validação](docs/RELATORIO.md) · [Referências técnicas](docs/REFERENCIAS.md)
 
 ## Experimente
 
 Para experimentar a distribuição portátil, abra **Lab-de-Suporte.html** em um navegador compatível com JavaScript. O arquivo é gerado pela compilação, acompanha o pacote de entrega e não precisa de servidor para as consultas locais. Para instalar no celular, use a publicação HTTPS descrita abaixo.
 
-1. Em Diagnóstico, pesquise o sintoma ou uma ferramenta e selecione o problema na lista ou pelos 7 filtros de categoria.
-2. Selecione um equipamento cadastrado na sessão ou preencha os campos autorizados. Confirme o relato. Só o relato é obrigatório.
-3. Siga o guia no computador atendido, anote o resultado observado e compare com as duas respostas. Os exemplos são fictícios. O aplicativo não executa comandos nem lê o computador.
-4. Se não puder testar ou o teste não se aplicar, marque a opção correspondente. A investigação é interrompida sem atribuir causa. Voltar permite corrigir o caminho. Pausar mantém um rascunho em memória enquanto a página estiver aberta.
-5. Registre a ação efetiva. Uma causa confirmada exige evidência escrita. Repita a tarefa original se for seguro. Revise o texto (Completo ou Compacto), copie para o sistema oficial e toque em **Concluir atendimento** — nenhum histórico fica salvo no aplicativo.
+1. Em **Diagnóstico**, pesquise o sintoma ou filtre por uma das 7 categorias e toque no problema — o roteiro já abre **direto na Pergunta 1**, sem formulário inicial obrigatório.
+2. Siga o passo a passo de verificação na estação atendida. Sempre que útil, abra o **Guia visual** (toque para ampliar) ou **Ver exemplo na tela** para comparar com segurança.
+3. Responda clicando nos botões diretos (ou teclas `1` e `2`). Se não puder executar a etapa ou ela não se aplicar, use os botões de pulo. **Voltar** corrige o caminho e **Pausar** guarda o diagnóstico em memória enquanto você consulta **Ferramentas**.
+4. Na tela de **Solução prática**, siga o passo a passo numerado (com comandos prontos para copiar), confirme se voltou a funcionar e, se ainda falhar, veja exatamente o que levar para o N2/Redes/Infra.
+5. Só se precisar registrar no sistema oficial, clique em **Gerar texto para chamado (opcional)**: o app não inventa número de protocolo; preencha apenas o que quiser (inclusive nº de chamado real) e copie em formato **Completo** ou **Compacto**.
 
-| Condição no encerramento | Status |
-| --- | --- |
-| Funcionou no reteste | Resolvido |
-| Falhou no reteste | Não resolvido |
-| Ainda não houve reteste | Pendente |
-| Sem resolução, com encaminhamento confirmado e equipe preenchida | Encaminhado |
-
-O código de identificação é gerado localmente. Concluir ou marcar Encaminhado não transmite dados a outra equipe nem salva histórico no aplicativo.
+O aplicativo não inventa números de protocolo, não transmite dados externos e não mantém histórico salvo.
 
 ## Recursos
 
-- **100 roteiros** organizados em **7 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo* e *Aplicativos*), com 175 perguntas, 270 avaliações específicas, 282 caminhos completos de Sim ou Não e 131 exemplos práticos cobrindo 100% dos roteiros.
-- **Revisão pronta para copiar (sem histórico):** gera o texto do chamado nos formatos **Completo** e **Compacto** com contador de caracteres, prioridade ITIL e botão **Limpar cópia** para apagar a área de transferência após colar no sistema oficial. Ao concluir, o rascunho é limpo sem salvar histórico.
+- **100 roteiros práticos** organizados em **7 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo* e *Aplicativos*), com **212 perguntas**, **307 soluções passo a passo**, **319 caminhos completos**, **149 exemplos reais na tela** e **50 guias visuais anotados (`.webp`)** com zoom (lightbox).
+- **Chamado 100% opcional (sem protocolo inventado e sem histórico):** na tela de solução, o botão **Gerar texto para chamado (opcional)** abre campos livres (incluindo nº de chamado real se já existir) e formata em **Completo** ou **Compacto** com **Copiar texto** e **Limpar cópia**. Ao concluir, o rascunho é limpo sem salvar histórico.
 - **Ferramentas › Inventário** permite cadastrar, editar e iniciar **Novo atendimento** já vinculado ao equipamento durante a sessão. A foto serve só para transcrição manual e não é salva.
 - **Treino** contém 18 situações corporativas fictícias em três níveis (Iniciante, Intermediário e Avançado), com justificativas, revisão completa ao final e registro da melhor marca na sessão. A simulação não gera chamados.
 - **Ferramentas** reúne explicações simplificadas em todas as abas: 27 comandos de CMD e PowerShell (com filtro e construtor seguro de destino/porta), calculadora IPv4 avançada com explicação de cada campo e comparador de gateway, conversor CIDR com cálculo de hosts, 16 portas/protocolos + 8 códigos HTTP (401/403/407/500/502/503/504), IPs privados + endereços especiais IPv4/IPv6 + analisador de endereço MAC (incluindo detecção de MAC aleatório), pinagem RJ-45 visual T568A/T568B, hardware com conversor Bytes/MB/GB/GiB, glossário didático (27 termos), guia de 22 códigos de erro com link direto ao roteiro e 4 checklists (manutenção, configuração, troca/migração de computador e instalação de impressoras).
@@ -82,7 +75,7 @@ O React monta a interface responsiva a partir de perguntas e destinos tipados em
 | --- | --- |
 | src/App.tsx, ErrorBoundary.tsx, App.css e index.css | Navegação, busca O(1), recuperação segura de erros, temas e apresentação |
 | src/model.ts, flows.ts, additional.ts e catalog/ | Tipos, decisões com depth() O(1), 100 trajetos em módulos por domínio e índices pré-normalizados |
-| src/Session.tsx, Examples.tsx e examplesData.ts | Atendimento, 131 exemplos práticos, cronômetro, atalhos 1/2, prioridade e revisão |
+| src/Session.tsx, VisualGuide.tsx, Examples.tsx e assets/visuals/ | Diagnóstico direto na Pergunta 1, 307 soluções práticas, 50 guias visuais WebP com zoom, 149 exemplos e chamado opcional |
 | src/tickets.ts, storage.ts e Inventory.tsx | Formatação do chamado (completo/compacto), inventário temporário e memória da sessão |
 | src/Training.tsx | 18 simulações em 3 níveis, pontuação e revisão final |
 | src/Tools.tsx, Guide.tsx, library.ts, subnet.ts e utils.ts | 11 ferramentas didáticas, códigos de erro/HTTP, MAC, comandos sanitizados e guia Android/iOS |
@@ -107,13 +100,13 @@ Não há banco de dados, autenticação, acesso remoto, sincronização ou integ
 
 | Item | Situação | Próximo passo |
 | --- | --- | --- |
-| Privacidade (somente sessão em memória) | Implementado (v3.0) | Validar o comportamento de segundo plano em Android e iPhone físicos |
+| Privacidade (somente sessão em memória) | Implementado (v3.1) | Validar o comportamento de segundo plano em Android e iPhone físicos |
 | Publicação no GitHub | Concluída | Repositório em https://github.com/luiiz2/lab-suporte |
 | GitHub Pages | Publicado | App ativo em https://luiiz2.github.io/lab-suporte/ (atualização automática no push para `main`) |
 | Teste em Android e iPhone físicos | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
 | Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows reais |
 | Validação interna dos procedimentos da empresa | Pendente | Comparar os roteiros com os procedimentos aprovados, especialmente VPN, domínio, BitLocker, impressoras e privilégios |
-| Exemplos e cenários de treino | Ampliado (131 exemplos e 18 casos) | Expandir conforme novos incidentes anonimizados |
+| Exemplos, soluções e guias visuais | Ampliado (50 guias visuais, 149 exemplos, 307 soluções e 18 casos) | Expandir conforme novos incidentes anonimizados |
 | Acessibilidade | Melhorias WCAG AA aplicadas | Testar navegação completa com NVDA e VoiceOver reais |
 | Leitura automática de patrimônio por câmera | Futura melhoria | Definir o formato da etiqueta (código de barras, QR ou texto) |
 | Integração com o sistema de chamados | Futura melhoria | Avaliar integração autorizada com o sistema oficial, sem persistência no aparelho |

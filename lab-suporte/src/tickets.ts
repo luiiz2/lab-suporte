@@ -1,9 +1,12 @@
 import { current, trail, type Flow, type Step, type Finding } from './model'
-export const statuses = ['Pendente', 'Resolvido', 'Encaminhado', 'Não resolvido'] as const
+
+export const statuses = ['Em andamento', 'Resolvido', 'Encaminhado', 'Não resolvido'] as const
 export type Status = (typeof statuses)[number]
 export const priorities = ['Normal', 'Alta', 'Crítica'] as const
 export type Priority = (typeof priorities)[number]
+
 export const blank = {
+  ticketNumber: '',
   user: '',
   area: '',
   tag: '',
@@ -12,40 +15,23 @@ export const blank = {
   problem: '',
   note: '',
   action: '',
-  result: '',
+  status: 'Resolvido' as Status,
   team: '',
-  cause: '',
-  proof: '',
   assetId: '',
   system: 'Não identificado',
   priority: 'Normal' as Priority,
 }
 export type Info = typeof blank
+
 export interface Draft {
-  id: string
   time: number
   flow: string
   info: Info
-  phase: 'identificar' | 'testar' | 'fechar' | 'revisar'
   steps: Step[]
   pending: string
   previous: Step[]
-  forward: boolean
 }
-export interface Ticket {
-  id: string
-  time: number
-  date: string
-  text: string
-  title: string
-  status: Status
-  priority: Priority
-  category: string
-  tag: string
-  device: string
-  assetId: string
-  draft?: Draft
-}
+
 export type Asset = {
   id: string
   tag: string
@@ -54,6 +40,7 @@ export type Asset = {
   serial: string
   note: string
 }
+
 export function uid() {
   return (
     crypto.randomUUID?.() ??
@@ -62,9 +49,9 @@ export function uid() {
     )
   )
 }
+
 export function begin(f: Flow, asset?: Asset): Draft {
   return {
-    id: 'LS-' + uid().replaceAll('-', '').slice(0, 12).toUpperCase(),
     flow: f.id,
     time: Date.now(),
     info: {
@@ -74,136 +61,101 @@ export function begin(f: Flow, asset?: Asset): Draft {
         ? { assetId: asset.id, tag: asset.tag, device: asset.device, area: asset.area }
         : {}),
     },
-    phase: 'identificar',
     steps: [],
     previous: [],
-    forward: false,
     pending: '',
   }
 }
-export function status(i: Info): Status {
-  if (i.result === 'Sim') return 'Resolvido'
-  if (i.team.trim()) return 'Encaminhado'
-  return i.result === 'Não' ? 'Não resolvido' : 'Pendente'
-}
-export function valid(d: Draft) {
-  const i = d.info
-  return !!(
-    i.problem.trim() &&
-    i.result &&
-    (!d.forward || i.team.trim()) &&
-    (!i.cause.trim() || i.proof.trim())
-  )
-}
+
 export function buildTicket(
   f: Flow,
   steps: Step[],
   finding: Finding,
   i: Info,
   date: string,
-  id?: string,
 ) {
   const done = steps.filter((s) => s.answer === 'Sim' || s.answer === 'Não')
   const skipped = steps.filter((s) => !done.includes(s))
   const show = (k: string, v: string) => (v.trim() ? [k + ': ' + v.trim()] : [])
+  const header = i.ticketNumber.trim()
+    ? 'CHAMADO ' + i.ticketNumber.trim() + ' — ' + f.title
+    : 'ATENDIMENTO — ' + f.title
   return [
-    'CHAMADO ' + (id ?? '') + ' — ' + f.title,
-    'Abertura: ' + date,
+    header,
+    'Data/hora: ' + date,
     ...(i.priority !== 'Normal' ? ['Prioridade: ' + i.priority] : []),
-    'Equipamento: ' + (i.device.trim() || 'Não informado'),
+    ...show('Equipamento', i.device),
     ...show('Patrimônio', i.tag),
     ...show('Setor', i.area),
-    ...show('Sistema', i.system),
+    ...(i.system !== 'Não identificado' ? ['Sistema: ' + i.system] : []),
     ...show('Solicitante', i.user),
     ...show('Técnico', i.tech),
     'Problema relatado: ' + (i.problem.trim() || f.title),
     '',
-    'Verificações e resultados informados',
-    ...(done.length ? trail(f, done).map((s) => '• ' + s) : ['Nenhuma verificação concluída.']),
-    ...(skipped.length ? ['Etapas sem teste', ...trail(f, skipped).map((s) => '• ' + s)] : []),
+    'Verificações realizadas',
+    ...(done.length ? trail(f, done).map((s) => '• ' + s) : ['Nenhuma verificação registrada.']),
+    ...(skipped.length ? ['Etapas não executadas', ...trail(f, skipped).map((s) => '• ' + s)] : []),
     '',
-    'Avaliação inicial: ' + finding.title,
-    ...(i.cause.trim() && i.proof.trim()
-      ? ['Causa confirmada pelo técnico: ' + i.cause.trim(), 'Evidência: ' + i.proof.trim()]
-      : ['Causa: não confirmada.']),
-    'Procedimento aplicado: ' + (i.action.trim() || 'Nenhum procedimento informado.'),
-    'Reteste: ' +
-      (i.result === 'Sim'
-        ? 'Funcionamento confirmado.'
-        : i.result === 'Não'
-          ? 'Problema persiste.'
-          : 'Sem confirmação.'),
-    ...(i.result === 'Sim'
-      ? []
-      : [...show('Encaminhado para', i.team), 'Próximo passo sugerido: ' + finding.next]),
+    'Diagnóstico: ' + finding.title,
+    ...show('Ação executada', i.action),
+    ...(i.status === 'Encaminhado' ? show('Encaminhado para', i.team) : []),
+    ...(i.status !== 'Resolvido' ? ['Próximo passo: ' + finding.escalate] : []),
     ...show('Observações', i.note),
-    'Status: ' + status(i),
+    'Status: ' + i.status,
   ].join('\n')
 }
+
 export function buildCompactTicket(
   f: Flow,
   steps: Step[],
   finding: Finding,
   i: Info,
   date: string,
-  id?: string,
 ) {
   const done = steps.filter((s) => s.answer === 'Sim' || s.answer === 'Não')
   const skipped = steps.filter((s) => !done.includes(s))
-  const equip = [i.device.trim() || 'Não informado', i.tag.trim() ? 'Pat. ' + i.tag.trim() : '', i.area.trim()]
+  const equip = [i.device.trim(), i.tag.trim() ? 'Pat. ' + i.tag.trim() : '', i.area.trim()]
     .filter(Boolean)
     .join(' · ')
-  const cause =
-    i.cause.trim() && i.proof.trim()
-      ? i.cause.trim() + ' (Evidência: ' + i.proof.trim() + ')'
-      : 'Não confirmada'
-  const retest =
-    i.result === 'Sim' ? 'OK' : i.result === 'Não' ? 'Falhou' : 'Sem confirmação'
+  const tagHead = i.ticketNumber.trim() ? '[' + i.ticketNumber.trim() + '] ' : ''
   return [
-    '[' +
-      (id ?? 'CHAMADO') +
-      '] ' +
+    tagHead +
       f.title +
       ' · ' +
-      status(i) +
+      i.status +
       (i.priority !== 'Normal' ? ' · Prioridade ' + i.priority : '') +
       ' (' +
       date +
       ')',
-    'Estação: ' + equip + (i.system !== 'Não identificado' ? ' · ' + i.system : ''),
-    'Relato: ' + (i.problem.trim() || f.title),
-    'Avaliação: ' +
+    ...(equip || i.system !== 'Não identificado'
+      ? [
+          'Estação: ' +
+            [equip, i.system !== 'Não identificado' ? i.system : ''].filter(Boolean).join(' · '),
+        ]
+      : []),
+    ...(i.problem.trim() && i.problem.trim() !== f.title ? ['Relato: ' + i.problem.trim()] : []),
+    'Diagnóstico: ' +
       finding.title +
-      ' | Verificações: ' +
+      ' (' +
       done.length +
-      (skipped.length ? ' (+' + skipped.length + ' sem teste)' : '') +
-      ' | Causa: ' +
-      cause,
-    'Ação: ' + (i.action.trim() || 'Nenhuma informada') + ' | Reteste: ' + retest,
-    ...(i.result !== 'Sim' && i.team.trim() ? ['Encaminhado: ' + i.team.trim()] : []),
+      ' verificação(ões)' +
+      (skipped.length ? ', ' + skipped.length + ' pulada(s)' : '') +
+      ')',
+    ...(i.action.trim() ? ['Ação: ' + i.action.trim()] : []),
+    ...(i.status === 'Encaminhado' && i.team.trim() ? ['Encaminhado para: ' + i.team.trim()] : []),
     ...(i.note.trim() ? ['Obs.: ' + i.note.trim()] : []),
   ].join('\n')
 }
-export function makeTicket(f: Flow, d: Draft): Ticket {
+
+export function formatTicketPreview(f: Flow, d: Draft, compact = false) {
   const node = current(f, d.steps)
-  if ('question' in node || !valid(d)) throw Error('Encerramento incompleto')
-  const i = d.info,
-    date = new Date(d.time).toLocaleString('pt-BR')
-  return {
-    id: d.id,
-    time: d.time,
-    date,
-    title: f.title + ' — ' + node.title,
-    category: f.title,
-    text: buildTicket(f, d.steps, node, i, date, d.id),
-    status: status(i),
-    priority: i.priority,
-    tag: i.tag.trim(),
-    device: i.device.trim(),
-    assetId: i.assetId,
-    draft: d,
-  }
+  if ('question' in node) throw Error('Diagnóstico ainda em andamento')
+  const date = new Date(d.time).toLocaleString('pt-BR')
+  return compact
+    ? buildCompactTicket(f, d.steps, node, d.info, date)
+    : buildTicket(f, d.steps, node, d.info, date)
 }
+
 export const normalize = (s: string) =>
   s
     .normalize('NFD')

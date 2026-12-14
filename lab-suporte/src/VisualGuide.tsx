@@ -1,0 +1,719 @@
+import { useEffect, useState } from 'react'
+import { Image as ImageIcon, Maximize2, X } from 'lucide-react'
+import type { VisualId } from './visuals/types'
+
+import winTaskbar from './assets/visuals/win-taskbar.webp'
+import winNetwork from './assets/visuals/win-network.webp'
+import winTaskmgr from './assets/visuals/win-taskmgr.webp'
+import winPrinterQueue from './assets/visuals/win-printer-queue.webp'
+import winDevmgmt from './assets/visuals/win-devmgmt.webp'
+import winEventvwr from './assets/visuals/win-eventvwr.webp'
+import winSound from './assets/visuals/win-sound.webp'
+import winProject from './assets/visuals/win-project.webp'
+import winExplorer from './assets/visuals/win-explorer.webp'
+import winBitlocker from './assets/visuals/win-bitlocker.webp'
+import winBsod from './assets/visuals/win-bsod.webp'
+import winOutlookOffice from './assets/visuals/win-outlook-office.webp'
+import winCertProxyProfile from './assets/visuals/win-cert-proxy-profile.webp'
+import cmdIpconfig from './assets/visuals/cmd-ipconfig.webp'
+import cmdPing from './assets/visuals/cmd-ping.webp'
+import cmdNslookup from './assets/visuals/cmd-nslookup.webp'
+import cmdWlan from './assets/visuals/cmd-wlan.webp'
+import cmdNetDsreg from './assets/visuals/cmd-net-dsreg.webp'
+import hwPorts from './assets/visuals/hw-ports.webp'
+import hwMonitorBack from './assets/visuals/hw-monitor-back.webp'
+import hwLaptopKeys from './assets/visuals/hw-laptop-keys.webp'
+import hwPrinterBody from './assets/visuals/hw-printer-body.webp'
+import hwSafetyDock from './assets/visuals/hw-safety-dock.webp'
+import winVpn from './assets/visuals/win-vpn.webp'
+import winProxy from './assets/visuals/win-proxy.webp'
+import winWifiMac from './assets/visuals/win-wifi-mac.webp'
+import winCaptivePortal from './assets/visuals/win-captive-portal.webp'
+import cmdNetadapter from './assets/visuals/cmd-netadapter.webp'
+import winCredman from './assets/visuals/win-credman.webp'
+import winRdp from './assets/visuals/win-rdp.webp'
+import winUac from './assets/visuals/win-uac.webp'
+import winHelloPin from './assets/visuals/win-hello-pin.webp'
+import winActivation from './assets/visuals/win-activation.webp'
+import winTempProfile from './assets/visuals/win-temp-profile.webp'
+import winDefender from './assets/visuals/win-defender.webp'
+import winServicesSpooler from './assets/visuals/win-services-spooler.webp'
+import winPrintPrefs from './assets/visuals/win-print-prefs.webp'
+import winUpdate from './assets/visuals/win-update.webp'
+import winWinre from './assets/visuals/win-winre.webp'
+import winStartup from './assets/visuals/win-startup.webp'
+import winDatetime from './assets/visuals/win-datetime.webp'
+import winStorageClean from './assets/visuals/win-storage-clean.webp'
+import winKeyboardLang from './assets/visuals/win-keyboard-lang.webp'
+import winBluetooth from './assets/visuals/win-bluetooth.webp'
+import winPrivacyCam from './assets/visuals/win-privacy-cam.webp'
+import winDisplaySettings from './assets/visuals/win-display-settings.webp'
+import winTouchpadPower from './assets/visuals/win-touchpad-power.webp'
+import winTeamsDevices from './assets/visuals/win-teams-devices.webp'
+import winOnedriveTray from './assets/visuals/win-onedrive-tray.webp'
+import winBrowserCache from './assets/visuals/win-browser-cache.webp'
+
+type GuideMeta = {
+  src: string
+  title: string
+  alt: string
+  caption: string
+  points: string[]
+}
+
+const visualCatalog: Record<VisualId, GuideMeta> = {
+  'win-taskbar': {
+    src: winTaskbar,
+    title: 'Barra de tarefas e Menu Rápido (Win + A)',
+    alt: 'Guia visual da barra de tarefas do Windows 11 com Menu Rápido aberto destacando Wi-Fi, som, bateria e relógio',
+    caption: 'Onde conferir Wi-Fi, Modo Avião, saída de som, bateria e relógio em segundos.',
+    points: [
+      'Menu Rápido (Win + A): confira se Wi-Fi está ligado e Modo Avião desligado.',
+      'Controle de volume e seta lateral para escolher o fone ou caixa de som.',
+      'Ícone de bateria mostra se o carregador está conectado e carregando.',
+      'Relógio e data no canto direito: hora errada derruba sites HTTPS e login.',
+    ],
+  },
+  'win-network': {
+    src: winNetwork,
+    title: 'Configurações › Rede e internet',
+    alt: 'Tela de Rede e internet do Windows 11 destacando estado Wi-Fi e Ethernet, perfil público ou privado, proxy e propriedades IP/DNS',
+    caption: 'Principais pontos para conferir conexão, perfil de rede, proxy e IP/DNS.',
+    points: [
+      'Estado no topo: diferencia Wi-Fi conectado sem internet de cabo desconectado.',
+      'Perfil de rede: Rede pública bloqueia pastas e impressoras locais; Rede privada libera na rede confiável.',
+      'Proxy: confira se há proxy manual ou script automático corporativo.',
+      'Propriedades: mostra rapidamente se o IP é DHCP e qual DNS está em uso.',
+    ],
+  },
+  'win-taskmgr': {
+    src: winTaskmgr,
+    title: 'Gerenciador de Tarefas (Ctrl + Shift + Esc)',
+    alt: 'Gerenciador de Tarefas do Windows 11 na aba Processos destacando colunas CPU, Memória e Disco em 100% e a aba Desempenho',
+    caption: 'Use para descobrir qual programa está travando CPU, memória ou disco.',
+    points: [
+      'Use Processos para ver qual app consome mais e Desempenho para gráficos gerais.',
+      'Clique no título da coluna (CPU, Memória ou Disco) para ordenar do maior para o menor.',
+      'Observe o primeiro item durante 1 minuto de lentidão, ignorando picos rápidos.',
+    ],
+  },
+  'win-printer-queue': {
+    src: winPrinterQueue,
+    title: 'Impressoras e Fila de impressão',
+    alt: 'Telas do Windows 11 mostrando impressora Offline, menu com opção Usar impressora offline marcada e documento travado em erro na fila',
+    caption: 'Como identificar impressora Offline e cancelar trabalho travado na fila.',
+    points: [
+      'Status Offline ou Erro indica perda de comunicação ou opção offline ligada.',
+      'No menu Impressora, desmarque “Usar impressora offline” e “Pausar impressão”.',
+      'Um documento travado em Erro segura toda a fila atrás dele.',
+    ],
+  },
+  'win-devmgmt': {
+    src: winDevmgmt,
+    title: 'Gerenciador de Dispositivos (devmgmt.msc)',
+    alt: 'Gerenciador de Dispositivos do Windows destacando ícone de triângulo amarelo de erro de driver, seta para baixo de dispositivo desabilitado e janela Propriedades com Código 28',
+    caption: 'Os ícones mostram na hora se falta driver, há erro ou o dispositivo foi desativado.',
+    points: [
+      'Triângulo amarelo indica erro de driver ou hardware (ex.: Código 10, 28 ou 43).',
+      'Seta para baixo indica dispositivo desabilitado — clique com o botão direito e escolha Habilitar.',
+      'Abra Propriedades › Geral para ler o Código de erro exato.',
+    ],
+  },
+  'win-eventvwr': {
+    src: winEventvwr,
+    title: 'Visualizador de Eventos (eventvwr.msc)',
+    alt: 'Visualizador de Eventos do Windows em Logs do Windows > Sistema destacando colunas Origem e ID do Evento (4199, 7, 1014) e horário do registro',
+    caption: 'Onde consultar erros registrados pelo Windows no horário exato da falha.',
+    points: [
+      'No menu esquerdo, abra Logs do Windows › Sistema.',
+      'Leia as colunas Origem (ex.: Tcpip, disk, PrintService) e ID do Evento.',
+      'Compare a data/hora do evento com o momento em que o problema aconteceu.',
+    ],
+  },
+  'win-sound': {
+    src: winSound,
+    title: 'Configurações › Sistema › Som',
+    alt: 'Tela de Configurações de Som do Windows 11 destacando seleção de Saída (Headset USB vs Monitor HDMI), Entrada de microfone e barra de teste de voz',
+    caption: 'Confira saída, microfone selecionado e se a barra de voz reage ao falar.',
+    points: [
+      'Em Saída, escolha o fone ou caixa correta — monitores HDMI costumam roubar o áudio.',
+      'Em Entrada, selecione o microfone do headset ou notebook.',
+      'Fale normalmente e veja se a barra de teste de microfone se move.',
+    ],
+  },
+  'win-project': {
+    src: winProject,
+    title: 'Menu Projetar (Win + P)',
+    alt: 'Menu lateral Projetar do Windows 11 (Win + P) destacando Somente tela do computador, Duplicar, Estender e Somente segunda tela',
+    caption: 'Atalho rápido para ativar segundo monitor, projetor ou TV da sala.',
+    points: [
+      'Pressione as teclas Windows + P juntas para abrir este painel.',
+      'Escolha Duplicar para mostrar a mesma tela no projetor ou TV.',
+      'Escolha Estender para usar dois monitores lado a lado.',
+    ],
+  },
+  'win-explorer': {
+    src: winExplorer,
+    title: 'Explorador de Arquivos (Win + E)',
+    alt: 'Explorador de Arquivos do Windows 11 mostrando barra de endereço com caminho de rede \\servidor\\pasta e barra vermelha de Disco Local C: quase cheio',
+    caption: 'Onde conferir espaço no Disco C: e abrir pastas de rede direto pelo endereço.',
+    points: [
+      'Clique na barra de endereço no topo e digite \\\\servidor\\pasta para testar sem depender de atalho.',
+      'Barra vermelha no Disco Local (C:) mostra espaço crítico — pode travar apps, Windows Update e impressão.',
+    ],
+  },
+  'win-bitlocker': {
+    src: winBitlocker,
+    title: 'Tela de Recuperação do BitLocker',
+    alt: 'Tela azul de Recuperação do BitLocker no Windows destacando os 8 primeiros dígitos do ID da chave de recuperação e o campo da chave de 48 dígitos',
+    caption: 'O que ler na tela azul do BitLocker para pedir a chave à TI sem risco aos dados.',
+    points: [
+      'Anote os 8 primeiros caracteres do ID da chave de recuperação (ex.: A1B2C3D4).',
+      'A chave de 48 dígitos fica guardada no AD / Entra ID da empresa — nunca formate o disco.',
+    ],
+  },
+  'win-bsod': {
+    src: winBsod,
+    title: 'Tela Azul do Windows (BSOD)',
+    alt: 'Tela Azul de erro do Windows destacando o Código de parada (Stop Code) e o nome do arquivo .sys que falhou',
+    caption: 'Fotografe ou anote as duas linhas que identificam a causa da tela azul.',
+    points: [
+      'Anote o Código de parada (Stop Code), como MEMORY_MANAGEMENT ou CRITICAL_PROCESS_DIED.',
+      'Anote o nome do arquivo .sys em “O que falhou”, quando aparecer (indica o driver envolvido).',
+    ],
+  },
+  'win-outlook-office': {
+    src: winOutlookOffice,
+    title: 'Outlook e Office (Modo Protegido, Conta e Offline)',
+    alt: 'Tela do Microsoft Office e Outlook destacando faixa amarela de Modo de Exibição Protegido, menu Arquivo > Conta e rodapé Trabalhando Offline',
+    caption: 'Os 3 pontos que mais travam edição de arquivos, ativação e envio de e-mails.',
+    points: [
+      'Faixa amarela de Modo de Exibição Protegido bloqueia edição e macros até clicar em Habilitar Edição (só em arquivos confiáveis).',
+      'Em Arquivo › Conta, confira se a conta corporativa está conectada e o Office ativado.',
+      'No rodapé do Outlook, “Trabalhando Offline” pausa envio e recebimento até ser desmarcado na aba Enviar/Receber.',
+    ],
+  },
+  'win-cert-proxy-profile': {
+    src: winCertProxyProfile,
+    title: 'Alertas: Certificado HTTPS, Proxy 407 e Perfil Temporário',
+    alt: 'Três painéis de alertas: aviso vermelho de certificado HTTPS inválido, erro HTTP 407 de autenticação de proxy e notificação do Windows de Perfil Temporário',
+    caption: 'Reconheça rapidamente os avisos que exigem atenção especial antes de mexer no sistema.',
+    points: [
+      'Certificado HTTPS inválido: nunca clique em “Avançar mesmo assim”; confira hora do PC e URL.',
+      'Erro HTTP 407: o proxy da empresa pediu login de rede, não é falha do site.',
+      'Perfil Temporário: não salve arquivos na Área de Trabalho/Documentos temporários — reinicie o PC primeiro.',
+    ],
+  },
+  'cmd-ipconfig': {
+    src: cmdIpconfig,
+    title: 'Saída do comando ipconfig /all',
+    alt: 'Terminal escuro do Windows exibindo ipconfig /all com destaque em Endereço IPv4 válido versus 169.254.x.x (APIPA), Gateway Padrão, DHCP Habilitado e Servidores DNS',
+    caption: 'O que procurar no adaptador ativo (ignore adaptadores “Mídia desconectada”).',
+    points: [
+      'Endereço IPv4 normal (ex.: 192.168.x.x ou 10.x.x.x) indica IP válido; 169.254.x.x (APIPA) significa que o DHCP não entregou IP.',
+      'Gateway Padrão é o roteador da rede — se estiver vazio, o PC não sai para outros setores ou internet.',
+      'DHCP Habilitado: Sim mostra que o IP é automático; Não indica IP fixo manual.',
+      'Servidores DNS traduzem nomes de sites em IP.',
+    ],
+  },
+  'cmd-ping': {
+    src: cmdPing,
+    title: 'Como ler o comando ping',
+    alt: 'Terminal escuro comparando 3 respostas de ping: resposta válida com tempo e TTL, esgotado o tempo limite e host de destino inacessível',
+    caption: 'Cuidado: “Host de destino inacessível” também é falha, mesmo começando com “Resposta de”.',
+    points: [
+      'Verde: “tempo=2ms TTL=64” confirma comunicação real com o destino.',
+      'Âmbar: “Esgotado o tempo limite” significa sem resposta (destino desligado ou firewall bloqueando ping).',
+      'Vermelho: “Host de destino inacessível” indica falha na rede local ou rota ausente.',
+    ],
+  },
+  'cmd-nslookup': {
+    src: cmdNslookup,
+    title: 'Como ler o comando nslookup',
+    alt: 'Terminal escuro exibindo nslookup destacando que o primeiro bloco é apenas o servidor DNS consultado e o segundo bloco traz o Nome e Address do site',
+    caption: 'Não confunda o IP do servidor DNS no topo com o IP do site no final.',
+    points: [
+      'O 1º bloco (Servidor / Address) mostra qual servidor DNS respondeu à consulta.',
+      'O que importa é o bloco final (Nome / Address): se aparecer um IP ali, o DNS traduziu o nome.',
+    ],
+  },
+  'cmd-wlan': {
+    src: cmdWlan,
+    title: 'Saída de netsh wlan show interfaces',
+    alt: 'Terminal escuro exibindo netsh wlan show interfaces destacando SSID, banda 2,4 ou 5 GHz e porcentagem de Sinal',
+    caption: 'Permite medir qualidade real do sinal Wi-Fi e conferir se o notebook está em 2,4 ou 5 GHz.',
+    points: [
+      'SSID: confirme se está na rede oficial da empresa.',
+      'Tipo de rádio / Banda: 5 GHz é mais rápida; 2,4 GHz alcança mais longe porém sofre mais interferência.',
+      'Sinal abaixo de 50% costuma gerar lentidão, travamentos em reuniões e quedas.',
+    ],
+  },
+  'cmd-net-dsreg': {
+    src: cmdNetDsreg,
+    title: 'Test-NetConnection e dsregcmd /status (PowerShell)',
+    alt: 'Terminal escuro do PowerShell mostrando Test-NetConnection com TcpTestSucceeded True e dsregcmd /status com AzureAdJoined e AzureAdPrt',
+    caption: 'Dois comandos essenciais de PowerShell para testar portas TCP e login corporativo Entra ID.',
+    points: [
+      'TcpTestSucceeded : True confirma que a porta TCP está aberta até o servidor (False indica bloqueio ou serviço fora).',
+      'AzureAdJoined : YES e AzureAdPrt : YES confirmam vínculo Entra ID e token SSO ativos.',
+    ],
+  },
+  'hw-ports': {
+    src: hwPorts,
+    title: 'Portas e conectores comuns',
+    alt: 'Referência fotográfica anotada de 7 conectores de computador: RJ-45 rede, HDMI, DisplayPort, VGA azul, USB-A, USB-C vídeo/energia versus só dados e P2 áudio',
+    caption: 'Identifique rapidamente o cabo certo — atenção especial ao USB-C (nem toda porta envia vídeo ou carrega).',
+    points: [
+      'RJ-45 (1) é cabo de rede; HDMI (2), DisplayPort (3) e VGA (4) são vídeo.',
+      'USB-C (6) com ícone de raio ou “DP” aceita vídeo/dock e carregador; USB-C só com símbolo USB transfere apenas dados.',
+      'P2 (7) conecta fones/headsets analógicos (observe o ícone de fone/microfone ao lado).',
+    ],
+  },
+  'hw-monitor-back': {
+    src: hwMonitorBack,
+    title: 'Conexões e botão Input/Source do monitor',
+    alt: 'Guia fotográfico do monitor mostrando cabo de força, cabos HDMI e DisplayPort na traseira, menu de entrada na tela, botão Input/Source e LED de energia',
+    caption: 'Antes de condenar o monitor, confira os cabos, o LED e se a entrada selecionada bate com o cabo.',
+    points: [
+      'Empurre firmemente o cabo de força (1) e o cabo de vídeo HDMI/DP (2).',
+      'Aperte o botão Input/Source (3) para selecionar exatamente a entrada onde o cabo está ligado.',
+      'Observe o LED (4): apagado = sem energia; piscando/âmbar = ligado, mas sem sinal do PC.',
+    ],
+  },
+  'hw-laptop-keys': {
+    src: hwLaptopKeys,
+    title: 'Teclas de atalho no teclado de notebook (ABNT2)',
+    alt: 'Foto anotada de teclado de notebook ABNT2 destacando tecla Fn, atalho de bloqueio do Touchpad em F6/F7, Caps Lock, NumLock e combinações Win + R e Ctrl + Shift + Esc',
+    caption: 'Atalhos que mais causam sustos no dia a dia (touchpad travado, números no lugar de letras e comandos rápidos).',
+    points: [
+      'Fn + tecla com desenho de touchpad (2) desbloqueia o touchpad travado.',
+      'Caps Lock (3) ativa letras maiúsculas (erro comum em senhas); NumLock (4) altera teclas numéricas.',
+      'Win + R abre o Executar; Ctrl + Shift + Esc abre o Gerenciador de Tarefas.',
+    ],
+  },
+  'hw-printer-body': {
+    src: hwPrinterBody,
+    title: 'Pontos de verificação da impressora multifuncional',
+    alt: 'Foto anotada de impressora multifuncional destacando visor de alertas, bandeja e guias de papel, tampa frontal de toner e área quente do fusor em vermelho',
+    caption: 'Onde checar papel atolado, alertas no visor e a zona quente do fusor.',
+    points: [
+      'Leia primeiro o visor/painel (1) — ele costuma dizer exatamente onde está o problema.',
+      'Confira se as guias azuis da bandeja (2) encostam no papel sem dobrá-lo.',
+      'Cuidado com a área do fusor (4): fica muito quente — espere esfriar ou puxe o papel devagar sem tocar nas peças quentes.',
+    ],
+  },
+  'hw-safety-dock': {
+    src: hwSafetyDock,
+    title: 'Sinais físicos de risco, fonte, dock e ponto de rede',
+    alt: 'Guia fotográfico em 4 quadros mostrando notebook com bateria estufada em risco, LED da fonte de alimentação, dock station USB-C e ponto de rede RJ-45 na parede',
+    caption: 'Sinais visuais críticos em atendimento presencial.',
+    points: [
+      'Bateria estufada ou touchpad levantado (1): risco físico — pare o uso imediatamente e isole o notebook.',
+      'Confira o LED da fonte e da entrada de carga (2) para separar defeito do carregador ou da tomada.',
+      'Na dock USB-C (3), teste tirar o cabo de força por 30s ou ligar o monitor/rede direto no notebook.',
+      'No ponto de parede (4), teste outro patch cord ou outro ponto próximo.',
+    ],
+  },
+  'win-vpn': {
+    src: winVpn,
+    title: 'VPN Corporativa e Split Tunnel',
+    alt: 'Tela de VPN do Windows destacando status Conectado com IP do túnel, Split Tunnel e pré-requisito de internet base',
+    caption: 'Como diferenciar VPN desconectada de falha de rota/DNS com o túnel já ativo.',
+    points: [
+      'Confirme se a VPN mostra “Conectado” e recebeu IP interno do túnel.',
+      'Com Split Tunnel, internet externa sai direto e só sistemas internos passam pela VPN.',
+      'Se não fecha no Wi-Fi local, teste 1 minuto no 4G do celular para descartar bloqueio do roteador.',
+    ],
+  },
+  'win-proxy': {
+    src: winProxy,
+    title: 'Configurações › Rede e internet › Proxy',
+    alt: 'Tela de configurações de Proxy do Windows 11 destacando Detectar automaticamente, script PAC, proxy manual ativado e aviso HTTP 407',
+    caption: 'Confira se um proxy manual antigo está travando a navegação ou se o erro é HTTP 407.',
+    points: [
+      'Detectar automaticamente / Script PAC costuma ser o padrão dentro da rede corporativa.',
+      'Proxy manual ativado fora da empresa bloqueia praticamente todos os sites.',
+      'Erro HTTP 407 significa que o proxy pediu autenticação de rede, não que o site caiu.',
+    ],
+  },
+  'win-wifi-mac': {
+    src: winWifiMac,
+    title: 'Propriedades do Wi-Fi (MAC aleatório e Perfil de rede)',
+    alt: 'Tela de propriedades do Wi-Fi no Windows 11 destacando chave de Endereços de hardware aleatórios, perfil Rede pública vs privada e botão Esquecer',
+    caption: 'As duas opções do Windows 11 que mais bloqueiam Wi-Fi corporativo e compartilhamentos.',
+    points: [
+      'Desative “Endereços de hardware aleatórios” se a rede filtra por endereço MAC ou 802.1X.',
+      'Troque o perfil de “Rede pública” para “Rede privada” em redes confiáveis da empresa.',
+      'Use “Esquecer” para apagar senha antiga ou certificado 802.1X travado e reconectar limpo.',
+    ],
+  },
+  'win-captive-portal': {
+    src: winCaptivePortal,
+    title: 'Portal cativo em Wi-Fi de visitantes / hotel',
+    alt: 'Guia visual mostrando aviso Ação necessária no Wi-Fi, uso de http://neverssl.com para forçar a página de login e pausa da VPN',
+    caption: 'Como destravar a tela de login/aceite que não abre sozinha em redes públicas.',
+    points: [
+      'O Wi-Fi aparece conectado com aviso “Ação necessária” ou “Sem internet”.',
+      'Digite http://neverssl.com ou http://captive.apple.com no navegador para forçar o redirecionamento.',
+      'Desligue a VPN e deixe o DNS automático até aceitar o portal; só depois ligue a VPN.',
+    ],
+  },
+  'cmd-netadapter': {
+    src: cmdNetadapter,
+    title: 'Velocidade do link de rede (Get-NetAdapter)',
+    alt: 'Terminal escuro do PowerShell exibindo Get-NetAdapter comparando link Gigabit 1 Gbps, link degradado a 100 Mbps e adaptador desabilitado',
+    caption: 'Descubra em segundos se o cabo/switch limitou a placa de rede a 100 Mbps.',
+    points: [
+      '1 Gbps com Status Up confirma negociação Gigabit normal.',
+      'Preso em 100 Mbps ou 10 Mbps costuma apontar cabo danificado, mal crimpado ou porta Fast Ethernet.',
+      'Status Disabled indica placa desativada no Windows (reative em ncpa.cpl).',
+    ],
+  },
+  'win-credman': {
+    src: winCredman,
+    title: 'Gerenciador de Credenciais do Windows',
+    alt: 'Painel do Gerenciador de Credenciais destacando Credenciais do Windows para remover senhas em cache de pastas de rede e Microsoft Office',
+    caption: 'Onde limpar senhas antigas em cache que ficam pedindo login ou bloqueando a conta.',
+    points: [
+      'Abra Credenciais do Windows (Win + R → control /name Microsoft.CredentialManager).',
+      'Remova entradas antigas de pastas de rede (\\\\servidor) e tokens antigos do Office/Teams.',
+      'Feche e reabra o aplicativo para autenticar uma única vez com a senha atual.',
+    ],
+  },
+  'win-rdp': {
+    src: winRdp,
+    title: 'Conexão de Área de Trabalho Remota (RDP / mstsc)',
+    alt: 'Guia visual da janela Conexão de Área de Trabalho Remota destacando nome do host, chave de serviço RDP no destino e teste da porta TCP 3389',
+    caption: 'Os 3 pontos para checar antes de mexer em permissões de acesso remoto.',
+    points: [
+      'Confirme o nome ou IP exato do computador destino (e a VPN ligada, se estiver fora da empresa).',
+      'O PC destino precisa estar ligado, fora da suspensão e com RDP habilitado.',
+      'Teste a porta 3389 no PowerShell com Test-NetConnection -ComputerName host -Port 3389.',
+    ],
+  },
+  'win-uac': {
+    src: winUac,
+    title: 'Controle de Conta de Usuário (UAC)',
+    alt: 'Janela de Controle de Conta de Usuário destacando fornecedor verificado versus desconhecido, pedido de credencial de administrador e alternativa do Portal da Empresa',
+    caption: 'Como avaliar pedidos de elevação de privilégio com segurança.',
+    points: [
+      'Confira sempre o Fornecedor verificado — nunca aprove “Editor desconhecido” de origem duvidosa.',
+      'Pedir usuário e senha de admin é comportamento normal de conta padrão corporativa.',
+      'Prefira instalar softwares homologados pelo Portal da Empresa / Software Center.',
+    ],
+  },
+  'win-hello-pin': {
+    src: winHelloPin,
+    title: 'Opções de entrada (PIN, Biometria e Windows Hello)',
+    alt: 'Tela de Opções de entrada do Windows 11 destacando PIN do Windows Hello, biometria facial/digital e troca para senha na tela de login',
+    caption: 'Como contornar PIN travado ou biometria falhando sem trancar o usuário.',
+    points: [
+      'Na tela de login, clique em “Opções de entrada” e troque o ícone de PIN pelo ícone de chave (Senha).',
+      'Dentro do Windows, use “Esqueci meu PIN” ou recadastre a digital/rosto.',
+      'Se a senha também recusar, interrompa tentativas para não bloquear a conta.',
+    ],
+  },
+  'win-activation': {
+    src: winActivation,
+    title: 'Ativação do Windows (KMS e slmgr)',
+    alt: 'Tela de Ativação do Windows 11 destacando erro KMS 0xC004F074, comando slmgr /dli e renovação via slmgr /ato conectado na VPN',
+    caption: 'Como identificar licença KMS expirada fora da rede da empresa.',
+    points: [
+      'Erro 0xC004F074 geralmente significa que o PC ficou muito tempo sem conectar à rede/VPN corporativa.',
+      'Execute slmgr /dli para confirmar se a licença é VOLUME_KMSCLIENT, OEM ou Retail.',
+      'Conectado à rede interna/VPN com relógio certo, rode slmgr /ato — nunca use ativadores paralelos.',
+    ],
+  },
+  'win-temp-profile': {
+    src: winTempProfile,
+    title: 'Alerta de Perfil Temporário do Windows',
+    alt: 'Tela de alerta de Perfil Temporário mostrando C:\\Users\\TEMP, confirmação de que os arquivos originais continuam em C:\\Users\\usuario e orientação para reiniciar antes de salvar',
+    caption: 'Os arquivos do usuário não sumiram — o Windows apenas abriu uma pasta temporária.',
+    points: [
+      'Confirme no Prompt com echo %USERPROFILE%: se mostrar C:\\Users\\TEMP, nada salvo ali ficará gravado.',
+      'Mostre ao usuário que os arquivos antigos continuam salvos em C:\\Users\\<nome.usuario>.',
+      'Não salve arquivos novos no perfil temporário; reinicie o PC completamente primeiro.',
+    ],
+  },
+  'win-defender': {
+    src: winDefender,
+    title: 'Segurança do Windows › Histórico de proteção',
+    alt: 'Tela da Segurança do Windows destacando alerta de quarentena, botão Histórico de proteção e distinção entre falso positivo e ameaça real',
+    caption: 'Nunca desative o antivírus — verifique primeiro o Histórico de proteção.',
+    points: [
+      'Mantenha a proteção em tempo real ativada o tempo todo.',
+      'Abra “Histórico de proteção” para ver exatamente qual arquivo foi bloqueado e o motivo.',
+      'Se for executável oficial da empresa bloqueado por engano, acione Segurança com o caminho exato.',
+    ],
+  },
+  'win-services-spooler': {
+    src: winServicesSpooler,
+    title: 'Serviço Spooler de Impressão (services.msc)',
+    alt: 'Janela Serviços do Windows destacando Spooler de Impressão parado, comando net stop/start spooler e limpeza da pasta C:\\Windows\\System32\\spool\\PRINTERS',
+    caption: 'Como destravar o serviço responsável por todas as filas de impressão do Windows.',
+    points: [
+      'Em services.msc, confirme se “Spooler de Impressão” está Em execução e Automático.',
+      'Reinicie o serviço com botão direito › Reiniciar (ou net stop spooler && net start spooler).',
+      'Se voltar a parar em segundos, esvazie C:\\Windows\\System32\\spool\\PRINTERS com o serviço parado.',
+    ],
+  },
+  'win-print-prefs': {
+    src: winPrintPrefs,
+    title: 'Preferências de Impressão (Duplex, Cor, A4 e PDF)',
+    alt: 'Tela de Preferências de Impressão destacando frente e verso borda longa/curta, modo de cor, tamanho A4 versus Carta e Microsoft Print to PDF',
+    caption: 'Ajustes rápidos quando a folha sai invertida, em preto e branco ou travada pedindo papel.',
+    points: [
+      'Em Frente e verso (Duplex), use “Borda longa” para retrato e “Borda curta” para paisagem.',
+      'Confira se o modo “Preto e branco / Escala de cinza” não está forçado no driver.',
+      'Ajuste o tamanho do papel para A4 (enviar Carta para bandeja A4 pausa a impressora).',
+    ],
+  },
+  'win-update': {
+    src: winUpdate,
+    title: 'Windows Update e Histórico de atualizações',
+    alt: 'Tela do Windows Update destacando reinicialização pendente, falha de pacote KB com código 0x e comando DISM/SFC',
+    caption: 'Separe reinício pendente de erro real de instalação de pacote KB.',
+    points: [
+      'Se houver “Reinicialização pendente”, salve os arquivos e reinicie normalmente.',
+      'Anote o número KB e o código 0x... da tentativa mais recente no Histórico.',
+      'Garanta pelo menos 15 GB livres em C: e use DISM + sfc /scannow se a falha repetir.',
+    ],
+  },
+  'win-winre': {
+    src: winWinre,
+    title: 'Ambiente de Recuperação do Windows (WinRE)',
+    alt: 'Tela azul de Opções avançadas do WinRE destacando Desinstalar atualizações, Configurações de Inicialização (Modo de Segurança), Restauração do Sistema e alerta para não apagar tudo',
+    caption: 'Caminhos seguros para destravar loop de “Preparando Reparo Automático” sem perder arquivos.',
+    points: [
+      'Se começou após atualização, tente primeiro “Desinstalar atualizações” (qualidade mais recente).',
+      'Use “Configurações de Inicialização” (F4) para entrar em Modo de Segurança e salvar dados.',
+      'NUNCA clique em “Restaurar o PC › Remover tudo” sem backup e sem a chave BitLocker.',
+    ],
+  },
+  'win-startup': {
+    src: winStartup,
+    title: 'Aplicativos de inicialização (Gerenciador de Tarefas)',
+    alt: 'Aba Aplicativos de inicialização do Gerenciador de Tarefas destacando apps com Impacto Alto e botão Desabilitar',
+    caption: 'Desabilite programas pesados dispensáveis que travam o computador logo ao ligar.',
+    points: [
+      'Ordene pela coluna “Impacto na inicialização” para achar os maiores vilões (Alto).',
+      'Desabilite apenas apps dispensáveis — mantenha antivírus, drivers e OneDrive corporativo ativos.',
+      'Reinicie normalmente (Iniciar › Reiniciar) para medir a melhora real.',
+    ],
+  },
+  'win-datetime': {
+    src: winDatetime,
+    title: 'Data, hora e fuso horário (NTP)',
+    alt: 'Tela de Data e hora do Windows 11 destacando Definir horário automaticamente, Fuso horário UTC-03:00 Brasília e botão Sincronizar agora',
+    caption: 'Ajuste rápido quando o relógio atrasa e derruba sites HTTPS, MFA ou login no domínio.',
+    points: [
+      'Deixe “Definir horário automaticamente” ativado.',
+      'Confirme o Fuso horário correto (ex.: UTC-03:00 Brasília).',
+      'Clique em “Sincronizar agora” ou execute w32tm /resync no Prompt.',
+    ],
+  },
+  'win-storage-clean': {
+    src: winStorageClean,
+    title: 'Armazenamento e Limpeza de Disco (cleanmgr)',
+    alt: 'Tela de Armazenamento do Windows 11 destacando Disco C: em vermelho, Limpeza de Disco cleanmgr e Sensor de Armazenamento com OneDrive Sob Demanda',
+    caption: 'Como recuperar espaço livre em C: com segurança sem apagar documentos do usuário.',
+    points: [
+      'Busque tirar o Disco C: da faixa vermelha (ideal acima de 15% ou 20 GB livres).',
+      'Execute cleanmgr para limpar temporários e cache do Windows Update com segurança.',
+      'Ative “Arquivos Sob Demanda” no OneDrive para liberar gigabytes na hora.',
+    ],
+  },
+  'win-keyboard-lang': {
+    src: winKeyboardLang,
+    title: 'Teclado ABNT2, Acessibilidade e Apps padrão',
+    alt: 'Guia visual destacando troca de idioma Win + Espaço para POR PTB2 ABNT2, atalhos para desativar Lupa e Alto Contraste e definição de Aplicativos padrão',
+    caption: 'Resolve em segundos ç/acentos trocados, Lupa/Teclas de Filtro presas e PDF abrindo no app errado.',
+    points: [
+      'Pressione Win + Espaço para voltar o teclado de ENG para POR PTB2 (ABNT2).',
+      'Win + Esc fecha a Lupa; desative Teclas de Aderência/Filtro em Configurações › Acessibilidade › Teclado.',
+      'Use Botão direito no arquivo › Abrir com › Escolher outro app › Sempre para corrigir extensões.',
+    ],
+  },
+  'win-bluetooth': {
+    src: winBluetooth,
+    title: 'Bluetooth e dispositivos (Conectado vs Emparelhado)',
+    alt: 'Tela de Bluetooth do Windows 11 destacando chave geral do Bluetooth, dispositivo Conectado versus apenas Emparelhado e botão Remover',
+    caption: 'Diferencie adaptador ausente, dispositivo desconectado e fone puxado pelo celular.',
+    points: [
+      'Se a chave Bluetooth sumiu, desligue o PC, tire da energia por 30s e religue.',
+      '“Emparelhado” significa salvo mas desconectado — só funciona quando mostra “Conectado”.',
+      'Desligue o Bluetooth do celular próximo, remova o dispositivo e pareie novamente.',
+    ],
+  },
+  'win-privacy-cam': {
+    src: winPrivacyCam,
+    title: 'Privacidade › Câmera e Microfone',
+    alt: 'Tela de Privacidade e segurança do Windows 11 destacando Acesso à câmera, Permitir que aplicativos da área de trabalho acessem e permissão no navegador',
+    caption: 'Sem essas duas chaves ativadas, a câmera fica preta mesmo com driver normal.',
+    points: [
+      'Ative “Acesso à câmera” e “Acesso ao microfone”.',
+      'Ative também “Permitir que aplicativos da área de trabalho acessem” (obrigatório para Teams/Zoom/Chrome).',
+      'No navegador, clique no cadeado ao lado do endereço e mude para “Permitir”.',
+    ],
+  },
+  'win-display-settings': {
+    src: winDisplaySettings,
+    title: 'Configurações › Sistema › Tela (Resolução e Hz)',
+    alt: 'Tela de Configurações de Tela do Windows 11 destacando quadros de monitores 1 e 2, botão Identificar, Resolução Recomendada e Taxa de atualização 60 Hz',
+    caption: 'Alinhe monitores, corrija imagem borrada e elimine tela piscando.',
+    points: [
+      'Clique em Identificar e arraste os quadros 1 e 2 conforme o lado físico na mesa.',
+      'Escolha a Resolução marcada como “(Recomendado)” e ajuste Escala (100% ou 125%).',
+      'Em Tela avançada, teste 60 Hz e pressione Win + Ctrl + Shift + B se a tela piscar.',
+    ],
+  },
+  'win-touchpad-power': {
+    src: winTouchpadPower,
+    title: 'Touchpad, Suspensão e Relatório de Bateria',
+    alt: 'Tela de Configurações de Touchpad e Energia destacando chave do Touchpad, opções de suspensão e comando powercfg /batteryreport',
+    caption: 'Onde destravar touchpad desativado, ajustar suspensão e medir desgaste real da bateria.',
+    points: [
+      'Ative o Touchpad e marque “Deixar touchpad ativado quando mouse conectado”.',
+      'Ajuste tempos de Tela e suspensão (e ação ao fechar a tampa quando usar dock station).',
+      'Use powercfg /batteryreport para comparar capacidade de fábrica vs atual.',
+    ],
+  },
+  'win-teams-devices': {
+    src: winTeamsDevices,
+    title: 'Microsoft Teams › Configurações › Dispositivos',
+    alt: 'Tela de Dispositivos do Microsoft Teams destacando seleção de Alto-falante e Microfone, botão Fazer uma chamada de teste e limpeza de cache',
+    caption: 'Confirme fone, microfone e câmera dentro do próprio Teams antes da reunião.',
+    points: [
+      'Selecione o mesmo headset em Alto-falante e Microfone para evitar eco e som mudo.',
+      'Use “Fazer uma chamada de teste” para ouvir o retorno da sua voz e testar a câmera.',
+      'Se o Teams não atualizar chat ou dispositivos, feche totalmente perto do relógio (Sair) e reabra.',
+    ],
+  },
+  'win-onedrive-tray': {
+    src: winOnedriveTray,
+    title: 'Painel do OneDrive na bandeja do sistema',
+    alt: 'Painel do OneDrive destacando sincronização pausada, aviso de arquivo com caractere inválido bloqueando a fila e comando onedrive.exe /reset',
+    caption: 'Identifique pausa, sessão expirada ou arquivo travando toda a sincronização.',
+    points: [
+      'Clique na nuvem perto do relógio e clique em “Retomar” ou “Entrar” se aparecer no topo.',
+      'Clique no X vermelho para ver qual arquivo está aberto ou com caractere inválido (* : ? < > |).',
+      'Execute onedrive.exe /reset em Win + R para destravar fila presa sem apagar arquivos.',
+    ],
+  },
+  'win-browser-cache': {
+    src: winBrowserCache,
+    title: 'Limpar cache do navegador sem apagar senhas (Ctrl + Shift + Del)',
+    alt: 'Janela Limpar dados de navegação do navegador destacando teste em janela anônima Ctrl+Shift+N, marcar apenas Imagens e arquivos em cache e manter Senhas desmarcado',
+    caption: 'Resolva sites em branco, erro 500 ou loop de login preservando todas as senhas salvas.',
+    points: [
+      'Teste primeiro na janela anônima (Ctrl + Shift + N): se abrir lá, o problema é cache ou extensão.',
+      'Em Ctrl + Shift + Del, marque “Imagens e arquivos em cache” (e Cookies se houver loop de login).',
+      'Confira que “Senhas” e “Preenchimento automático” estão DESMARCADOS antes de limpar.',
+    ],
+  },
+}
+
+export default function VisualGuide({
+  id,
+  compact = false,
+}: {
+  id?: VisualId
+  compact?: boolean
+}) {
+  const [open, setOpen] = useState(false)
+  useEffect(() => {
+    if (!open) return
+    function onKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
+  if (!id) return null
+  const guide = visualCatalog[id]
+  if (!guide) return null
+
+  return (
+    <>
+      <figure className={'visual-card' + (compact ? ' visual-compact' : '')}>
+        <div className="visual-head">
+          <span>
+            <ImageIcon aria-hidden="true" />
+            <b>Guia visual:</b> {guide.title}
+          </span>
+          <button
+            type="button"
+            className="visual-zoom-btn"
+            aria-label={'Ampliar imagem: ' + guide.title}
+            onClick={() => setOpen(true)}
+          >
+            <Maximize2 aria-hidden="true" />
+            Ampliar
+          </button>
+        </div>
+        <button
+          type="button"
+          className="visual-frame"
+          aria-label={'Toque para ampliar: ' + guide.title}
+          onClick={() => setOpen(true)}
+        >
+          <img src={guide.src} alt={guide.alt} loading="lazy" />
+        </button>
+        <figcaption className="visual-caption">
+          <p>{guide.caption}</p>
+          {!compact && guide.points.length > 0 && (
+            <ul className="visual-points">
+              {guide.points.map((pt, idx) => (
+                <li key={pt}>
+                  <span className="visual-badge" aria-hidden="true">
+                    {idx + 1}
+                  </span>
+                  <span>{pt}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </figcaption>
+      </figure>
+      {open && (
+        <div
+          className="lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label={guide.title}
+          onClick={() => setOpen(false)}
+        >
+          <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
+            <div className="lightbox-bar">
+              <b>{guide.title}</b>
+              <button
+                type="button"
+                className="secondary"
+                aria-label="Fechar imagem ampliada"
+                onClick={() => setOpen(false)}
+              >
+                <X aria-hidden="true" />
+                Fechar
+              </button>
+            </div>
+            <img src={guide.src} alt={guide.alt} className="lightbox-img" />
+            <p className="small">{guide.caption}</p>
+            {guide.points.length > 0 && (
+              <ul className="visual-points">
+                {guide.points.map((pt, idx) => (
+                  <li key={pt}>
+                    <span className="visual-badge" aria-hidden="true">
+                      {idx + 1}
+                    </span>
+                    <span>{pt}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      )}
+    </>
+  )
+}

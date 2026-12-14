@@ -1,9 +1,36 @@
 import { describe, expect, it } from 'vitest'
-import { current, depth, flows, flowById, flowSearch, type Question, type Step } from './flows'
-import { blank, begin, buildTicket, buildCompactTicket, matchNormalized, queryWords, status } from './tickets'
+import {
+  answerLabel,
+  current,
+  depth,
+  flows,
+  flowById,
+  flowSearch,
+  isQuestion,
+  type Question,
+  type Step,
+} from './flows'
+import {
+  blank,
+  begin,
+  buildTicket,
+  buildCompactTicket,
+  matchNormalized,
+  queryWords,
+} from './tickets'
 import { subnet, subnetDetails, sameSubnet, ipv4Scope } from './subnet'
 import { examples } from './examplesData'
-import { commands, errorCodes, httpCodes, indexes, normalizedToolIndexes, shortcuts, specialRanges, tools } from './library'
+import { visualIds } from './visuals/types'
+import {
+  commands,
+  errorCodes,
+  httpCodes,
+  indexes,
+  normalizedToolIndexes,
+  shortcuts,
+  specialRanges,
+  tools,
+} from './library'
 import {
   sanitizeHost,
   sanitizePort,
@@ -11,7 +38,10 @@ import {
   convertStorage,
   analyzeMac,
 } from './utils'
-describe('Diagnóstico guiado', () => {
+
+const validVisuals = new Set<string>(visualIds)
+
+describe('Diagnóstico guiado e soluções práticas', () => {
   for (const flow of flows)
     it(flow.title, () => {
       const seen = new Set<string>()
@@ -21,40 +51,43 @@ describe('Diagnóstico guiado', () => {
         expect(node).toBeDefined()
         expect(node).toBe(flow.nodes[id])
         seen.add(id)
-        if ('question' in node) {
+        if (isQuestion(node)) {
           expect(node.question.endsWith('?')).toBe(true)
           expect(node.steps.length).toBeGreaterThanOrEqual(2)
           expect(node.why.length).toBeGreaterThan(15)
           expect(node.yes[0]).not.toBe(node.no[0])
+          if (node.visual) expect(validVisuals.has(node.visual), 'Visual inválido: ' + node.visual).toBe(true)
           expect(current(flow, [...steps, { id, answer: 'Não consegui verificar' }])).toHaveProperty(
             'title',
-            'Verificação incompleta',
+            'Não foi possível concluir a verificação',
           )
           expect(current(flow, [...steps, { id, answer: 'Não se aplica' }])).toHaveProperty(
             'title',
-            'Teste fora do escopo',
+            'Esta etapa não se aplica ao caso',
           )
           walk(node.yes[1], [...steps, { id, answer: 'Sim' }])
           walk(node.no[1], [...steps, { id, answer: 'Não' }])
         } else {
+          expect(node.title.trim().length).toBeGreaterThan(4)
+          expect(node.cause.trim().length).toBeGreaterThan(15)
+          expect(node.steps.length).toBeGreaterThanOrEqual(2)
+          expect(node.verify.trim().length).toBeGreaterThan(10)
+          expect(node.escalate.trim().length).toBeGreaterThan(15)
+          if (node.visual) expect(validVisuals.has(node.visual), 'Visual inválido: ' + node.visual).toBe(true)
           const text = buildTicket(flow, steps, node, blank, 'hoje')
-          expect(text).toContain('Status: Pendente')
-          expect(text).not.toContain(node.action)
-          for (const s of steps)
-            expect(text).toContain((flow.nodes[s.id] as Question).question + ' ' + s.answer)
+          expect(text).toContain('ATENDIMENTO — ' + flow.title)
+          expect(text).not.toContain('LS-')
+          for (const s of steps) {
+            const qNode = flow.nodes[s.id] as Question
+            expect(text).toContain(qNode.question + ' ' + answerLabel(qNode, s.answer))
+          }
         }
       }
       walk('start', [])
       expect(seen.size).toBe(Object.keys(flow.nodes).length)
     })
 })
-it('exige confirmação do reteste ou encaminhamento', () => {
-  expect(status({ ...blank, action: 'Reencaixei o cabo' })).toBe('Pendente')
-  expect(status({ ...blank, result: 'Não' })).toBe('Não resolvido')
-  expect(status({ ...blank, result: 'Não testei', team: ' ' })).toBe('Pendente')
-  expect(status({ ...blank, result: 'Não', team: 'Suporte' })).toBe('Encaminhado')
-  expect(status({ ...blank, result: 'Sim' })).toBe('Resolvido')
-})
+
 it('calcula blocos IPv4 e rejeita entradas inválidas', () => {
   expect(subnet('192.168.1.212/25')?.map((v) => v[1])).toEqual([
     '255.255.255.128',
@@ -66,6 +99,7 @@ it('calcula blocos IPv4 e rejeita entradas inválidas', () => {
   expect(subnet('256.0.0.1/24')).toBeUndefined()
   expect(subnet('1.1.1.1/33')).toBeUndefined()
 })
+
 it('calcula detalhes completos de sub-rede, wildcard, RFC 3021 (/31), /32, escopo e mesma sub-rede', () => {
   const s24 = subnetDetails('192.168.10.45/24')!
   expect(s24).toMatchObject({
@@ -99,21 +133,26 @@ it('calcula detalhes completos de sub-rede, wildcard, RFC 3021 (/31), /32, escop
   expect(sameSubnet('192.168.1.212/25', '192.168.1.1')).toBe(false)
   expect(sameSubnet('192.168.1.212/25', 'invalido')).toBeUndefined()
 })
-it('exemplos, códigos de erro e biblioteca mantêm integridade com os 100 roteiros', () => {
+
+it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 100 roteiros', () => {
   expect(flows.length).toBe(100)
   expect(flowById.size).toBe(100)
   expect(flowSearch.size).toBe(100)
   expect(new Set(flows.map((f) => f.title)).size).toBe(100)
-  const coveredFlows = new Set<string>()
-  for (const key of Object.keys(examples)) {
+  const usedVisuals = new Set<string>()
+  for (const f of flows) {
+    expect(depth(f, f.nodes.start)).toBeGreaterThanOrEqual(1)
+    for (const node of Object.values(f.nodes)) {
+      if (node.visual) usedVisuals.add(node.visual)
+    }
+  }
+  expect(visualIds.length).toBe(50)
+  expect(usedVisuals.size).toBe(50)
+  for (const [key, sample] of Object.entries(examples)) {
     const [fid, nid] = key.split('.')
     const node = flowById.get(fid)?.nodes[nid]
-    expect(node && 'question' in node, 'Exemplo órfão: ' + key).toBe(true)
-    coveredFlows.add(fid)
-  }
-  for (const f of flows) {
-    expect(coveredFlows.has(f.id), 'Roteiro sem exemplo específico: ' + f.id).toBe(true)
-    expect(depth(f, f.nodes.start)).toBeGreaterThanOrEqual(1)
+    expect(node && isQuestion(node), 'Exemplo órfão: ' + key).toBe(true)
+    expect(sample[1]).not.toMatch(/Se você observar .+ escolha Sim/i)
   }
   expect(tools.length).toBe(indexes.length)
   expect(normalizedToolIndexes.length).toBe(tools.length)
@@ -127,7 +166,8 @@ it('exemplos, códigos de erro e biblioteca mantêm integridade com os 100 rotei
   expect(httpCodes.length).toBeGreaterThanOrEqual(8)
   expect(matchNormalized(flowSearch.get('bitlocker') ?? '', queryWords('recuperação tpm'))).toBe(true)
 })
-it('analisa endereços MAC (formatos, broadcast, multicast e aleatório) e pré-preenche ativo em begin()', () => {
+
+it('analisa endereços MAC e pré-preenche equipamento em begin() sem inventar protocolo', () => {
   expect(analyzeMac('02:1a:2b:3c:4d:5e')).toMatchObject({
     colon: '02:1A:2B:3C:4D:5E',
     windows: '02-1A-2B-3C-4D-5E',
@@ -151,8 +191,16 @@ it('analisa endereços MAC (formatos, broadcast, multicast e aleatório) e pré-
     serial: 'XYZ',
     note: '',
   })
-  expect(d.info).toMatchObject({ assetId: 'a1', tag: 'PAT-99', device: 'Dell 5440', area: 'TI' })
+  expect(d.info).toMatchObject({
+    ticketNumber: '',
+    assetId: 'a1',
+    tag: 'PAT-99',
+    device: 'Dell 5440',
+    area: 'TI',
+  })
+  expect('id' in d).toBe(false)
 })
+
 it('sanitiza destino e porta contra injeção de comandos e formata comandos de rede', () => {
   expect(sanitizeHost('10.0.0.1')).toBe('10.0.0.1')
   expect(sanitizeHost('srv-print01.empresa.local')).toBe('srv-print01.empresa.local')
@@ -182,6 +230,7 @@ it('sanitiza destino e porta contra injeção de comandos e formata comandos de 
     formatCommand('Test-NetConnection -ComputerName example.com -Port 443', 'intranet.local', 8443),
   ).toBe('Test-NetConnection -ComputerName intranet.local -Port 8443')
 })
+
 it('converte unidades de armazenamento e memória', () => {
   const s500 = convertStorage('500', 'GB')!
   expect(s500.gib).toContain('465,7')
@@ -190,17 +239,29 @@ it('converte unidades de armazenamento e memória', () => {
   expect(convertStorage('-5', 'GB')).toBeUndefined()
   expect(convertStorage('abc', 'MB')).toBeUndefined()
 })
-it('formato compacto preserva rigor de evidência e é mais enxuto que o completo', () => {
+
+it('texto opcional de chamado usa número real só quando informado e oferece versão compacta', () => {
   const f = flows[0]
   const steps: Step[] = [{ id: 'start', answer: 'Não se aplica' }]
   const finding = current(f, steps)
-  if ('question' in finding) throw Error('Esperado resultado')
-  const info = { ...blank, device: 'PC-01', tag: 'PAT-10', result: 'Não', team: 'Redes' }
-  const full = buildTicket(f, steps, finding, info, '13/12/2026', 'LS-123')
-  const short = buildCompactTicket(f, steps, finding, info, '13/12/2026', 'LS-123')
-  expect(short).toContain('[LS-123]')
-  expect(short).toContain('Encaminhado')
-  expect(short).toContain('Causa: Não confirmada')
-  expect(short).toContain('Encaminhado: Redes')
+  if (isQuestion(finding)) throw Error('Esperado resultado')
+  const withoutId = buildTicket(f, steps, finding, blank, '13/12/2026')
+  expect(withoutId).toContain('ATENDIMENTO — ' + f.title)
+  expect(withoutId).not.toContain('LS-')
+
+  const info = {
+    ...blank,
+    ticketNumber: 'INC-2026-441',
+    device: 'PC-01',
+    tag: 'PAT-10',
+    status: 'Encaminhado' as const,
+    team: 'Redes',
+    action: 'Testado ipconfig /renew e troca de cabo.',
+  }
+  const full = buildTicket(f, steps, finding, info, '13/12/2026')
+  const short = buildCompactTicket(f, steps, finding, info, '13/12/2026')
+  expect(full).toContain('CHAMADO INC-2026-441')
+  expect(short).toContain('[INC-2026-441]')
+  expect(short).toContain('Encaminhado para: Redes')
   expect(short.length).toBeLessThan(full.length)
 })

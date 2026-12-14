@@ -1,172 +1,172 @@
 import { normalize } from './tickets'
 
 export const commands = [
-  ['CMD', 'ipconfig', 'Mostra o endereço IP e o gateway (roteador padrão) da conexão ativa.'],
+  ['CMD', 'ipconfig', 'Mostra o endereço IP (número do PC na rede) e o gateway (roteador de saída) da conexão ativa.'],
   [
     'CMD',
     'ipconfig /all',
-    'Mostra detalhes completos da rede: servidor DHCP (quem entrega o IP), DNS (tradutor de nomes) e endereço físico (MAC). Não publique a saída completa.',
+    'Mostra os detalhes completos da rede: servidor DHCP (quem entrega o IP), DNS (que traduz nomes em IP) e endereço físico (MAC). Evite colar a saída inteira em chamados.',
   ],
   [
     'CMD',
     'ping 192.168.1.1',
-    'Envia pacotes de teste para o endereço informado (substitua pelo gateway autorizado). Tempo baixo e resposta confirmam alcance; sem resposta pode ser apenas bloqueio de firewall.',
+    'Testa se o PC alcança o endereço informado (troque pelo gateway ou servidor da empresa). Resposta rápida confirma conexão; sem resposta pode ser só o firewall bloqueando o ping.',
   ],
   [
     'CMD',
     'nslookup example.com',
-    'Testa se o DNS consegue traduzir o nome de um site/servidor em endereço IP. Confira a resposta exibida abaixo do bloco do servidor.',
+    'Testa se o DNS (agenda de nomes da rede) consegue traduzir o nome de um site ou servidor em IP. Olhe o resultado exibido logo abaixo do bloco do servidor DNS.',
   ],
   [
     'CMD',
     'tracert -d 192.168.1.1',
-    'Mostra o caminho (roteadores/saltos) que a conexão percorre até o destino autorizado. Linhas com * podem significar apenas que aquele roteador não responde ao teste.',
+    'Mostra cada roteador (salto) por onde a conexão passa até o destino. Linhas com * não provam falha: muitos roteadores só ignoram esse teste.',
   ],
   [
     'CMD',
     'route print -4',
-    'Mostra para qual placa de rede ou túnel VPN o Windows envia o tráfego de cada destino IPv4.',
+    'Mostra por qual caminho (placa de rede ou túnel VPN) o Windows envia o tráfego para cada faixa de IPv4.',
   ],
   [
     'CMD',
     'netsh wlan show interfaces',
-    'Exibe detalhes da conexão Wi-Fi atual: nome da rede (SSID), canal, frequência (2,4 ou 5 GHz), velocidade e porcentagem de força do sinal.',
+    'Mostra os detalhes do Wi-Fi conectado: nome da rede (SSID), canal, banda (2,4 ou 5 GHz), velocidade e força do sinal em %.',
   ],
-  ['CMD', 'net use', 'Lista as pastas de rede mapeadas (ex.: unidade Z:) na sessão atual e se estão conectadas.'],
-  ['CMD', 'hostname', 'Mostra o nome deste computador na rede corporativa. Preserve o padrão interno.'],
-  ['CMD', 'whoami /groups', 'Mostra qual usuário está logado e de quais grupos de permissão ele participa, sem exibir senhas.'],
+  ['CMD', 'net use', 'Lista as pastas de rede mapeadas (como a unidade Z:) na sessão atual e mostra se estão conectadas ou com erro.'],
+  ['CMD', 'hostname', 'Mostra o nome exato deste computador na rede da empresa.'],
+  ['CMD', 'whoami /groups', 'Mostra qual conta está logada agora e de quais grupos de permissão ela faz parte, sem expor senhas.'],
   [
     'CMD',
     'gpresult /r',
-    'Lista as regras corporativas (GPO — diretivas do domínio) aplicadas ao usuário. Para regras do computador, pode exigir permissão de administrador.',
+    'Lista as políticas da empresa (GPO — Diretivas de Grupo) aplicadas ao usuário. Para ver as regras da máquina, normalmente precisa abrir como administrador.',
   ],
   [
     'CMD',
     'dsregcmd /status',
-    'Verifica se o PC está vinculado corretamente à conta corporativa Microsoft (Entra ID / domínio híbrido) e se o login automático (SSO) está saudável.',
+    'Confere se o PC está conectado direito à conta corporativa Microsoft (Entra ID / domínio híbrido) e se o login único (SSO) está funcionando.',
   ],
-  ['CMD', 'winver', 'Abre uma janela com a versão e a compilação exata do Windows (ex.: Windows 11 24H2).'],
+  ['CMD', 'winver', 'Abre uma janela mostrando a versão e a build (compilação) exatas do Windows (ex.: Windows 11 24H2).'],
   [
     'CMD',
     'taskmgr',
-    'Abre o Gerenciador de Tarefas para observar uso de processador (CPU), memória RAM e disco sem encerrar programas.',
+    'Abre o Gerenciador de Tarefas para acompanhar o uso de processador (CPU), memória RAM e disco sem precisar fechar nada.',
   ],
   [
     'PowerShell',
     'Get-NetIPConfiguration',
-    'Versão moderna do ipconfig: exibe de forma organizada a placa de rede ativa, IP, gateway e servidores DNS.',
+    'Versão moderna do ipconfig no PowerShell: mostra de forma limpa a placa ativa, o IP, o gateway (roteador) e os servidores DNS.',
   ],
   [
     'PowerShell',
     'Get-NetAdapter',
-    'Mostra todas as placas de rede (cabo e Wi-Fi), se estão ativas e a velocidade do enlace físico com o switch/roteador (não mede a velocidade da internet).',
+    'Lista todas as placas de rede (cabo e Wi-Fi), se estão ligadas e a velocidade do enlace até o switch ou roteador (não mede a velocidade da internet).',
   ],
   [
     'PowerShell',
     'Test-NetConnection -ComputerName example.com -Port 443',
-    'Testa se uma porta específica de um servidor responde (ex.: 443 para HTTPS). Funciona mesmo quando o ping comum está bloqueado.',
+    'Testa se uma porta específica do servidor responde (ex.: 443 para sites HTTPS). Muito útil quando o ping comum está bloqueado pelo firewall.',
   ],
   [
     'PowerShell',
     'Resolve-DnsName example.com',
-    'Consulta o DNS pelo PowerShell e mostra em tabela clara qual IP responde pelo nome informado.',
+    'Consulta o DNS pelo PowerShell e mostra em tabela qual IP responde pelo nome do site ou servidor.',
   ],
   [
     'PowerShell',
     'Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, WorkingSet64',
-    'Lista os 5 programas que mais consomem memória RAM no momento (o valor WorkingSet64 aparece em bytes — use o conversor na aba Hardware se precisar ver em MB/GB).',
+    'Mostra os 5 programas que mais estão puxando memória RAM agora (o valor WorkingSet64 vem em bytes — use o conversor na aba Hardware para ver em MB ou GB).',
   ],
   [
     'PowerShell',
     'Get-Volume',
-    'Mostra todas as unidades (C:, D:), formato e espaço livre em disco. Não faz teste físico de integridade.',
+    'Lista todas as unidades (C:, D:), o formato e quanto espaço livre sobra em cada uma. Serve só para conferir espaço, não a saúde física do disco.',
   ],
   [
     'PowerShell',
     'Get-PhysicalDisk | Select-Object FriendlyName, MediaType, HealthStatus, OperationalStatus',
-    'Consulta o estado de saúde dos SSDs/HDs reportado pelo Windows (Healthy/Saudável ou Warning/Aviso). Pode exigir administrador em alguns PCs.',
+    'Mostra a saúde dos SSDs e HDs informada pelo Windows (Healthy = saudável; Warning = alerta). Em alguns PCs pede permissão de administrador.',
   ],
   [
     'PowerShell',
     'Get-CimInstance Win32_BIOS | Select-Object Manufacturer, SMBIOSBIOSVersion, SerialNumber',
-    'Mostra fabricante, versão da BIOS e número de série (Service Tag) do computador sem usar o comando antigo wmic.',
+    'Puxa fabricante, versão da BIOS e número de série (Service Tag) da máquina, substituindo o comando antigo wmic.',
   ],
   [
     'PowerShell',
     'Get-Printer | Select-Object Name, PrinterStatus, PortName',
-    'Lista todas as impressoras instaladas, se estão normais ou em erro e qual porta/servidor cada uma usa.',
+    'Lista as impressoras instaladas, se estão normais ou em erro e para qual porta ou servidor cada fila aponta.',
   ],
   [
     'PowerShell',
     'Get-Service Spooler',
-    'Confere se o Spooler (serviço do Windows que gerencia a fila de impressão) está em execução (Running) ou parado (Stopped).',
+    'Confere se o Spooler (serviço do Windows que controla a fila de impressão) está rodando (Running) ou parado (Stopped).',
   ],
   [
     'PowerShell',
     'Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10',
-    'Mostra as 10 atualizações (KBs) mais recentes instaladas no Windows e a data de instalação.',
+    'Mostra as 10 atualizações mais recentes do Windows (códigos KB) e quando foram instaladas — ótimo para cruzar com falhas que começaram há pouco.',
   ],
   [
     'PowerShell',
     'Get-WinEvent -LogName System -MaxEvents 15 | Format-Table TimeCreated, Id, LevelDisplayName, ProviderName',
-    'Mostra os últimos 15 registros do histórico de eventos do Windows (Sistema) com horário e código — útil para achar erros no momento exato de uma falha.',
+    'Lista os 15 eventos mais recentes do log Sistema do Windows com horário, código e origem — ajuda a achar o erro na hora exata da falha.',
   ],
   [
     'PowerShell',
     'Get-Date',
-    'Exibe data e hora exatas da estação. Um relógio errado pode quebrar login do domínio (Kerberos) e abrir avisos de certificado em sites HTTPS.',
+    'Mostra data e hora exatas do PC. Se o relógio estiver atrasado ou adiantado, pode falhar o login no domínio (Kerberos) e dar erro de certificado em sites HTTPS.',
   ],
 ]
 export const ports = [
-  ['SSH', '22 · TCP', 'Acesso remoto seguro por terminal a servidores, switches e equipamentos Linux'],
-  ['DNS', '53 · UDP/TCP', 'Traduz nomes de sites e servidores (ex.: intranet.local) em endereços IP'],
-  ['DHCPv4', '67/68 · UDP', 'Entrega automaticamente IP, máscara, gateway e DNS quando o PC conecta na rede'],
-  ['HTTP', '80 · TCP', 'Acesso a páginas web sem criptografia (geralmente redireciona para HTTPS 443)'],
-  ['Kerberos', '88 · TCP/UDP', 'Valida login e sessões de usuários/computadores no domínio Windows (Active Directory)'],
-  ['NTP', '123 · UDP', 'Mantém data e hora dos computadores sincronizadas com o servidor de horário'],
-  ['SNMP', '161/162 · UDP', 'Coleta status, nível de toner e alertas de impressoras e equipamentos de rede'],
-  ['LDAP', '389 · TCP/UDP', 'Consulta informações de usuários, grupos e computadores no diretório da empresa (AD)'],
+  ['SSH', '22 · TCP', 'Acesso remoto seguro por linha de comando a servidores Linux, switches e equipamentos de rede'],
+  ['DNS', '53 · UDP/TCP', 'Traduz nomes de sites e servidores (ex.: intranet.local) para o endereço IP correspondente'],
+  ['DHCPv4', '67/68 · UDP', 'Entrega automaticamente IP, máscara, gateway e DNS assim que o PC conecta na rede'],
+  ['HTTP', '80 · TCP', 'Acesso a páginas web sem criptografia (na prática, quase sempre redireciona para HTTPS 443)'],
+  ['Kerberos', '88 · TCP/UDP', 'Valida o login e as sessões de usuários e PCs no domínio Windows (Active Directory)'],
+  ['NTP', '123 · UDP', 'Mantém data e hora dos computadores sincronizadas com o servidor de relógio da rede'],
+  ['SNMP', '161/162 · UDP', 'Consulta status, nível de toner e alertas de impressoras e equipamentos de rede'],
+  ['LDAP', '389 · TCP/UDP', 'Busca dados de usuários, grupos e computadores no diretório da empresa (Active Directory)'],
   ['HTTPS', '443 · TCP/UDP', 'Navegação web segura com criptografia (TLS); também usada por VPNs web e HTTP/3'],
-  ['SMB', '445 · TCP', 'Acesso a pastas compartilhadas na rede (\\\\servidor\\pasta) e filas de impressão Windows'],
-  ['Submission', '587 · TCP', 'Envio autenticado e criptografado de e-mails por aplicativos como o Outlook'],
-  ['IPP / IPPS', '631 · TCP', 'Impressão em rede moderna usada por impressoras corporativas e AirPrint'],
-  ['LDAPS', '636 · TCP', 'Mesma consulta de diretório do LDAP, porém protegida por criptografia TLS'],
-  ['IMAPS', '993 · TCP', 'Recebimento e sincronização segura de e-mails em clientes de correio'],
-  ['RDP', '3389 · TCP/UDP', 'Área de Trabalho Remota do Windows (acesso visual a outro computador)'],
-  ['RAW / JetDirect', '9100 · TCP', 'Envio direto de impressão para o endereço IP da impressora na rede'],
+  ['SMB', '445 · TCP', 'Abre pastas compartilhadas na rede (\\\\servidor\\pasta) e filas de impressão do Windows'],
+  ['Submission', '587 · TCP', 'Envio autenticado e criptografado de e-mails por programas como o Outlook'],
+  ['IPP / IPPS', '631 · TCP', 'Protocolo moderno de impressão em rede usado por impressoras corporativas e AirPrint'],
+  ['LDAPS', '636 · TCP', 'Mesma consulta de diretório do LDAP, mas protegida com criptografia TLS'],
+  ['IMAPS', '993 · TCP', 'Recebimento e sincronização criptografada de e-mails em clientes como o Outlook'],
+  ['RDP', '3389 · TCP/UDP', 'Área de Trabalho Remota do Windows — permite acessar e controlar outro computador pela tela'],
+  ['RAW / JetDirect', '9100 · TCP', 'Envio direto da impressão para o IP da impressora na rede'],
 ]
 export const httpCodes = [
   [
     '401 Unauthorized',
-    'Falta entrar com usuário/senha válidos ou a sessão expirou — peça ao titular para autenticar novamente.',
+    'Faltou autenticar ou a sessão expirou — peça para o usuário entrar de novo com usuário e senha.',
   ],
   [
     '403 Forbidden',
-    'O login funcionou, mas o perfil não tem permissão para abrir aquela página ou função (não é erro de senha).',
+    'O login passou, mas a conta não tem permissão para abrir aquela página ou função (não é erro de senha).',
   ],
   [
     '404 Not Found',
-    'O endereço/link digitado não existe mais ou foi escrito incorretamente — confirme a URL oficial.',
+    'O endereço ou link não existe mais ou foi digitado errado — confira a URL oficial do sistema.',
   ],
   [
     '407 Proxy Auth',
-    'O servidor proxy da empresa exigiu autenticação da rede antes de liberar o acesso ao site.',
+    'O servidor proxy (filtro intermediário de internet da empresa) pediu autenticação da rede antes de liberar o acesso.',
   ],
   [
     '500 Internal Error',
-    'Falha interna no servidor do sistema (não é defeito do PC). Registre horário, tela e acione a equipe do sistema.',
+    'Erro interno no servidor do sistema (não é defeito do PC). Anote o horário, tire print da tela e acione o time do sistema.',
   ],
   [
     '502 Bad Gateway',
-    'Um servidor intermediário (gateway/proxy) recebeu resposta inválida do sistema de destino.',
+    'Um servidor no meio do caminho (gateway ou proxy) recebeu uma resposta inválida do sistema de destino.',
   ],
   [
     '503 Unavailable',
-    'Serviço temporariamente fora do ar, sobrecarregado ou em janela de manutenção.',
+    'Serviço temporariamente fora do ar, sobrecarregado ou em manutenção.',
   ],
   [
     '504 Gateway Timeout',
-    'O servidor de destino demorou demais para responder — compare se outro colega sofre o mesmo atraso.',
+    'O servidor de destino demorou demais para responder — veja se acontece com outro colega também.',
   ],
 ]
 export const ranges = [
@@ -175,11 +175,11 @@ export const ranges = [
   ['192.168.0.0/16', '192.168.0.0 – 192.168.255.255', '256 blocos /24 · 65.536 endereços'],
 ]
 export const specialRanges = [
-  ['127.0.0.0/8', 'Loopback IPv4', 'Testa a pilha TCP/IP local da própria estação'],
-  ['169.254.0.0/16', 'APIPA (RFC 3927)', 'Atribuído automaticamente quando falha a concessão DHCP'],
-  ['100.64.0.0/10', 'CGNAT (RFC 6598)', 'NAT compartilhado de provedores (não é RFC 1918)'],
-  ['fe80::/10', 'IPv6 Enlace local', 'Comunicação automática no segmento local (não roteável)'],
-  ['::1/128', 'Loopback IPv6', 'Equivalente ao 127.0.0.1 em IPv6'],
+  ['127.0.0.0/8', 'Loopback IPv4', 'Aponta para o próprio PC; serve para testar se a pilha de rede interna responde'],
+  ['169.254.0.0/16', 'APIPA (RFC 3927)', 'IP de emergência que o Windows cria sozinho quando falha a entrega pelo DHCP'],
+  ['100.64.0.0/10', 'CGNAT (RFC 6598)', 'Faixa usada por provedores para compartilhar IP entre clientes (não é rede local privada)'],
+  ['fe80::/10', 'IPv6 Link-Local', 'Endereço IPv6 automático usado só na rede local (não sai para a internet)'],
+  ['::1/128', 'Loopback IPv6', 'Equivalente ao 127.0.0.1 em IPv6 (aponta para a própria máquina)'],
 ]
 export const pins = [
   ['Branco/verde', 'Branco/laranja'],
@@ -194,41 +194,41 @@ export const pins = [
 export const parts = [
   [
     'Processador (CPU)',
-    'É o “cérebro” que executa os cálculos e programas. No Gerenciador de Tarefas, observe se o uso fica perto de 100% de forma contínua durante a lentidão (picos rápidos são normais).',
+    'É o “cérebro” que executa programas e cálculos. No Gerenciador de Tarefas, repare se o uso fica travado perto de 100% durante a lentidão — picos rápidos são normais.',
   ],
   [
     'Memória RAM',
-    'É a mesa de trabalho rápida onde ficam os programas abertos. Quando a memória disponível zera, o Windows trava e recorre ao disco. Confira quais aplicativos mais consomem antes de sugerir upgrade.',
+    'É a bancada rápida onde ficam os programas abertos. Quando lota, o Windows trava e começa a usar o disco. Veja quais apps mais consomem antes de sugerir troca ou upgrade.',
   ],
   [
     'SSD e HD (Armazenamento)',
-    'Onde ficam o Windows e os arquivos salvos (SSD é eletrônico e rápido; HD tem discos mecânicos). Uso em 100%, pouco espaço livre em GB e defeito físico são problemas diferentes.',
+    'Onde ficam o Windows e os arquivos salvos (SSD é eletrônico e bem mais rápido; HD tem discos mecânicos). Disco em 100% de uso, pouco espaço livre e defeito físico são coisas diferentes.',
   ],
   [
     'Placa-mãe',
-    'Placa principal que interliga todas as peças (CPU, RAM, portas USB e vídeo). Se o PC não ligar ou emitir bipes, anote modelo e padrão de luzes/bipes para a manutenção.',
+    'Placa principal que liga todas as peças (CPU, RAM, portas USB e vídeo). Se o PC não ligar ou emitir bipes, anote o modelo e o padrão de luzes ou bipes para a manutenção.',
   ],
   [
     'Placa de rede (Ethernet / Wi-Fi)',
-    'Responsável por conectar a estação à rede por cabo (Ethernet) ou sem fio (Wi-Fi). Sempre confirme qual adaptador está ativo antes de testar IP ou DNS.',
+    'Faz a conexão do PC por cabo (Ethernet) ou sem fio (Wi-Fi). Antes de testar IP ou DNS, confirme qual das duas placas está ativa.',
   ],
   [
     'Fonte e bateria',
-    'Fornecem energia elétrica ao computador. Observe apenas sinais externos (LED, carregador firme, tomada funcionando). Nunca abra a fonte nem manuseie bateria estufada.',
+    'Levam energia elétrica ao computador. Confira apenas sinais externos (LED, carregador bem encaixado, tomada com energia). Nunca abra fonte nem mexa em bateria estufada.',
   ],
   [
     'Vídeo (GPU / Placa gráfica)',
-    'Gera a imagem enviada aos monitores. Antes de suspeitar de driver ou placa, confira cabo, entrada selecionada no monitor e projeção (Windows + P).',
+    'Gera a imagem enviada aos monitores. Antes de culpar driver ou placa, confira cabo, entrada escolhida no monitor e projeção (Windows + P).',
   ],
   [
     'Refrigeração (Cooler / Ventoinha)',
-    'Retira o calor interno das peças. Confira sem abrir o aparelho se saídas de ar não estão tapadas por papéis, poeira visível ou superfícies macias.',
+    'Tira o calor de dentro do equipamento. Sem abrir a máquina, veja se as saídas de ar não estão tapadas por papel, poeira acumulada ou superfície macia.',
   ],
 ]
 export const glossary = [
   [
     'Active Directory (AD)',
-    'Cadastro central da empresa onde ficam contas de usuários, computadores e permissões do domínio Windows.',
+    'Cadastro central da empresa no Windows Server onde ficam as contas de usuários, computadores e permissões do domínio.',
   ],
   [
     'APIPA',
@@ -236,56 +236,56 @@ export const glossary = [
   ],
   [
     'BitLocker',
-    'Criptografia que protege os arquivos do disco caso o notebook seja perdido. Mudanças na BIOS ou hardware podem pedir a chave de recuperação.',
+    'Criptografia do Windows que protege os arquivos do disco se o notebook for perdido ou roubado. Mudanças na BIOS, TPM ou peças podem pedir a chave de recuperação.',
   ],
   [
     'CIDR',
-    'Jeito curto de escrever a máscara de rede após uma barra (ex.: /24 equivale a 255.255.255.0). Define quantos aparelhos cabem na sub-rede.',
+    'Jeito curto de escrever a máscara de rede depois de uma barra (ex.: /24 equivale a 255.255.255.0). Mostra quantos aparelhos cabem na sub-rede.',
   ],
   [
     'DHCP',
-    'Serviço da rede que entrega automaticamente IP, máscara, gateway e DNS assim que o computador se conecta.',
+    'Serviço da rede que entrega automaticamente IP, máscara, gateway e DNS assim que o computador conecta no cabo ou no Wi-Fi.',
   ],
   [
     'DNS',
-    'Funciona como uma agenda de contatos da rede: traduz nomes fáceis (como intranet.empresa.com) para o número IP do servidor.',
+    'Funciona como a agenda de contatos da rede: traduz nomes fáceis (como intranet.empresa.com) no número IP do servidor.',
   ],
   [
     'Driver',
-    'Programa tradutor que ensina o Windows a conversar com uma peça ou periférico (placa de vídeo, Wi-Fi, impressora, áudio).',
+    'Programa tradutor que faz o Windows conversar direito com uma peça ou periférico (placa de vídeo, Wi-Fi, impressora, áudio).',
   ],
   [
     'Entra ID',
-    'Serviço de contas corporativas em nuvem da Microsoft (antigo Azure AD), usado para login no Windows, Microsoft 365 e OneDrive.',
+    'Serviço de contas corporativas em nuvem da Microsoft (antigo Azure AD), usado para entrar no Windows, Microsoft 365, Teams e OneDrive.',
   ],
   [
     'FQDN',
-    'Nome completo de um servidor na rede incluindo o domínio (ex.: srv-print01.empresa.local), evitando erro quando há vários sufixos.',
+    'Nome completo de um servidor na rede incluindo o domínio (ex.: srv-print01.empresa.local). Evita erro de busca quando há mais de um sufixo de rede.',
   ],
   [
     'Gateway',
-    'É a “porta de saída” da rede local (geralmente o roteador). Sem alcançar o gateway, o PC não acessa a internet nem outros setores.',
+    'É a “porta de saída” da rede local (normalmente o roteador). Se o PC não alcança o gateway, não acessa a internet nem outros setores.',
   ],
   [
     'GPO (Diretiva de Grupo)',
-    'Conjunto de regras automáticas enviadas pelo servidor da TI para configurar segurança, impressoras, proxy e bloqueios nos PCs.',
+    'Pacote de regras automáticas que a TI aplica nos PCs da empresa para configurar segurança, impressoras, proxy e bloqueios.',
   ],
   [
     'ICMP',
-    'Protocolo de aviso e diagnóstico usado pelos comandos ping e tracert. Muitos firewalls bloqueiam ICMP sem derrubar sites ou sistemas.',
+    'Protocolo usado pelos comandos ping e tracert para testar alcance. Muitos firewalls bloqueiam ICMP sem impedir sites ou sistemas de abrir.',
   ],
   [
     'IP (Endereço IP)',
-    'Número único que identifica um computador ou impressora dentro de uma rede, como o endereço de uma casa.',
+    'Número único que identifica cada computador, celular ou impressora dentro da rede — funciona como o endereço de uma casa.',
   ],
-  ['LAN', 'Rede local física ou Wi-Fi de um ambiente específico, como um escritório ou setor.'],
+  ['LAN', 'Rede local (por cabo ou Wi-Fi) de um espaço fechado, como um setor, andar ou escritório.'],
   [
     'Latência',
-    'Tempo que um sinal leva para ir até o servidor e voltar (medido em ms no ping). Latência alta causa atraso em chamadas e sistemas.',
+    'Tempo que um sinal leva para ir até o servidor e voltar (medido em ms no ping). Quando sobe demais, causa atraso em chamadas e sistemas.',
   ],
   [
     'MAC (Endereço físico)',
-    'Código de fábrica gravado em cada placa de rede (ex.: AA:BB:CC:11:22:33). Sistemas modernos podem gerar um MAC aleatório no Wi-Fi por privacidade.',
+    'Código de fábrica gravado em cada placa de rede (ex.: AA:BB:CC:11:22:33). No Wi-Fi, Windows e celulares modernos podem gerar um MAC aleatório por privacidade.',
   ],
   [
     'Máscara de sub-rede',
@@ -293,81 +293,81 @@ export const glossary = [
   ],
   [
     'NAT',
-    'Recurso do roteador que permite vários computadores com IP privado interno compartilharem o mesmo IP público para sair à internet.',
+    'Recurso do roteador que deixa vários PCs com IP interno (privado) compartilharem o mesmo IP público para sair à internet.',
   ],
   [
     'Proxy',
-    'Servidor intermediário por onde passa o acesso à internet na empresa, usado para filtrar sites, autenticar usuários e registrar acessos.',
+    'Servidor intermediário por onde passa a internet da empresa para filtrar sites, pedir autenticação de rede e registrar acessos.',
   ],
   [
     'RAM (Memória)',
-    'Memória rápida onde ficam os programas abertos no momento. Quando lota, o computador fica muito lento e passa a usar o disco.',
+    'Memória rápida onde ficam os programas abertos naquele momento. Quando enche, o PC trava e começa a despejar dados no disco.',
   ],
   [
     'SMART',
-    'Sistema interno de autoavaliação de SSDs e HDs que alerta quando o disco começa a apresentar desgaste ou falhas de leitura.',
+    'Sistema interno de autodiagnóstico de SSDs e HDs que avisa quando o disco está desgastado ou começando a falhar na leitura.',
   ],
   [
     'SMB',
-    'Protocolo usado pelo Windows para abrir pastas compartilhadas na rede (\\\\servidor\\pasta) e enviar impressões compartilhadas (porta 445).',
+    'Protocolo do Windows usado para abrir pastas compartilhadas na rede (\\\\servidor\\pasta) e enviar impressões para filas compartilhadas (porta 445).',
   ],
   [
     'Spooler',
-    'Serviço do Windows que organiza a fila de documentos enviados para a impressora. Quando trava, nenhum documento sai até ser normalizado.',
+    'Serviço do Windows que gerencia a fila de impressão. Quando trava, os documentos ficam presos até o serviço voltar ao normal.',
   ],
   [
     'SSD',
-    'Armazenamento eletrônico rápido sem peças mecânicas, substituto moderno do HD tradicional.',
+    'Disco de armazenamento eletrônico, bem mais rápido que o HD tradicional porque não tem peças mecânicas.',
   ],
   [
     'TPM',
-    'Chip de segurança na placa-mãe usado pelo Windows 11, BitLocker e Windows Hello para guardar chaves criptográficas com proteção física.',
+    'Chip de segurança na placa-mãe usado pelo Windows 11, BitLocker e Windows Hello para guardar chaves de criptografia protegidas.',
   ],
   [
     'VLAN',
-    'Divisão lógica da rede física que separa computadores de setores, câmeras, telefones IP e Wi-Fi de visitantes por segurança.',
+    'Divisão lógica dentro da mesma rede física para separar computadores de setores, câmeras, telefones IP e Wi-Fi de visitantes.',
   ],
   [
     'VPN',
-    'Túnel criptografado pela internet que permite acessar com segurança pastas e sistemas internos da empresa estando fora do escritório.',
+    'Túnel criptografado pela internet que liga o notebook à rede interna da empresa com segurança quando a pessoa trabalha fora do escritório.',
   ],
 ]
 export const checklists = [
   [
     'Manutenção preventiva',
-    'Confirmar autorização, janela e cópia de segurança',
-    'Conferir ventilação e integridade externa',
-    'Revisar espaço livre e avisos do sistema',
-    'Conferir atualizações e proteção conforme a política',
-    'Validar aplicativos essenciais com o usuário',
-    'Registrar pendências e ações executadas',
+    'Confirmar autorização, horário combinado e se os arquivos estão salvos (backup)',
+    'Conferir saídas de ar, cabos e estado físico externo do equipamento',
+    'Checar espaço livre em disco e alertas do Windows',
+    'Conferir atualizações do Windows e status do antivírus corporativo',
+    'Testar os programas principais junto com o usuário',
+    'Anotar o que foi feito e qualquer pendência encontrada',
   ],
   [
     'Configuração de computador',
-    'Identificar estação e patrimônio',
-    'Confirmar versão e configuração homologadas',
-    'Validar atualizações, drivers e proteção com a TI',
-    'Verificar rede, horário e identidade da estação',
-    'Conferir aplicativos, acessos e impressoras autorizados',
-    'Validar o login com o titular e registrar a entrega',
+    'Conferir etiqueta de patrimônio e modelo da máquina',
+    'Confirmar se a versão do Windows segue o padrão da empresa',
+    'Conferir atualizações, drivers e antivírus com a TI',
+    'Testar rede, relógio/fuso horário e vínculo com o domínio ou Entra ID',
+    'Conferir aplicativos liberados, pastas de rede e impressoras do setor',
+    'Pedir para o usuário testar o login e registrar a entrega',
   ],
   [
     'Troca de computador (migração)',
-    'Confirmar sincronização em nuvem autorizada (ex.: OneDrive) ou cópia aprovada dos arquivos do titular',
-    'Anotar impressoras, pastas mapeadas e softwares específicos em uso na máquina antiga',
-    'Validar no equipamento novo o login do titular, VPN, e-mail, pastas de rede e impressoras',
-    'Conferir certificados digitais, tokens físicos ou periféricos exclusivos do usuário',
-    'Confirmar com o titular que nenhum arquivo local essencial ficou pendente antes de recolher a máquina antiga',
-    'Registrar patrimônios de saída e entrada no chamado oficial e encaminhar o equipamento antigo ao descarte/reparo',
+    'Confirmar se o OneDrive ou backup autorizado terminou de sincronizar os arquivos do usuário',
+    'Anotar impressoras, pastas mapeadas e programas específicos instalados no PC antigo',
+    'Testar no PC novo o login do usuário, VPN, e-mail, pastas de rede e impressoras',
+    'Conferir certificados digitais, tokens USB ou periféricos específicos do usuário',
+    'Confirmar com o usuário que não ficou nenhum arquivo importante só na máquina antiga',
+    'Registrar patrimônio antigo e novo no chamado e encaminhar o PC recolhido para estoque ou reparo',
   ],
   [
     'Instalação de impressora',
-    'Conferir modelo, local e tipo de conexão',
-    'Validar nome oficial da fila e permissão',
-    'Solicitar driver aprovado ao administrador se necessário',
-    'Adicionar pelo método autorizado e confirmar o destino',
-    'Imprimir uma página de teste e recolher a folha',
-    'Testar no aplicativo original e documentar',
+    'Conferir modelo, local da impressora e tipo de conexão (rede ou USB)',
+    'Confirmar o nome oficial da fila e se o usuário tem permissão para imprimir nela',
+    'Pedir o driver aprovado à TI se o Windows não instalar automaticamente',
+    'Adicionar a impressora pelo caminho autorizado e conferir a porta ou fila configurada',
+    'Imprimir uma página de teste e retirar a folha da bandeja',
+    'Testar a impressão direto no programa que o usuário usa e registrar no chamado',
   ],
 ]
 export interface ErrorCode {
@@ -381,198 +381,198 @@ export const errorCodes: ErrorCode[] = [
   {
     code: 'Evento 4199 (Tcpip)',
     area: 'Rede/DNS',
-    summary: 'O Windows detectou possível conflito de endereço IPv4 na rede.',
+    summary: 'O Windows detectou conflito de IPv4 — outro aparelho pode estar usando o mesmo IP na rede.',
     check:
-      'Confira ipconfig /all, horário e adaptador ativo no log Sistema. Não atribua IP fixo manual; solicite revisão das concessões DHCP.',
+      'Confira ipconfig /all, o horário e qual placa estava ativa no log Sistema. Não coloque IP fixo na mão; peça para a equipe de rede revisar o DHCP.',
     flowId: 'ip',
   },
   {
     code: 'Evento 1014 (DNS Client)',
     area: 'Rede/DNS',
-    summary: 'Tempo limite atingido ao consultar os servidores DNS configurados para resolver um nome.',
+    summary: 'O PC tentou consultar o servidor DNS (tradutor de nomes) e não recebeu resposta a tempo.',
     check:
-      'Compare com nslookup em um nome autorizado e verifique se o problema ocorre na rede corporativa, Wi-Fi ou VPN.',
+      'Teste com nslookup usando um endereço da empresa e veja se o problema ocorre no cabo, no Wi-Fi ou só com a VPN ligada.',
     flowId: 'rede',
   },
   {
     code: '0x80070035',
     area: 'Rede/DNS',
-    summary: 'Caminho de rede não encontrado ao acessar pasta compartilhada ou servidor SMB.',
+    summary: 'Caminho de rede não encontrado ao tentar abrir uma pasta compartilhada ou servidor SMB (compartilhamento Windows).',
     check:
-      'Valide conectividade básica, resolução DNS do servidor e se a VPN está ativa. Compare com outra estação no mesmo setor.',
+      'Confira se há rede, se o DNS resolve o nome do servidor e se a VPN está ligada. Veja também se outro PC do setor abre a mesma pasta.',
     flowId: 'pasta',
   },
   {
     code: '0x0000011b',
     area: 'Impressão',
     summary:
-      'Bloqueio de segurança do Windows (PrintNightmare/RPC) impedindo o PC de se conectar a uma impressora compartilhada na rede.',
+      'Bloqueio de segurança do Windows (PrintNightmare / proteção RPC) impedindo o PC de conectar numa impressora compartilhada.',
     check:
-      'Confirme se outras estações também falham no mesmo servidor de impressão. Não altere o registro sem aprovação; encaminhe ao administrador de impressão.',
+      'Veja se outros PCs também dão esse erro no mesmo servidor de impressão. Não mexa no Registro por conta própria; encaminhe para quem administra o servidor de impressão.',
     flowId: 'compartilhada',
   },
   {
     code: '0x00000709',
     area: 'Impressão',
     summary:
-      'O Windows não conseguiu definir a impressora padrão ou falar com a fila compartilhada (nome errado, falta de permissão ou bloqueio de comunicação RPC).',
+      'O Windows não conseguiu definir a impressora padrão ou falar com a fila compartilhada (nome incorreto, falta de permissão ou bloqueio RPC).',
     check:
-      'Confira o nome oficial da fila e do servidor. Verifique se o serviço Spooler (fila de impressão) está em execução antes de encaminhar.',
+      'Confirme o nome exato do servidor e da fila. Veja se o serviço Spooler (fila de impressão) está rodando antes de encaminhar.',
     flowId: 'compartilhada',
   },
   {
     code: '0x80070005',
     area: 'Domínio/Acesso',
     summary:
-      'Acesso negado (E_ACCESSDENIED): a conta não tem permissão para abrir aquela pasta, instalar o programa ou concluir a atualização.',
+      'Acesso negado (E_ACCESSDENIED): a conta não tem permissão para abrir a pasta, instalar o programa ou concluir a ação.',
     check:
-      'Separe erro de login/senha de falta de permissão no perfil. Registre o recurso exato e solicite liberação ao responsável.',
+      'Não confunda com erro de senha: o login funcionou, mas falta permissão no perfil. Anote o recurso exato e peça liberação ao responsável.',
     flowId: 'login',
   },
   {
     code: 'Evento 4625 / 4740',
     area: 'Domínio/Acesso',
-    summary: '4625 indica tentativa de logon mal-sucedida; 4740 indica conta bloqueada no domínio.',
+    summary: '4625 significa tentativa de login que falhou; 4740 significa conta bloqueada no domínio (Active Directory).',
     check:
-      'Interrompa novas tentativas para não prolongar o bloqueio. Confirme sessões abertas em outros aparelhos e acione a equipe de acessos.',
+      'Pare de tentar a senha para não estender o bloqueio. Veja se há sessão antiga aberta em celular ou outro PC e acione a equipe de acessos.',
     flowId: 'login',
   },
   {
     code: 'Relação de confiança (1789)',
     area: 'Domínio/Acesso',
-    summary: 'A relação de confiança entre a estação de trabalho e o domínio primário falhou.',
+    summary: 'O computador perdeu o vínculo de confiança com o domínio Windows (Active Directory) e não consegue validar logins da rede.',
     check:
-      'Não peça a senha do usuário nem remova o PC do domínio sem autorização. Documente o nome da estação e encaminhe à equipe de AD.',
+      'Não peça a senha do usuário nem tire o PC do domínio sem autorização. Anote o nome da máquina e encaminhe para a equipe de AD.',
     flowId: 'dominio',
   },
   {
     code: 'Código 10 (Gerenc. Disp.)',
     area: 'Dispositivos',
-    summary: 'O dispositivo não pôde iniciar (falha no driver, firmware ou hardware).',
+    summary: 'O dispositivo não conseguiu iniciar no Gerenciador de Dispositivos (geralmente driver corrompido, firmware ou falha na peça).',
     check:
-      'Registre o dispositivo exato e se houve atualização recente. Não instale drivers de fontes não homologadas.',
+      'Anote exatamente qual peça deu erro e se houve atualização recente. Não baixe drivers de sites desconhecidos.',
     flowId: 'driver',
   },
   {
     code: 'Código 28 (Gerenc. Disp.)',
     area: 'Dispositivos',
-    summary: 'Drivers do dispositivo não estão instalados.',
+    summary: 'O Windows detectou o dispositivo, mas o driver dele ainda não está instalado.',
     check:
-      'Confirme se o hardware é homologado pela organização e solicite o pacote de driver aprovado à equipe responsável.',
+      'Confirme se o hardware é homologado pela empresa e peça o pacote de driver aprovado à equipe responsável.',
     flowId: 'driver',
   },
   {
     code: 'Código 43 (Gerenc. Disp.)',
     area: 'Dispositivos',
-    summary: 'O Windows interrompeu o dispositivo porque ele relatou problemas (comum em USB e GPU).',
+    summary: 'O Windows parou o dispositivo porque ele acusou falha (muito comum em portas USB e placa de vídeo/GPU).',
     check:
-      'Em periférico USB, teste outra porta nativa do equipamento. Em vídeo, verifique se ocorreu após atualização de driver.',
+      'Se for USB, teste em outra porta direto no PC (sem hub). Se for vídeo, veja se começou logo após atualizar o driver.',
     flowId: 'usb',
   },
   {
     code: 'Evento 41 (Kernel-Power)',
     area: 'Sistema/BSOD',
-    summary: 'O sistema reiniciou sem encerramento limpo (queda de energia, travamento forçado ou falha térmica/elétrica).',
+    summary: 'O PC reiniciou de forma brusca, sem desligar direito (queda de luz, botão segurado, superaquecimento ou falha elétrica).',
     check:
-      'Verifique se houve queda de energia, aviso térmico ou desligamento forçado no botão. Não indica sozinho defeito na fonte.',
+      'Pergunte se faltou energia, se a máquina esquentou demais ou se alguém forçou o desligamento no botão. Sozinho, esse código não prova fonte queimada.',
     flowId: 'energia',
   },
   {
     code: 'Evento 7 / 153 (disk)',
     area: 'Sistema/BSOD',
     summary:
-      'Avisos de falha de leitura/gravação no disco: evento 7 aponta setor defeituoso e evento 153 indica que o Windows precisou repetir uma leitura/escrita (E/S).',
+      'Sinal de problema de leitura ou gravação no disco: evento 7 indica setor com defeito e 153 mostra que o Windows precisou repetir uma leitura/gravação (E/S).',
     check:
-      'Priorize proteção dos dados antes de testes intensivos. Anote o número do disco e acione a equipe de infraestrutura/backup.',
+      'Priorize salvar os arquivos do usuário antes de rodar testes pesados. Anote o número do disco e acione infraestrutura ou backup.',
     flowId: 'disco',
   },
   {
     code: 'MEMORY_MANAGEMENT',
     area: 'Sistema/BSOD',
     summary:
-      'Tela azul ligada ao uso de memória pelo sistema (pode ser driver com erro, arquivo de sistema corrompido ou problema na memória RAM).',
+      'Tela azul ligada ao controle de memória do Windows (pode ser driver com bug, arquivo corrompido do sistema ou pente de RAM com falha).',
     check:
-      'Anote código, horário e tarefa em curso. A mensagem sozinha não comprova defeito físico nos pentes de RAM.',
+      'Anote o código, o horário e o que a pessoa estava fazendo. Esse aviso sozinho não garante defeito físico na memória RAM.',
     flowId: 'azul',
   },
   {
     code: 'WHEA_UNCORRECTABLE_ERROR',
     area: 'Sistema/BSOD',
     summary:
-      'Tela azul de falha física grave detectada pelo próprio hardware (processador, placa-mãe, energia ou SSD/NVMe).',
+      'Tela azul de erro grave de hardware detectado pela própria máquina (processador, placa-mãe, energia ou SSD/NVMe).',
     check:
-      'Interrompa testes pesados, proteja arquivos em uso e encaminhe para diagnóstico de hardware autorizado.',
+      'Pare testes pesados, garanta que os arquivos importantes estejam salvos e encaminhe o equipamento para diagnóstico de hardware.',
     flowId: 'azul',
   },
   {
     code: 'INACCESSIBLE_BOOT_DEVICE',
     area: 'Sistema/BSOD',
     summary:
-      'O Windows não conseguiu ler o disco onde o sistema está instalado durante a inicialização (driver de disco, atualização ou pendrive conectado).',
+      'O Windows não conseguiu ler o disco do sistema ao ligar (pode ser driver de disco, atualização que falhou ou pendrive espetado).',
     check:
-      'Verifique se há mídia USB conectada, se houve atualização recente ou alteração de BIOS/BitLocker. Não formate a unidade.',
+      'Tire qualquer pendrive ou HD externo e veja se houve atualização recente ou mudança na BIOS/BitLocker. Não formate o disco.',
     flowId: 'azul',
   },
   {
     code: 'CRITICAL_PROCESS_DIED',
     area: 'Sistema/BSOD',
     summary:
-      'Um processo vital do próprio Windows parou de funcionar de repente, forçando a reinicialização.',
+      'Um processo essencial do próprio Windows parou de repente e obrigou a máquina a reiniciar.',
     check:
-      'Registre se o sistema voltou após reiniciar e se o erro se repete em tarefa específica. Confira logs de Sistema e atualizações.',
+      'Veja se o PC voltou normal depois de reiniciar e se o erro se repete em algum app específico. Confira o log Sistema e atualizações recentes.',
     flowId: 'azul',
   },
   {
     code: 'VIDEO_TDR_FAILURE',
     area: 'Sistema/BSOD',
     summary:
-      'O driver da placa de vídeo travou e o Windows não conseguiu reiniciá-lo a tempo (comum em vídeo, reuniões ou após atualizar driver).',
+      'O driver da placa de vídeo (GPU) travou e o Windows não conseguiu reiniciá-lo a tempo — bem comum em vídeos, reuniões ou após atualizar o driver.',
     check:
-      'Anote o arquivo exibido (ex.: driver de GPU), se ocorre em vídeo/reunião e se houve atualização recente do driver gráfico.',
+      'Anote o arquivo exibido na tela azul, se acontece em chamadas de vídeo e se o driver gráfico foi atualizado há pouco tempo.',
     flowId: 'driver',
   },
   {
     code: '0x80240034 / 0x800f0922',
     area: 'Windows Update',
-    summary: 'Falha ao baixar ou concluir a instalação de atualização (rede/VPN, espaço livre ou serviço pendente).',
+    summary: 'O Windows não conseguiu baixar ou concluir uma atualização (falta de espaço, corte de rede/VPN ou serviço pendente).',
     check:
-      'Confira espaço livre em C:, conectividade com o servidor de atualizações (WSUS/Internet) e histórico mais recente do pacote.',
+      'Veja quanto espaço livre há em C:, se o PC alcança o servidor de atualizações (WSUS ou internet) e qual foi a última atualização tentada.',
     flowId: 'atualizacao',
   },
   {
     code: '0x80070070',
     area: 'Windows Update',
-    summary: 'Espaço insuficiente em disco para concluir atualização, download ou operação de arquivo.',
+    summary: 'Faltou espaço em disco para baixar, extrair ou concluir a atualização ou cópia de arquivo.',
     check:
-      'Consulte Get-Volume ou Este Computador. Não apague arquivos do usuário sem autorização; avalie limpeza aprovada ou suporte.',
+      'Confira o espaço livre em C: com Get-Volume ou no Explorador. Não apague arquivos do usuário sem pedir; use limpeza aprovada ou peça apoio.',
     flowId: 'disco',
   },
   {
     code: 'BitLocker Recovery',
     area: 'Sistema/BSOD',
-    summary: 'O TPM detectou mudança no estado de inicialização (mídia USB, atualização de BIOS/firmware ou hardware) e exige chave de recuperação.',
+    summary: 'O chip de segurança (TPM) percebeu mudança na inicialização (pendrive espetado, atualização de BIOS/firmware ou troca de peça) e pediu a chave de recuperação.',
     check:
-      'Remova mídias USB removíveis e teste reiniciar. Persistindo, anote o ID da chave (8 caracteres) e acione o fluxo autorizado AD/Entra ID.',
+      'Tire pendrives e reinicie uma vez para testar. Se a tela continuar, anote o ID da chave (8 primeiros caracteres) e peça a chave pelo fluxo oficial do AD/Entra ID.',
     flowId: 'bitlocker',
   },
   {
     code: 'NET::ERR_CERT_DATE_INVALID',
     area: 'Rede/DNS',
-    summary: 'Certificado TLS rejeitado por divergência de data/hora ou validade expirada.',
+    summary: 'O navegador bloqueou o site HTTPS porque o certificado de segurança parece expirado ou a data/hora do PC está errada.',
     check:
-      'Verifique o relógio da estação (Get-Date) e o fuso horário. Nunca clique em avançar ignorando o alerta de segurança.',
+      'Confira data, hora e fuso horário da estação (Get-Date). Nunca clique em “Avançar mesmo assim” para pular o alerta de segurança.',
     flowId: 'certificado',
   },
 ]
 export const shortcuts = [
-  ['Windows + I', 'Abre Configurações (Rede, Som, Bluetooth, Windows Update)'],
-  ['Windows + R', 'Abre Executar (cmd, winver, devmgmt.msc, eventvwr.msc, certmgr.msc)'],
-  ['Windows + X', 'Menu rápido de ferramentas administrativas e sistema'],
-  ['Ctrl + Shift + Esc', 'Abre o Gerenciador de Tarefas diretamente'],
+  ['Windows + I', 'Abre as Configurações do Windows (Rede, Som, Bluetooth, Windows Update)'],
+  ['Windows + R', 'Abre o Executar para lançar atalhos rápidos (cmd, winver, devmgmt.msc, eventvwr.msc, certmgr.msc)'],
+  ['Windows + X', 'Abre o menu rápido com ferramentas do sistema e administrador'],
+  ['Ctrl + Shift + Esc', 'Abre direto o Gerenciador de Tarefas'],
   ['Windows + E', 'Abre o Explorador de Arquivos (espaço em disco e pastas de rede)'],
-  ['Windows + P', 'Alterna modo de projeção e segundo monitor'],
-  ['Windows + Ctrl + Shift + B', 'Reinicia o driver de vídeo sem fechar aplicativos abertos'],
-  ['Windows + L', 'Bloqueia a sessão imediatamente ao se afastar da estação'],
+  ['Windows + P', 'Alterna o modo de projeção e segundo monitor'],
+  ['Windows + Ctrl + Shift + B', 'Reinicia o driver de vídeo na hora sem fechar os programas abertos'],
+  ['Windows + L', 'Bloqueia a tela na hora sempre que você se afastar do computador'],
 ]
 export const tools = [
   'Comandos',
