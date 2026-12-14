@@ -1,0 +1,150 @@
+import { useEffect, useState } from 'react'
+import { Plus, Pencil } from 'lucide-react'
+import { type Data } from './storage'
+import { match, uid, type Asset } from './tickets'
+import { SearchBox } from './shared'
+
+export type InventoryProps = {
+  db: Data
+  commit: (data: Data) => boolean
+  initial: string
+  attend?: (a: Asset) => void
+}
+
+export default function Inventory({ db, commit, initial, attend }: InventoryProps) {
+  const blank = { id: '', tag: '', area: '', device: '', serial: '', note: '' }
+  const [draft, fill] = useState<Asset | null>(null)
+  const [term, find] = useState(initial)
+  const [url, photo] = useState('')
+  const list = db.assets.filter((a) =>
+    match([a.tag, a.area, a.device, a.serial, a.note].join(' '), term),
+  )
+  useEffect(
+    () => () => {
+      if (url) URL.revokeObjectURL(url)
+    },
+    [url],
+  )
+  function reset() {
+    photo('')
+    fill(null)
+  }
+  function write(a: Asset) {
+    const row = { ...a, id: a.id || uid(), tag: a.tag.trim(), device: a.device.trim() }
+    if (db.assets.some((x) => x.id !== a.id && x.tag.toUpperCase() === row.tag.toUpperCase())) {
+      alert('Esse patrimônio já está cadastrado.')
+      return
+    }
+    if (commit({ ...db, assets: [row, ...db.assets.filter((x) => x.id !== row.id)] })) {
+      reset()
+      find('')
+    }
+  }
+  return (
+    <>
+      <div className="row">
+        <h1>Inventário</h1>
+        <button className="primary" disabled={!!draft} onClick={() => fill(blank)}>
+          <Plus />
+          Cadastrar
+        </button>
+      </div>
+      <p>
+        Identifique equipamentos pelo patrimônio durante os atendimentos. As fichas ficam só na
+        memória desta página e são apagadas ao recarregar ou encerrar a sessão.
+      </p>
+      {draft ? (
+        <div className="panel">
+          <h2>{draft.id ? 'Editar equipamento' : 'Novo equipamento'}</h2>
+          <label>
+            Foto da etiqueta para consulta
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              onChange={(e) => photo(e.target.files?.[0] ? URL.createObjectURL(e.target.files[0]) : '')}
+            />
+          </label>
+          {url && <img className="photo" src={url} alt="Etiqueta em conferência" />}
+          <p className="small">Transcreva o número manualmente. Não guardamos a imagem.</p>
+          {(
+            [
+              ['tag', 'Patrimônio'],
+              ['device', 'Equipamento'],
+              ['area', 'Setor'],
+              ['serial', 'Número de série'],
+              ['note', 'Observações'],
+            ] as const
+          ).map(([k, l]) => (
+            <label key={k}>
+              {l}
+              <input
+                autoComplete="off"
+                value={draft[k]}
+                maxLength={180}
+                onChange={(e) => fill({ ...draft, [k]: e.target.value })}
+              />
+            </label>
+          ))}
+          <div className="actions">
+            <button
+              className="primary"
+              disabled={!draft.tag.trim() || !draft.device.trim()}
+              onClick={() => write(draft)}
+            >
+              Salvar equipamento
+            </button>
+            <button className="secondary" onClick={reset}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      ) : (
+        <>
+          <SearchBox
+            value={term}
+            onChange={find}
+            placeholder="Buscar patrimônio, equipamento ou setor"
+          />
+          <div className="row">
+            <span>{list.length} equipamento(s)</span>
+          </div>
+          {list.map((a) => (
+            <article className="panel record" key={a.id}>
+              <h3>
+                {a.tag} · {a.device}
+              </h3>
+              <p>{[a.area, a.serial, a.note].filter(Boolean).join(' · ')}</p>
+              <div className="actions">
+                {attend && (
+                  <button className="primary" onClick={() => attend(a)}>
+                    Novo atendimento
+                  </button>
+                )}
+                <button
+                  className="link"
+                  onClick={() => {
+                    fill(a)
+                    window.scrollTo(0, 0)
+                  }}
+                >
+                  <Pencil />
+                  Editar
+                </button>
+                <button
+                  className="link danger"
+                  onClick={() => {
+                    if (confirm('Remover este equipamento do inventário desta sessão?'))
+                      commit({ ...db, assets: db.assets.filter((x) => x.id !== a.id) })
+                  }}
+                >
+                  Remover
+                </button>
+              </div>
+            </article>
+          ))}
+        </>
+      )}
+    </>
+  )
+}

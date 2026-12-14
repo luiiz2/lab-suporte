@@ -1,5 +1,3 @@
-import { statuses, type Ticket } from './tickets'
-
 /**
  * Aceita apenas hostnames ou IPv4 seguros, bloqueando metacaracteres de shell
  * (espaços, ;, &, |, $, crases, redirecionamentos e hífens iniciais).
@@ -28,33 +26,6 @@ export function formatCommand(cmd: string, host?: string, port?: number): string
     out = out.replace('-Port 443', '-Port ' + port)
   }
   return out
-}
-
-export function buildSessionSummary(tickets: Ticket[]) {
-  const counts = statuses
-    .map((s) => s + ': ' + tickets.filter((t) => t.status === s).length)
-    .join(' · ')
-  return [
-    'RESUMO DA SESSÃO — Lab de Suporte',
-    'Total: ' + tickets.length + ' atendimento(s) | ' + counts,
-    '',
-    ...tickets.map((t, idx) => {
-      const equip = [t.device, t.tag ? 'Pat. ' + t.tag : ''].filter(Boolean).join(' · ')
-      const prio = t.priority !== 'Normal' ? ' [Prioridade ' + t.priority + ']' : ''
-      return (
-        idx +
-        1 +
-        '. ' +
-        t.id +
-        ' · ' +
-        t.status +
-        prio +
-        ' — ' +
-        t.title +
-        (equip ? ' (' + equip + ')' : '')
-      )
-    }),
-  ].join('\n')
 }
 
 export type StorageUnit = 'B' | 'MB' | 'GB' | 'GiB'

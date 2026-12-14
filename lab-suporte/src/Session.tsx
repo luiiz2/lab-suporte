@@ -6,7 +6,6 @@ import {
   Lightbulb,
   ClipboardCheck,
   ChevronDown,
-  Save,
   ArrowLeft,
   ArrowRight,
   ShieldCheck,
@@ -70,7 +69,7 @@ type Props = {
   change: (d: Draft) => void
   exit: () => void
   pause: () => void
-  save: () => void
+  finish: () => void
   stored: boolean
 }
 function identify(f: Flow, steps: Step[]) {
@@ -79,7 +78,7 @@ function identify(f: Flow, steps: Step[]) {
   if (last.answer !== 'Sim' && last.answer !== 'Não') return ''
   return (f.nodes[last.id] as Question)[last.answer === 'Sim' ? 'yes' : 'no'][1]
 }
-export default function Session({ d, assets, change, exit, pause, save, stored }: Props) {
+export default function Session({ d, assets, change, exit, pause, finish, stored }: Props) {
   const [editing, edit] = useState(false)
   const [notes, remember] = useState<Record<string, string>>({})
   const [compact, setCompact] = useState(false)
@@ -142,6 +141,7 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
   }, [editing, phase, f, answer])
   if (!f) return null
   const flow = f
+  const riskNote = flow.risk ?? risks[flow.id] ?? 'Siga apenas procedimentos autorizados e preserve os dados do usuário.'
   const n = current(flow, steps)
   const id = identify(flow, steps)
   const patch = (v: Partial<Draft>) => change({ ...d, ...v })
@@ -325,7 +325,7 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
                 <p>{n.why}</p>
               </details>
               <p className="small">
-                <ShieldCheck /> {risks[f.id]}
+                <ShieldCheck /> {riskNote}
               </p>
               <details open={!!d.pending || undefined} className="observation">
                 <summary>
@@ -383,7 +383,7 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
           ) : phase === 'fechar' && 'title' in n ? (
             <>
               <h1 tabIndex={-1}>{n.title}</h1>
-              <p className="small">Avaliação inicial baseada nas suas respostas. {risks[f.id]}</p>
+              <p className="small">Avaliação inicial baseada nas suas respostas. {riskNote}</p>
               <div className="hint">
                 <b>O que fazer agora</b>
                 <p>{n.action}</p>
@@ -497,11 +497,15 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
                   <span className="small">{previewText.length} caracteres</span>
                 </div>
                 <pre>{previewText}</pre>
+                <p className="small">
+                  Copie o texto para o sistema oficial antes de concluir. Nenhum histórico fica salvo
+                  neste aplicativo.
+                </p>
                 <div className="actions">
                   <CopyButton text={previewText} label="Copiar chamado" sensitive />
-                  <button className="primary" onClick={save}>
-                    <Save />
-                    Salvar e encerrar
+                  <button className="primary" onClick={finish}>
+                    <Check />
+                    Concluir atendimento
                   </button>
                 </div>
                 <button className="link" onClick={back}>
@@ -537,7 +541,7 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
           ))}
           <p className="small">
             {stored
-              ? 'Rascunho só nesta sessão. Pause para retomar enquanto o app estiver aberto.'
+              ? 'Rascunho só em memória. Pause para consultar ferramentas; ao concluir, recarregar ou encerrar, ele é apagado.'
               : 'Rascunho em memória. Não feche esta tela.'}
           </p>
           <button className="link danger" onClick={exit}>

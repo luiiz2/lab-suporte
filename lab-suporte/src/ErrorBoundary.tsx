@@ -1,7 +1,6 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
 import { ShieldAlert, RotateCcw, LogOut } from 'lucide-react'
 import { hasData, readData, wipe } from './storage'
-import { buildSessionSummary } from './utils'
 import { CopyButton } from './shared'
 
 type Props = { children: ReactNode }
@@ -23,20 +22,14 @@ export default class ErrorBoundary extends Component<Props, State> {
     let recovered = ''
     try {
       const db = readData()
-      if (hasData(db)) {
-        const parts: string[] = []
-        if (db.tickets.length) parts.push(buildSessionSummary(db.tickets))
-        if (db.draft) {
-          parts.push(
-            'RASCUNHO EM ANDAMENTO (' +
-              db.draft.id +
-              ')\nRelato: ' +
-              db.draft.info.problem +
-              (db.draft.info.action ? '\nAção: ' + db.draft.info.action : '') +
-              (db.draft.info.note ? '\nObs.: ' + db.draft.info.note : ''),
-          )
-        }
-        recovered = parts.join('\n\n')
+      if (hasData(db) && db.draft) {
+        recovered =
+          'RASCUNHO EM ANDAMENTO (' +
+          db.draft.id +
+          ')\nRelato: ' +
+          db.draft.info.problem +
+          (db.draft.info.action ? '\nAção: ' + db.draft.info.action : '') +
+          (db.draft.info.note ? '\nObs.: ' + db.draft.info.note : '')
       }
     } catch {
       recovered = ''

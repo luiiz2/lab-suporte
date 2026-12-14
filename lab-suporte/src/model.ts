@@ -19,6 +19,9 @@ export interface Flow {
   description: string
   keywords: string
   test: string
+  category?: number
+  icon?: string
+  risk?: string
   nodes: Record<string, Question | Finding>
 }
 export type Step = { id: string; answer: Answer; note?: string }

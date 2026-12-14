@@ -1,5 +1,9 @@
 import { q, result, type Flow } from './model'
 import { additional } from './additional'
+import { networkAccessFlows } from './catalog/networkAccess'
+import { printSystemFlows } from './catalog/printSystem'
+import { hardwareMediaFlows } from './catalog/hardwareMedia'
+import { appsCloudFlows } from './catalog/appsCloud'
 import { normalize } from './tickets'
 export * from './model'
 const prompt = 'Pressione Windows + R, digite cmd e tecle Enter.'
@@ -903,6 +907,10 @@ export const flows: Flow[] = [
   mic,
   input,
   ...additional,
+  ...networkAccessFlows,
+  ...printSystemFlows,
+  ...hardwareMediaFlows,
+  ...appsCloudFlows,
 ]
 export const flowById = new Map<string, Flow>(flows.map((f) => [f.id, f]))
 export const flowSearch = new Map<string, string>(

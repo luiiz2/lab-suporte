@@ -1,3 +1,8 @@
+import { networkAccessExamples } from './catalog/networkAccess'
+import { printSystemExamples } from './catalog/printSystem'
+import { hardwareMediaExamples } from './catalog/hardwareMedia'
+import { appsCloudExamples } from './catalog/appsCloud'
+
 export const examples: Record<string, [string, string]> = {
   'rede.wifi': [
     'Rede-Corporativa · Conectado, sem internet\nRede-Visitantes · Disponível',
@@ -235,4 +240,8 @@ export const examples: Record<string, [string, string]> = {
     'Configurações › Sistema › Tela\n[ 1 ]  [ 2 ]  · Modo: Estender estes vídeos',
     'Marque Sim se o Windows mostrar mais de uma tela numerada. Se aparecer apenas a tela 1 mesmo com o monitor ligado, marque Não.',
   ],
+  ...networkAccessExamples,
+  ...printSystemExamples,
+  ...hardwareMediaExamples,
+  ...appsCloudExamples,
 }

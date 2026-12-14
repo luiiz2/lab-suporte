@@ -53,31 +53,26 @@ it('uma cópia obsoleta não apaga registros', () => {
   expect(() => commit(empty, empty, mem)).toThrow(/mudaram/)
   expect(readData(mem)).toEqual(db)
 })
-it('rejeita dados estranhos, status inválido, passos contraditórios e patrimônio repetido', () => {
+it('rejeita dados estranhos, prioridade inválida, passos contraditórios e patrimônio repetido', () => {
   const d = end()
-  const item = makeTicket(flows[0], d)
   const asset = { id: '1', tag: 'A', device: 'estação', area: '', serial: '', note: '' }
   for (const data of [
     {},
     null,
     { ...empty, version: 3 },
     { ...empty, draft: { ...d, steps: [...d.steps, ...d.steps] } },
-    { ...empty, tickets: [{ ...item, status: 'Resolvido' }] },
-    { ...empty, tickets: [{ ...item, priority: 'Urgente' }] },
-    { ...empty, tickets: [item, item] },
+    { ...empty, draft: { ...d, info: { ...d.info, priority: 'Urgente' } } },
     { ...empty, assets: [asset, { ...asset, id: '2', tag: ' a ' }] },
   ]) {
     expect(() => parseData(JSON.stringify(data))).toThrow()
   }
 })
-it('mantém inventário, atendimento, histórico e checklist juntos na sessão', () => {
-  const d = end()
+it('mantém inventário temporário, rascunho em andamento e checklist juntos na sessão', () => {
   const snapshot = {
     ...empty,
     assets: [{ id: '1', tag: '01', device: 'Estação', area: 'Lab', serial: '', note: '' }],
     checks: ['1-0'],
     draft: begin(flows[4]),
-    tickets: [makeTicket(flows[0], d)],
   }
   expect(parseData(JSON.stringify(snapshot))).toEqual(snapshot)
 })
@@ -101,7 +96,7 @@ it('converte os 33 prefixos nas duas direções, inclusive /31 e /32', () => {
   expect(cidr('/33')).toBeUndefined()
   expect(cidr('255.255.255.254')?.prefix).toBe(31)
 })
-it('todos os trajetos podem gerar chamados e passam pelo validador', () => {
+it('todos os trajetos geram texto de chamado válido e passam pelo validador de rascunho', () => {
   let tests = 0,
     paths = 0,
     leaves = 0
@@ -116,7 +111,8 @@ it('todos os trajetos podem gerar chamados e passam pelo validador', () => {
       } else {
         const d = { ...end(), flow: f.id, steps: path }
         const t = makeTicket(f, d)
-        expect(parseData(JSON.stringify({ ...empty, tickets: [t] })).tickets[0]).toEqual(t)
+        expect(t.text).toContain(f.title)
+        expect(parseData(JSON.stringify({ ...empty, draft: d })).draft).toEqual(d)
         paths++
       }
     }

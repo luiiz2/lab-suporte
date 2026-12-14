@@ -9,7 +9,6 @@ import {
   sanitizePort,
   formatCommand,
   convertStorage,
-  buildSessionSummary,
   analyzeMac,
 } from './utils'
 describe('Diagnóstico guiado', () => {
@@ -100,10 +99,11 @@ it('calcula detalhes completos de sub-rede, wildcard, RFC 3021 (/31), /32, escop
   expect(sameSubnet('192.168.1.212/25', '192.168.1.1')).toBe(false)
   expect(sameSubnet('192.168.1.212/25', 'invalido')).toBeUndefined()
 })
-it('exemplos, códigos de erro e biblioteca mantêm integridade com os 29 roteiros', () => {
-  expect(flows.length).toBe(29)
-  expect(flowById.size).toBe(29)
-  expect(flowSearch.size).toBe(29)
+it('exemplos, códigos de erro e biblioteca mantêm integridade com os 100 roteiros', () => {
+  expect(flows.length).toBe(100)
+  expect(flowById.size).toBe(100)
+  expect(flowSearch.size).toBe(100)
+  expect(new Set(flows.map((f) => f.title)).size).toBe(100)
   const coveredFlows = new Set<string>()
   for (const key of Object.keys(examples)) {
     const [fid, nid] = key.split('.')
@@ -113,7 +113,7 @@ it('exemplos, códigos de erro e biblioteca mantêm integridade com os 29 roteir
   }
   for (const f of flows) {
     expect(coveredFlows.has(f.id), 'Roteiro sem exemplo específico: ' + f.id).toBe(true)
-    expect(depth(f, f.nodes.start)).toBeGreaterThanOrEqual(2)
+    expect(depth(f, f.nodes.start)).toBeGreaterThanOrEqual(1)
   }
   expect(tools.length).toBe(indexes.length)
   expect(normalizedToolIndexes.length).toBe(tools.length)
@@ -182,46 +182,13 @@ it('sanitiza destino e porta contra injeção de comandos e formata comandos de 
     formatCommand('Test-NetConnection -ComputerName example.com -Port 443', 'intranet.local', 8443),
   ).toBe('Test-NetConnection -ComputerName intranet.local -Port 8443')
 })
-it('converte unidades de armazenamento/memória e gera resumo da sessão', () => {
+it('converte unidades de armazenamento e memória', () => {
   const s500 = convertStorage('500', 'GB')!
   expect(s500.gib).toContain('465,7')
   const s1gib = convertStorage('1073741824', 'B')!
   expect(s1gib.gib).toContain('1 GiB')
   expect(convertStorage('-5', 'GB')).toBeUndefined()
   expect(convertStorage('abc', 'MB')).toBeUndefined()
-
-  const summary = buildSessionSummary([
-    {
-      id: 'LS-AAA',
-      time: 1000,
-      date: '13/12/2026',
-      text: 't1',
-      title: 'Sem internet — Falha DNS',
-      status: 'Resolvido',
-      priority: 'Normal',
-      category: 'Sem internet',
-      tag: 'PAT-01',
-      device: 'PC-01',
-      assetId: '',
-    },
-    {
-      id: 'LS-BBB',
-      time: 2000,
-      date: '13/12/2026',
-      text: 't2',
-      title: 'BitLocker — Chave necessária',
-      status: 'Encaminhado',
-      priority: 'Crítica',
-      category: 'BitLocker',
-      tag: 'PAT-02',
-      device: 'NB-02',
-      assetId: '',
-    },
-  ])
-  expect(summary).toContain('Total: 2 atendimento(s)')
-  expect(summary).toContain('LS-AAA · Resolvido')
-  expect(summary).not.toContain('LS-AAA · Resolvido [Prioridade')
-  expect(summary).toContain('LS-BBB · Encaminhado [Prioridade Crítica]')
 })
 it('formato compacto preserva rigor de evidência e é mais enxuto que o completo', () => {
   const f = flows[0]

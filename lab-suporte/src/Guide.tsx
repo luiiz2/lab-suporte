@@ -19,7 +19,7 @@ export default function Guide() {
             'Siga apenas procedimentos autorizados. Testes de consulta normalmente não precisam de elevação. Se houver restrição, peça apoio à equipe responsável.',
             'Use Voltar para corrigir o caminho ou Pausar para deixar o atendimento de lado. Há espaço para um rascunho por sessão.',
             'Descreva somente ações realizadas. Sim no reteste significa resolvido, Não significa não resolvido e Não testei indica pendência. Só confirme encaminhamento após a equipe receber o caso.',
-            'Revise no formato Completo ou Compacto, copie e cole no sistema oficial antes de encerrar a sessão. Após colar, use Limpar cópia se quiser apagar a área de transferência. Para simulações use Treino.',
+            'Revise no formato Completo ou Compacto, copie e cole no sistema oficial e toque em Concluir atendimento. Nada fica salvo em histórico. Após colar, use Limpar cópia se quiser apagar a área de transferência. Para simulações use Treino.',
           ].map((s) => (
             <li key={s}>{s}</li>
           ))}
@@ -29,12 +29,14 @@ export default function Guide() {
           Armazenamento e privacidade
         </h3>
         <p>
-          Nada é gravado no aparelho nem enviado pela internet. Histórico, inventário, rascunho e
-          listas existem só na memória desta aba e são apagados ao fechar ou recarregar, ao tocar em
-          Encerrar sessão ou após 15 minutos sem uso. Use Ocultar na barra de sessão para proteger a
-          tela temporariamente enquanto atende no setor. Cada aba tem sua própria sessão. O único
-          registro que sai do app é o texto que você copia para o sistema oficial. Não registre senhas
-          nem dados de pacientes. Só a preferência de tema fica salva.
+          Nada é gravado no aparelho nem enviado pela internet, e o aplicativo não mantém histórico
+          de chamados. O rascunho em andamento, o inventário temporário e os checklists existem só
+          na memória desta página e só são apagados ao concluir/descartar, ao recarregar ou fechar
+          a página ou ao tocar em Encerrar sessão — sem exclusão automática por tempo. Use Ocultar
+          na barra de sessão para proteger a tela temporariamente enquanto atende no setor. Cada aba
+          tem sua própria sessão. O único registro que sai do app é o texto que você copia para o
+          sistema oficial. Não registre senhas nem dados de pacientes. Só a preferência de tema fica
+          salva.
         </p>
         <h3>Instalar no celular (Android e iPhone) ou computador</h3>
         <p>
@@ -57,7 +59,7 @@ export default function Guide() {
           portátil também funciona em navegadores compatíveis, separado da instalação.
         </p>
         <p>
-          Roteiros, histórico, inventário, treino, calculadoras e biblioteca funcionam sem conexão.
+          Roteiros, inventário temporário, treino, calculadoras e biblioteca funcionam sem conexão.
           Instalação, atualização, abertura de sites, VPN, e-mail e envio a serviços externos dependem
           de conexão. Um teste de rede é realizado manualmente na estação atendida.
         </p>
@@ -65,7 +67,7 @@ export default function Guide() {
         <DataTable heads={['Atalho', 'Função']} rows={shortcuts} />
         <h3>Sobre a aplicação</h3>
         <p>
-          Lab de Suporte 2.3 · Luiz Artur. React e TypeScript apresentam as decisões. Vite gera a
+          Lab de Suporte 3.0 · Luiz Artur. React e TypeScript apresentam as decisões. Vite gera a
           distribuição e o service worker guarda os recursos da PWA.
         </p>
       </div>

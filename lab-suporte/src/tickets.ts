@@ -222,8 +222,3 @@ export const match = (v: string, query: string) => {
   const words = queryWords(query)
   return !words.length || matchNormalized(normalize(v), words)
 }
-export function localDate(ms: number) {
-  if (!ms) return ''
-  const d = new Date(ms)
-  return new Date(ms - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10)
-}

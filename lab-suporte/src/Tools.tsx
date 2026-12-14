@@ -1,4 +1,4 @@
-import { useMemo, useState, type ComponentProps } from 'react'
+import { useMemo, useState } from 'react'
 import { ChevronDown, ArrowRight } from 'lucide-react'
 import { subnetDetails, sameSubnet, cidr } from './subnet'
 import {
@@ -29,7 +29,7 @@ import {
 import { flowById, type Flow } from './flows'
 import { matchNormalized, queryWords } from './tickets'
 import { SearchBox, CopyButton, DataTable } from './shared'
-import Records from './Records'
+import Inventory, { type InventoryProps } from './Inventory'
 
 const errorAreas = [
   'Todos',
@@ -44,18 +44,18 @@ const errorAreas = [
 export default function Tools({
   tab,
   change,
-  records,
+  inventory,
   startFlow,
 }: {
   tab: number
   change: (n: number) => void
-  records: ComponentProps<typeof Records>
+  inventory: InventoryProps
   startFlow?: (f: Flow) => void
 }) {
   const [ip, set] = useState(''),
     [peer, setPeer] = useState(''),
     [mask, convert] = useState(''),
-    [term, find] = useState(records.initial),
+    [term, find] = useState(inventory.initial),
     [shell, setShell] = useState<'Todos' | 'CMD' | 'PowerShell'>('Todos'),
     [targetHost, setTargetHost] = useState(''),
     [targetPort, setTargetPort] = useState(''),
@@ -64,7 +64,7 @@ export default function Tools({
     [macRaw, setMacRaw] = useState(''),
     [area, setArea] = useState<string>('Todos')
 
-  const { db, commit } = records
+  const { db, commit } = inventory
   const safeHost = useMemo(() => sanitizeHost(targetHost), [targetHost])
   const safePort = useMemo(() => sanitizePort(targetPort), [targetPort])
   const storage = useMemo(() => convertStorage(sizeRaw, sizeUnit), [sizeRaw, sizeUnit])
@@ -116,7 +116,7 @@ export default function Tools({
         ))}
       </div>
       {tab === 2 ? (
-        <Records {...records} inventory />
+        <Inventory {...inventory} />
       ) : (
         <div className="panel">
           <h2>
@@ -522,8 +522,8 @@ export default function Tools({
           {tab === 8 && (
             <>
               <p>
-                Listas desta sessão, apagadas ao encerrar. A marcação não altera chamados. Limpe a
-                lista antes de atender outro equipamento.
+                Listas desta sessão, mantidas só em memória até recarregar a página ou encerrar a
+                sessão. Limpe a lista antes de atender outro equipamento.
               </p>
               {checklists.map(([title, ...rows], i) => {
                 const prefix = i + '-'

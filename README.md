@@ -1,36 +1,42 @@
 # Lab de Suporte
 
-**Guia operacional de suporte técnico presencial para estações Windows 10 e 11 — PWA offline-first (Android, iPhone e desktop) com sessão estritamente em memória.**
+**Guia operacional de suporte técnico presencial para estações Windows 10 e 11 — 100 roteiros de diagnóstico organizados em 7 categorias técnicas, PWA offline-first (Android, iPhone e desktop) e sessão estritamente em memória.**
 
-**App publicado:** https://luiiz2.github.io/lab-suporte/ · **Versão:** 2.3 · **Autor:** Luiz Artur
+**App publicado:** https://luiiz2.github.io/lab-suporte/ · **Versão:** 3.0 · **Autor:** Luiz Artur
 
 <p>
-  <img src="lab-suporte/docs/telas/inicio.png" alt="Tela inicial no celular" width="245">
+  <img src="lab-suporte/docs/telas/inicio.png" alt="Tela inicial no celular com 100 roteiros e filtros" width="245">
   <img src="lab-suporte/docs/telas/diagnostico.png" alt="Fluxo guiado de diagnóstico" width="245">
-  <img src="lab-suporte/docs/telas/historico.png" alt="Histórico da sessão com status e prioridade" width="245">
+  <img src="lab-suporte/docs/telas/ferramentas.png" alt="Ferramentas técnicas com explicações simplificadas" width="245">
 </p>
 
 ## O problema que resolve
 
-No atendimento presencial de suporte N1/N2, técnicos alternam entre anotações soltas, comandos de memória e jargões dispersos — o que aumenta o tempo de atendimento e favorece registrar suposições como causas confirmadas.
+No atendimento presencial de suporte N1/N2, técnicos alternam entre anotações soltas, comandos de memória e jargões dispersos — aumentando o tempo de atendimento e favorecendo registrar suposições como causas confirmadas.
 
 O **Lab de Suporte** organiza o atendimento direto no celular (Android ou iPhone) e no desktop, com **explicações simplificadas ao lado dos termos técnicos**, sem executar comandos nem coletar dados da estação atendida:
 
-- **29 roteiros tipados de decisão** (89 verificações, 114 avaliações específicas, 125 caminhos completos de Sim/Não e 60 exemplos práticos cobrindo 100% dos roteiros): rede, IP/DNS/DHCP, VPN, domínio/AD, impressão local e compartilhada, login, Outlook/e-mail, pastas, energia, vídeo, áudio, disco, RAM, temperatura, drivers, Windows Update, BitLocker, OneDrive/nuvem, Certificado digital/HTTPS, **Reuniões (Teams/Zoom/Meet)**, **Bluetooth** e **Dock Station / múltiplos monitores**.
-- **Produtividade em campo:** acesso rápido a **Usados nesta sessão**, botão **Novo atendimento** direto do equipamento no Inventário, cronômetro de duração na sessão, atalho `/` para busca e teclas `1` (Sim) / `2` (Não) no diagnóstico desktop.
-- **Rigor de evidência e ITSM:** distingue `Não consegui verificar` e `Não se aplica` de evidência negativa, exige evidência escrita para causa confirmada, inclui prioridade ITIL (`Normal`, `Alta`, `Crítica`), alternância **Completo / Compacto** com contador de caracteres e **Copiar resumo** para passagem de turno.
-- **11 ferramentas de campo com linguagem acessível:** 27 comandos CMD e PowerShell com explicação clara e **construtor seguro de destino/porta** (sanitizado contra shell injection), calculadora IPv4 avançada (com explicação de cada termo + comparador de gateway), conversor CIDR com cálculo de hosts, 16 portas corporativas + **8 códigos HTTP** (401/403/407/500/502/503/504), blocos RFC 1918 + endereços especiais IPv4/IPv6 + **analisador de endereço MAC** (detecção de MAC aleatório / privacidade de Wi-Fi), pinagem RJ-45 visual T568A/T568B, hardware + conversor Bytes/MB/GB/GiB, 4 checklists, glossário didático (27 termos), guia de 22 códigos de erro com link ao roteiro e inventário da sessão.
-- **Treinamento independente:** 18 cenários corporativos em 3 níveis (Iniciante, Intermediário, Avançado) com correção explicada e revisão completa das condutas ao final.
+- **100 roteiros tipados de decisão** (175 perguntas, 270 avaliações específicas, 282 caminhos completos de Sim/Não e **131 exemplos práticos cobrindo 100% dos roteiros**), organizados em **7 filtros de categoria**:
+  - **Rede e VPN (17):** Wi-Fi, cabo, instabilidade, IP/DHCP, DNS, proxy/407, sinal/roaming, portal cativo, MAC/802.1X, velocidade/link 100 Mbps, IPv6, VPN, split tunnel/rotas, perfil Público, ponto de parede, pasta de rede, SFTP/FTPS e certificado/HTTPS.
+  - **Acesso e contas (13):** login/bloqueio, domínio/AD, MFA/autenticador, PIN/Windows Hello, senha expirada/remota, perfil temporário, UAC/admin, Entra ID/SSO, RDP, cache de credenciais, GPO, ativação do Windows e troca de usuário bloqueado.
+  - **Impressão (10):** fila/offline, compartilhada, scanner/SMB, papel atolado, qualidade/toner, Spooler parando, impressora térmica/etiquetas, liberação por crachá/PIN, Print to PDF e frente e verso/cor/bandeja.
+  - **Sistema (16):** lentidão, tela azul/BSOD, Windows Update, BitLocker, loop de reparo automático, inicialização lenta, Explorer/barra travada, menu Iniciar/busca, antivírus/Defender, relógio/NTP, unidade C: cheia, notificações/Foco, copiar/colar, teclado ABNT2, acessibilidade e aplicativos padrão.
+  - **Equipamentos (18):** monitor sem imagem, não liga, superaquecimento, RAM, SSD/HD, drivers, Bluetooth, Dock/múltiplos monitores, teclado/mouse USB, bateria/carregador, touchpad, teclado de notebook, USB-C/energia, tela piscando, suspensão/hibernação, biometria, pendrive/DLP e ruídos/cooler.
+  - **Áudio e vídeo (10):** sem som, microfone, reuniões (Teams/Zoom/Meet), webcam, eco/microfonia, headset P2/USB, projetor/TV de sala, compartilhamento de tela, som baixo/um lado e vídeo travando.
+  - **Aplicativos (16):** e-mail/Outlook, sistema web, OneDrive, Excel, licença Office/365, navegador/cache, PDF/assinatura, Teams chat, SharePoint, anexos grandes/bloqueados, calendário, assinatura/Novo Outlook, app congelado, instalação/Portal da Empresa, arquivo em uso na rede e ZIP/RAR.
+- **Produtividade em campo:** busca O(1) instantânea (`/`), botão **Novo atendimento** direto do equipamento no Inventário temporário, cronômetro na sessão e teclas `1` (Sim) / `2` (Não) no diagnóstico.
+- **Rigor de evidência e ITSM:** distingue `Não consegui verificar` e `Não se aplica` de evidência negativa, exige evidência escrita para causa confirmada, inclui prioridade ITIL (`Normal`, `Alta`, `Crítica`) e alternância **Completo / Compacto** com contador de caracteres pronta para copiar ao sistema oficial — sem acumular histórico no app.
+- **11 ferramentas de campo com linguagem acessível:** 27 comandos CMD/PowerShell + construtor seguro de destino/porta (sanitizado contra shell injection), calculadora IPv4 explicada + comparador de gateway, conversor CIDR com hosts, 16 portas + 8 códigos HTTP, IPs privados/especiais + **analisador de MAC** (detecção de MAC aleatório), pinagem RJ-45 visual T568A/T568B, hardware + conversor Bytes/MB/GB/GiB, 4 checklists, glossário didático (27 termos), guia de 22 códigos de erro com link ao roteiro e inventário temporário.
+- **Treinamento independente:** 18 cenários corporativos em 3 níveis (Iniciante, Intermediário, Avançado) com correção explicada e revisão completa das condutas.
 
 ## Privacidade, resiliência e otimização
 
 | Pilar | Como funciona |
 | --- | --- |
-| **Somente em memória (RAM)** | Chamados, inventário, rascunho, recentes e checklists existem apenas na aba aberta e são apagados ao fechar, recarregar ou sair da página (`pagehide`). |
-| **Expiração e Tela oculta** | Barra de sessão com contagem regressiva de **15 min**; botão **Ocultar** esconde instantaneamente o DOM e o título da aba (`Tela oculta`), mantendo o atendimento protegido. |
-| **Encerramento e área de transferência** | Botão **Encerrar sessão** limpa tudo em um toque; **Limpar cópia** apaga o texto copiado da área de transferência. Sem exportação CSV ou backup JSON. |
-| **Limpeza de legado e CSP** | Remove automaticamente chaves antigas do `localStorage` (`lab-suporte-dados-v2`, `lab-suporte-chamados`), aplica política CSP sem conexões externas, `no-referrer` e `autocomplete="off"`. |
-| **Resiliência e performance** | TypeScript `strict`, busca O(1) pré-normalizada com `useMemo`, `depth()` memoizado em DAG, `ErrorBoundary` com recuperação do texto em memória e aviso seguro de atualização da PWA (nunca recarrega com sessão ativa). |
+| **Somente em memória (RAM), sem histórico** | Não existe aba de histórico nem gravação em disco. O atendimento em andamento, o inventário temporário e os checklists existem apenas na página aberta e só são apagados ao concluir/descartar, recarregar/fechar a página (`pagehide`) ou tocar em **Encerrar sessão** — sem exclusão automática por tempo. |
+| **Tela oculta e área de transferência** | Botão **Ocultar** esconde instantaneamente o DOM e o título da aba (`Tela oculta`) durante o atendimento; **Encerrar sessão** limpa tudo em um toque; **Limpar cópia** apaga o texto copiado. Sem exportação CSV ou backup JSON. |
+| **Limpeza de legado e CSP** | Remove chaves antigas do `localStorage` ao abrir, aplica política CSP sem conexões externas, `no-referrer`, `autocomplete="off"` e validação de segurança no build (`pack.mjs`). |
+| **Resiliência e performance** | TypeScript `strict`, busca O(1) pré-normalizada com `useMemo`, `depth()` memoizado em DAG, `ErrorBoundary` com recuperação em memória e aviso seguro de atualização da PWA. |
 
 ## Instalação (Android, iPhone e Computador)
 
@@ -49,7 +55,7 @@ npm ci
 npm run dev
 ```
 
-Validação completa (**Oxlint**, **46 testes Vitest**, build de produção + HTML portátil e **Playwright E2E** no Chrome em 10 larguras cobrindo 29 roteiros, 125 caminhos e 192 saídas parciais):
+Validação completa (**Oxlint**, **117 testes Vitest**, build de produção + HTML portátil e **Playwright E2E** no Chrome em 10 larguras cobrindo 100 roteiros, 282 caminhos e 364 saídas parciais):
 
 ```sh
 cd lab-suporte
@@ -61,7 +67,7 @@ npm run test:e2e
 
 ## Estrutura e documentação
 
-- [`lab-suporte/`](lab-suporte/) — código-fonte modular (`App.tsx`, `Session.tsx`, `Records.tsx`, `Tools.tsx`, `Guide.tsx`, `Training.tsx`, `ErrorBoundary.tsx`, `subnet.ts`, `utils.ts`, `storage.ts`, `flows.ts`, `additional.ts`, `library.ts`, `examplesData.ts`)
+- [`lab-suporte/`](lab-suporte/) — código-fonte modular (`App.tsx`, `Session.tsx`, `Inventory.tsx`, `Tools.tsx`, `Guide.tsx`, `Training.tsx`, `ErrorBoundary.tsx`, `flows.ts`, `additional.ts`, `catalog/*.ts`, `examplesData.ts`, `library.ts`, `subnet.ts`, `utils.ts`, `storage.ts`)
 - [`lab-suporte/README.md`](lab-suporte/README.md) — guia detalhado de uso, arquitetura e situação do projeto
 - [`lab-suporte/docs/RELATORIO.md`](lab-suporte/docs/RELATORIO.md) — relatório técnico de validação e roteiro de homologação
 - [`lab-suporte/docs/REFERENCIAS.md`](lab-suporte/docs/REFERENCIAS.md) — referências técnicas utilizadas nos roteiros

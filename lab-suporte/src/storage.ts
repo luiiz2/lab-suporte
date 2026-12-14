@@ -1,11 +1,8 @@
 import { flowById, current, answers } from './flows'
 import {
   blank,
-  statuses,
   priorities,
   valid,
-  makeTicket,
-  type Ticket,
   type Asset,
   type Draft,
   uid,
@@ -13,9 +10,7 @@ import {
 export const key = 'lab-suporte-dados'
 /** Chaves gravadas no localStorage pelas versões 1 e 2. São apagadas ao abrir. */
 export const legacyKeys = ['lab-suporte-dados-v2', 'lab-suporte-chamados']
-/** Tempo sem uso, em milissegundos, antes de apagar a sessão. */
-export const idleLimit = 15 * 60 * 1000
-/** Armazenamento apenas em memória: nada é gravado em disco e tudo some ao fechar ou recarregar. */
+/** Armazenamento apenas em memória: nada é gravado em disco e tudo some ao recarregar, fechar ou encerrar. */
 export function memoryStorage(): Storage {
   const data = new Map<string, string>()
   return {
@@ -39,17 +34,16 @@ export function purgeLegacy(store: Storage = localStorage) {
   for (const k of legacyKeys) store.removeItem(k)
 }
 export function hasData(d: Data) {
-  return !!(d.tickets.length || d.assets.length || d.draft || d.checks.length)
+  return !!(d.assets.length || d.draft || d.checks.length)
 }
 export type Data = {
   version: 2
   revision: string
-  tickets: Ticket[]
   assets: Asset[]
   draft: Draft | null
   checks: string[]
 }
-export const empty: Data = { version: 2, revision: '', tickets: [], assets: [], draft: null, checks: [] }
+export const empty: Data = { version: 2, revision: '', assets: [], draft: null, checks: [] }
 function ensure(ok: unknown): asserts ok {
   if (!ok) throw Error('Arquivo incompatível ou danificado.')
 }
@@ -105,8 +99,6 @@ export function parseData(raw: string): Data {
       typeof obj.revision === 'string' &&
       Array.isArray(obj.assets) &&
       obj.assets.length <= 2000 &&
-      Array.isArray(obj.tickets) &&
-      obj.tickets.length <= 2000 &&
       Array.isArray(obj.checks) &&
       obj.checks.length <= 500 &&
       obj.checks.every((x) => typeof x === 'string'),
@@ -118,26 +110,6 @@ export function parseData(raw: string): Data {
   }
   unique(obj.assets)
   ensure(new Set(obj.assets.map((a) => a.tag.trim().toUpperCase())).size === obj.assets.length)
-  for (const t of obj.tickets) {
-    strings(t, ['id', 'title', 'date', 'category', 'text', 'device', 'tag', 'assetId'])
-    ensure(
-      statuses.includes(t.status) &&
-        priorities.includes(t.priority) &&
-        Number.isSafeInteger(t.time) &&
-        t.time >= 0 &&
-        t.time < 8640000000000000,
-    )
-    if (t.draft !== undefined) {
-      const f = checkDraft(t.draft)
-      ensure(
-        t.draft.phase === 'revisar' &&
-          t.draft.id === t.id &&
-          t.time === t.draft.time &&
-          t.status === makeTicket(f, t.draft).status,
-      )
-    }
-  }
-  unique(obj.tickets)
   return obj
 }
 export function readData(store: Storage = session): Data {
