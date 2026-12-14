@@ -223,4 +223,16 @@ export const examples: Record<string, [string, string]> = {
     'certmgr.msc › Pessoal › Certificados\nEmitido para: Titular · Válido até: 10/11/2027',
     'Marque Sim se a leitora/token estiver reconhecida e a data de validade do certificado não estiver vencida.',
   ],
+  'reuniao.periferico': [
+    'Privacidade › Câmera: Acesso à câmera [Ativado]\nPermitir que aplicativos da área de trabalho acessem [Ativado]',
+    'Marque Sim se a trava física da lente estiver aberta e as permissões de Câmera/Microfone estiverem ativadas no Windows.',
+  ],
+  'bluetooth.start': [
+    'Configurações › Bluetooth e dispositivos\nBluetooth [Ativado] · Modo Avião [Desativado]',
+    'Marque Sim se a chave de Bluetooth aparecer normalmente. Se o botão tiver sumido das Configurações, marque Não.',
+  ],
+  'dock.start': [
+    'Configurações › Sistema › Tela\n[ 1 ]  [ 2 ]  · Modo: Estender estes vídeos',
+    'Marque Sim se o Windows mostrar mais de uma tela numerada. Se aparecer apenas a tela 1 mesmo com o monitor ligado, marque Não.',
+  ],
 }

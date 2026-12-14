@@ -1,6 +1,6 @@
 # Lab de Suporte
 
-**Versão 2.2 · Desenvolvido por Luiz Artur**
+**Versão 2.3 · Desenvolvido por Luiz Artur**
 
 Guia de atendimento presencial para técnicos que usam o celular enquanto verificam estações Windows. Reúne diagnóstico, registro de evidências, inventário e treinamento. O objetivo é reduzir consultas dispersas, orientar decisões e evitar que uma sugestão seja registrada como procedimento executado.
 
@@ -29,11 +29,11 @@ O código de identificação é gerado localmente. Salvar ou marcar Encaminhado 
 
 ## Recursos
 
-- **26 roteiros** com 82 perguntas, 104 avaliações específicas, 115 caminhos completos de Sim ou Não e 57 exemplos práticos cobrindo todos os roteiros. Cobrem conectividade, IP, DNS, DHCP, VPN, domínio, impressão local e compartilhada, programas, login, e-mail, pastas, inicialização, vídeo, temperatura, áudio, armazenamento, memória, drivers, atualizações, BitLocker, OneDrive/nuvem e certificado digital/HTTPS.
+- **29 roteiros** com 89 perguntas, 114 avaliações específicas, 125 caminhos completos de Sim ou Não e 60 exemplos práticos cobrindo todos os roteiros. Cobrem conectividade, IP, DNS, DHCP, VPN, domínio, impressão local e compartilhada, programas, login, e-mail, pastas, inicialização, vídeo, temperatura, áudio, armazenamento, memória, drivers, atualizações, BitLocker, OneDrive/nuvem, certificado digital/HTTPS, reuniões (Teams/Zoom/Meet), Bluetooth e dock station/múltiplos monitores.
 - **Histórico da sessão** com filtros cumulativos (status, prioridade, categoria, equipamento e período), indicadores clicáveis por status, busca, edição, alternância de formato Completo/Compacto, resumo de passagem de turno (**Copiar resumo**), limpeza da área de transferência e exclusão confirmada. Nenhum arquivo é exportado e tudo é apagado ao encerrar a sessão.
-- **Ferramentas › Inventário** permite cadastrar, editar e consultar ativos por patrimônio durante a sessão. Use Ver chamados para abrir o histórico vinculado. A foto serve só para transcrição manual e não é salva.
-- **Treino** contém 15 situações corporativas fictícias em três níveis (Iniciante, Intermediário e Avançado), com justificativas, revisão completa ao final e registro da melhor marca na sessão. A simulação não gera chamados.
-- **Ferramentas** reúne 27 comandos de CMD e PowerShell (com filtro e construtor seguro de destino/porta), calculadora IPv4 avançada com comparador de sub-rede/gateway, conversor CIDR, 16 portas/protocolos, IPs privados e endereços especiais IPv4/IPv6, pinagem RJ-45 visual T568A/T568B, hardware com conversor Bytes/MB/GB/GiB, glossário (27 termos), guia de 22 códigos de erro (Event Viewer, impressão, AD, dispositivos, Windows Update e BSOD) e 4 checklists (manutenção, configuração, troca/migração de computador e instalação de impressoras).
+- **Ferramentas › Inventário** permite cadastrar, editar, iniciar **Novo atendimento** já vinculado ao equipamento e consultar chamados por patrimônio durante a sessão. A foto serve só para transcrição manual e não é salva.
+- **Treino** contém 18 situações corporativas fictícias em três níveis (Iniciante, Intermediário e Avançado), com justificativas, revisão completa ao final e registro da melhor marca na sessão. A simulação não gera chamados.
+- **Ferramentas** reúne explicações simplificadas em todas as abas: 27 comandos de CMD e PowerShell (com filtro e construtor seguro de destino/porta), calculadora IPv4 avançada com explicação de cada campo e comparador de gateway, conversor CIDR com cálculo de hosts, 16 portas/protocolos + 8 códigos HTTP (401/403/407/500/502/503/504), IPs privados + endereços especiais IPv4/IPv6 + analisador de endereço MAC (incluindo detecção de MAC aleatório), pinagem RJ-45 visual T568A/T568B, hardware com conversor Bytes/MB/GB/GiB, glossário didático (27 termos), guia de 22 códigos de erro com link direto ao roteiro e 4 checklists (manutenção, configuração, troca/migração de computador e instalação de impressoras).
 
 ## Execução a partir do código
 
@@ -67,9 +67,10 @@ Para hospedagem estática, publique **o conteúdo de dist/** com index.html e sw
 
 Para GitHub Pages, use o código-fonte com a pasta oculta .github incluída. No GitHub, abra Settings → Pages, selecione GitHub Actions como origem e execute o fluxo Publicar no GitHub Pages ou envie uma atualização para main. O fluxo instala dependências, executa lint, testes e compilação antes de enviar dist. O teste de navegador é executado localmente. A pasta do aplicativo possui um fluxo independente para quem publicar apenas seu conteúdo. Na organização com lab-suporte como subpasta, use o fluxo da raiz do repositório.
 
-- **iPhone** — no Safari, abra o endereço HTTPS, toque em Compartilhar e escolha Adicionar à Tela de Início. Ative Abrir como App da Web se disponível e toque em Adicionar.
-- **Computador ou Android** — no Chrome ou Edge, abra o site e use a opção de instalar quando disponível.
-- **Primeiro uso** — abra pelo ícone ainda conectado. Aguarde Offline disponível. Feche, desligue as conexões e reabra. Confira um roteiro e um chamado fictício antes do trabalho. Para receber atualizações, volte à rede e feche as abas antigas.
+- **Android (Chrome ou Edge)** — abra o endereço HTTPS, toque no menu (**⋮**) e escolha **Instalar aplicativo** ou **Adicionar à tela inicial › Instalar**.
+- **iPhone / iPad (Safari)** — abra o endereço HTTPS no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**. Ative **Abrir como App da Web** se disponível e toque em **Adicionar**.
+- **Computador (Chrome ou Edge)** — abra o site e clique no ícone de instalação na barra de endereços ou no menu do navegador.
+- **Primeiro uso e atualizações** — abra pelo ícone ainda conectado. Aguarde **Offline disponível**, feche, desligue as conexões e reabra. Quando houver nova versão, o app exibe um aviso discreto e só permite atualizar quando a sessão estiver vazia.
 
 O service worker de produção prepara apenas os arquivos do aplicativo durante a instalação. Roteiros, treinamento, consultas, inventário da sessão, histórico da sessão e calculadoras funcionam sem conexão. Nenhum dado de atendimento é gravado em disco nem enviado pela rede. Instalação, atualizações, consultas a serviços externos e envio ao sistema da empresa exigem conexão. Os testes de rede são executados pelo técnico na estação atendida.
 
@@ -79,12 +80,12 @@ O React monta a interface responsiva a partir de perguntas e destinos tipados em
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| src/App.tsx, App.css e index.css | Navegação, busca, temas e apresentação |
-| src/model.ts, flows.ts e additional.ts | Tipos, decisões, trajetos originais e complementares |
-| src/Session.tsx, Examples.tsx e examplesData.ts | Atendimento, 57 exemplos práticos, instruções, prioridade e revisão |
-| src/tickets.ts, storage.ts e Records.tsx | Geração (completo/compacto), histórico, inventário e armazenamento temporário em memória |
-| src/Training.tsx | 15 simulações em 3 níveis, pontuação e revisão final |
-| src/Extras.tsx, library.ts, subnet.ts e utils.ts | 11 ferramentas, códigos de erro, construtor sanitizado de comandos, cálculos e atalhos |
+| src/App.tsx, ErrorBoundary.tsx, App.css e index.css | Navegação, busca O(1), recuperação segura de erros, temas e apresentação |
+| src/model.ts, flows.ts e additional.ts | Tipos, decisões com depth() O(1), 29 trajetos e índices pré-normalizados |
+| src/Session.tsx, Examples.tsx e examplesData.ts | Atendimento, 60 exemplos práticos, cronômetro, atalhos 1/2, prioridade e revisão |
+| src/tickets.ts, storage.ts e Records.tsx | Geração (completo/compacto), histórico, resumo de turno, inventário e memória |
+| src/Training.tsx | 18 simulações em 3 níveis, pontuação e revisão final |
+| src/Tools.tsx, Guide.tsx, library.ts, subnet.ts e utils.ts | 11 ferramentas didáticas, códigos de erro/HTTP, MAC, comandos sanitizados e guia Android/iOS |
 | public/ | Manifesto, ícones e modelo do service worker |
 | pack.mjs | Cache versionado pelo conteúdo, arquivo portátil e licenças |
 | src/*.test.ts e verify.cjs | Testes automatizados e navegação no Chrome |
@@ -107,10 +108,10 @@ Não há banco de dados, autenticação, acesso remoto, sincronização ou integ
 
 | Item | Situação | Próximo passo |
 | --- | --- | --- |
-| Privacidade (somente sessão em memória) | Implementado (v2.2) | Validar o comportamento de segundo plano no iPhone físico |
+| Privacidade (somente sessão em memória) | Implementado (v2.3) | Validar o comportamento de segundo plano em Android e iPhone físicos |
 | Publicação no GitHub | Concluída | Repositório em https://github.com/luiiz2/lab-suporte |
 | GitHub Pages | Publicado | App ativo em https://luiiz2.github.io/lab-suporte/ (atualização automática no push para `main`) |
-| Teste em iPhone físico | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
+| Teste em Android e iPhone físicos | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
 | Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows reais |
 | Validação interna dos procedimentos da empresa | Pendente | Comparar os roteiros com os procedimentos aprovados, especialmente VPN, domínio, BitLocker, impressoras e privilégios |
 | Exemplos e cenários de treino | Ampliado (57 exemplos e 15 casos) | Expandir conforme novos incidentes anonimizados |

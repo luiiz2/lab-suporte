@@ -66,8 +66,19 @@ export function trail(f: Flow, steps: Step[]) {
       (s.note?.trim() ? ' — ' + s.note.trim() : ''),
   )
 }
+const depthCache = new WeakMap<Flow, Map<Question | Finding, number>>()
 export function depth(flow: Flow, node: Question | Finding): number {
-  return 'question' in node
-    ? 1 + Math.max(depth(flow, flow.nodes[node.yes[1]]), depth(flow, flow.nodes[node.no[1]]))
-    : 0
+  let memo = depthCache.get(flow)
+  if (!memo) {
+    memo = new Map()
+    depthCache.set(flow, memo)
+  }
+  const hit = memo.get(node)
+  if (hit !== undefined) return hit
+  const d =
+    'question' in node
+      ? 1 + Math.max(depth(flow, flow.nodes[node.yes[1]]), depth(flow, flow.nodes[node.no[1]]))
+      : 0
+  memo.set(node, d)
+  return d
 }

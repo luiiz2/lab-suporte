@@ -1,4 +1,4 @@
-import { flows, current, answers } from './flows'
+import { flowById, current, answers } from './flows'
 import {
   blank,
   statuses,
@@ -80,7 +80,7 @@ function checkDraft(d: Draft) {
       priorities.includes(i.priority) &&
       (!d.forward ? !i.team : i.result !== 'Sim' && !!i.result),
   )
-  const f = flows.find((f) => f.id === d.flow)
+  const f = flowById.get(d.flow)
   ensure(
     f &&
       Array.isArray(d.steps) &&
@@ -98,13 +98,17 @@ function checkDraft(d: Draft) {
   return f
 }
 export function parseData(raw: string): Data {
+  ensure(raw.length <= 8 * 1024 * 1024)
   const obj: Data = JSON.parse(raw)
   ensure(
     obj?.version === 2 &&
       typeof obj.revision === 'string' &&
       Array.isArray(obj.assets) &&
+      obj.assets.length <= 2000 &&
       Array.isArray(obj.tickets) &&
+      obj.tickets.length <= 2000 &&
       Array.isArray(obj.checks) &&
+      obj.checks.length <= 500 &&
       obj.checks.every((x) => typeof x === 'string'),
   )
   if (obj.draft !== null) checkDraft(obj.draft)

@@ -1,5 +1,6 @@
 import { q, result, type Flow } from './model'
 import { additional } from './additional'
+import { normalize } from './tickets'
 export * from './model'
 const prompt = 'Pressione Windows + R, digite cmd e tecle Enter.'
 const tasks = 'Abra o Gerenciador de Tarefas com Ctrl + Shift + Esc e selecione Processos.'
@@ -888,7 +889,7 @@ const mic: Flow = {
     ),
   },
 }
-export const flows = [
+export const flows: Flow[] = [
   internet,
   printer,
   slow,
@@ -903,3 +904,7 @@ export const flows = [
   input,
   ...additional,
 ]
+export const flowById = new Map<string, Flow>(flows.map((f) => [f.id, f]))
+export const flowSearch = new Map<string, string>(
+  flows.map((f) => [f.id, normalize([f.title, f.keywords, f.description].join(' '))]),
+)

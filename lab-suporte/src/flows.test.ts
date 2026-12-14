@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { current, flows, type Question, type Step } from './flows'
-import { blank, buildTicket, buildCompactTicket, status } from './tickets'
+import { current, depth, flows, flowById, flowSearch, type Question, type Step } from './flows'
+import { blank, begin, buildTicket, buildCompactTicket, matchNormalized, queryWords, status } from './tickets'
 import { subnet, subnetDetails, sameSubnet, ipv4Scope } from './subnet'
 import { examples } from './examplesData'
-import { commands, errorCodes, indexes, shortcuts, specialRanges, tools } from './library'
+import { commands, errorCodes, httpCodes, indexes, normalizedToolIndexes, shortcuts, specialRanges, tools } from './library'
 import {
   sanitizeHost,
   sanitizePort,
   formatCommand,
   convertStorage,
   buildSessionSummary,
+  analyzeMac,
 } from './utils'
 describe('Diagnóstico guiado', () => {
   for (const flow of flows)
@@ -99,27 +100,58 @@ it('calcula detalhes completos de sub-rede, wildcard, RFC 3021 (/31), /32, escop
   expect(sameSubnet('192.168.1.212/25', '192.168.1.1')).toBe(false)
   expect(sameSubnet('192.168.1.212/25', 'invalido')).toBeUndefined()
 })
-it('exemplos, códigos de erro e biblioteca mantêm integridade com os 26 roteiros', () => {
-  const flowMap = new Map(flows.map((f) => [f.id, f]))
-  expect(flows.length).toBe(26)
+it('exemplos, códigos de erro e biblioteca mantêm integridade com os 29 roteiros', () => {
+  expect(flows.length).toBe(29)
+  expect(flowById.size).toBe(29)
+  expect(flowSearch.size).toBe(29)
   const coveredFlows = new Set<string>()
   for (const key of Object.keys(examples)) {
     const [fid, nid] = key.split('.')
-    const node = flowMap.get(fid)?.nodes[nid]
+    const node = flowById.get(fid)?.nodes[nid]
     expect(node && 'question' in node, 'Exemplo órfão: ' + key).toBe(true)
     coveredFlows.add(fid)
   }
   for (const f of flows) {
     expect(coveredFlows.has(f.id), 'Roteiro sem exemplo específico: ' + f.id).toBe(true)
+    expect(depth(f, f.nodes.start)).toBeGreaterThanOrEqual(2)
   }
   expect(tools.length).toBe(indexes.length)
+  expect(normalizedToolIndexes.length).toBe(tools.length)
   expect(new Set(errorCodes.map((e) => e.code)).size).toBe(errorCodes.length)
   for (const e of errorCodes) {
-    if (e.flowId) expect(flowMap.has(e.flowId), 'Flow ausente em ' + e.code).toBe(true)
+    if (e.flowId) expect(flowById.has(e.flowId), 'Flow ausente em ' + e.code).toBe(true)
   }
   expect(new Set(commands.map((c) => c[1])).size).toBe(commands.length)
   expect(shortcuts.length).toBeGreaterThanOrEqual(8)
   expect(specialRanges.length).toBeGreaterThanOrEqual(5)
+  expect(httpCodes.length).toBeGreaterThanOrEqual(8)
+  expect(matchNormalized(flowSearch.get('bitlocker') ?? '', queryWords('recuperação tpm'))).toBe(true)
+})
+it('analisa endereços MAC (formatos, broadcast, multicast e aleatório) e pré-preenche ativo em begin()', () => {
+  expect(analyzeMac('02:1a:2b:3c:4d:5e')).toMatchObject({
+    colon: '02:1A:2B:3C:4D:5E',
+    windows: '02-1A-2B-3C-4D-5E',
+    cisco: '021a.2b3c.4d5e',
+    oui: '02:1A:2B',
+    cast: 'Unicast',
+    admin: 'Aleatório / local',
+  })
+  expect(analyzeMac('00-1A-2B-3C-4D-5E')).toMatchObject({
+    cast: 'Unicast',
+    admin: 'Universal (fábrica)',
+  })
+  expect(analyzeMac('ffff.ffff.ffff')).toMatchObject({ cast: 'Broadcast' })
+  expect(analyzeMac('01:00:5e:00:00:01')).toMatchObject({ cast: 'Multicast' })
+  expect(analyzeMac('GG:11:22:33:44:55')).toBeUndefined()
+  const d = begin(flows[0], {
+    id: 'a1',
+    tag: 'PAT-99',
+    device: 'Dell 5440',
+    area: 'TI',
+    serial: 'XYZ',
+    note: '',
+  })
+  expect(d.info).toMatchObject({ assetId: 'a1', tag: 'PAT-99', device: 'Dell 5440', area: 'TI' })
 })
 it('sanitiza destino e porta contra injeção de comandos e formata comandos de rede', () => {
   expect(sanitizeHost('10.0.0.1')).toBe('10.0.0.1')

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   Check,
   X,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react'
 import Examples from './Examples'
 import { CopyButton } from './shared'
-import { current, depth, flows, type Flow, type Question, type Step, type Answer } from './flows'
+import { current, depth, flowById, type Flow, type Question, type Step, type Answer } from './flows'
 import {
   status,
   valid,
@@ -58,6 +58,11 @@ const risks: Record<string, string> = {
     'Não desvincule a conta nem apague pastas sincronizadas sem verificar arquivos ainda não enviados à nuvem.',
   certificado:
     'Nunca ignore alertas de certificado HTTPS nem solicite a senha PIN de tokens ou cartões digitais.',
+  reuniao:
+    'Não altere políticas globais de privacidade sem autorização e não exponha conversas ou telas confidenciais durante testes.',
+  bluetooth:
+    'Emparelhe somente acessórios autorizados. Evite instalar drivers Bluetooth de fontes não oficiais.',
+  dock: 'Salve o trabalho aberto antes de desconectar a dock station, especialmente se houver discos ou rede ligados nela.',
 }
 type Props = {
   d: Draft
@@ -78,10 +83,67 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
   const [editing, edit] = useState(false)
   const [notes, remember] = useState<Record<string, string>>({})
   const [compact, setCompact] = useState(false)
+  const [elapsedMin, setElapsedMin] = useState(0)
   const { steps, previous, info: i, phase } = d
-  const f = flows.find((f) => f.id === d.flow)!
-  const n = current(f, steps)
-  const id = identify(f, steps)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLElement>('.session h1')?.focus({ preventScroll: true })
+  }, [phase, steps.length, editing])
+  useEffect(() => {
+    const sync = () => setElapsedMin(Math.max(0, Math.floor((Date.now() - d.time) / 60000)))
+    sync()
+    const t = setInterval(sync, 30000)
+    return () => clearInterval(t)
+  }, [d.time])
+  const f = flowById.get(d.flow)
+  const answer = useCallback(
+    (ans: Answer) => {
+      if (!f) return
+      const curId = identify(f, steps)
+      const step = { id: curId, answer: ans, note: d.pending.trim() }
+      const changed = previous.length > 0 && previous[0].answer !== ans
+      if (changed) remember({})
+      const next = changed ? [] : previous.slice(1)
+      const path = [...steps, step]
+      const res = current(f, path)
+      change({
+        ...d,
+        steps: path,
+        previous: next,
+        pending: next[0]?.note ?? (changed ? '' : (notes[identify(f, path)] ?? '')),
+        phase: 'question' in res ? 'testar' : 'fechar',
+        ...(changed ? { forward: false, info: { ...i, result: '', team: '', cause: '', proof: '' } } : {}),
+      })
+    },
+    [f, steps, previous, d, notes, i, change],
+  )
+  useEffect(() => {
+    if (editing || phase !== 'testar' || !f) return
+    function onKey(e: KeyboardEvent) {
+      if (e.ctrlKey || e.metaKey || e.altKey) return
+      const el = document.activeElement
+      if (
+        el instanceof HTMLInputElement ||
+        el instanceof HTMLTextAreaElement ||
+        el instanceof HTMLSelectElement ||
+        (el as HTMLElement | null)?.isContentEditable
+      )
+        return
+      if (e.key === '1') {
+        e.preventDefault()
+        answer('Sim')
+      } else if (e.key === '2') {
+        e.preventDefault()
+        answer('Não')
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [editing, phase, f, answer])
+  if (!f) return null
+  const flow = f
+  const n = current(flow, steps)
+  const id = identify(flow, steps)
   const patch = (v: Partial<Draft>) => change({ ...d, ...v })
   const update = (v: Partial<Info>) => patch({ info: { ...i, ...v } })
   const input = (field: keyof Info, label: string) => (
@@ -99,22 +161,6 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
   )
   const phaseNames = ['Identificação', 'Diagnóstico', 'Resultado', 'Revisão']
   const stage = editing ? 0 : ['identificar', 'testar', 'fechar', 'revisar'].indexOf(phase)
-  function answer(answer: Answer) {
-    const step = { id, answer, note: d.pending.trim() }
-    const changed = previous.length > 0 && previous[0].answer !== answer
-    if (changed) remember({})
-    const next = changed ? [] : previous.slice(1)
-    const path = [...steps, step]
-    const result = current(f, path)
-    change({
-      ...d,
-      steps: path,
-      previous: next,
-      pending: next[0]?.note ?? (changed ? '' : (notes[identify(f, path)] ?? '')),
-      phase: 'question' in result ? 'testar' : 'fechar',
-      ...(changed ? { forward: false, info: { ...i, result: '', team: '', cause: '', proof: '' } } : {}),
-    })
-  }
   function back() {
     if (editing) {
       if (i.problem.trim()) edit(false)
@@ -123,9 +169,9 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
     }
     if (phase === 'identificar') return pause()
     if (phase === 'revisar') return patch({ phase: 'fechar' })
-    if (!steps.length) return patch({ phase: 'identificar' })
+    const last = steps.at(-1)
+    if (!last) return patch({ phase: 'identificar' })
     if (phase === 'testar') remember({ ...notes, [id]: d.pending })
-    const last = steps.at(-1)!
     patch({
       steps: steps.slice(0, -1),
       phase: 'testar',
@@ -133,11 +179,7 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
       previous: [last, ...previous],
     })
   }
-  useEffect(() => {
-    window.scrollTo(0, 0)
-    document.querySelector<HTMLElement>('.session h1')?.focus({ preventScroll: true })
-  }, [phase, steps.length, editing])
-  const ticket = !editing && phase === 'revisar' ? makeTicket(f, d) : null
+  const ticket = !editing && phase === 'revisar' ? makeTicket(flow, d) : null
   const previewText =
     ticket && 'title' in n
       ? compact
@@ -311,6 +353,9 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
                   <strong>
                     <Check />
                     Sim
+                    <kbd className="kbd-hint" aria-hidden="true">
+                      1
+                    </kbd>
                   </strong>
                   {n.yes[0]}
                 </button>
@@ -318,6 +363,9 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
                   <strong>
                     <X />
                     Não
+                    <kbd className="kbd-hint" aria-hidden="true">
+                      2
+                    </kbd>
                   </strong>
                   {n.no[0]}
                 </button>
@@ -429,7 +477,7 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
             ticket && (
               <>
                 <h1 tabIndex={-1}>Confira o chamado</h1>
-                <div className="row" style={{ margin: '10px 0 8px' }}>
+                <div className="row format-bar">
                   <div className="pills" role="group" aria-label="Formato do texto">
                     <button
                       type="button"
@@ -468,6 +516,9 @@ export default function Session({ d, assets, change, exit, pause, save, stored }
             <ClipboardCheck />
             {d.id}
           </h3>
+          <p className="small flush">
+            Tempo decorrido: {elapsedMin < 1 ? 'menos de 1 min' : elapsedMin + ' min'}
+          </p>
           {stage > 0 && (
             <>
               <b>{i.problem}</b>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { ChevronDown, Trash2, History, Plus, Pencil } from 'lucide-react'
 import { type Data } from './storage'
 import {
@@ -11,7 +11,7 @@ import {
   type Ticket,
   type Asset,
 } from './tickets'
-import { flows, current } from './flows'
+import { flowById, current } from './flows'
 import { buildSessionSummary } from './utils'
 import { SearchBox, CopyButton } from './shared'
 type Props = {
@@ -21,9 +21,10 @@ type Props = {
   asset: string
   edit: (t: Ticket) => void
   history: (id: string) => void
+  attend?: (a: Asset) => void
   inventory: boolean
 }
-function Inventory({ db, commit, initial, history }: Props) {
+function Inventory({ db, commit, initial, history, attend }: Props) {
   const blank = { id: '', tag: '', area: '', device: '', serial: '', note: '' }
   const [draft, fill] = useState<Asset | null>(null)
   const [term, find] = useState(initial)
@@ -128,6 +129,11 @@ function Inventory({ db, commit, initial, history }: Props) {
               </h3>
               <p>{[a.area, a.serial, a.note].filter(Boolean).join(' · ')}</p>
               <div className="actions">
+                {attend && (
+                  <button className="primary" onClick={() => attend(a)}>
+                    Novo atendimento
+                  </button>
+                )}
                 <button className="secondary" onClick={() => history(a.id)}>
                   <History />
                   Ver chamados
@@ -172,25 +178,33 @@ export default function Records(props: Props) {
     [equip, select] = useState(asset),
     [compactIds, setCompactIds] = useState<string[]>([])
   const a = db.assets.find((x) => x.id === equip)
-  const list = db.tickets.filter((t) => {
-    const day = localDate(t.time)
-    return (
-      (!filter || t.status === filter) &&
-      (!prio || t.priority === prio) &&
-      (!category || t.category === category) &&
-      (!from || day >= from) &&
-      (!to || (day && day <= to)) &&
-      (!a || t.assetId === a.id || (!t.assetId && t.tag.toUpperCase() === a.tag.toUpperCase())) &&
-      match([t.id, t.title, t.text, t.device, t.tag].join(' '), term)
-    )
-  })
+  const list = useMemo(
+    () =>
+      db.tickets.filter((t) => {
+        const day = localDate(t.time)
+        return (
+          (!filter || t.status === filter) &&
+          (!prio || t.priority === prio) &&
+          (!category || t.category === category) &&
+          (!from || day >= from) &&
+          (!to || (day && day <= to)) &&
+          (!a || t.assetId === a.id || (!t.assetId && t.tag.toUpperCase() === a.tag.toUpperCase())) &&
+          match([t.id, t.title, t.text, t.device, t.tag].join(' '), term)
+        )
+      }),
+    [db.tickets, filter, prio, category, from, to, a, term],
+  )
+  const categoriesInUse = useMemo(
+    () => Array.from(new Set(db.tickets.map((t) => t.category))),
+    [db.tickets],
+  )
   if (props.inventory) return <Inventory {...props} />
   return (
     <>
       <div className="row">
         <h1>Histórico</h1>
         {list.length > 0 && (
-          <div className="actions" style={{ margin: 0 }}>
+          <div className="actions flush">
             <CopyButton
               text={buildSessionSummary(list)}
               label="Copiar resumo"
@@ -240,7 +254,7 @@ export default function Records(props: Props) {
           </select>
           <select aria-label="Categoria" value={category} onChange={(e) => choose(e.target.value)}>
             <option value="">Todas as categorias</option>
-            {Array.from(new Set(db.tickets.map((t) => t.category))).map((k) => (
+            {categoriesInUse.map((k) => (
               <option key={k}>{k}</option>
             ))}
           </select>
@@ -296,7 +310,7 @@ export default function Records(props: Props) {
       )}
       {list.map((t) => {
         const isCompact = compactIds.includes(t.id)
-        const flow = t.draft ? flows.find((f) => f.id === t.draft!.flow) : undefined
+        const flow = t.draft ? flowById.get(t.draft.flow) : undefined
         const node = flow && t.draft ? current(flow, t.draft.steps) : undefined
         const canCompact = !!(flow && t.draft && node && 'title' in node)
         const display =
@@ -327,7 +341,7 @@ export default function Records(props: Props) {
               <ChevronDown />
             </summary>
             {canCompact && (
-              <div className="row" style={{ margin: '10px 0 8px' }}>
+              <div className="row format-bar">
                 <div className="pills" role="group" aria-label="Formato do texto">
                   <button
                     type="button"

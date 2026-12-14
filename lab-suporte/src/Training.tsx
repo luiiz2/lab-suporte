@@ -85,6 +85,25 @@ const cases: Case[][] = [
         ],
       ],
     },
+    {
+      prompt:
+        'A webcam funciona no aplicativo Câmera do Windows, mas fica preta no Microsoft Teams. Qual é o próximo passo mais adequado?',
+      correct: 2,
+      answers: [
+        [
+          'Trocar a tela ou a webcam do notebook imediatamente.',
+          'O funcionamento no aplicativo Câmera já demonstra que o hardware captura imagem.',
+        ],
+        [
+          'Formatar o computador para corrigir o Teams.',
+          'Reinstalar o sistema sem checar permissões e seleção de dispositivo é desproporcional.',
+        ],
+        [
+          'Conferir a câmera selecionada no Teams, fechar outros apps usando a lente e validar permissões de privacidade.',
+          'Isola configuração do aplicativo, disputa exclusiva da câmera e permissões do Windows.',
+        ],
+      ],
+    },
   ],
   [
     {
@@ -174,6 +193,25 @@ const cases: Case[][] = [
         ],
       ],
     },
+    {
+      prompt:
+        'Ao abrir um portal externo no computador da empresa, o navegador retorna erro HTTP 407 (Proxy Authentication Required). O que isso indica?',
+      correct: 0,
+      answers: [
+        [
+          'O servidor proxy corporativo exigiu autenticação de rede para liberar o acesso.',
+          'Códigos 407 apontam autenticação no proxy; confirme credenciais de rede e política de acesso antes de mexer no site.',
+        ],
+        [
+          'A placa de rede do computador queimou.',
+          'Receber um código HTTP 407 prova que há comunicação local com o servidor proxy.',
+        ],
+        [
+          'O site de destino foi excluído da internet.',
+          'Site inexistente retorna 404, não 407.',
+        ],
+      ],
+    },
   ],
   [
     {
@@ -258,6 +296,25 @@ const cases: Case[][] = [
         [
           'Formatar o perfil local do Windows.',
           'Recriar o perfil não corrige a dessincronização do relógio do sistema.',
+        ],
+      ],
+    },
+    {
+      prompt:
+        'Um notebook com Windows 11 não consegue conectar em uma rede Wi-Fi corporativa com controle por endereço MAC. O endereço informado começa com 02:1A:2B…. O que verificar?',
+      correct: 1,
+      answers: [
+        [
+          'Trocar a placa Wi-Fi por defeito físico no endereço de fábrica.',
+          'Um prefixo com bit local ativo (ex.: 02, 06, 0A, 0E) não significa placa defeituosa.',
+        ],
+        [
+          'Verificar se a opção “Endereços de hardware aleatórios” (privacidade de Wi-Fi) está ativa para essa rede.',
+          'O MAC aleatório altera o endereço apresentado ao ponto de acesso, causando recusa em filtros MAC/NAC.',
+        ],
+        [
+          'Mudar o DNS da estação para 8.8.8.8.',
+          'Filtro MAC bloqueia a associação na camada de enlace, antes mesmo de DNS ou IP.',
         ],
       ],
     },
@@ -359,7 +416,7 @@ export default function Training() {
                 )
               })}
               {results.length > index && (
-                <button className="primary" style={{ marginTop: 14 }} onClick={advance}>
+                <button className="primary mt-md" onClick={advance}>
                   {index === items.length - 1 ? 'Ver desempenho' : 'Próxima situação'}
                 </button>
               )}

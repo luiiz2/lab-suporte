@@ -143,3 +143,26 @@ export function SearchBox({
     </div>
   )
 }
+
+export function DataTable({ heads, rows }: { heads: string[]; rows: string[][] }) {
+  return (
+    <table>
+      <thead>
+        <tr>
+          {heads.map((s) => (
+            <th key={s}>{s}</th>
+          ))}
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((r, i) => (
+          <tr key={i}>
+            {r.map((s, j) => (
+              <td key={j}>{s}</td>
+            ))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}

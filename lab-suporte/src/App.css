@@ -497,6 +497,11 @@ aside .small {
   font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
+.metric-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
 
 ol {
   padding: 0;
@@ -638,11 +643,15 @@ details[open] > summary > svg:last-child {
 }
 .choices strong {
   display: flex;
+  width: 100%;
   gap: 6px;
   align-items: center;
   color: var(--blue);
   font-size: 15px;
   margin-bottom: 3px;
+}
+.choices strong .kbd-hint {
+  margin-left: auto;
 }
 .choices button:last-child strong {
   color: var(--ink);
@@ -1096,6 +1105,48 @@ th {
 }
 .compact > .hint {
   overflow-wrap: anywhere;
+}
+.pills-spaced {
+  margin-bottom: 10px;
+}
+.block-spaced {
+  margin-top: 18px;
+}
+.mt-sm {
+  margin-top: 10px;
+}
+.mt-md {
+  margin-top: 14px;
+}
+.flush {
+  margin: 0;
+}
+.format-bar {
+  margin: 10px 0 8px;
+}
+.pill-count {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: var(--muted);
+  opacity: 0.8;
+  font-variant-numeric: tabular-nums;
+}
+.recent-strip {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.recent-strip .pills button {
+  background: var(--paper);
+  border-color: var(--line);
+  font-size: 12px;
+  padding: 4px 9px;
+  min-height: 28px;
+}
+.pin-col {
+  width: 16%;
 }
 
 /* Responsivo: telas médias */

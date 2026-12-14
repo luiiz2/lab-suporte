@@ -37,6 +37,12 @@ const html = read('.html')
     () =>
       '<script type="module">' + read('.js').replace(/<\/script/gi, '<\\/script') + '</script></body>',
   )
-if (html.includes('url(./assets/') || !sw.includes('index.html"'))
-  throw Error('Verifique os arquivos de produção')
+if (
+  html.includes('url(./assets/') ||
+  !sw.includes('index.html"') ||
+  !html.includes('Content-Security-Policy') ||
+  !html.includes('no-referrer') ||
+  /<script[^>]+src=/i.test(html)
+)
+  throw Error('Verifique os arquivos de produção e as políticas de segurança')
 writeFileSync('Lab-de-Suporte.html', html + '\n<!--\n' + notices.replaceAll('-->', '-- >') + '\n-->')

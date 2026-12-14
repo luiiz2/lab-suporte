@@ -721,4 +721,151 @@ export const additional: Flow[] = [
       ),
     },
   },
+  {
+    id: 'reuniao',
+    title: 'Reuniões (Teams, Zoom ou Meet)',
+    description: 'Câmera, áudio em chamada, permissões e travamentos.',
+    keywords: 'teams zoom meet webcam câmera vídeo chamada reunião áudio microfone privacidade',
+    test: 'Com o titular, faça uma chamada de teste rápida no aplicativo oficial e confirme imagem, áudio de entrada e áudio de saída.',
+    nodes: {
+      start: q(
+        'A falha é na câmera, no microfone ou no som durante a chamada?',
+        [
+          'Peça ao titular para abrir as configurações de dispositivos do próprio aplicativo (ex.: Teams › Configurações › Dispositivos) ou uma chamada de teste.',
+          'Observe se o problema é falta de imagem/voz/som ou se a reunião inteira trava, congela ou desconecta.',
+        ],
+        'Separar falha de periférico (câmera/áudio) de falha de rede ou do aplicativo evita ajustes no lugar errado.',
+        ['A falha envolve câmera, microfone ou saída de som.', 'periferico'],
+        ['A chamada trava, congela ou cai mesmo com dispositivos normais.', 'rede'],
+      ),
+      periferico: q(
+        'A permissão de privacidade do Windows e o dispositivo físico estão liberados?',
+        [
+          'Confira se a câmera tem trava física deslizante (shutter) na lente ou tecla de bloqueio (Fn + tecla de câmera/microfone) e se o headset não está no mudo no cabo.',
+          'Abra Windows + I › Privacidade e segurança (ou Privacidade no Windows 10) › Câmera e Microfone e confira se o acesso está permitido para o aplicativo usado.',
+        ],
+        'No Windows 10 e 11, uma trava física ou a permissão de privacidade desativada bloqueia a câmera/microfone mesmo com driver normal.',
+        ['Permissão do Windows liberada e sem bloqueio físico.', 'selecao'],
+        ['Havia bloqueio físico ou permissão desativada no Windows.', 'bloqueio'],
+      ),
+      selecao: q(
+        'O mesmo dispositivo funciona no aplicativo Câmera ou no teste de Som do Windows?',
+        [
+          'Para câmera, abra o app Câmera do Windows. Para áudio, abra Windows + I › Sistema › Som e confira saída e entrada.',
+          'Se funcionar no Windows mas não na reunião, compare o dispositivo selecionado dentro do Teams/Zoom/navegador.',
+        ],
+        'Testar fora do app de reunião mostra se o problema está só na configuração do aplicativo/navegador ou no sistema.',
+        ['Funciona normalmente no Windows.', 'app'],
+        ['Também não funciona nos testes do próprio Windows.', 'sistema'],
+      ),
+      bloqueio: r(
+        'Bloqueio físico ou permissão de privacidade',
+        'Com consentimento do titular, abra a trava física ou libere a permissão apenas para o aplicativo corporativo autorizado.',
+        'Repita a chamada de teste. Se a política corporativa bloquear a alteração, solicite liberação à TI.',
+      ),
+      app: r(
+        'Configuração de dispositivo no aplicativo ou navegador',
+        'Selecione a câmera, o microfone e o alto-falante corretos dentro do aplicativo da reunião (ou no ícone de cadeado/permissões do navegador) e feche outros apps que estejam usando a câmera.',
+        'Se o aplicativo continuar sem listar o dispositivo, registre a versão e encaminhe para suporte de aplicativos.',
+      ),
+      sistema: r(
+        'Dispositivo não responde no Windows',
+        'Confira encaixe USB ou use os roteiros Microfone não funciona, Sem som ou Dispositivo ou driver com erro conforme o caso.',
+        'Anote o modelo do equipamento/headset e acione suporte se o hardware não for detectado.',
+      ),
+      rede: r(
+        'Qualidade ou queda de chamada',
+        'Compare se a falha ocorre no Wi-Fi ou na VPN e se outro colega no mesmo local sofre travamentos simultâneos.',
+        'Use Internet lenta ou instável e informe horário, rede e plataforma ao suporte de redes/colaboração.',
+      ),
+    },
+  },
+  {
+    id: 'bluetooth',
+    title: 'Bluetooth e periféricos sem fio',
+    description: 'Fone, teclado ou mouse Bluetooth não pareia ou desconecta.',
+    keywords: 'bluetooth fone headset mouse teclado sem fio pareamento emparelhar avião',
+    test: 'Reconecte o acessório autorizado e teste a função principal (áudio, digitação ou cursor) por um minuto sem cortes.',
+    nodes: {
+      start: q(
+        'A opção de ligar o Bluetooth aparece em Configurações do Windows?',
+        [
+          'Abra Windows + I › Bluetooth e dispositivos (Windows 11) ou Dispositivos › Bluetooth (Windows 10).',
+          'Verifique também se o Modo Avião está desligado em Windows + A.',
+        ],
+        'Se a chave de Bluetooth sumiu do Windows, o adaptador pode estar desativado, sem driver ou ausente no computador.',
+        ['A chave de Bluetooth aparece e pode ser ativada.', 'pareado'],
+        ['A opção Bluetooth sumiu ou o Modo Avião não desliga.', 'adaptador'],
+      ),
+      pareado: q(
+        'O acessório já aparece conectado, mas sem áudio ou sem resposta?',
+        [
+          'Observe na lista se o dispositivo mostra “Conectado” (com áudio/voz) ou apenas “Emparelhado”.',
+          'Confira se o acessório tem carga e se não está conectado automaticamente a outro celular ou notebook próximo.',
+        ],
+        'Um acessório “Emparelhado” não está ativo; e fones Bluetooth frequentemente se conectam primeiro ao celular do usuário.',
+        ['Mostra Conectado, mas falha no uso.', 'perfil'],
+        ['Está apenas Emparelhado, desconectado ou não aparece na busca.', 'conectar'],
+      ),
+      adaptador: r(
+        'Adaptador Bluetooth ausente ou desativado',
+        'Confira no Gerenciador de Dispositivos (devmgmt.msc) se há categoria Bluetooth ou item com erro. Em desktops, confirme se o computador realmente possui Bluetooth.',
+        'Registre o modelo da estação e encaminhe para verificação de driver homologado ou hardware.',
+      ),
+      perfil: r(
+        'Perfil de áudio ou conexão travada',
+        'Em fones, confira em Configurações › Som se o dispositivo correto está selecionado como saída/entrada (evite confundir modo Estéreo com Hands-Free). Se autorizado, desconecte e reconecte o acessório.',
+        'Se falhar com outro acessório homologado, solicite revisão do driver Bluetooth pela TI.',
+      ),
+      conectar: r(
+        'Emparelhamento ou interferência a corrigir',
+        'Confirme bateria carregada, desligue o Bluetooth de outro aparelho já pareado por perto e coloque o acessório em modo de emparelhamento para adicionar novamente.',
+        'Se a política da organização restringir pareamento Bluetooth, acione o suporte responsável.',
+      ),
+    },
+  },
+  {
+    id: 'dock',
+    title: 'Dock Station e múltiplos monitores',
+    description: 'Segunda tela, USB-C, projeção e resolução fora do padrão.',
+    keywords: 'dock station usb-c thunderbolt segundo monitor estender duplicar projeção hdmi displayport',
+    test: 'Com todos os monitores ligados na posição de trabalho, mova uma janela entre as telas e confirme imagem estável e resolução nítida.',
+    nodes: {
+      start: q(
+        'O segundo monitor aparece listado em Configurações › Sistema › Tela?',
+        [
+          'Pressione Windows + I › Sistema › Tela e verifique se aparecem os retângulos numerados (1, 2, 3).',
+          'Pressione Windows + P e confirme se o modo escolhido é “Estender” ou “Duplicar” (e não “Somente tela do computador”).',
+        ],
+        'Muitas vezes o monitor está funcionando, mas o Windows está configurado para projetar apenas na tela interna do notebook.',
+        ['O monitor extra aparece detectado no Windows.', 'projecao'],
+        ['O Windows não detecta o monitor adicional.', 'conexao'],
+      ),
+      conexao: q(
+        'O monitor funciona ao conectar o cabo direto no notebook (sem a dock)?',
+        [
+          'Se o notebook tiver porta HDMI/USB-C compatível e o cabo permitir, teste ligar o monitor diretamente ou confirme se a fonte de energia da dock está acesa.',
+          'Observe se a porta USB-C usada no notebook possui símbolo de vídeo/raio (DisplayPort Alt Mode / Thunderbolt) — algumas portas USB-C transmitem apenas dados/carga.',
+        ],
+        'Comparar com e sem a dock separa rapidamente falha na dock/porta USB-C de problema no monitor ou cabo.',
+        ['Direto no notebook funciona; falha apenas pela dock.', 'dockfalha'],
+        ['Também não detecta direto no notebook (ou não há outra porta).', 'cabo'],
+      ),
+      projecao: r(
+        'Ajuste de projeção, posição ou escala',
+        'Use Windows + P para selecionar Estender/Duplicar, clique em Identificar em Configurações › Tela e ajuste resolução recomendada e alinhamento das telas.',
+        'Se a imagem piscar ou congelar, teste Windows + Ctrl + Shift + B para reiniciar o driver de vídeo sem fechar programas.',
+      ),
+      dockfalha: r(
+        'Possível falha na dock station ou porta USB-C',
+        'Confirme fonte elétrica da dock firme, teste a porta USB-C compatível com vídeo do notebook e verifique se outros periféricos da dock respondem.',
+        'Registre o modelo da dock e do notebook e encaminhe para atualização de firmware/driver homologado ou troca da dock.',
+      ),
+      cabo: r(
+        'Sinal de vídeo não detectado pela estação',
+        'Confira entrada selecionada no menu do monitor, cabo de vídeo e alimentação elétrica. Consulte também Monitor sem imagem.',
+        'Se possível, valide o monitor com outro cabo autorizado antes de abrir troca de hardware.',
+      ),
+    },
+  },
 ]

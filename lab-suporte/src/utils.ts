@@ -82,3 +82,47 @@ export function convertStorage(raw: string, unit: StorageUnit) {
     gib: fmt(bytes / 1024 ** 3) + ' GiB (exibido no Windows)',
   }
 }
+
+export interface MacInfo {
+  colon: string
+  windows: string
+  cisco: string
+  oui: string
+  cast: 'Broadcast' | 'Multicast' | 'Unicast'
+  admin: 'Aleatório / local' | 'Universal (fábrica)'
+  explanation: string
+}
+
+export function analyzeMac(raw: string): MacInfo | undefined {
+  const s = raw.trim()
+  if (!s) return
+  const validFormat =
+    /^([0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}$/.test(s) ||
+    /^([0-9a-fA-F]{4}\.){2}[0-9a-fA-F]{4}$/.test(s) ||
+    /^[0-9a-fA-F]{12}$/.test(s)
+  if (!validFormat) return
+  const hex = s.replace(/[^0-9a-fA-F]/g, '').toUpperCase()
+  const octets = hex.match(/.{2}/g)!
+  const first = parseInt(octets[0], 16)
+  const isBroadcast = hex === 'FFFFFFFFFFFF'
+  const isMulticast = !isBroadcast && (first & 1) === 1
+  const isLocal = !isBroadcast && (first & 2) === 2
+  const cast: MacInfo['cast'] = isBroadcast ? 'Broadcast' : isMulticast ? 'Multicast' : 'Unicast'
+  const admin: MacInfo['admin'] = isLocal ? 'Aleatório / local' : 'Universal (fábrica)'
+  const explanation = isBroadcast
+    ? 'Endereço de broadcast (todos os dispositivos da rede local), não pertence a uma placa específica.'
+    : isMulticast
+      ? 'Endereço multicast de grupo, não é o MAC individual de uma estação.'
+      : isLocal
+        ? 'Bit localmente administrado ativo: geralmente indica MAC aleatório (Privacidade de Wi-Fi no Windows 11, Android ou iPhone) ou máquina virtual. Pode causar bloqueio em redes com filtro por MAC.'
+        : 'Endereço padrão gravado de fábrica (OUI indica o fabricante da placa de rede).'
+  return {
+    colon: octets.join(':'),
+    windows: octets.join('-'),
+    cisco: hex.toLowerCase().match(/.{4}/g)!.join('.'),
+    oui: octets.slice(0, 3).join(':'),
+    cast,
+    admin,
+    explanation,
+  }
+}

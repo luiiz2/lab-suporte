@@ -4,6 +4,9 @@ const assets = /*ASSETS*/ []
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets)))
 })
+self.addEventListener('message', (event) => {
+  if (event.data === 'SKIP_WAITING') self.skipWaiting()
+})
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {

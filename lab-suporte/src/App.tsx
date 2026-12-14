@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Activity,
   GraduationCap,
@@ -15,6 +15,9 @@ import {
   RefreshCw,
   Cloud,
   Lock,
+  Video,
+  Bluetooth,
+  MonitorSmartphone,
   BookOpen,
   ChevronRight,
   History,
@@ -41,8 +44,17 @@ import {
   Eye,
   EyeOff,
 } from 'lucide-react'
-import { flows, type Flow } from './flows'
-import { match, begin, makeTicket, type Draft, type Ticket } from './tickets'
+import { flows, flowById, flowSearch, type Flow } from './flows'
+import {
+  match,
+  matchNormalized,
+  queryWords,
+  begin,
+  makeTicket,
+  type Draft,
+  type Ticket,
+  type Asset,
+} from './tickets'
 import {
   readData,
   empty,
@@ -55,8 +67,9 @@ import {
 } from './storage'
 import Records from './Records'
 import Training from './Training'
-import { tools, indexes } from './library'
-import { Guide, Tools } from './Extras'
+import { tools, normalizedToolIndexes } from './library'
+import Tools from './Tools'
+import Guide from './Guide'
 import { SearchBox } from './shared'
 import Session from './Session'
 import './App.css'
@@ -90,44 +103,101 @@ const topics: Record<string, [typeof Activity, number]> = {
   bitlocker: [Lock, 2],
   onedrive: [Cloud, 3],
   certificado: [ShieldAlert, 1],
+  reuniao: [Video, 3],
+  bluetooth: [Bluetooth, 2],
+  dock: [MonitorSmartphone, 2],
 }
 const categories = ['Todos', 'Rede e acesso', 'Equipamentos', 'Aplicativos']
 function Home({
   start,
   db,
+  recent,
+  selectedAsset,
+  clearAsset,
   resume,
   discard,
   go,
 }: {
   start: (f: Flow) => void
   db: Data
+  recent: string[]
+  selectedAsset?: Asset
+  clearAsset: () => void
   resume: () => void
   discard: () => void
   go: (p: number, tab?: number, q?: string) => void
 }) {
   const [term, find] = useState('')
   const [group, filter] = useState(0)
-  const items = flows.filter(
-    (f) =>
-      (!group || topics[f.id][1] === group) &&
-      match([f.title, f.keywords, f.description].join(' '), term),
-  )
   const q = term.trim()
-  const results = q ? tools.map((_, i) => i).filter((i) => match(tools[i] + ' ' + indexes[i], q)) : []
-  const records = q
-    ? db.tickets.filter((t) => match([t.id, t.title, t.text, t.device, t.tag].join(' '), q)).length
-    : 0
-  const assets = q
-    ? db.assets.filter((a) => match([a.tag, a.device, a.area, a.serial, a.note].join(' '), q)).length
-    : 0
+  const words = useMemo(() => queryWords(term), [term])
+  const categoryCounts = useMemo(
+    () =>
+      categories.map((_, idx) =>
+        idx === 0 ? flows.length : flows.filter((f) => topics[f.id][1] === idx).length,
+      ),
+    [],
+  )
+  const recentFlows = useMemo(
+    () => recent.map((id) => flowById.get(id)).filter((f): f is Flow => !!f),
+    [recent],
+  )
+  const items = useMemo(
+    () =>
+      flows.filter(
+        (f) =>
+          (!group || topics[f.id][1] === group) &&
+          (!words.length || matchNormalized(flowSearch.get(f.id) ?? '', words)),
+      ),
+    [group, words],
+  )
+  const results = useMemo(
+    () =>
+      words.length
+        ? tools
+            .map((_, i) => i)
+            .filter((i) => matchNormalized(normalizedToolIndexes[i], words))
+        : [],
+    [words],
+  )
+  const records = useMemo(
+    () =>
+      q
+        ? db.tickets.filter((t) => match([t.id, t.title, t.text, t.device, t.tag].join(' '), q))
+            .length
+        : 0,
+    [db.tickets, q],
+  )
+  const assets = useMemo(
+    () =>
+      q
+        ? db.assets.filter((a) => match([a.tag, a.device, a.area, a.serial, a.note].join(' '), q))
+            .length
+        : 0,
+    [db.assets, q],
+  )
   return (
     <>
+      {selectedAsset && (
+        <div className="hint row" role="status">
+          <div>
+            <b>Equipamento selecionado para o próximo atendimento</b>
+            <div>
+              {selectedAsset.tag} · {selectedAsset.device}
+              {selectedAsset.area ? ' · ' + selectedAsset.area : ''} — escolha o sintoma abaixo.
+            </div>
+          </div>
+          <button className="link" onClick={clearAsset}>
+            Desmarcar
+          </button>
+        </div>
+      )}
       {db.draft && (
         <div className="hint row">
           <div>
             <b>Atendimento em andamento</b>
             <div>
-              {flows.find((f) => f.id === db.draft?.flow)?.title} · {db.draft.steps.length} resposta(s)
+              {flowById.get(db.draft.flow)?.title} · {db.draft.steps.length} resposta(s)
             </div>
           </div>
           <button className="primary" onClick={resume}>
@@ -191,14 +261,34 @@ function Home({
           )}
         </div>
       )}
+      {!q && recentFlows.length > 0 && (
+        <div className="recent-strip">
+          <span className="small">Usados nesta sessão:</span>
+          <div className="pills">
+            {recentFlows.map((f) => (
+              <button key={f.id} type="button" onClick={() => start(f)}>
+                {f.title}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="row sectionTitle">
         <h2>
           {term || group ? 'Roteiros' : 'Problemas comuns'} <small>({items.length})</small>
         </h2>
         <div className="pills">
           {categories.map((s, i) => (
-            <button key={s} aria-pressed={group === i} onClick={() => filter(i)}>
+            <button
+              key={s}
+              aria-label={s}
+              aria-pressed={group === i}
+              onClick={() => filter(i)}
+            >
               {s}
+              <span className="pill-count" aria-hidden="true">
+                {categoryCounts[i]}
+              </span>
             </button>
           ))}
         </div>
@@ -261,7 +351,10 @@ function App() {
   })
   const [online, connected] = useState(navigator.onLine),
     [ready, offline] = useState(location.protocol === 'file:')
+  const [waitingSw, setWaitingSw] = useState<ServiceWorker | null>(null)
   const [sessionId, setSessionId] = useState(0)
+  const [recent, setRecent] = useState<string[]>([])
+  const [pickedAsset, setPickedAsset] = useState<Asset | undefined>(undefined)
   const [remaining, setRemaining] = useState(idleLimit / 60000)
   const [shield, setShield] = useState(false)
   const shieldBtn = useRef<HTMLButtonElement>(null)
@@ -274,6 +367,8 @@ function App() {
     last.current = Date.now()
     setRemaining(idleLimit / 60000)
     setShield(false)
+    setRecent([])
+    setPickedAsset(undefined)
     setDb(empty)
     setActive(false)
     setSessionId((n) => n + 1)
@@ -326,13 +421,36 @@ function App() {
     window.addEventListener('online', update)
     window.addEventListener('offline', update)
     const timer = setInterval(check, 15000)
-    if (import.meta.env.PROD && location.protocol !== 'file:' && 'serviceWorker' in navigator)
+    let reloading = false
+    function onControllerChange() {
+      if (reloading) return
+      reloading = true
+      location.reload()
+    }
+    if (import.meta.env.PROD && location.protocol !== 'file:' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('controllerchange', onControllerChange)
       navigator.serviceWorker
         .register('./sw.js')
-        .then(() => navigator.serviceWorker.ready)
+        .then((reg) => {
+          if (reg.waiting) setWaitingSw(reg.waiting)
+          reg.addEventListener('updatefound', () => {
+            const nextSw = reg.installing
+            if (!nextSw) return
+            nextSw.addEventListener('statechange', () => {
+              if (nextSw.state === 'installed' && navigator.serviceWorker.controller) {
+                setWaitingSw(nextSw)
+              }
+            })
+          })
+          return navigator.serviceWorker.ready
+        })
         .then(() => offline(true))
         .catch(() => offline(false))
+    }
     return () => {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
+      }
       for (const t of activity) window.removeEventListener(t, touch, { capture: true })
       document.removeEventListener('visibilitychange', check)
       window.removeEventListener('focus', check)
@@ -350,7 +468,7 @@ function App() {
     if (shield) {
       document.title = 'Tela oculta · Lab de Suporte'
     } else if (active && db.draft) {
-      const title = flows.find((f) => f.id === db.draft?.flow)?.title
+      const title = flowById.get(db.draft.flow)?.title
       document.title = (title ? title + ' · ' : '') + 'Lab de Suporte'
     } else if (page > 0) {
       document.title = nav[page] + ' · Lab de Suporte'
@@ -396,6 +514,8 @@ function App() {
     )
       return
     draft(d)
+    setPickedAsset(undefined)
+    setRecent((prev) => [d.flow, ...prev.filter((id) => id !== d.flow)].slice(0, 4))
     setActive(true)
     window.scrollTo(0, 0)
   }
@@ -415,8 +535,10 @@ function App() {
     }
   }
   function save() {
-    const d = db.draft!
-    const t = makeTicket(flows.find((f) => f.id === d.flow)!, d)
+    const d = db.draft
+    const f = d ? flowById.get(d.flow) : undefined
+    if (!d || !f) return
+    const t = makeTicket(f, d)
     if (commit({ ...db, draft: null, tickets: [t, ...db.tickets.filter((x) => x.id !== t.id)] })) {
       navigate(1)
       notice('Chamado salvo · ' + t.id)
@@ -447,6 +569,10 @@ function App() {
       if (t.draft) open({ ...t.draft, phase: 'fechar' })
     },
     history: (id: string) => navigate(1, 0, '', id),
+    attend: (a: Asset) => {
+      setPickedAsset(a)
+      navigate(0)
+    },
   }
   return (
     <>
@@ -533,6 +659,23 @@ function App() {
             </span>
           </div>
         )}
+        {waitingSw && (
+          <div className="hint row" role="status" aria-live="polite">
+            <span>
+              {dirty
+                ? 'Nova versão pronta. Copie os chamados e encerre a sessão para atualizar sem perder dados.'
+                : 'Nova versão do aplicativo disponível.'}
+            </span>
+            {!dirty && (
+              <button
+                className="primary"
+                onClick={() => waitingSw.postMessage('SKIP_WAITING')}
+              >
+                Atualizar agora
+              </button>
+            )}
+          </div>
+        )}
         {failure && (
           <p className="hint danger" role="alert">
             {failure}
@@ -556,8 +699,11 @@ function App() {
         ) : page === 0 ? (
           <Home
             db={db}
+            recent={recent}
+            selectedAsset={pickedAsset}
+            clearAsset={() => setPickedAsset(undefined)}
             go={navigate}
-            start={(f) => open(begin(f))}
+            start={(f) => open(begin(f, pickedAsset))}
             resume={() => {
               setActive(true)
               window.scrollTo(0, 0)
@@ -586,7 +732,7 @@ function App() {
       <footer className="wrap row">
         <span>
           <ShieldCheck />
-          Sessão temporária · v2.2
+          Sessão temporária · v2.3
         </span>
         <button className="link" onClick={() => navigate(4)}>
           Como usar

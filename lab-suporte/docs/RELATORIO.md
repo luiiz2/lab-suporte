@@ -1,35 +1,34 @@
-# Relatório de validação · Lab de Suporte 2.2
+# Relatório de validação · Lab de Suporte 2.3
 
 13 de dezembro de 2026 · Ambiente Windows, Node.js 24, Chrome com Playwright e publicação verificada no GitHub Pages.
 
 ## Evolução e mudanças verificadas
 
-| Área | Situação anterior | Melhoria entregue (v2.2) |
-| --- | --- | --- |
-| Persistência e privacidade | Dados salvos em `localStorage`, exportações CSV/JSON e sem proteção visual | Armazenamento estritamente em memória (RAM), expiração automática em 15 min com barra de contagem regressiva, botão **Encerrar sessão**, **Tela oculta** (oculta DOM e título da aba), **Limpar cópia** na área de transferência, remoção automática de chaves antigas do `localStorage`, CSP, `referrer: no-referrer` e `autocomplete="off"` |
-| Identidade visual e UX | Hero estilo landing page com ilustração 3D, paleta azul-marinho escura genérica e cabeçalho mobile apertado | Interface operacional neutra (claro limpo e grafite escuro real), 12+ roteiros visíveis na dobra desktop, barra de sessão enxuta, filtros clicáveis por status com selos semânticos, atalho `/` na busca, skip-link WCAG AA e `@media print` |
-| Cobertura técnica de roteiros | 23 roteiros e 21 exemplos de tela | **26 roteiros** (+ BitLocker, OneDrive/nuvem e Certificado digital/HTTPS), 82 perguntas, 104 avaliações específicas, 115 caminhos completos e **57 exemplos práticos cobrindo 100% dos roteiros** |
-| Documentação de chamados | Formato único sem triagem de prioridade ou resumo de turno | Triagem de prioridade ITIL (`Normal`, `Alta`, `Crítica`), alternância **Completo / Compacto** com contador de caracteres e **Copiar resumo** da sessão para passagem de plantão |
-| Ferramentas de campo | 10 abas com 12 comandos fixos, calculadora IPv4 básica e pinagem só em texto | **11 abas**: 27 comandos CMD/PowerShell com filtro e construtor de destino/porta sanitizado contra shell injection, calculadora IPv4 avançada (wildcard, hosts, `/31` RFC 3021, `/32`, escopo RFC e comparador de gateway), 16 portas, blocos RFC especiais IPv4/IPv6, pinagem RJ-45 visual com cores reais, conversor Bytes/MB/GB/GiB, 4 checklists, guia de **22 códigos de erro** com link direto ao roteiro e tabela de atalhos Windows 10/11 |
-| Treinamento | 9 casos sem revisão consolidada | **15 casos corporativos** em 3 níveis, barra de progresso, feedback semântico e revisão completa das condutas ao final |
+| Área | Melhoria entregue (v2.3) |
+| --- | --- |
+| Privacidade e segurança | Armazenamento estritamente em memória (RAM), expiração em 15 min com contagem regressiva, **Tela oculta** (oculta DOM e título da aba), **Encerrar sessão**, **Limpar cópia** na área de transferência, remoção automática de legado do `localStorage`, CSP + `no-referrer` validados no build (`pack.mjs`), limites de tamanho em `parseData()`, `autocomplete="off"` e sanitização contra shell injection no construtor de comandos |
+| Otimização e arquitetura | TypeScript `"strict": true` + `noImplicitReturns`, lookup de roteiros `flowById` O(1), busca pré-normalizada O(1) + `useMemo`, `depth()` memoizado em `WeakMap`, modularização de `Tools.tsx` e `Guide.tsx`, zero classes CSS não utilizadas (auditoria automatizada), zero inline styles, `ErrorBoundary` com recuperação de texto em memória e aviso seguro de atualização da PWA (`SKIP_WAITING`) |
+| Cobertura técnica e linguagem acessível | **29 roteiros** (+ BitLocker, OneDrive, Certificado/HTTPS, Reuniões Teams/Zoom/Meet, Bluetooth e Dock/múltiplos monitores), 89 perguntas, 114 avaliações específicas, 125 caminhos completos, **60 exemplos práticos cobrindo 100% dos roteiros** e **explicações simplificadas** ao lado dos termos técnicos em todas as abas de Ferramentas e Glossário |
+| Ferramentas e produtividade | 11 abas didáticas (27 comandos + construtor seguro, calculadora IPv4 explicada + gateway, CIDR com contagem de hosts, 16 portas + 8 códigos HTTP, IPs privados/especiais + **analisador de endereço MAC**, pinagem RJ-45 visual, hardware + conversor Bytes/MB/GB/GiB, 4 checklists, glossário, 22 códigos de erro e inventário com **Novo atendimento** direto), atalho `/`, teclas `1`/`2` no diagnóstico, **Usados nesta sessão**, cronômetro de atendimento e guia dedicado para **Android, iPhone e desktop** |
+| Treinamento | **18 cenários corporativos** (6 por nível) com feedback semântico, progresso, melhor marca da sessão e revisão completa das condutas |
 
 ## Evidências de execução
 
-- **npm run lint (`oxlint`)** — 0 avisos e 0 erros em 23 arquivos.
-- **npm test (`vitest`)** — **42 testes passaram** em dois arquivos (`flows.test.ts` e `storage.test.ts`). Cobertura inclui integridade dos 26 grafos (ciclos, alcançabilidade, destinos), 100% de cobertura de exemplos sem órfãos, 22 códigos de erro, sanitização anti-injeção de comandos, calculadora IPv4 avançada (`/0` a `/32`, RFC 3021, `/32`, wildcard, `sameSubnet`), conversor Bytes/MB/GB/GiB, formato compacto ITSM, resumo da sessão, validação de prioridade, limpeza de legado do `localStorage`, descarte completo da sessão e controle de revisão.
-- **npm run build** — `tsc -b`, `vite build` e `pack.mjs` concluídos sem erros, gerando `dist/` e `Lab-de-Suporte.html`.
-- **npm run test:e2e (Playwright no Chrome)** — 10 larguras (320, 360, 375, 390, 412, 430, 768, 900, 1024 e 1366 px) sem overflow horizontal; HTML portátil e PWA offline; limpeza automática de chaves antigas do `localStorage`; ausência de gravação em disco (`localStorage`/`sessionStorage`) e de exportações; prioridade, formato compacto, limpeza da área de transferência e resumo da sessão; tela oculta com alteração de título da aba; construtor sanitizado de comandos; calculadora IPv4 + comparador de gateway; 16 amostras visuais RJ-45; conversor de armazenamento; 15 cenários de treinamento; atalho `/`; encerramento manual; expiração após 15 min; travessia completa dos **26 roteiros (115 caminhos completos e 178 saídas parciais)**; zero erros de console, violações de CSP ou exceções de página.
-- **npm audit** — 0 vulnerabilidades conhecidas (produção e desenvolvimento).
-- **Publicação GitHub Pages** — fluxo [`.github/workflows/deploy.yml`](../../.github/workflows/deploy.yml) validado com build, testes e deploy ativo em https://luiiz2.github.io/lab-suporte/.
+- **npm run lint (`oxlint`)** — 0 avisos e 0 erros em 25 arquivos.
+- **tsc -b (`strict: true`)** — 0 erros de tipo.
+- **npm test (`vitest`)** — **46 testes passaram** em dois arquivos (`flows.test.ts` e `storage.test.ts`). Cobrem integridade dos 29 grafos, 100% de cobertura de exemplos, `depth()` memoizado, busca pré-normalizada, 22 códigos de erro, 8 códigos HTTP, analisador MAC (unicast/multicast/broadcast/aleatório e formatos), sanitização anti-injection, IPv4/sub-rede/CIDR, conversor Bytes/GB/GiB, formato compacto ITSM, resumo de turno, prioridade, `begin()` com ativo, limpeza de legado e descarte de sessão.
+- **npm run build** — `tsc -b`, `vite build` e `pack.mjs` (com verificação de CSP, `no-referrer` e ausência de scripts externos no `Lab-de-Suporte.html`).
+- **npm run test:e2e (Playwright no Chrome)** — 10 larguras (320 a 1366 px) sem overflow horizontal; HTML portátil e PWA offline; limpeza de chaves antigas; zero gravação em disco; prioridade, formato compacto, resumo da sessão e limpeza de cópia; tela oculta; construtor sanitizado de comandos; IPv4 + gateway; códigos HTTP; analisador MAC; 16 amostras visuais RJ-45; conversor de armazenamento; Usados nesta sessão; Novo atendimento pelo inventário; atalhos `/` e `1`/`2`; guia Android e iPhone; 18 casos de treino; encerramento manual; expiração em 15 min; travessia completa dos **29 roteiros (125 caminhos completos e 192 saídas parciais)**; zero erros de console ou exceções.
+- **npm audit** — 0 vulnerabilidades conhecidas.
 
 ## Pendências e limitações
 
-Não houve teste físico em iOS, testes com leitores de tela reais (NVDA/VoiceOver), homologação dos menus em todas as versões do Windows nem validação em estações corporativas reais. A foto de patrimônio exige transcrição manual e existe apenas temporariamente na memória da sessão. Por não haver gravação no aparelho, fechar ou recarregar o app (ou o iOS suspender o app em segundo plano por muito tempo) apaga os dados da sessão; copie cada chamado para o sistema oficial antes de encerrar.
+Pendentes de validação física: teste em aparelhos **Android e iPhone reais** instalados (incluindo comportamento em segundo plano), validação em estações Windows reais conforme políticas da organização e teste com leitores de tela reais (NVDA / VoiceOver / TalkBack).
 
 ## Roteiro de homologação
 
-1. Abra https://luiiz2.github.io/lab-suporte/ no iPhone (Safari) ou Android (Chrome), instale na Tela de Início e abra conectado até aparecer **Offline disponível**.
-2. Em modo avião, reabra, cadastre um ativo fictício, inicie um roteiro com prioridade `Alta`, pause e retome na mesma sessão. Teste **Ocultar** e **Voltar à sessão**.
-3. Valide o reteste, alterne entre **Completo** e **Compacto**, copie o chamado, teste **Limpar cópia**, confira o Histórico e teste **Copiar resumo**.
-4. Toque em **Encerrar sessão** e confirme que histórico, inventário, rascunho e listas ficaram vazios. Feche e reabra o app para confirmar zero persistência em disco.
-5. Compare os 26 roteiros com os procedimentos aprovados pela organização (VPN, domínio, BitLocker, impressoras, certificados e privilégios).
+1. Abra https://luiiz2.github.io/lab-suporte/ no **Android (Chrome/Edge)** ou **iPhone (Safari)**, instale na Tela de Início e abra conectado até aparecer **Offline disponível**.
+2. Em modo avião, reabra, cadastre um ativo fictício, clique em **Novo atendimento**, escolha um roteiro com prioridade `Alta` e teste **Ocultar** / **Voltar à sessão**.
+3. Valide o reteste, alterne **Completo / Compacto**, copie o chamado, teste **Limpar cópia** e teste **Copiar resumo** no Histórico.
+4. Toque em **Encerrar sessão** e confirme que tudo foi apagado; feche e reabra o app para confirmar zero persistência em disco.
+5. Compare os 29 roteiros com os procedimentos aprovados pela organização.

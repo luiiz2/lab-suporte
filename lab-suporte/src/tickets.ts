@@ -62,12 +62,18 @@ export function uid() {
     )
   )
 }
-export function begin(f: Flow): Draft {
+export function begin(f: Flow, asset?: Asset): Draft {
   return {
     id: 'LS-' + uid().replaceAll('-', '').slice(0, 12).toUpperCase(),
     flow: f.id,
     time: Date.now(),
-    info: { ...blank, problem: f.title },
+    info: {
+      ...blank,
+      problem: f.title,
+      ...(asset
+        ? { assetId: asset.id, tag: asset.tag, device: asset.device, area: asset.area }
+        : {}),
+    },
     phase: 'identificar',
     steps: [],
     previous: [],
@@ -204,11 +210,18 @@ export const normalize = (s: string) =>
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
     .replace(/[-\s]/g, '')
-export const match = (v: string, query: string) =>
+export const queryWords = (query: string) =>
   query
     .trim()
     .split(/\s+/)
-    .every((word) => normalize(v).includes(normalize(word)))
+    .map(normalize)
+    .filter(Boolean)
+export const matchNormalized = (haystackNormalized: string, words: string[]) =>
+  words.every((w) => haystackNormalized.includes(w))
+export const match = (v: string, query: string) => {
+  const words = queryWords(query)
+  return !words.length || matchNormalized(normalize(v), words)
+}
 export function localDate(ms: number) {
   if (!ms) return ''
   const d = new Date(ms)

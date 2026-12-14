@@ -1,48 +1,36 @@
-import { useState } from 'react'
-import { ChevronDown, BookOpen, LockKeyhole, ArrowRight } from 'lucide-react'
+import { useMemo, useState, type ComponentProps } from 'react'
+import { ChevronDown, ArrowRight } from 'lucide-react'
 import { subnetDetails, sameSubnet, cidr } from './subnet'
-import { sanitizeHost, sanitizePort, formatCommand, convertStorage, type StorageUnit } from './utils'
+import {
+  sanitizeHost,
+  sanitizePort,
+  formatCommand,
+  convertStorage,
+  analyzeMac,
+  type StorageUnit,
+} from './utils'
 import {
   checklists,
   commands,
   errorCodes,
   glossary,
+  httpCodes,
+  normalizedCommands,
+  normalizedErrors,
+  normalizedGlossary,
+  normalizedParts,
   parts,
   pins,
   ports,
   ranges,
-  shortcuts,
   specialRanges,
   tools,
 } from './library'
-import { flows, type Flow } from './flows'
-import { match } from './tickets'
-import { SearchBox, CopyButton } from './shared'
+import { flowById, type Flow } from './flows'
+import { matchNormalized, queryWords } from './tickets'
+import { SearchBox, CopyButton, DataTable } from './shared'
 import Records from './Records'
-import type { ComponentProps } from 'react'
 
-function Table({ heads, rows }: { heads: string[]; rows: string[][] }) {
-  return (
-    <table>
-      <thead>
-        <tr>
-          {heads.map((s) => (
-            <th key={s}>{s}</th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r, i) => (
-          <tr key={i}>
-            {r.map((s, j) => (
-              <td key={j}>{s}</td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  )
-}
 const errorAreas = [
   'Todos',
   'Rede/DNS',
@@ -53,7 +41,7 @@ const errorAreas = [
   'Windows Update',
 ] as const
 
-export function Tools({
+export default function Tools({
   tab,
   change,
   records,
@@ -73,29 +61,50 @@ export function Tools({
     [targetPort, setTargetPort] = useState(''),
     [sizeRaw, setSizeRaw] = useState(''),
     [sizeUnit, setSizeUnit] = useState<StorageUnit>('GB'),
+    [macRaw, setMacRaw] = useState(''),
     [area, setArea] = useState<string>('Todos')
+
   const { db, commit } = records
-  const safeHost = sanitizeHost(targetHost),
-    safePort = sanitizePort(targetPort),
-    storage = convertStorage(sizeRaw, sizeUnit)
-  const block = subnetDetails(ip),
-    same = block && peer.trim() ? sameSubnet(ip, peer) : undefined,
-    converted = cidr(mask)
-  const list = (tab === 0 ? commands : tab === 7 ? parts : glossary).filter(
-    (row) => (tab !== 0 || shell === 'Todos' || row[0] === shell) && match(row.join(' '), term),
+  const safeHost = useMemo(() => sanitizeHost(targetHost), [targetHost])
+  const safePort = useMemo(() => sanitizePort(targetPort), [targetPort])
+  const storage = useMemo(() => convertStorage(sizeRaw, sizeUnit), [sizeRaw, sizeUnit])
+  const macInfo = useMemo(() => analyzeMac(macRaw), [macRaw])
+  const block = useMemo(() => subnetDetails(ip), [ip])
+  const same = useMemo(
+    () => (block && peer.trim() ? sameSubnet(ip, peer) : undefined),
+    [block, ip, peer],
   )
-  const filteredErrors = errorCodes.filter(
-    (e) =>
-      (area === 'Todos' || e.area === area) &&
-      match([e.code, e.area, e.summary, e.check].join(' '), term),
+  const converted = useMemo(() => cidr(mask), [mask])
+  const words = useMemo(() => queryWords(term), [term])
+
+  const list = useMemo(() => {
+    const source = tab === 0 ? commands : tab === 7 ? parts : glossary
+    const norm = tab === 0 ? normalizedCommands : tab === 7 ? normalizedParts : normalizedGlossary
+    return source.filter(
+      (row, idx) =>
+        (tab !== 0 || shell === 'Todos' || row[0] === shell) &&
+        (!words.length || matchNormalized(norm[idx], words)),
+    )
+  }, [tab, shell, words])
+
+  const filteredErrors = useMemo(
+    () =>
+      errorCodes.filter(
+        (e, idx) =>
+          (area === 'Todos' || e.area === area) &&
+          (!words.length || matchNormalized(normalizedErrors[idx], words)),
+      ),
+    [area, words],
   )
+
   return (
     <>
       <h1>Ferramentas</h1>
-      <div className="tooltabs">
+      <div className="tooltabs" role="tablist" aria-label="Categorias de ferramentas">
         {tools.map((s, i) => (
           <button
             key={s}
+            type="button"
             aria-pressed={i === tab}
             onClick={() => {
               find('')
@@ -121,9 +130,9 @@ export function Tools({
           </h2>
           {tab === 0 && (
             <p>
-              Windows + R → digite cmd ou powershell conforme a indicação → Enter. São consultas locais
-              ou testes de conectividade. Copiar não executa o comando. Use apenas destinos permitidos.
-              Se faltarem permissões ou módulos, solicite apoio ao administrador.
+              Windows + R → digite cmd ou powershell conforme a indicação → Enter. São consultas
+              locais ou testes de conectividade. Copiar não executa o comando. Use apenas destinos
+              permitidos. Se faltarem permissões ou módulos, solicite apoio ao administrador.
             </p>
           )}
           {[0, 7, 9].includes(tab) && (
@@ -135,7 +144,7 @@ export function Tools({
               />
               {tab === 0 && (
                 <>
-                  <div className="pills" style={{ marginBottom: 10 }}>
+                  <div className="pills pills-spaced">
                     {(['Todos', 'CMD', 'PowerShell'] as const).map((s) => (
                       <button key={s} aria-pressed={shell === s} onClick={() => setShell(s)}>
                         {s}
@@ -200,7 +209,7 @@ export function Tools({
                 )
               })}
               {tab === 7 && (
-                <details className="why" style={{ marginTop: 18 }}>
+                <details className="why block-spaced">
                   <summary>
                     Conversor de armazenamento e memória (Bytes / MB / GB / GiB)
                     <ChevronDown />
@@ -233,7 +242,7 @@ export function Tools({
                     </label>
                   </div>
                   {storage ? (
-                    <div style={{ marginTop: 10 }}>
+                    <div className="mt-sm">
                       {(
                         [
                           ['Bytes', storage.bytes],
@@ -262,6 +271,11 @@ export function Tools({
           )}
           {tab === 1 && (
             <>
+              <p>
+                Calcule a faixa de endereços de uma rede a partir de um IP com prefixo (ex.:{' '}
+                <code>192.168.1.20/24</code>) e confira se outro IP (como o gateway) pertence à
+                mesma sub-rede.
+              </p>
               <label>
                 IPv4/prefixo
                 <input
@@ -275,23 +289,51 @@ export function Tools({
                 <>
                   {(
                     [
-                      ['Máscara', block.mask],
-                      ['Máscara wildcard', block.wildcard],
-                      ['Endereço de rede (início)', block.network],
-                      ['Broadcast (fim)', block.broadcast],
+                      ['Máscara', 'Define o tamanho da rede', block.mask],
+                      [
+                        'Máscara wildcard',
+                        'Inverso da máscara, usado em regras de roteador e firewall',
+                        block.wildcard,
+                      ],
+                      [
+                        'Endereço de rede (início)',
+                        'Identifica o bloco; não é atribuído a um computador',
+                        block.network,
+                      ],
+                      [
+                        'Broadcast (fim)',
+                        'Usado para enviar mensagens a todos os aparelhos do bloco',
+                        block.broadcast,
+                      ],
                       [
                         'Faixa de hosts utilizáveis',
+                        'Endereços válidos para computadores, impressoras e gateway',
                         block.firstHost === block.lastHost
                           ? block.firstHost
                           : block.firstHost + ' – ' + block.lastHost,
                       ],
-                      ['Hosts utilizáveis', block.usableHosts.toLocaleString('pt-BR')],
-                      ['Total de endereços', block.total.toLocaleString('pt-BR')],
-                      ['Classificação', block.scope],
+                      [
+                        'Hosts utilizáveis',
+                        'Quantidade máxima de aparelhos nesta sub-rede',
+                        block.usableHosts.toLocaleString('pt-BR'),
+                      ],
+                      [
+                        'Total de endereços',
+                        'Soma de todos os IPs do bloco, incluindo rede e broadcast',
+                        block.total.toLocaleString('pt-BR'),
+                      ],
+                      [
+                        'Classificação',
+                        'Indica se o endereço é interno, automático (APIPA) ou público',
+                        block.scope,
+                      ],
                     ] as const
-                  ).map(([k, v]) => (
+                  ).map(([k, desc, v]) => (
                     <div className="entry row" key={k}>
-                      <span>{k}</span>
+                      <span className="metric-label">
+                        {k}
+                        <span className="small">{desc}</span>
+                      </span>
                       <b>{v}</b>
                     </div>
                   ))}
@@ -309,6 +351,7 @@ export function Tools({
                     <p
                       className={'hint' + (same === false ? ' danger' : '')}
                       role="status"
+                      aria-live="polite"
                     >
                       {same === undefined
                         ? 'Informe um IPv4 válido sem barra para comparar.'
@@ -328,6 +371,11 @@ export function Tools({
           )}
           {tab === 3 && (
             <>
+              <p>
+                CIDR é a forma abreviada da máscara de rede (ex.: <code>/24</code> equivale a{' '}
+                <code>255.255.255.0</code>). Quanto maior o número após a barra, menos endereços
+                cabem na rede.
+              </p>
               <label>
                 Prefixo ou máscara IPv4
                 <input
@@ -339,7 +387,15 @@ export function Tools({
               </label>
               {converted ? (
                 <div className="hint">
-                  /{converted.prefix} · {converted.mask}
+                  <code>/{converted.prefix}</code> equivale à máscara <code>{converted.mask}</code>{' '}
+                  (
+                  {(converted.prefix === 32
+                    ? 1
+                    : converted.prefix === 31
+                      ? 2
+                      : 2 ** (32 - converted.prefix) - 2
+                  ).toLocaleString('pt-BR')}{' '}
+                  host(s) utilizáveis)
                 </div>
               ) : (
                 mask && <p>Use um prefixo de 0 a 32 ou uma máscara contígua.</p>
@@ -349,33 +405,92 @@ export function Tools({
           {tab === 4 && (
             <>
               <p>
-                Portas usuais. O ambiente pode adotar outras configurações. Consulte a política local
-                antes de qualquer alteração.
+                Porta é o “canal numérico” que cada serviço usa na rede. <b>TCP</b> confirma a
+                entrega dos dados (sites, e-mail, pastas); <b>UDP</b> prioriza velocidade sem
+                confirmação (DNS, DHCP, chamadas). O ambiente pode adotar outras portas conforme a
+                política local.
               </p>
-              <Table heads={['Serviço', 'Porta', 'Uso']} rows={ports} />
+              <DataTable heads={['Serviço', 'Porta', 'Para que serve']} rows={ports} />
+              <h3>Códigos HTTP comuns em sistemas web</h3>
+              <p className="small">
+                Códigos <b>4xx</b> costumam apontar endereço, login, proxy ou permissão; códigos{' '}
+                <b>5xx</b> indicam falha ou indisponibilidade do próprio servidor do sistema.
+              </p>
+              <DataTable heads={['Código', 'O que significa na prática']} rows={httpCodes} />
             </>
           )}
           {tab === 5 && (
             <>
               <p>
-                Blocos IPv4 de uso privado definidos na RFC 1918 para redes internas corporativas.
+                <b>IPs privados (RFC 1918)</b> funcionam apenas dentro da rede interna da empresa ou
+                residência — não são acessados diretamente da internet. Já os{' '}
+                <b>endereços especiais</b> abaixo ajudam a reconhecer rapidamente falhas de DHCP (
+                <code>169.254.x.x</code>) ou testes locais (<code>127.0.0.1</code>).
               </p>
-              <Table heads={['Bloco', 'Faixa', 'Escala']} rows={ranges} />
+              <DataTable heads={['Bloco', 'Faixa', 'Tamanho aproximado']} rows={ranges} />
               <h3>Endereços especiais de diagnóstico</h3>
-              <Table heads={['Bloco', 'Tipo', 'Uso prático']} rows={specialRanges} />
+              <DataTable heads={['Bloco', 'Tipo', 'O que significa na prática']} rows={specialRanges} />
+              <details className="why block-spaced">
+                <summary>
+                  Analisar endereço MAC (formato e detecção de MAC aleatório)
+                  <ChevronDown />
+                </summary>
+                <p className="small">
+                  Cole um MAC em qualquer formato (ex.: <code>AA:BB:CC:11:22:33</code>,{' '}
+                  <code>AA-BB-CC-11-22-33</code> ou <code>aabb.cc11.2233</code>) para converter e
+                  descobrir se é um MAC de fábrica ou aleatório (Privacidade de Wi-Fi).
+                </p>
+                <label>
+                  Endereço MAC
+                  <input
+                    autoComplete="off"
+                    placeholder="Ex.: 02:1A:2B:3C:4D:5E"
+                    value={macRaw}
+                    onChange={(e) => setMacRaw(e.target.value)}
+                  />
+                </label>
+                {macInfo ? (
+                  <div className="mt-sm">
+                    {(
+                      [
+                        ['Padrão (Linux / rede)', macInfo.colon],
+                        ['Formato Windows', macInfo.windows],
+                        ['Formato Cisco / switch', macInfo.cisco],
+                        ['Prefixo fabricante (OUI)', macInfo.oui],
+                        ['Tipo de tráfego', macInfo.cast],
+                        ['Origem do endereço', macInfo.admin],
+                      ] as const
+                    ).map(([k, v]) => (
+                      <div className="entry row" key={k}>
+                        <span>{k}</span>
+                        <b>{v}</b>
+                      </div>
+                    ))}
+                    <p className="hint">{macInfo.explanation}</p>
+                  </div>
+                ) : (
+                  macRaw.trim() && (
+                    <p className="small danger" role="alert">
+                      Formato inválido. Informe 12 dígitos hexadecimais (0–9, A–F).
+                    </p>
+                  )
+                )}
+              </details>
             </>
           )}
           {tab === 6 && (
             <>
               <p>
-                Conector RJ-45 de oito posições (contatos voltados para você, trava para trás e cabo
-                para baixo, pino 1 à esquerda ao 8 à direita). Em cabos diretos, use o mesmo padrão nas
-                duas pontas (T568B é o mais comum em ambientes corporativos).
+                <b>T568A</b> e <b>T568B</b> são os dois padrões oficiais que definem a ordem das
+                cores dos 8 fios dentro do conector de rede RJ-45. Em cabos diretos (PC ↔ tomada ou
+                switch), use o <b>mesmo padrão nas duas pontas</b> — nas empresas, o T568B é o mais
+                usado. Observe o conector de frente para os contatos dourados, trava para trás e
+                cabo para baixo (pino 1 à esquerda ao 8 à direita).
               </p>
               <table>
                 <thead>
                   <tr>
-                    <th style={{ width: '16%' }}>Pino</th>
+                    <th className="pin-col">Pino</th>
                     <th>T568A</th>
                     <th>T568B</th>
                   </tr>
@@ -461,7 +576,7 @@ export function Tools({
                 onChange={find}
                 placeholder="Buscar código (ex.: 4199, 0x0000011b, WHEA)"
               />
-              <div className="pills" style={{ marginBottom: 12 }}>
+              <div className="pills pills-spaced">
                 {errorAreas.map((a) => (
                   <button key={a} aria-pressed={area === a} onClick={() => setArea(a)}>
                     {a}
@@ -470,7 +585,7 @@ export function Tools({
               </div>
               {!filteredErrors.length && <p>Nenhum código encontrado.</p>}
               {filteredErrors.map((e) => {
-                const related = e.flowId ? flows.find((f) => f.id === e.flowId) : undefined
+                const related = e.flowId ? flowById.get(e.flowId) : undefined
                 return (
                   <div key={e.code} className="entry error-item">
                     <div className="error-head">
@@ -492,66 +607,6 @@ export function Tools({
           )}
         </div>
       )}
-    </>
-  )
-}
-export function Guide() {
-  return (
-    <>
-      <h1>Como usar</h1>
-      <div className="panel">
-        <h3>
-          <BookOpen />
-          Atendimento no Windows 10 e 11
-        </h3>
-        <ol>
-          {[
-            'Pesquise o sintoma, selecione o equipamento e ajuste o relato. O app não acessa o computador nem detecta a versão do Windows.',
-            'Leia Como verificar e compare o que vê com Sim e Não. Windows é a tecla com o símbolo da janela. O sinal + significa pressionar as teclas juntas.',
-            'Anote evidências antes de responder. Se não conseguiu executar, marque Não consegui verificar. Se o teste não faz sentido para o caso, marque Não se aplica. Ambas as opções registram o limite da investigação sem atribuir uma causa.',
-            'Siga apenas procedimentos autorizados. Testes de consulta normalmente não precisam de elevação. Se houver restrição, peça apoio à equipe responsável.',
-            'Use Voltar para corrigir o caminho ou Pausar para deixar o atendimento de lado. Há espaço para um rascunho por sessão.',
-            'Descreva somente ações realizadas. Sim no reteste significa resolvido, Não significa não resolvido e Não testei indica pendência. Só confirme encaminhamento após a equipe receber o caso.',
-            'Revise no formato Completo ou Compacto, copie e cole no sistema oficial antes de encerrar a sessão. Após colar, use Limpar cópia se quiser apagar a área de transferência. Para simulações use Treino (15 situações em 3 níveis).',
-          ].map((s) => (
-            <li key={s}>{s}</li>
-          ))}
-        </ol>
-        <h3>
-          <LockKeyhole />
-          Armazenamento e privacidade
-        </h3>
-        <p>
-          Nada é gravado no aparelho nem enviado pela internet. Histórico, inventário, rascunho e listas
-          existem só na memória desta aba e são apagados ao fechar ou recarregar, ao tocar em Encerrar
-          sessão ou após 15 minutos sem uso. Use Ocultar na barra de sessão para proteger a tela
-          temporariamente enquanto atende no setor. Cada aba tem sua própria sessão. O único registro que
-          sai do app é o texto que você copia para o sistema oficial. Não registre senhas nem dados de
-          pacientes. Só a preferência de tema fica salva.
-        </p>
-        <h3>Instalar e usar offline</h3>
-        <p>
-          Abra o endereço HTTPS conectado. No Safari do iPhone escolha Compartilhar › Adicionar à Tela de
-          Início, ative Abrir como App da Web se disponível e toque em Adicionar. No Chrome ou Edge do
-          computador use a opção de instalar no menu quando oferecida.
-        </p>
-        <p>
-          Abra pelo ícone ainda com internet. Aguarde Offline disponível e teste a reabertura sem rede. O
-          HTML portátil funciona em navegadores compatíveis, separado da instalação.
-        </p>
-        <p>
-          Roteiros, histórico, inventário, treino, calculadoras e biblioteca funcionam sem conexão.
-          Instalação, atualização, abertura de sites, VPN, e-mail e envio a serviços externos dependem de
-          conexão. Um teste de rede é realizado manualmente na estação atendida.
-        </p>
-        <h3>Atalhos úteis no Windows 10 e 11</h3>
-        <Table heads={['Atalho', 'Função']} rows={shortcuts} />
-        <h3>Sobre a aplicação</h3>
-        <p>
-          Lab de Suporte 2.2 · Luiz Artur. React e TypeScript apresentam as decisões. Vite gera a
-          distribuição e o service worker guarda os recursos da PWA.
-        </p>
-      </div>
     </>
   )
 }
