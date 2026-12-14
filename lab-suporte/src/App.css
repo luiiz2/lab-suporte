@@ -1342,7 +1342,8 @@ th {
     min-height: 44px;
     padding: 0 10px;
   }
-  .kbd-hint {
+  .kbd-hint,
+  .pill-count {
     display: none;
   }
   .sectionTitle {
