@@ -27,21 +27,21 @@ it('mantém uma categoria focável e ativa os painéis com setas, Home e End', (
   commands.focus()
 
   fireEvent.keyDown(commands, { key: 'ArrowLeft' })
-  const errors = screen.getByRole('tab', { name: 'Códigos de erro', selected: true })
-  expect(errors).toHaveFocus()
-  expect(tabs.filter((tab) => tab.tabIndex === 0)).toEqual([errors])
-  const panel = screen.getByRole('tabpanel', { name: 'Códigos de erro' })
-  expect(errors).toHaveAttribute('aria-controls', panel.id)
+  const lastTab = screen.getByRole('tab', { name: 'Multi-fabricante', selected: true })
+  expect(lastTab).toHaveFocus()
+  expect(tabs.filter((tab) => tab.tabIndex === 0)).toEqual([lastTab])
+  const panel = screen.getByRole('tabpanel', { name: 'Multi-fabricante' })
+  expect(lastTab).toHaveAttribute('aria-controls', panel.id)
   expect(panel.tabIndex).toBe(0)
   expect(screen.getAllByRole('tabpanel')).toEqual([panel])
 
-  fireEvent.keyDown(errors, { key: 'Home' })
+  fireEvent.keyDown(lastTab, { key: 'Home' })
   expect(commands).toHaveFocus()
   fireEvent.keyDown(commands, { key: 'ArrowRight' })
   const subnet = screen.getByRole('tab', { name: 'Sub-rede', selected: true })
   expect(subnet).toHaveFocus()
   fireEvent.keyDown(subnet, { key: 'End' })
-  expect(errors).toHaveFocus()
+  expect(lastTab).toHaveFocus()
 })
 
 it('leva o foco à pergunta e à devolutiva após responder no treinamento', () => {

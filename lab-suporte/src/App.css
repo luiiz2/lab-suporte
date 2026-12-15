@@ -1105,7 +1105,7 @@ details[open] > summary > svg:last-child {
 .progress {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 4px;
+  gap: 3px;
   margin-bottom: 12px;
 }
 .progress span {
@@ -1936,5 +1936,88 @@ header .icon.beginner-active {
 @media (max-width: 680px) {
   .outcome-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* v4.0 — Filtros N1/N2/Plataforma, 5 abas mobile e Biblioteca de Procedimentos */
+.filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  width: 100%;
+  margin-top: 2px;
+}
+.card-tier {
+  font-size: 9.5px;
+  padding: 0 5px;
+  color: var(--blue);
+  border-color: color-mix(in srgb, var(--blue) 35%, var(--line));
+  background: var(--soft);
+}
+.proc-card {
+  border-top: 1px solid var(--line);
+  padding: 4px 0;
+}
+.proc-card:first-of-type {
+  border-top: 0;
+}
+.proc-toggle {
+  width: 100%;
+  justify-content: space-between;
+  align-items: flex-start;
+  text-align: left;
+  padding: 10px 4px;
+  gap: 10px;
+}
+.proc-toggle:hover {
+  background: var(--subtle);
+}
+.proc-head-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+.proc-head-main strong {
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.proc-head-main > span {
+  font-size: 12.5px;
+  font-weight: 400;
+  color: var(--muted);
+}
+.proc-toggle > svg {
+  margin-top: 4px;
+  color: var(--muted);
+  transition: transform 0.14s ease;
+}
+.proc-toggle > svg.rotated {
+  transform: rotate(180deg);
+}
+.proc-body {
+  padding: 6px 4px 14px;
+}
+.proc-step {
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  background: var(--subtle);
+  padding: 9px 11px;
+  margin: 8px 0;
+}
+.proc-step .check {
+  margin: 0;
+}
+.proc-step > p {
+  margin: 5px 0 6px;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+@media (max-width: 850px) {
+  nav button {
+    font-size: clamp(9.5px, 2.5vw, 11px);
+    padding: 5px 1px;
   }
 }

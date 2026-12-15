@@ -10,6 +10,7 @@ import {
   type StorageUnit,
 } from './utils'
 import {
+  cableCategories,
   checklists,
   commands,
   errorCodes,
@@ -19,30 +20,37 @@ import {
   normalizedErrors,
   normalizedGlossary,
   normalizedParts,
+  osiLayers,
   parts,
   pins,
+  poeStandards,
   ports,
   ranges,
   specialRanges,
   tools,
+  wifiChannels,
 } from './library'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
-import { matchNormalized, queryWords } from './tickets'
+import { matchNormalized, normalize, queryWords } from './tickets'
 import { SearchBox, CopyButton, DataTable } from './shared'
 import Inventory, { type InventoryProps } from './Inventory'
 import VisualGuide from './VisualGuide'
 import CommandInterpreter from './CommandInterpreter'
 import { findCommandGuide } from './commandGuides'
 import { hardwareAtlas, hardwareZones, type HardwareZone } from './hardwareVisuals'
+import { vendorProfiles, type VendorKind } from './vendorMatrix'
 
 const errorAreas = [
   'Todos',
   'Rede/DNS',
+  'AD/Entra ID',
+  'Microsoft 365',
   'Impressão',
   'Domínio/Acesso',
   'Sistema/BSOD',
   'Dispositivos',
   'Windows Update',
+  'Linux',
 ] as const
 
 export default function Tools({
@@ -62,14 +70,15 @@ export default function Tools({
     [peer, setPeer] = useState(''),
     [mask, convert] = useState(''),
     [term, find] = useState(inventory.initial),
-    [shell, setShell] = useState<'Todos' | 'CMD' | 'PowerShell'>('Todos'),
+    [shell, setShell] = useState<'Todos' | 'CMD' | 'PowerShell' | 'Bash'>('Todos'),
     [targetHost, setTargetHost] = useState(''),
     [targetPort, setTargetPort] = useState(''),
     [sizeRaw, setSizeRaw] = useState(''),
     [sizeUnit, setSizeUnit] = useState<StorageUnit>('GB'),
     [macRaw, setMacRaw] = useState(''),
     [area, setArea] = useState<string>('Todos'),
-    [hwZone, setHwZone] = useState<HardwareZone>('Todos')
+    [hwZone, setHwZone] = useState<HardwareZone>('Todos'),
+    [vendorKind, setVendorKind] = useState<'Todos' | VendorKind>('Todos')
 
   const { db, commit } = inventory
   const safeHost = useMemo(() => sanitizeHost(targetHost), [targetHost])
@@ -118,16 +127,31 @@ export default function Tools({
           ...card.howToSpot,
           ...card.symptoms,
         ].join(' ')
-        return matchNormalized(
-          hay
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase()
-            .replace(/[-\s]/g, ''),
-          words,
-        )
+        return matchNormalized(normalize(hay), words)
       }),
     [hwZone, words],
+  )
+
+  const filteredVendors = useMemo(
+    () =>
+      vendorProfiles.filter((v) => {
+        if (vendorKind !== 'Todos' && v.kind !== vendorKind) return false
+        if (!words.length) return true
+        const hay = [
+          v.vendor,
+          v.kind,
+          v.lines,
+          v.biosKey,
+          v.bootMenuKey,
+          v.diagnostics,
+          v.serialInfo,
+          v.managementTool,
+          ...v.ledPatterns,
+          ...v.notes,
+        ].join(' ')
+        return matchNormalized(normalize(hay), words)
+      }),
+    [vendorKind, words],
   )
 
   function selectTab(index: number) {
@@ -189,18 +213,20 @@ export default function Tools({
         <div className="panel">
           <h2>
             {tab === 0
-              ? 'Comandos do Windows'
+              ? 'Comandos Windows e Linux'
               : tab === 1
                 ? 'Calculadora de sub-rede'
                 : tab === 3
                   ? 'Conversor CIDR'
-                  : tools[tab]}
+                  : tab === 11
+                    ? 'Referência multi-fabricante'
+                    : tools[tab]}
           </h2>
           {tab === 0 && (
             <p>
-              Pressione <b>Windows + R</b>, digite <code>cmd</code> ou <code>powershell</code>{' '}
-              conforme indicado e tecle Enter. Copiar não executa nada sozinho — você só cola no
-              terminal da estação atendida.
+              No Windows, pressione <b>Windows + R</b> e abra <code>cmd</code> ou{' '}
+              <code>powershell</code>. No Linux, use o terminal <code>Bash</code>. Copiar não
+              executa nada sozinho — você só cola no terminal da estação atendida.
             </p>
           )}
           {[0, 7, 9].includes(tab) && (
@@ -210,7 +236,7 @@ export default function Tools({
                 onChange={find}
                 placeholder={
                   tab === 0
-                    ? 'Buscar CMD ou PowerShell'
+                    ? 'Buscar CMD, PowerShell ou Bash (Linux)'
                     : tab === 7
                       ? 'Buscar peça, conector ou sintoma (ex.: NVMe, DisplayPort, CMOS)'
                       : 'Buscar termo'
@@ -219,9 +245,9 @@ export default function Tools({
               {tab === 0 && (
                 <>
                   <div className="pills pills-spaced">
-                    {(['Todos', 'CMD', 'PowerShell'] as const).map((s) => (
+                    {(['Todos', 'CMD', 'PowerShell', 'Bash'] as const).map((s) => (
                       <button key={s} aria-pressed={shell === s} onClick={() => setShell(s)}>
-                        {s}
+                        {s === 'Bash' ? 'Bash (Linux)' : s}
                       </button>
                     ))}
                   </div>
@@ -712,7 +738,18 @@ export default function Tools({
                 </tbody>
               </table>
               <VisualGuide id="hw-rj45-leds" />
+              <VisualGuide id="hw-network-physical" />
+              <VisualGuide id="n2-infra-rack-switch" />
+              <VisualGuide id="n2-network-osi-vlan" />
               <VisualGuide id="hw-safety-dock" />
+              <h3>Categorias de cabeamento estruturado e fibra</h3>
+              <DataTable heads={['Padrão', 'Velocidade', 'Alcance / Banda', 'Uso típico']} rows={cableCategories} />
+              <h3>Padrões PoE (Power over Ethernet)</h3>
+              <DataTable heads={['Padrão', 'Potência', 'Equipamentos atendidos']} rows={poeStandards} />
+              <h3>Bandas e canais Wi-Fi corporativos</h3>
+              <DataTable heads={['Banda', 'Canais de referência', 'Observação prática']} rows={wifiChannels} />
+              <h3>Diagnóstico de rede por camadas (OSI / TCP-IP)</h3>
+              <DataTable heads={['Camada', 'O que envolve', 'Como testar primeiro']} rows={osiLayers} />
             </>
           )}
           {tab === 8 && (
@@ -799,6 +836,105 @@ export default function Tools({
                   </div>
                 )
               })}
+            </>
+          )}
+          {tab === 11 && (
+            <>
+              <p>
+                Guia rápido de teclas de BIOS/UEFI, Menu de Boot, diagnósticos embarcados, códigos
+                de LED/bipe e ferramentas homologadas dos principais fabricantes de computadores e
+                impressoras corporativas.
+              </p>
+              <VisualGuide id="n2-vendor-bios-epsa" />
+              <VisualGuide id="n2-macos-network" />
+              <SearchBox
+                value={term}
+                onChange={find}
+                placeholder="Buscar fabricante, tecla, ePSA, Service Tag ou impressora"
+              />
+              <div className="pills pills-spaced" role="group" aria-label="Filtrar por tipo de equipamento">
+                {(['Todos', 'Computadores', 'Impressoras'] as const).map((k) => (
+                  <button
+                    key={k}
+                    type="button"
+                    aria-pressed={vendorKind === k}
+                    onClick={() => setVendorKind(k)}
+                  >
+                    {k}
+                  </button>
+                ))}
+              </div>
+              {!filteredVendors.length && <p>Nenhum fabricante encontrado.</p>}
+              {filteredVendors.map((v) => (
+                <article key={v.id} className="hw-atlas-card">
+                  <div className="error-head">
+                    <h3>{v.vendor}</h3>
+                    <span className="badge">{v.kind}</span>
+                    <span className="small">{v.lines}</span>
+                  </div>
+                  <div className="entry row">
+                    <span>{v.kind === 'Computadores' ? 'BIOS / UEFI' : 'Painel / Menu'}</span>
+                    <b>{v.biosKey}</b>
+                  </div>
+                  <div className="entry row">
+                    <span>{v.kind === 'Computadores' ? 'Menu de Boot' : 'Página de configuração'}</span>
+                    <b>{v.bootMenuKey}</b>
+                  </div>
+                  <div className="entry row">
+                    <span>Diagnóstico embarcado</span>
+                    <b>{v.diagnostics}</b>
+                  </div>
+                  <div className="entry row">
+                    <span>Serial / Service Tag</span>
+                    <b>{v.serialInfo}</b>
+                  </div>
+                  <div className="entry row">
+                    <span>Ferramenta oficial</span>
+                    <b>{v.managementTool}</b>
+                  </div>
+                  <details className="why">
+                    <summary>
+                      Códigos de LED/bipe e peculiaridades técnicas
+                      <ChevronDown />
+                    </summary>
+                    <div className="learn-section">
+                      <b>Padrões de LED, bipe ou alertas frequentes</b>
+                      <ul className="plain-list">
+                        {v.ledPatterns.map((p) => (
+                          <li key={p}>{p}</li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="learn-section">
+                      <b>Observações de campo</b>
+                      <ul className="plain-list">
+                        {v.notes.map((n) => (
+                          <li key={n}>{n}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  </details>
+                </article>
+              ))}
+              {startFlow && (
+                <div className="actions mt-md">
+                  {(['diagnostico_fabricante', 'dock_multifabricante', 'mac_corporativo', 'impressora_fabricante'] as const).map((fid) => {
+                    const rel = flowSummaryById.get(fid)
+                    if (!rel) return null
+                    return (
+                      <button
+                        key={fid}
+                        type="button"
+                        className="secondary"
+                        onClick={() => startFlow(rel)}
+                      >
+                        Roteiro: {rel.title}
+                        <ArrowRight />
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </>
           )}
         </div>

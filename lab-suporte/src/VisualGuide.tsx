@@ -75,7 +75,19 @@ import winDisplaySettings from './assets/visuals/win-display-settings.webp'
 import winTouchpadPower from './assets/visuals/win-touchpad-power.webp'
 import winTeamsDevices from './assets/visuals/win-teams-devices.webp'
 import winOnedriveTray from './assets/visuals/win-onedrive-tray.webp'
+import winOnedriveWeb from './assets/visuals/win-onedrive-web.webp'
 import winBrowserCache from './assets/visuals/win-browser-cache.webp'
+import n2NetworkOsiVlan from './assets/visuals/n2-network-osi-vlan.webp'
+import n2InfraRackSwitch from './assets/visuals/n2-infra-rack-switch.webp'
+import n2AdKerberos from './assets/visuals/n2-ad-kerberos.webp'
+import n2M365Ndr from './assets/visuals/n2-m365-ndr.webp'
+import n2IntuneCompliance from './assets/visuals/n2-intune-compliance.webp'
+import n2VendorBiosEpsa from './assets/visuals/n2-vendor-bios-epsa.webp'
+import n2MacosNetwork from './assets/visuals/n2-macos-network.webp'
+import n2ResmonMinidump from './assets/visuals/n2-resmon-minidump.webp'
+import n2LinuxNetwork from './assets/visuals/n2-linux-network.webp'
+import n2LinuxSystemd from './assets/visuals/n2-linux-systemd.webp'
+import n2LinuxCupsPerm from './assets/visuals/n2-linux-cups-perm.webp'
 
 type GuideMeta = {
   src: string
@@ -902,6 +914,138 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
       'Ajuste as guias da bandeja ao tamanho do papel e verifique sujeira ou desgaste nos roletes tracionadores.',
       'Retire o toner/cilindro seguindo as alças indicadas para liberar papel preso sem rasgar a folha.',
       'Atenção à unidade fusora (superfície quente): desligue e aguarde esfriar. Na traseira, diferencie USB-B de rede RJ-45.',
+    ],
+  },
+  'win-onedrive-web': {
+    src: winOnedriveWeb,
+    title: 'OneDrive / SharePoint Web vs. limites de sincronização local',
+    alt: 'Comparativo visual do Microsoft 365 mostrando validação de arquivos no OneDrive Web à esquerda e alertas locais de caminho acima de 400 caracteres, caracteres inválidos e aviso para preservar alterações antes de /reset à direita',
+    caption: 'Compare primeiro o acesso pelo navegador (Web) e identifique caminho longo ou caractere inválido travando a fila local.',
+    points: [
+      'Se os arquivos abrem normalmente no navegador, a nuvem e a permissão estão saudáveis — o ajuste é no sincronizador local.',
+      'Caminhos acima de 400 caracteres e símbolos proibidos (* : ? < > |) impedem a sincronização da pasta afetada.',
+      'Sempre preserve alterações locais pendentes em local seguro antes de redefinir o OneDrive.',
+    ],
+  },
+  'n2-network-osi-vlan': {
+    src: n2NetworkOsiVlan,
+    title: 'Redes corporativas: 802.1X/NAC, VLANs, DNS interno e VPN Split-Tunnel',
+    alt: 'Diagrama técnico corporativo numerado de 1 a 4 conectando autenticação 802.1X/NAC com certificado, separação de VLANs Dados Voz e Visitantes, Gateway DNS interno e Proxy/PAC, e divisão de tráfego VPN Split-Tunnel',
+    caption: 'Visualize em qual camada ou segmento o tráfego corporativo foi bloqueado antes de escalar para Redes.',
+    points: [
+      '802.1X/NAC valida certificado de máquina ou usuário antes de liberar a porta para a VLAN corporativa.',
+      'VLANs separam Dados, Voz e Visitantes — IP fixo manual não atravessa uma porta configurada na VLAN errada.',
+      'Em VPN Split-Tunnel, apenas faixas e nomes internos devem passar pelo túnel; conflitos de faixa 192.168.1.x quebram rotas.',
+    ],
+  },
+  'n2-infra-rack-switch': {
+    src: n2InfraRackSwitch,
+    title: 'Infraestrutura de rede: Patch Panel, Switch PoE, Access Point, VoIP e UPS',
+    alt: 'Diagrama fotorrealista numerado de 1 a 5 exibindo Patch Panel etiquetado PT-01 a PT-24, Switch de Acesso PoE com LEDs, Access Point corporativo, Telefone IP PoE e Nobreak UPS de rack',
+    caption: 'Relacione a etiqueta da tomada de parede ao patch panel, porta PoE do switch, AP Wi-Fi e nobreak do rack.',
+    points: [
+      'Anote sempre a etiqueta do ponto (ex.: PT-04) para localizar rapidamente a porta correspondente no patch panel.',
+      'Switch PoE alimenta Access Points e Telefones IP pelo cabo; porta em err-disable ou sem orçamento PoE desliga o dispositivo.',
+      'Nunca desconecte cabos de produção nem abra nobreak/UPS energizado sem autorização de Infraestrutura.',
+    ],
+  },
+  'n2-ad-kerberos': {
+    src: n2AdKerberos,
+    title: 'Diagnóstico N2 de Active Directory: Canal Seguro, DC, Kerberos e Event IDs',
+    alt: 'Terminal escuro do Windows exibindo saídas anotadas de Test-ComputerSecureChannel, nltest /dsgetdc, klist com ticket krbtgt e referência aos Event IDs 4740 e 4625 do log Security',
+    caption: 'Confirme canal seguro, Controlador de Domínio, tickets Kerberos e eventos de bloqueio antes de qualquer intervenção no AD.',
+    points: [
+      'Test-ComputerSecureChannel retorna True (saudável) ou False (relação de confiança quebrada ou DC inacessível).',
+      'nltest /dsgetdc confirma qual DC e qual Site do AD estão atendendo a estação via DNS interno.',
+      'klist exibe o TGT Kerberos (krbtgt); Event IDs 4740 e 4625 no Security apontam a origem de bloqueios recorrentes.',
+    ],
+  },
+  'n2-m365-ndr': {
+    src: n2M365Ndr,
+    title: 'Exchange Online: interpretação de devoluções (NDR) e comparação com OWA',
+    alt: 'Interface ilustrativa de devolução de e-mail NDR destacando os códigos 550 5.1.1 destinatário inexistente, 550 5.7.1 política SPF DKIM DMARC, 552 5.2.2 caixa lotada e botão de teste no Outlook Web OWA',
+    caption: 'Leia o código numérico exato da NDR e compare sempre com o envio pelo Outlook Web (OWA).',
+    points: [
+      '550 5.1.1 indica endereço digitado errado ou caixa inexistente no destino (limpe o autocompletar).',
+      '550 5.7.1 indica bloqueio por política, reputação ou falha SPF/DKIM/DMARC — não se corrige recriando perfil do Outlook.',
+      '552 5.2.2 aponta caixa cheia (verifique se é a caixa do remetente ou do destinatário).',
+    ],
+  },
+  'n2-intune-compliance': {
+    src: n2IntuneCompliance,
+    title: 'Microsoft Intune (Portal da Empresa) e Acesso Condicional Entra ID',
+    alt: 'Tela ilustrativa do Portal da Empresa do Windows 11 mostrando status Não conforme, botão Sincronizar, requisitos BitLocker Antivírus e Windows Update ao lado de erro Entra ID AADSTS53003 com Correlation ID',
+    caption: 'Verifique conformidade no Portal da Empresa e colete o código AADSTS e Correlation ID diante de bloqueio no Microsoft 365.',
+    points: [
+      'Dispositivo “Não conforme” no Intune pode ser bloqueado pelo Acesso Condicional (AADSTS53003) ao abrir M365.',
+      'Confira os 3 requisitos mais frequentes: BitLocker ativo, Antivírus/EDR atualizado e Windows Update em dia.',
+      'Clique em Sincronizar no Portal da Empresa e anote sempre o Correlation ID e o horário UTC ao escalar.',
+    ],
+  },
+  'n2-vendor-bios-epsa': {
+    src: n2VendorBiosEpsa,
+    title: 'Guia multi-fabricante: teclas de BIOS, Boot e Diagnóstico Embarcado',
+    alt: 'Cartão de referência técnica em 3 colunas comparando Dell F2 F12 ePSA, Lenovo F1 F12 F10 Lenovo Diagnostics e HP F10 F9 F2 HP PC Diagnostics com faixa inferior para anotar código de validação, Service Tag e LEDs',
+    caption: 'Acesse BIOS/UEFI, Menu de Boot e o diagnóstico de hardware oficial de cada fabricante sem abrir a máquina.',
+    points: [
+      'Dell: BIOS F2 · Boot F12 · Diagnóstico embarcado ePSA/SupportAssist.',
+      'Lenovo: BIOS F1 · Boot F12 · Diagnóstico F10 (ou botão Novo/pinhole em alguns modelos).',
+      'HP: BIOS F10 · Boot F9 · Diagnóstico F2 (ou ESC para abrir o menu de inicialização). Anote sempre o código de validação e Service Tag.',
+    ],
+  },
+  'n2-macos-network': {
+    src: n2MacosNetwork,
+    title: 'Suporte corporativo a macOS: Rede, SMB, Impressão IPP e FileVault',
+    alt: 'Quadro visual estilo Ajustes do macOS numerado de 1 a 4 destacando Wi-Fi e Certificados, conexão de pasta SMB via Cmd+K, impressoras IPP/AirPrint e alerta de chave de recuperação FileVault',
+    caption: 'Quatro pontos-chave para atender Macs corporativos com segurança em redes Windows/M365.',
+    points: [
+      'Confira Wi-Fi, proxy e certificados confiáveis em Ajustes do Sistema › Rede e Acesso às Chaves.',
+      'Para pastas de rede Windows, use Finder › Cmd + K e informe smb://servidor/compartilhamento.',
+      'Prefira filas IPP/AirPrint; diante de bloqueio FileVault, nunca formate — use a chave de recuperação corporativa.',
+    ],
+  },
+  'n2-resmon-minidump': {
+    src: n2ResmonMinidump,
+    title: 'Windows N2: Monitor de Recursos (resmon), Minidump e Event Viewer',
+    alt: 'Tela ilustrativa N2 exibindo Monitor de Recursos com Comprimento da Fila de Disco e Erros Graves de Memória acima do Explorador em C:\\Windows\\Minidump e Visualizador de Eventos com ID 41 e 1001',
+    caption: 'Correlacione fila de disco, erros graves de memória, dumps .dmp e timestamps do Event Viewer para causa raiz N2.',
+    points: [
+      'No resmon, Comprimento da Fila de Disco continuamente alto (> 2–3) denuncia gargalo real de I/O.',
+      'Erros Graves/seg elevados na aba Memória indicam paginação intensa por falta de RAM ou vazamento.',
+      'Preserve os arquivos .dmp em C:\\Windows\\Minidump e cruze o horário com os Event IDs 41 e 1001 ao escalar para N3.',
+    ],
+  },
+  'n2-linux-network': {
+    src: n2LinuxNetwork,
+    title: 'Terminal Linux (Bash): diagnóstico de rede com ip, nmcli e resolvectl',
+    alt: 'Terminal escuro Linux anotado de 1 a 4 mostrando saídas de ip -br a com interface UP e IPv4, ip route com default via gateway, nmcli device status connected e resolvectl status com DNS corporativo',
+    caption: 'Valide interface física, IPv4, rota padrão, NetworkManager e servidor DNS no Linux em quatro comandos seguros.',
+    points: [
+      'ip -br a confirma se a placa física está UP e recebeu endereço IPv4/CIDR.',
+      'ip route deve exibir a linha “default via <gateway>” apontando para a interface correta.',
+      'nmcli device status e resolvectl status validam o perfil de rede/VPN e o servidor DNS corporativo.',
+    ],
+  },
+  'n2-linux-systemd': {
+    src: n2LinuxSystemd,
+    title: 'Terminal Linux (Bash): serviços systemd, logs journalctl, disco e RAM',
+    alt: 'Terminal escuro Linux anotado de 1 a 4 exibindo systemctl status cups active ou failed, journalctl -xeu com erro de disco, df -h por partição e free -h destacando a coluna available',
+    caption: 'Identifique serviços em falha, leia o motivo exato no journalctl e confira espaço em disco e RAM realmente disponível.',
+    points: [
+      'systemctl status mostra se a unidade está active (running) ou failed; journalctl -xeu revela a linha do erro.',
+      'df -h verifica se / ou /var chegou a 100% (confira também df -i para esgotamento de inodes).',
+      'Em free -h, olhe sempre a coluna “available” (não “free”) para avaliar a RAM livre real no Linux.',
+    ],
+  },
+  'n2-linux-cups-perm': {
+    src: n2LinuxCupsPerm,
+    title: 'Terminal Linux (Bash): permissões (ls -la / id), impressão CUPS e apt',
+    alt: 'Terminal escuro Linux anotado de 1 a 4 exibindo ls -la com permissões drwxr-x---, id com grupos do usuário, lpstat -p -d com impressora idle enabled e apt list com aviso de trava lock-frontend',
+    caption: 'Confira dono, grupo e bits rwx, valide filas CUPS e reconheça trava temporária de atualização de pacotes.',
+    points: [
+      'ls -la e id mostram dono, grupo e permissões rwx — nunca use chmod 777 como atalho.',
+      'lpstat -p -d confirma se a impressora está idle/enabled ou paused/disabled no CUPS.',
+      'Diante de trava lock-frontend no apt/dpkg, aguarde o processo em segundo plano concluir antes de agir.',
     ],
   },
 }

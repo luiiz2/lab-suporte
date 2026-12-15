@@ -19,6 +19,7 @@ import {
   Video,
   Bluetooth,
   MonitorSmartphone,
+  BookCheck,
   BookOpen,
   ChevronRight,
   KeyRound,
@@ -64,6 +65,7 @@ import ErrorBoundary from './ErrorBoundary'
 import './App.css'
 
 const Session = lazy(() => import('./Session'))
+const Procedures = lazy(() => import('./Procedures'))
 const Tools = lazy(() => import('./Tools'))
 const Training = lazy(() => import('./Training'))
 const Guide = lazy(() => import('./Guide'))
@@ -82,8 +84,8 @@ function loadToolIndex(): Promise<ToolIndexData> {
   return toolIndexPromise
 }
 
-const nav = ['Diagnóstico', 'Ferramentas', 'Treino', 'Guia']
-const icons = [LayoutGrid, Wrench, GraduationCap, BookOpen]
+const nav = ['Diagnóstico', 'Procedimentos', 'Ferramentas', 'Treino', 'Guia']
+const icons = [LayoutGrid, BookCheck, Wrench, GraduationCap, BookOpen]
 
 const categories = [
   'Todos',
@@ -94,7 +96,14 @@ const categories = [
   'Equipamentos',
   'Áudio e vídeo',
   'Aplicativos',
+  'AD e Identidade',
+  'Microsoft 365',
+  'Infra de Redes',
+  'Linux',
+  'Avançado N2',
 ] as const
+
+const platforms = ['Todas', 'Windows', 'Linux', 'Rede/Infra', 'Nuvem/M365', 'Multiplataforma'] as const
 
 const iconMap: Record<string, typeof Activity> = {
   activity: Activity,
@@ -184,6 +193,8 @@ function Home({
 }) {
   const [term, find] = useState('')
   const [group, filter] = useState(0)
+  const [tier, setTier] = useState<'Todos' | 'N1' | 'N2'>('Todos')
+  const [platform, setPlatform] = useState<(typeof platforms)[number]>('Todas')
   const [toolIdx, setToolIdx] = useState<ToolIndexData | null>(toolIndexCache)
   const q = term.trim()
   const words = useMemo(() => queryWords(term), [term])
@@ -208,12 +219,17 @@ function Home({
   )
   const items = useMemo(
     () =>
-      flowSummaries.filter(
-        (f) =>
+      flowSummaries.filter((f) => {
+        const flowTier = f.tier ?? 'N1'
+        const flowPlatform = f.platform ?? 'Windows'
+        return (
           (!group || flowMeta(f)[1] === group) &&
-          (!words.length || matchNormalized(flowSummarySearch.get(f.id) ?? '', words)),
-      ),
-    [group, words],
+          (tier === 'Todos' || flowTier === tier) &&
+          (platform === 'Todas' || flowPlatform === platform) &&
+          (!words.length || matchNormalized(flowSummarySearch.get(f.id) ?? '', words))
+        )
+      }),
+    [group, tier, platform, words],
   )
   const results = useMemo(
     () =>
@@ -269,34 +285,39 @@ function Home({
           <div>
             <h1>Qual é o problema?</h1>
             <p>
-              Selecione o sintoma para ir direto ao diagnóstico e à solução prática no Windows 10 e
-              11.
+              Selecione o sintoma para ir direto ao diagnóstico N1/N2 em Windows, Linux, Redes,
+              Active Directory, Microsoft 365 e equipamentos multi-fabricante.
             </p>
           </div>
         </div>
-        <SearchBox value={term} onChange={find} placeholder="Buscar problema ou ferramenta" />
+        <SearchBox value={term} onChange={find} placeholder="Buscar problema, comando ou ferramenta" />
       </div>
 
       {q && (
         <div className="actions">
           {!!assets && (
-            <button className="secondary" onClick={() => go(1, 2, q)}>
+            <button className="secondary" onClick={() => go(2, 2, q)}>
               Equipamentos ({assets})
+            </button>
+          )}
+          {match('procedimento procedimentos runbook sop protocolo especialidade passo a passo', q) && (
+            <button className="secondary" onClick={() => go(1, 0, q)}>
+              Biblioteca de procedimentos
             </button>
           )}
           {toolIdx &&
             results.map((i) => (
-              <button key={i} className="secondary" onClick={() => go(1, i, q)}>
+              <button key={i} className="secondary" onClick={() => go(2, i, q)}>
                 {toolIdx.tools[i]}
               </button>
             ))}
           {match('treino treinamento simulador simulação aprendizado', q) && (
-            <button className="secondary" onClick={() => go(2)}>
+            <button className="secondary" onClick={() => go(3)}>
               Treinamento
             </button>
           )}
           {match('atalho atalhos guia manual ajuda win+r win+i win+x', q) && (
-            <button className="secondary" onClick={() => go(3)}>
+            <button className="secondary" onClick={() => go(4)}>
               Guia e atalhos
             </button>
           )}
@@ -304,7 +325,8 @@ function Home({
       )}
       <div className="row sectionTitle">
         <h2>
-          {term || group ? 'Roteiros' : 'Problemas comuns'} <small>({items.length})</small>
+          {term || group || tier !== 'Todos' || platform !== 'Todas' ? 'Roteiros' : 'Problemas comuns'}{' '}
+          <small>({items.length})</small>
         </h2>
         <div className="pills">
           {categories.map((s, i) => (
@@ -321,6 +343,32 @@ function Home({
             </button>
           ))}
         </div>
+        <div className="filter-row">
+          <div className="pills" role="group" aria-label="Filtrar por nível">
+            {(['Todos', 'N1', 'N2'] as const).map((lv) => (
+              <button
+                key={lv}
+                type="button"
+                aria-pressed={tier === lv}
+                onClick={() => setTier(lv)}
+              >
+                {lv === 'Todos' ? 'N1 + N2' : lv}
+              </button>
+            ))}
+          </div>
+          <div className="pills" role="group" aria-label="Filtrar por plataforma">
+            {platforms.map((pl) => (
+              <button
+                key={pl}
+                type="button"
+                aria-pressed={platform === pl}
+                onClick={() => setPlatform(pl)}
+              >
+                {pl === 'Todas' ? 'Todas plataformas' : pl}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <div className="cards">
         {items.map((flow) => {
@@ -332,6 +380,7 @@ function Home({
                   <Icon />
                 </span>
                 <span className="card-cat">{categories[cat]}</span>
+                {flow.tier === 'N2' && <span className="badge card-tier">N2</span>}
                 <ChevronRight className="go" aria-hidden="true" />
               </div>
               <strong>{flow.title}</strong>
@@ -349,6 +398,8 @@ function Home({
             onClick={() => {
               find('')
               filter(0)
+              setTier('Todos')
+              setPlatform('Todas')
             }}
           >
             Limpar busca e filtros
@@ -793,6 +844,16 @@ function Workspace({
               discard={discard}
             />
           ) : page === 1 ? (
+            <Suspense fallback={<div className="panel small">Carregando procedimentos…</div>}>
+              <Procedures
+                key={initial}
+                db={db}
+                commit={commit}
+                initial={initial}
+                startFlow={(f) => open(begin(f))}
+              />
+            </Suspense>
+          ) : page === 2 ? (
             <Suspense fallback={<div className="panel small">Carregando ferramentas…</div>}>
               <Tools
                 key={initial}
@@ -805,7 +866,7 @@ function Workspace({
                 startFlow={(f) => open(begin(f))}
               />
             </Suspense>
-          ) : page === 2 ? (
+          ) : page === 3 ? (
             <Suspense fallback={<div className="panel small">Carregando treinamento…</div>}>
               <Training startFlow={(f) => open(begin(f))} />
             </Suspense>
@@ -814,7 +875,7 @@ function Workspace({
               <Guide
                 beginner={beginner}
                 toggleBeginner={toggleBeginner}
-                goTraining={() => navigate(2)}
+                goTraining={() => navigate(3)}
               />
             </Suspense>
           )}
@@ -822,9 +883,9 @@ function Workspace({
         <footer className="wrap row">
           <span>
             <ShieldCheck />
-            Sessão em memória · v3.3
+            Sessão em memória · v4.0
           </span>
-          <button className="link" onClick={() => navigate(3)}>
+          <button className="link" onClick={() => navigate(4)}>
             Como usar
             <ChevronRight />
           </button>

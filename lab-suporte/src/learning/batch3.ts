@@ -33,36 +33,7 @@ export const learningBatch3: Record<string, QuestionLearningEntry> = {
   'redepublica.start': {
     learn: {
       purpose:
-        'Confirmar se o Windows aplicou o perfil de firewall “Rede pública” ao adaptador ativo em vez de “Rede de domínio” ou “Rede privada”.',
-      eliminates:
-        'Separa bloqueios causados pelas regras restritivas do Firewall do Windows no perfil Público de falhas reais na placa de rede, no switch ou no servidor de destino.',
-      riskIfSkipped:
-        'Sem conferir o perfil de rede, o técnico pode perder tempo revisando permissões de pasta, drivers de impressora ou cabeamento enquanto o próprio Firewall do Windows bloqueia as portas locais.',
-      beginnerTip:
-        'Em Windows + I › Rede e Internet, clique exatamente na conexão em uso (Ethernet ou no nome do Wi-Fi conectado) para ver o campo “Tipo de perfil de rede”. Em PCs no domínio corporativo, o esperado é aparecer o domínio e não “Rede pública”.',
-      beginnerTerms: ['LAN', 'Active Directory (AD)'],
-    },
-    example: {
-      normal: {
-        label: 'Perfil de Domínio ou Rede privada ativo',
-        output:
-          'Configurações › Rede e Internet › Ethernet\nStatus: Conectado\nTipo de perfil de rede: Rede de domínio (empresa.local)',
-        cue: 'O Windows reconheceu a rede corporativa (ou uma LAN confiável em perfil Privada), mantendo liberadas as regras internas de compartilhamento e descoberta.',
-      },
-      abnormal: {
-        label: 'Adaptador classificado como Rede pública',
-        output:
-          'Configurações › Rede e Internet › Ethernet\nStatus: Conectado\nTipo de perfil de rede: (•) Rede pública (recomendado)',
-        cue: 'Mesmo conectado na rede do trabalho, o adaptador caiu no perfil Público, no qual o Firewall fecha descoberta de rede, compartilhamento de arquivos e portas locais.',
-      },
-      tip: 'Note que o próprio Windows exibe “(recomendado)” ao lado de Rede pública por precaução para locais abertos — na rede interna do escritório, porém, essa classificação costuma ser o motivo do bloqueio.',
-    },
-  },
-
-  'redepublica.dominio': {
-    learn: {
-      purpose:
-        'Identificar se o computador pertence a um domínio do Active Directory ou a um grupo de trabalho (WORKGROUP) antes de alterar o perfil de firewall.',
+        'Identificar se o computador pertence a um domínio do Active Directory ou a um grupo de trabalho (WORKGROUP) antes de tratar o perfil de rede Público no Firewall do Windows.',
       eliminates:
         'Separa falha de reconhecimento do controlador de domínio (serviço NLA sem contato com o AD) de uma estação fora do domínio que apenas precisa do perfil Privada em rede local confiável.',
       riskIfSkipped:
@@ -1241,54 +1212,26 @@ export const learningBatch3: Record<string, QuestionLearningEntry> = {
   'c_cheio.start': {
     learn: {
       purpose:
-        'Confirmar pelo Explorador de Arquivos ou pelo comando Get-Volume se o espaço crítico está de fato na unidade do sistema (C:) com menos de 10 GB livres.',
+        'Confirmar o espaço livre em C: via Get-Volume e mapear em Configurações › Armazenamento se o maior consumo está em itens limpáveis com segurança (temporários, Lixeira, Downloads, OneDrive) ou em áreas de Sistema/outros perfis.',
       eliminates:
-        'Separa lotação real do disco local C: (que trava Windows Update, caches e memória virtual) de falta de espaço em unidade secundária (D:), pasta de rede ou cota de nuvem (OneDrive/SharePoint).',
-      riskIfSkipped:
-        'Executar limpeza na unidade C: quando o alerta de “espaço insuficiente” veio de um servidor de arquivos mapeado (Z:) ou da cota do OneDrive não resolve o erro do usuário.',
-      beginnerTip:
-        'Get-Volume lista todas as partições com SizeRemaining (espaço livre) e Size (tamanho total). Fique atento à unidade da letra C: — abaixo de 10 GB (ou barra vermelha), o Windows começa a apresentar lentidão e falhas ao salvar arquivos.',
-      beginnerTerms: ['SMART'],
-    },
-    example: {
-      normal: {
-        label: 'Unidade C: com folga saudável de espaço',
-        output:
-          'PS C:\\> Get-Volume\nDriveLetter  FileSystem  HealthStatus  SizeRemaining  Size\nC            NTFS        Healthy       68.4 GB        237 GB',
-        cue: 'A unidade C: tem boa margem livre (barra azul no Explorador); o aviso de falta de espaço está ocorrendo em outra unidade local, pasta mapeada ou armazenamento em nuvem.',
-      },
-      abnormal: {
-        label: 'Unidade C: em nível crítico (barra vermelha / < 10 GB)',
-        output:
-          'PS C:\\> Get-Volume\nDriveLetter  FileSystem  HealthStatus  SizeRemaining  Size\nC            NTFS        Healthy       840 MB         237 GB',
-        cue: 'Com menos de 1 GB livre em C:, o sistema operacional fica sem margem para paginação, atualizações e arquivos temporários de aplicativos, exigindo liberação segura de espaço.',
-      },
-      tip: 'Note que HealthStatus: Healthy no Get-Volume indica apenas integridade lógica do sistema de arquivos, não espaço livre nem saúde física (SMART) do disco.',
-    },
-  },
-
-  'c_cheio.categoria': {
-    learn: {
-      purpose:
-        'Mapear em Configurações › Sistema › Armazenamento se o maior consumo de C: está em itens seguros de limpar (temporários, Lixeira, Downloads ou arquivos locais do OneDrive) ou em áreas administrativas/sistema.',
-      eliminates:
-        'Evita perder tempo esvaziando temporários irrisórios quando o disco está tomado por perfis antigos de outros usuários, logs administrativos ou aplicativos pesados.',
+        'Evita perder tempo esvaziando temporários pequenos quando o disco está tomado por perfis antigos, logs de sistema ou quando a lotação real está em outra unidade/nuvem.',
       riskIfSkipped:
         'Apagar arquivos às cegas sem ver o peso de cada categoria pode excluir documentos importantes em Downloads/Lixeira ou mexer em pastas do sistema que quebram o Windows.',
       beginnerTip:
         'Aguarde o Windows terminar de calcular os tamanhos em Configurações › Armazenamento. Mesmo que Lixeira ou Downloads estejam gigantes, SEMPRE confirme com o usuário antes de apagar qualquer arquivo pessoal dele.',
+      beginnerTerms: ['SMART'],
     },
     example: {
       normal: {
         label: 'Maior consumo em áreas limpáveis com segurança',
         output:
-          'Configurações › Sistema › Armazenamento\nArquivos temporários: 18,4 GB (Lixeira: 11 GB · Downloads: 6,2 GB · Cache Update: 1,2 GB)\nOneDrive local: 24 GB baixados',
+          'Get-Volume → C: SizeRemaining 2.1 GB / 237 GB\nArmazenamento → Temporários: 18,4 GB (Lixeira: 11 GB · Downloads: 6,2 GB) · OneDrive local: 24 GB',
         cue: 'Grande parte do volume está em itens que podem ser liberados com segurança (com consentimento do usuário para Downloads/Lixeira e usando “Liberar espaço” do OneDrive sob demanda).',
       },
       abnormal: {
         label: 'Consumo concentrado em Sistema, programas ou outros perfis',
         output:
-          'Configurações › Sistema › Armazenamento\nArquivos temporários: 620 MB\nSistema e reservado: 78 GB · Outras pessoas / Apps instalados: 142 GB',
+          'Get-Volume → C: SizeRemaining 1.8 GB / 237 GB\nArmazenamento → Temporários: 620 MB · Sistema e reservado: 78 GB · Outras pessoas / Apps: 142 GB',
         cue: 'Limpar temporários quase não muda o cenário; será necessária análise técnica autorizada de perfis antigos, pacotes de aplicativos ou arquivos de sistema.',
       },
       tip: 'No OneDrive corporativo, usar “Liberar espaço” mantém o arquivo salvo na nuvem e remove apenas a cópia pesada do disco local — confirme sempre o ícone de nuvem verde/sincronizado antes.',

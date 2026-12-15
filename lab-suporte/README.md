@@ -1,33 +1,34 @@
 # Lab de Suporte
 
-**Versão 3.3 · Desenvolvido por Luiz Artur**
+**Versão 4.0 · Desenvolvido por Luiz Artur**
 
-Guia de atendimento presencial para técnicos que usam o celular enquanto verificam estações Windows. Reúne diagnóstico, registro de evidências, inventário e treinamento. O objetivo é reduzir consultas dispersas, orientar decisões e evitar que uma sugestão seja registrada como procedimento executado.
+Guia offline de atendimento para técnicos de suporte **N1 e N2** em estações Windows, Linux, macOS, Redes corporativas, Active Directory e Microsoft 365. Reúne diagnóstico guiado, biblioteca de procedimentos (SOPs), ferramentas de campo, inventário em memória e treinamento intensivo. O objetivo é reduzir consultas dispersas, orientar decisões técnicas e evitar que uma sugestão seja registrada como procedimento executado.
 
-<img src="docs/telas/inicio.png" alt="Lista de problemas no celular" width="245"> <img src="docs/telas/diagnostico.png" alt="Diagnóstico direto na pergunta com guia visual" width="245"> <img src="docs/telas/solucao.png" alt="Solução prática passo a passo" width="245">
+<img src="docs/telas/inicio.png" alt="Lista de problemas no celular" width="245"> <img src="docs/telas/diagnostico.png" alt="Diagnóstico direto na pergunta com guia visual" width="245"> <img src="docs/telas/procedimentos.png" alt="Biblioteca de procedimentos por especialidade" width="245">
 
-[Ferramentas](docs/telas/ferramentas.png) · [Treino](docs/telas/treino.png) · [Desktop](docs/telas/desktop.png) · [Relatório de validação](docs/RELATORIO.md) · [Referências técnicas](docs/REFERENCIAS.md)
+[Solução prática](docs/telas/solucao.png) · [Ferramentas](docs/telas/ferramentas.png) · [Treino](docs/telas/treino.png) · [Desktop](docs/telas/desktop.png) · [Relatório de validação](docs/RELATORIO.md) · [Referências técnicas](docs/REFERENCIAS.md)
 
 ## Experimente
 
-Para experimentar a distribuição portátil, abra **Lab-de-Suporte.html** em um navegador compatível com JavaScript. O arquivo é gerado pela compilação, acompanha o pacote de entrega e não precisa de servidor para as consultas locais. Para instalar no celular, use a publicação HTTPS descrita abaixo.
+Para experimentar a distribuição portátil, abra **Lab-de-Suporte.html** em um navegador compatível com JavaScript. O arquivo é gerado pela compilação, acompanha o pacote de entrega e não precisa de servidor para consultas locais. Para instalar no celular, use a publicação HTTPS descrita abaixo.
 
-1. Em **Diagnóstico**, pesquise o sintoma ou filtre por uma das 7 categorias e toque no problema — o roteiro já abre **direto na Pergunta 1**, sem formulário inicial obrigatório.
-2. Siga o passo a passo de verificação na estação atendida. Sempre que útil, abra o **Guia ilustrativo** (toque para ampliar) ou **Ver exemplo na tela** para comparar com segurança.
-3. Responda clicando nos botões diretos (ou teclas `1` e `2`). Se não puder executar a etapa ou ela não se aplicar, use os botões de pulo. **Voltar** corrige o caminho e **Pausar** guarda o diagnóstico em memória enquanto você consulta **Ferramentas**.
-4. Na tela de **Solução prática**, siga o passo a passo numerado (com comandos para copiar quando aplicáveis), confirme se voltou a funcionar e, se ainda falhar, veja exatamente o que levar para o N2/Redes/Infra.
+1. Em **Diagnóstico**, pesquise o sintoma ou filtre por uma das **12 categorias**, por nível (**N1 / N2**) ou por **plataforma** (*Windows, Linux, Rede/Infra, Nuvem/M365, Multiplataforma*) e toque no problema — o roteiro abre **direto na Pergunta 1**, sem formulário inicial obrigatório.
+2. Siga o passo a passo de verificação na estação atendida. Sempre que útil, abra o **Guia ilustrativo** (toque para ampliar), **Como interpretar este comando**, **Por que verificar isso?** ou **Ver exemplo na tela (Normal vs. Anormal)**.
+3. Responda clicando nos botões diretos (ou teclas `1` e `2`). Se não puder executar a etapa ou ela não se aplicar, use os botões de pulo. **Voltar** corrige o caminho e **Pausar** guarda o diagnóstico em memória enquanto você consulta **Procedimentos** ou **Ferramentas**.
+4. Na tela de **Solução prática**, siga o passo a passo numerado (com comandos para copiar e interpretar quando aplicáveis), confirme se voltou a funcionar e, se ainda falhar, veja exatamente o que levar para o N2/N3/Redes/Infra.
 5. Só se precisar registrar no sistema oficial, clique em **Gerar texto para chamado (opcional)**: o app não inventa número de protocolo; preencha apenas o que quiser (inclusive nº de chamado real) e copie em formato **Completo** ou **Compacto**.
 
 O aplicativo não inventa números de protocolo, não transmite dados externos e não mantém histórico salvo.
 
 ## Recursos
 
-- **100 roteiros práticos** organizados em **7 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo* e *Aplicativos*), com **212 perguntas** (100% com motivo estruturado, dica para iniciantes e exemplos **Normal vs. Anormal**), **307 soluções passo a passo**, **319 caminhos completos** e **74 guias visuais anotados (`.webp`)** — 39 telas de referência, **14 exemplos de terminal** e **21 imagens de hardware/componentes físicos** — com zoom (lightbox).
+- **150 roteiros práticos (106 N1 + 44 N2)** organizados em **12 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo*, *Aplicativos*, *AD e Identidade*, *Microsoft 365*, *Infra de Redes*, *Linux* e *Avançado N2*), com **358 perguntas otimizadas** (100% com motivo estruturado, dica para iniciantes e exemplos **Normal vs. Anormal**), **504 soluções passo a passo**, **514 caminhos completos** e **86 guias visuais anotados (`.webp`)** — 40 telas Windows/M365, 14 saídas de terminal, 21 diagramas de hardware/componentes físicos e 11 guias N2/Infra/AD/Linux/macOS/Multi-fabricante — com zoom (lightbox).
+- **Biblioteca de Procedimentos (35 SOPs em 7 especialidades):** runbooks completos para *Redes e Infraestrutura*, *Active Directory e Identidade*, *Microsoft 365 e Colaboração*, *Windows Avançado (N2)*, *Hardware e Multi-fabricante*, *Linux Corporativo* e *Segurança e Operações*, com pré-requisitos, privilégios, risco, progresso em memória, validação e rollback.
 - **Modo iniciante (opcional):** ativável no cabeçalho ou em **Guia**, exibe explicações simplificadas, chips interativos do glossário na própria pergunta e uma trilha de primeiros passos para técnicos iniciantes.
-- **Chamado 100% opcional (sem protocolo inventado e sem histórico):** na tela de solução, o botão **Gerar texto para chamado (opcional)** abre campos livres (incluindo nº de chamado real se já existir) e formata em **Completo** ou **Compacto** com **Copiar texto** e **Limpar cópia**. Ao concluir, o rascunho é limpo sem salvar histórico.
+- **Chamado 100% opcional (sem protocolo inventado e sem histórico):** na tela de solução, o botão **Gerar texto para chamado (opcional)** abre campos livres (incluindo nº de chamado real e seleção de sistema Windows/Linux/macOS/M365/Infra) e formata em **Completo** ou **Compacto** com **Copiar texto** e **Limpar cópia**.
 - **Ferramentas › Inventário** permite cadastrar, editar e iniciar **Novo atendimento** já vinculado ao equipamento durante a sessão. A foto serve só para transcrição manual e não é salva.
-- **Treino** reúne **48 situações práticas** filtráveis por tema em três níveis (Iniciante, Intermediário e Avançado), incluindo interpretação de comandos e reconhecimento de hardware, além de **12 simulações corporativas multi-etapa** com avaliação em Triagem, Segurança e Resolução. A simulação não gera chamados.
-- **Ferramentas** reúne 38 comandos de CMD e PowerShell com guia completo de interpretação de saída (e construtor seguro de destino/porta), calculadora IPv4 avançada, conversor CIDR, 16 portas/protocolos + 8 códigos HTTP, IPs privados + analisador de MAC, pinagem RJ-45 visual T568A/T568B, **Atlas Visual de Componentes Físicos** em Hardware + conversor Bytes/MB/GB/GiB, glossário didático (27 termos), guia de 22 códigos de erro e 4 checklists.
+- **Treino intensivo** reúne **75 situações práticas exigentes** (25 por nível: Iniciante, Intermediário e Avançado) focadas em ocorrências cotidianas reais sem alternativas óbvias — com saídas de terminal e diagramas — além de **18 simulações corporativas multi-etapa** (12 N1 + 6 N2) com avaliação em Triagem, Segurança e Resolução.
+- **Ferramentas (12 abas)** reúne **60 comandos** de CMD, PowerShell e Bash (Linux) com **71 guias de interpretação** (cobrindo também os 131 comandos distintos dos roteiros), calculadora IPv4 avançada, conversor CIDR, 16 portas/protocolos + 8 códigos HTTP, IPs privados + analisador de MAC, **Cabeamento e Infra** (pinagem RJ-45 T568A/T568B, categorias Cat5e/6/6A, PoE 802.3af/at/bt, Wi-Fi e modelo OSI), **Atlas Visual de Componentes Físicos** em Hardware + conversor Bytes/MB/GB/GiB, **Multi-fabricante** (10 perfis de computadores e impressoras), glossário didático (37 termos), guia de **36 códigos de erro** e checklists operacionais.
 
 ## Execução a partir do código
 
@@ -60,60 +61,50 @@ A aplicação não exige chave de API nem arquivo .env. A variável opcional BRO
 
 Para hospedagem estática, publique **o conteúdo de dist/** com index.html e sw.js na raiz do endereço HTTPS do app. Use uma origem exclusiva para dados reais. Não publique backups, CSV, arquivos pessoais ou a pasta node_modules. O aplicativo usa caminhos relativos.
 
-Para GitHub Pages, use o código-fonte com a pasta oculta .github incluída. No GitHub, abra Settings → Pages, selecione GitHub Actions como origem e execute o fluxo Publicar no GitHub Pages ou envie uma atualização para main. O fluxo instala dependências, verifica o código e o [relatório de cobertura](docs/COBERTURA.md), compila e testa a navegação no Chromium antes de enviar dist. Em pull requests, verifica o projeto sem publicar. A pasta do aplicativo possui um fluxo independente para quem publicar apenas seu conteúdo. Na organização com lab-suporte como subpasta, use o fluxo da raiz do repositório.
+Para GitHub Pages, use o código-fonte com a pasta oculta .github incluída. No GitHub, abra Settings → Pages, selecione GitHub Actions como origem e execute o fluxo Publicar no GitHub Pages ou envie uma atualização para main. O fluxo instala dependências, verifica o código e o [relatório de cobertura](docs/COBERTURA.md), compila e testa a navegação no Chromium antes de enviar dist.
 
 - **Android (Chrome ou Edge)** — abra o endereço HTTPS, toque no menu (**⋮**) e escolha **Instalar aplicativo** ou **Adicionar à tela inicial › Instalar**.
 - **iPhone / iPad (Safari)** — abra o endereço HTTPS no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**. Ative **Abrir como App da Web** se disponível e toque em **Adicionar**.
 - **Computador (Chrome ou Edge)** — abra o site e clique no ícone de instalação na barra de endereços ou no menu do navegador.
 - **Primeiro uso e atualizações** — abra pelo ícone ainda conectado. Aguarde **Offline disponível**, feche, desligue as conexões e reabra. Quando houver nova versão, o app exibe um aviso discreto e só permite atualizar quando a sessão estiver vazia.
 
-O service worker de produção prepara apenas os arquivos do aplicativo durante a instalação. Roteiros, treinamento, consultas, inventário temporário e calculadoras funcionam sem conexão. Nenhum dado de atendimento é gravado em disco nem enviado pela rede. Instalação, atualizações, consultas a serviços externos e envio ao sistema da empresa exigem conexão. Os testes de rede são executados pelo técnico na estação atendida.
-
 ## Arquitetura e pastas
-
-O React monta a interface responsiva a partir de perguntas e destinos tipados em TypeScript. Cada resposta altera o caminho atual. Ao final, os dados declarados pelo técnico alimentam o chamado. O aplicativo usa CSS, Lucide React e fontes locais do Fontsource. Vite e Node.js geram os arquivos de distribuição.
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| src/App.tsx, ErrorBoundary.tsx, App.css e index.css | Navegação, filtro sobre textos pré-normalizados, recuperação segura de erros, temas e apresentação |
-| src/model.ts, flows.ts, additional.ts e catalog/ | Tipos, cálculo de profundidade com memoização, 100 trajetos em módulos por domínio e índices pré-normalizados |
-| src/Session.tsx, VisualGuide.tsx, Examples.tsx e assets/visuals/ | Diagnóstico direto na Pergunta 1, 307 soluções práticas, 64 guias visuais WebP com zoom (14 de terminal e 11 de hardware), 149 exemplos e chamado opcional |
+| src/App.tsx, ErrorBoundary.tsx, App.css e index.css | Navegação de 5 abas, filtros de categoria/nível/plataforma, recuperação segura de erros, temas e modo iniciante |
+| src/model.ts, flows.ts, additional.ts, catalog/ e catalogIndex.ts | 150 roteiros (N1/N2 Windows, Redes, Infra, AD, M365, Multi-fabricante e Linux) e índice sincronizado (`sync-catalog.mjs`) |
+| src/learning/, Examples.tsx, commandGuides.ts e CommandInterpreter.tsx | Explicações didáticas (358/358), exemplos Normal vs. Anormal, Modo Iniciante e 71 guias de interpretação de comandos |
+| src/Session.tsx, VisualGuide.tsx e assets/visuals/ | Diagnóstico direto na Pergunta 1, 504 soluções práticas, 86 guias visuais `.webp` com zoom e chamado opcional |
+| src/procedures/data.ts e src/Procedures.tsx | Biblioteca com 35 procedimentos (SOPs) em 7 especialidades e progresso apenas em memória |
 | src/tickets.ts, storage.ts e Inventory.tsx | Formatação do chamado (completo/compacto), inventário temporário e memória da sessão |
-| src/Training.tsx | 18 simulações em 3 níveis, pontuação e revisão final |
-| src/Tools.tsx, Guide.tsx, library.ts, subnet.ts e utils.ts | 11 ferramentas didáticas, códigos de erro/HTTP, MAC, comandos sanitizados e guia Android/iOS |
-| public/ | Manifesto, ícones e modelo do service worker |
-| pack.mjs | Cache versionado pelo conteúdo, arquivo portátil e licenças |
-| src/*.test.ts, src/*.test.tsx e verify.cjs | Testes automatizados e navegação no Chrome |
-| docs/ | Capturas, fontes e relatório |
+| src/Training.tsx e src/training/ | 75 situações práticas (25/25/25) e 18 simulações corporativas multi-etapa (12 N1 + 6 N2) |
+| src/Tools.tsx, Guide.tsx, library.ts, hardwareVisuals.ts, vendorMatrix.ts, subnet.ts e utils.ts | 12 ferramentas didáticas, Atlas Visual de Hardware, Matriz Multi-fabricante, tabelas de Infraestrutura e guia Android/iOS |
+| public/ e pack.mjs | Manifesto PWA, ícones, service worker versionado por hash e empacotamento portátil `Lab-de-Suporte.html` |
+| src/*.test.ts, src/*.test.tsx, verify.cjs e audit-catalog.mjs | 187 testes unitários/integração, auditoria do catálogo e suíte Playwright E2E |
+| docs/ | Capturas, cobertura, referências técnicas e relatório de validação |
 
 ## Privacidade, sessão temporária e limitações
 
-A aplicação mantém os dados do atendimento na memória da página. O tema pode ser salvo em localStorage e o navegador guarda os recursos estáticos para uso offline.
+A aplicação mantém os dados do atendimento apenas na memória da página. Somente as preferências neutras de interface (`lab-tema` e `lab-iniciante`) podem ser salvas em `localStorage`, e o navegador guarda os recursos estáticos para uso offline.
 
 - **Diagnóstico.** Concluir ou descartar remove o rascunho e mantém o inventário e os checklists da sessão.
-- **Sessão.** Encerrar, recarregar ou sair da página limpa os dados do atendimento. O retorno pelo cache de navegação também redefine a sessão. A aplicação não inicia contagem regressiva ao trocar de aba.
+- **Sessão.** Encerrar, recarregar ou sair da página limpa os dados do atendimento (incluindo progresso de procedimentos). O retorno pelo cache de navegação (`pageshow persisted`) também redefine a sessão. Não há expiração por inatividade.
 - **Tela oculta.** Ocultar mantém a sessão ativa e esconde os dados da interface. Para finalizar o uso em um dispositivo compartilhado, use Encerrar sessão.
-- **Limpeza de dados antigos:** ao abrir, o app remove automaticamente chaves gravadas no `localStorage` por versões anteriores (`lab-suporte-dados-v2` e `lab-suporte-chamados`). Apenas a preferência de tema (`lab-tema`) é mantida.
-- **Área de transferência.** Limpar cópia substitui o conteúdo atual. O histórico do sistema operacional é independente. Não há exportação CSV ou backup JSON.
-- **Proteções do navegador:** política de segurança de conteúdo (CSP) bloqueia conexões externas, `referrer` é `no-referrer` e os campos usam `autocomplete="off"` para evitar gravação no preenchimento automático.
-
-Não há banco de dados, autenticação, acesso remoto, sincronização ou integração com o sistema oficial. Use somente dados autorizados. Nunca registre senhas, códigos de autenticação ou dados de pacientes. Proteja a área de transferência após colar o chamado no sistema oficial. Use dados fictícios para demonstração.
+- **Limpeza de dados antigos:** ao abrir, o app remove automaticamente chaves gravadas no `localStorage` por versões anteriores (`lab-suporte-dados-v2` e `lab-suporte-chamados`).
+- **Proteções do navegador:** política de segurança de conteúdo (CSP `connect-src 'self'`) bloqueia conexões externas, `referrer` é `no-referrer` e os campos usam `autocomplete="off"`.
 
 ## Auditoria do catálogo
 
-Execute `npm run audit:catalog` em lab-suporte para atualizar [a cobertura de cada roteiro](docs/COBERTURA.md). A opção `-- --check` compara o relatório com o código sem alterar arquivos. As verificações apontam etapas inacessíveis e referências divergentes. A revisão de um procedimento na estação continua a cargo do responsável técnico.
+Execute `npm run sync:catalog` após alterar metadados de roteiros e `npm run audit:catalog` em `lab-suporte` para atualizar [a cobertura de cada roteiro](docs/COBERTURA.md). A opção `-- --check` compara o relatório com o código sem alterar arquivos.
 
 ## Situação e próximas etapas
 
 | Item | Situação | Próximo passo |
 | --- | --- | --- |
-| Privacidade (somente sessão em memória) | Implementado (v3.2) | Validar o comportamento de segundo plano em Android e iPhone físicos |
-| Publicação no GitHub | Concluída | Repositório em https://github.com/luiiz2/lab-suporte |
-| GitHub Pages | [Aplicação publicada](https://luiiz2.github.io/lab-suporte/) | Conferir a versão na aba Guia após o deploy da main |
+| Privacidade (somente sessão em memória) | Implementado (v3.2+) | Validar comportamento de segundo plano em Android e iPhone físicos |
+| Aprendizado técnico (v3.3) | Concluído | Expandir conforme dúvidas reais de onboarding N1 |
+| Expansão profissional N2, AD, M365, Infra, Linux e SOPs (v4.0) | Concluído | Revisar aderência às políticas específicas de cada organização |
 | Teste em Android e iPhone físicos | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
-| Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows reais |
-| Validação interna dos procedimentos da empresa | Pendente | Comparar os roteiros com os procedimentos aprovados, especialmente VPN, domínio, BitLocker, impressoras e privilégios |
-| Exemplos, soluções e guias visuais | Ampliado (64 guias visuais, 149 exemplos, 307 soluções e 18 casos) | Expandir conforme novos incidentes anonimizados |
-| Acessibilidade | Melhorias de foco, contraste e navegação por teclado | Testar navegação completa com NVDA e VoiceOver reais |
-| Leitura automática de patrimônio por câmera | Futura melhoria | Definir o formato da etiqueta (código de barras, QR ou texto) |
-| Integração com o sistema de chamados | Futura melhoria | Avaliar integração autorizada com o sistema oficial, sem persistência no aparelho |
+| Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows/Linux/macOS reais |
+| Acessibilidade | Foco, contraste e navegação por teclado validados | Testar navegação completa com NVDA, VoiceOver e TalkBack reais |

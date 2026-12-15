@@ -1,4 +1,18 @@
 import type { VisualId } from './visuals/types'
+import type { QuestionLearn, VerificationExample } from './learning/types'
+
+export type SupportTier = 'N1' | 'N2'
+export type Platform = 'Windows' | 'Linux' | 'Multiplataforma' | 'Rede/Infra' | 'Nuvem/M365'
+export type Specialty =
+  | 'rede-infra'
+  | 'identidade-ad'
+  | 'microsoft-365'
+  | 'windows-sistema'
+  | 'hardware-fabricantes'
+  | 'impressao'
+  | 'audio-video'
+  | 'linux'
+  | 'seguranca-operacoes'
 
 export const answers = ['Sim', 'Não', 'Não consegui verificar', 'Não se aplica'] as const
 export type Answer = (typeof answers)[number]
@@ -13,6 +27,8 @@ export interface Question {
   noLabel?: string
   command?: string
   visual?: VisualId
+  learn?: QuestionLearn
+  example?: VerificationExample
 }
 
 export interface Finding {
@@ -33,6 +49,9 @@ export interface Flow {
   keywords: string
   category?: number
   icon?: string
+  tier?: SupportTier
+  platform?: Platform
+  specialty?: Specialty
   danger?: string
   nodes: Record<string, Question | Finding>
 }
@@ -46,6 +65,8 @@ export type QuestionOptions =
       visual?: VisualId
       yesLabel?: string
       noLabel?: string
+      learn?: QuestionLearn
+      example?: VerificationExample
     }
 
 export const q = (

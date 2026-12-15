@@ -1,9 +1,15 @@
 import { AlertCircle, CheckCircle2, ChevronDown, Monitor } from 'lucide-react'
 import { examples } from './examplesData'
-import { questionLearning } from './learning'
+import { questionLearning, type VerificationExample } from './learning'
 
-export default function Examples({ name }: { name: string }) {
-  const structured = questionLearning[name]?.example
+export default function Examples({
+  name,
+  inline,
+}: {
+  name: string
+  inline?: VerificationExample
+}) {
+  const structured = inline ?? questionLearning[name]?.example
   if (structured) {
     return (
       <details className="why sample">

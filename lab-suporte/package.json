@@ -1,7 +1,7 @@
 {
   "name": "lab-suporte",
   "private": true,
-  "version": "3.3.0",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,6 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
+    "sync:catalog": "node sync-catalog.mjs",
     "audit:catalog": "node audit-catalog.mjs",
     "test:e2e": "node verify.cjs"
   },

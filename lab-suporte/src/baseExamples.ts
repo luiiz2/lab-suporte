@@ -27,10 +27,6 @@ export const baseExamples: Record<string, [string, string]> = {
     'Servidor:  dns-interno.empresa.local\nAddress:   10.20.1.10\n\nNão é resposta de autorização:\nNome:      google.com\nAddresses: 142.250.219.14',
     'O pulo do gato no nslookup é ignorar o primeiro bloco (que só mostra quem é o seu servidor DNS) e ler o bloco de baixo, em “Nome / Addresses”. O aviso “Não é resposta de autorização” é totalmente normal — o que importa é trazer um IP para o site consultado.',
   ],
-  'impressora.online': [
-    'Fila: HP LaserJet Financeiro - Offline\nMenu Impressora:\n  [✓] Usar impressora offline\n  [ ] Pausar impressão',
-    'Na janela da fila clássica, o status aparece logo na barra de título e dentro do menu Impressora. Quando “Usar impressora offline” ou “Pausar impressão” está ticado, o Windows segura tudo na fila mesmo com o equipamento ligado na mesa.',
-  ],
   'impressora.fila': [
     'Nome do Documento    Status              Enviado\nRelatorio_Mes.pdf    Erro - Imprimindo   09:12\nBoleto_04.pdf        Aguardando          09:15',
     'Olhe sempre a primeira linha do topo. Um único arquivo preso em “Erro - Imprimindo” ou travado em “Excluindo” segura todos os documentos que vierem atrás dele. Ignore arquivos grandes cuja coluna “Tamanho” ainda esteja crescendo.',

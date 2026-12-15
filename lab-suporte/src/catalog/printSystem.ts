@@ -120,7 +120,7 @@ export const printSystemFlows: Flow[] = [
         'Abrir a tampa correta e checar se o papel sai inteiro evita deixar fragmentos escondidos nos sensores e evita queimaduras no fusor.',
         ['A folha está visível e pode ser retirada com segurança usando as mãos.', 'retirar'],
         ['O papel rasgou lá dentro, não aparece ou está preso no fundo do fusor.', 'manutencao'],
-        { visual: 'hw-printer-body' },
+        { visual: 'hw-printer-sensors-rollers' },
       ),
       retirar: q(
         'Depois de retirar a folha e conferir a bandeja, a impressora ainda atola ou puxa várias folhas juntas?',
@@ -887,26 +887,20 @@ export const printSystemFlows: Flow[] = [
       'Nunca exclua arquivos pessoais, pastas de trabalho ou itens de Downloads/Documentos sem o consentimento explícito do usuário.',
     nodes: {
       start: q(
-        'A unidade C: mostra menos de 10 GB livres (ou barra vermelha) no Explorador ou em Get-Volume?',
+        'Em Configurações › Armazenamento (ou Get-Volume), o maior consumo está em Temporários/Lixeira/Downloads/OneDrive ou em pastas do Sistema?',
         [
-          'Pressione Windows + E › Este Computador (ou execute Get-Volume no PowerShell) e veja quanto resta livre na unidade C:.',
-          'Se C: estiver no limite, abra Windows + I › Sistema › Armazenamento e aguarde o Windows calcular quanto cada categoria ocupa.',
+          'Abra Windows + I › Sistema › Armazenamento (ou execute Get-Volume no PowerShell para confirmar o espaço real em C:).',
+          'Veja em segundos se o maior peso está em “Arquivos temporários / Lixeira / Downloads / OneDrive local” ou em “Sistema / Perfis antigos / Outra unidade”.',
         ],
-        'O Windows precisa de espaço livre em C: para memória virtual, caches e atualizações; primeiro confirmamos se o gargalo está mesmo em C: e não em outra unidade ou nuvem.',
-        ['Sim, a unidade C: está crítica (barra vermelha ou menos de 10 GB livres).', 'categoria'],
-        ['Há boa folga em C:; o erro de espaço acontece em outra unidade ou nuvem.', 'outro'],
-        { command: 'Get-Volume', visual: 'win-storage-clean' },
-      ),
-      categoria: q(
-        'Em Configurações › Armazenamento, o maior consumo está em Arquivos temporários, Lixeira, Downloads ou arquivos locais do OneDrive?',
-        [
-          'Em Windows + I › Sistema › Armazenamento, verifique o tamanho das categorias “Arquivos temporários” e “Outros” (pastas do usuário).',
-          'Clique em “Arquivos temporários” para conferir quanto está ocupado por Lixeira, cache do Windows Update, arquivos temporários e Downloads.',
-        ],
-        'Identificar onde está o volume permite limpar primeiro o que é 100% seguro sem arriscar dados ou perder tempo quando o consumo está em pastas administrativas.',
-        ['Grande parte do espaço está em temporários, Lixeira, Downloads ou OneDrive.', 'limpeza'],
-        ['Temporários ocupam pouco; o espaço está em Sistema, perfis antigos ou programas.', 'admin'],
-        { visual: 'win-storage-clean' },
+        'Ir direto ao que está ocupando espaço evita confirmar o óbvio (já sabemos que o disco está sem espaço) e permite escolher entre limpeza segura local ou ação administrativa.',
+        ['Maior consumo está em temporários, Lixeira, Downloads ou OneDrive local.', 'limpeza'],
+        ['Temporários ocupam pouco — consumo está em Sistema, perfis antigos ou outra unidade.', 'admin'],
+        {
+          command: 'Get-Volume',
+          visual: 'win-storage-clean',
+          yesLabel: 'Temporários / Downloads / OneDrive',
+          noLabel: 'Sistema / Perfis / Outra unidade',
+        },
       ),
       limpeza: r(
         'Limpeza segura de espaço em C: (cleanmgr e Sensor de Armazenamento)',
@@ -932,23 +926,11 @@ export const printSystemFlows: Flow[] = [
           'Não exclua pastas dentro de C:\\Windows ou C:\\ProgramData manualmente; anote o espaço livre e as maiores pastas/categorias identificadas.',
         ],
         'Execute Get-Volume no PowerShell e confirme a liberação segura de espaço em C: sem impactar aplicativos.',
-        'Se não houver permissão administrativa ou o SSD continuar no limite com programas obrigatórios, encaminhe ao N2 informando o tamanho total de C:, espaço livre e maiores categorias.',
+        'Se não houver permissão administrativa ou o SSD continuar no limite com programas obrigatórios (ou o alerta for em outra unidade/cota de nuvem), encaminhe ao N2 informando a unidade, tamanho total, espaço livre e maiores categorias.',
         {
           command: 'Dism.exe /online /Cleanup-Image /StartComponentCleanup',
           visual: 'cmd-dism-sfc',
         },
-      ),
-      outro: r(
-        'Unidade C: com folga — verifique outra unidade ou cota de nuvem',
-        'O disco principal do Windows tem espaço livre; a mensagem de armazenamento insuficiente refere-se a um pendrive, disco secundário, pasta de rede ou cota do OneDrive/e-mail.',
-        [
-          'Leia a mensagem de erro completa junto com o usuário para identificar exatamente qual unidade (ex.: D:, E:, Z:) ou serviço em nuvem está sem espaço.',
-          'Se for pendrive formatado em FAT32 rejeitando um único arquivo maior que 4 GB, explique essa limitação de formato mesmo quando o pendrive parece ter espaço livre.',
-          'Se o limite for em pasta de rede, OneDrive ou caixa postal, anote o caminho da pasta ou o percentual de cota exibido no portal web.',
-        ],
-        'Teste concluir a operação em um destino com espaço disponível e confirme que o erro não volta a aparecer.',
-        'Para falta de espaço em servidor de rede ou cota corporativa de e-mail/OneDrive, encaminhe à equipe de infraestrutura/mensageria informando o caminho ou a conta afetada.',
-        { visual: 'win-storage-clean' },
       ),
     },
   },
@@ -1103,15 +1085,19 @@ export const printSystemFlows: Flow[] = [
     icon: 'monitor',
     nodes: {
       start: q(
-        'O usuário confirmou que o recurso (Lupa, Narrador falando, Alto Contraste ou bipes/atraso ao digitar) foi ativado sem querer?',
+        'Em Configurações › Acessibilidade, há algum recurso ligado (Lupa, Narrador, Contraste, Teclas de Aderência/Filtro) que deve ser desativado?',
         [
-          'Pergunte sempre ao usuário se ele utiliza aquela ferramenta de acessibilidade — nunca desative um recurso sem confirmar antes.',
-          'Abra Windows + I › Acessibilidade (ou Facilidade de Acesso no Windows 10) e veja quais itens estão ativados (Lupa, Narrador, Temas de contraste, Teclas de Aderência ou Teclas de Filtro).',
+          'Confirme com o usuário se ele usa o recurso (nunca desligue acessibilidade sem perguntar) e abra Windows + I › Acessibilidade.',
+          'Verifique se Lupa, Narrador, Temas de contraste ou Teclas de Aderência/Filtro estão ativados; se estiverem todos desligados, o sintoma vem de vídeo ou teclado.',
         ],
-        'Atalhos fáceis de apertar por engano (como Shift 5 vezes, segurar Shift direito por 8 segundos ou Windows + +) ativam recursos que parecem defeito de vídeo ou teclado travado.',
-        ['Sim, foi acionado por atalho acidental e o usuário deseja desativar.', 'desativar'],
-        ['O usuário precisa do recurso ou tudo já está desligado e o sintoma continua.', 'outro'],
-        { visual: 'win-keyboard-lang' },
+        'Ir direto à aba Acessibilidade separa em um único passo atalhos acionados por engano de falhas reais de escala de vídeo ou teclado.',
+        ['Há recurso de acessibilidade ligado por engano e o usuário quer desativar.', 'desativar'],
+        ['Todos os recursos estão desligados (ou mantidos a pedido) e o sintoma continua.', 'outro'],
+        {
+          visual: 'win-keyboard-lang',
+          yesLabel: 'Recurso ligado por engano',
+          noLabel: 'Já desligado / outra causa',
+        },
       ),
       desativar: r(
         'Desativar recurso de acessibilidade acionado por engano',
@@ -1278,10 +1264,6 @@ export const printSystemExamples: Record<string, [string, string]> = {
   'c_cheio.start': [
     'Get-Volume\nC   NTFS   Saudável   SizeRemaining: 840 MB   Size: 237 GB',
     'Marque Sim quando C: estiver com barra vermelha ou abaixo de 10 GB livres.',
-  ],
-  'c_cheio.categoria': [
-    'Configurações › Armazenamento\nArquivos temporários: 18,4 GB (Lixeira: 11 GB · Downloads: 6,2 GB)',
-    'Marque Sim quando a maior parte do consumo aparecer em temporários, Lixeira, Downloads ou OneDrive.',
   ],
   'notificacao.start': [
     'Canto inferior direito da barra de tarefas: ícone de sino com “Zz” (Não perturbe ligado)',

@@ -6,11 +6,11 @@ import { commandGuides, findCommandGuide } from './commandGuides'
 import { hardwareAtlas } from './hardwareVisuals'
 import { visualIds } from './visuals/types'
 import { trainingCases } from './training/cases'
-import { corporateSimulations } from './training/simulations'
+import { allCorporateSimulations } from './training/allSimulations'
 
 const validVisuals = new Set<string>(visualIds)
 
-describe('v3.3 — Aprendizado técnico', () => {
+describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
   it('cobre 100% das perguntas com explicação estruturada, Modo Iniciante e exemplos Normal vs Anormal', () => {
     let totalQuestions = 0
     for (const flow of flows) {
@@ -18,27 +18,34 @@ describe('v3.3 — Aprendizado técnico', () => {
         if (!isQuestion(node)) continue
         totalQuestions++
         const key = flow.id + '.' + nid
-        const entry = questionLearning[key]
-        expect(entry, 'Falta conteúdo didático para ' + key).toBeDefined()
-        expect(entry.learn.purpose.trim().length, key).toBeGreaterThan(20)
-        expect(entry.learn.eliminates.trim().length, key).toBeGreaterThan(15)
-        expect(entry.learn.riskIfSkipped.trim().length, key).toBeGreaterThan(15)
-        expect(entry.learn.beginnerTip.trim().length, key).toBeGreaterThan(20)
-        for (const term of entry.learn.beginnerTerms ?? []) {
+        const learn = node.learn ?? questionLearning[key]?.learn
+        const example = node.example ?? questionLearning[key]?.example
+        expect(learn, 'Falta explicação didática para ' + key).toBeDefined()
+        expect(example, 'Falta exemplo Normal vs Anormal para ' + key).toBeDefined()
+        expect(learn!.purpose.trim().length, key).toBeGreaterThan(20)
+        expect(learn!.eliminates.trim().length, key).toBeGreaterThan(15)
+        expect(learn!.riskIfSkipped.trim().length, key).toBeGreaterThan(15)
+        expect(learn!.beginnerTip.trim().length, key).toBeGreaterThan(20)
+        for (const term of learn!.beginnerTerms ?? []) {
           expect(glossaryByTerm.has(term), `Termo inválido "${term}" em ${key}`).toBe(true)
         }
-        expect(entry.example.normal.output.trim().length, key).toBeGreaterThan(5)
-        expect(entry.example.normal.cue.trim().length, key).toBeGreaterThan(12)
-        expect(entry.example.abnormal.output.trim().length, key).toBeGreaterThan(5)
-        expect(entry.example.abnormal.cue.trim().length, key).toBeGreaterThan(12)
-        expect(entry.example.tip.trim().length, key).toBeGreaterThan(15)
-        expect(entry.example.tip, key).not.toMatch(/Se você observar .+ escolha Sim/i)
-        expect(entry.example.normal.cue, key).not.toMatch(/Se você observar .+ escolha Sim/i)
-        expect(entry.example.abnormal.cue, key).not.toMatch(/Se você observar .+ escolha Sim/i)
+        expect(example!.normal.output.trim().length, key).toBeGreaterThan(5)
+        expect(example!.normal.cue.trim().length, key).toBeGreaterThan(12)
+        expect(example!.abnormal.output.trim().length, key).toBeGreaterThan(5)
+        expect(example!.abnormal.cue.trim().length, key).toBeGreaterThan(12)
+        expect(example!.tip.trim().length, key).toBeGreaterThan(15)
+        expect(example!.tip, key).not.toMatch(/Se você observar .+ escolha Sim/i)
+        expect(example!.normal.cue, key).not.toMatch(/Se você observar .+ escolha Sim/i)
+        expect(example!.abnormal.cue, key).not.toMatch(/Se você observar .+ escolha Sim/i)
       }
     }
-    expect(totalQuestions).toBeGreaterThanOrEqual(212)
-    expect(Object.keys(questionLearning).length).toBeGreaterThanOrEqual(totalQuestions)
+    expect(totalQuestions).toBeGreaterThanOrEqual(350)
+    // Garante que não há chaves órfãs no mapa questionLearning
+    for (const key of Object.keys(questionLearning)) {
+      const [fid, nid] = key.split('.')
+      const node = flowById.get(fid)?.nodes[nid]
+      expect(node && isQuestion(node), 'Chave órfã em questionLearning: ' + key).toBe(true)
+    }
   })
 
   it('oferece guia de interpretação para todos os comandos da biblioteca e dos roteiros', () => {
@@ -75,8 +82,8 @@ describe('v3.3 — Aprendizado técnico', () => {
     }
   })
 
-  it('valida 48 situações de treino distribuídas nos 3 níveis e 12 simulações corporativas multi-etapa', () => {
-    expect(trainingCases.length).toBeGreaterThanOrEqual(48)
+  it('valida 75 situações de treino distribuídas nos 3 níveis e 18 simulações corporativas multi-etapa', () => {
+    expect(trainingCases.length).toBeGreaterThanOrEqual(75)
     const caseIds = new Set<string>()
     const byLevel = [0, 0, 0]
     for (const c of trainingCases) {
@@ -89,13 +96,13 @@ describe('v3.3 — Aprendizado técnico', () => {
       if (c.visual) expect(validVisuals.has(c.visual), 'Visual inválido: ' + c.visual).toBe(true)
       if (c.relatedFlowId) expect(flowById.has(c.relatedFlowId), 'Flow inválido: ' + c.relatedFlowId).toBe(true)
     }
-    expect(byLevel[0]).toBeGreaterThanOrEqual(16)
-    expect(byLevel[1]).toBeGreaterThanOrEqual(16)
-    expect(byLevel[2]).toBeGreaterThanOrEqual(16)
+    expect(byLevel[0]).toBeGreaterThanOrEqual(25)
+    expect(byLevel[1]).toBeGreaterThanOrEqual(25)
+    expect(byLevel[2]).toBeGreaterThanOrEqual(25)
 
-    expect(corporateSimulations.length).toBeGreaterThanOrEqual(12)
+    expect(allCorporateSimulations.length).toBeGreaterThanOrEqual(18)
     const simIds = new Set<string>()
-    for (const sim of corporateSimulations) {
+    for (const sim of allCorporateSimulations) {
       expect(simIds.has(sim.id), 'Simulação duplicada: ' + sim.id).toBe(false)
       simIds.add(sim.id)
       expect(flowById.has(sim.relatedFlowId), 'Flow inválido na simulação: ' + sim.relatedFlowId).toBe(true)

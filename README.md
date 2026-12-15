@@ -1,49 +1,48 @@
 # Lab de Suporte
 
-Guia para técnicos de suporte N1 e N2 que usam o celular durante o atendimento a estações Windows 10 e 11. Escolha um sintoma, confira as evidências e siga o roteiro até encontrar uma ação para testar. O aplicativo orienta o técnico e não executa comandos na estação.
+Guia offline para técnicos de suporte **N1 e N2** em atendimento a estações Windows 10/11, Linux, macOS, Redes corporativas, Active Directory e Microsoft 365. Escolha um sintoma, confira as evidências com guias visuais e interprete os comandos passo a passo até chegar à solução ou ao escalonamento estruturado. O aplicativo orienta o técnico e não executa comandos na estação.
 
-**Versão do código 3.3.0** · Luiz Artur · [Abrir a versão publicada](https://luiiz2.github.io/lab-suporte/) · [Histórico de publicação](https://github.com/luiiz2/lab-suporte/actions)
+**Versão do código 4.0.0** · Luiz Artur · [Abrir a versão publicada](https://luiiz2.github.io/lab-suporte/) · [Histórico de publicação](https://github.com/luiiz2/lab-suporte/actions)
 
 <p>
   <img src="lab-suporte/docs/telas/inicio.png" alt="Lista de sintomas no celular" width="245">
   <img src="lab-suporte/docs/telas/diagnostico.png" alt="Pergunta com orientações para verificar a conexão" width="245">
-  <img src="lab-suporte/docs/telas/solucao.png" alt="Solução com passos para retestar a conexão" width="245">
+  <img src="lab-suporte/docs/telas/procedimentos.png" alt="Biblioteca de procedimentos por especialidade" width="245">
 </p>
 
-## O que mudou na versão 3.3
+## O que mudou na versão 4.0
 
-- **Aprendizado técnico em 100% das verificações.** Todas as 212 perguntas exibem explicação estruturada (*Objetivo*, *O que confirma ou elimina* e *Risco de pular*) e exemplos comparativos **Normal vs. Anormal** (212/212).
-- **Interpretação de comandos.** Todos os 38 comandos da biblioteca e os comandos usados nos roteiros incluem guia de leitura passo a passo (privilégio exigido, anatomia de flags, o que observar, saída normal vs. falha e pegadinhas comuns).
-- **Modo iniciante.** Ativável pelo ícone de aprendizado no topo ou na aba **Guia**, exibe explicações em linguagem direta, glossário clicável inline e trilha de primeiros passos para quem está começando no suporte N1.
-- **Identificação visual de componentes físicos.** A aba **Ferramentas › Hardware** virou um Atlas Visual com 11 fichas interativas (10 novos diagramas `.webp` otimizados + guias anteriores) cobrindo conectores de vídeo, USB/energia, RAM, SSD SATA/M.2 NVMe, placa-mãe, fontes, LEDs, rede física e impressoras.
-- **Treino ampliado e Simulador Corporativo.** A aba **Treino** cresceu para **48 situações práticas** (16 por nível, com filtro por tema, saídas de comando e reconhecimento de hardware) e ganhou **12 simulações corporativas multi-etapa** com avaliação em Triagem, Segurança e Resolução.
+- **Expansão profissional N1/N2 (+50 novos roteiros, total 150).** Novos módulos completos de **Redes corporativas avançadas** (802.1X/NAC, VLAN, DNS split-horizon, proxy/SSL, VPN split-tunnel, latência/jitter, DHCP/Relay, MTU), **Infraestrutura de redes** (rack/patch panel, switch PoE, Wi-Fi/roaming, firewall/NAT, UPS/link, VoIP), **Active Directory e Identidade** (relação de confiança, Kerberos/NTLM, bloqueio recorrente, GPO/RSOP, Entra ID Hybrid/PRT, Acesso Condicional, replicação DC, AD CS), **Microsoft 365** (Exchange NDR, caixa compartilhada, Novo vs. Clássico Outlook, Teams, limites OneDrive/SharePoint, permissões, licenciamento, Intune), **Multi-fabricante** (Dell/Lenovo/HP/Acer/Apple + impressoras HP/Brother/Epson/Ricoh/Kyocera), **Suporte Linux** (rede, desempenho, systemd, permissões, apt/dnf, disco/inodes, CUPS, SSH/PipeWire) e **Cenários avançados N2** (Event Viewer, BSOD/Minidump, migração de perfil, conflito EDR, gargalo I/O, WinRE, gestão de problema e handoff N2→N3).
+- **Nova aba Procedimentos (35 SOPs em 7 especialidades).** Runbooks padronizados com pré-requisitos, privilégios, risco, comandos com guia de interpretação, checklist apenas em memória, critérios de validação e plano de reversão (rollback).
+- **Perguntas otimizadas e +12 novos guias visuais (total 86 WebPs).** Eliminação de etapas repetitivas nos roteiros de maior volume e adição de diagramas dedicados para OneDrive Web, OSI/VLAN, Rack/Switch PoE, AD/Kerberos, NDR Exchange, Intune, BIOS/ePSA multi-fabricante, macOS, Monitor de Recursos/Minidump e terminais Linux.
+- **Treinamento mais exigente e ampliado.** **75 situações práticas** (25 Iniciante, 25 Intermediário e 25 Avançado) priorizando ocorrências cotidianas reais sem alternativas óbvias, somadas a **18 simulações corporativas multi-etapa** (12 N1 + 6 N2).
+- **Ferramentas ampliadas (12 abas).** Comandos Windows e **Bash (Linux)** com 60 comandos e 71 guias de interpretação, tabelas de Infraestrutura (Cat5e/6/6A, PoE 802.3af/at/bt, Wi-Fi, modelo OSI) e nova matriz **Multi-fabricante** com 10 perfis de PCs e impressoras.
 
 ## Conteúdo
 
-São **100 roteiros** em sete categorias, com **212 perguntas**, **307 soluções**, 319 caminhos completos e 438 saídas parciais. Cada solução inclui passos, reteste e indicação de quando escalar. Há comandos para copiar com guia de interpretação quando aplicáveis. Consulte a [cobertura por roteiro e imagem](lab-suporte/docs/COBERTURA.md).
+São **150 roteiros** (106 N1 e 44 N2) em 12 categorias, filtráveis por nível e plataforma, com **358 perguntas**, **504 soluções práticas**, 514 caminhos completos e 728 saídas parciais. Todas as 358 perguntas incluem explicação estruturada, dica do **Modo iniciante** e exemplos **Normal vs. Anormal**. Consulte a [cobertura por roteiro e imagem](lab-suporte/docs/COBERTURA.md).
 
-| Categoria | Roteiros |
-| --- | ---: |
-| Rede e VPN | 17 |
-| Acesso e contas | 13 |
-| Impressão | 10 |
-| Sistema | 16 |
-| Equipamentos | 18 |
-| Áudio e vídeo | 10 |
-| Aplicativos | 16 |
+| Categoria | Roteiros | Categoria | Roteiros |
+| --- | ---: | --- | ---: |
+| Rede e VPN | 25 | Aplicativos | 16 |
+| Acesso e contas | 13 | AD e Identidade | 8 |
+| Impressão | 10 | Microsoft 365 | 8 |
+| Sistema | 16 | Infra de Redes | 6 |
+| Equipamentos | 22 | Linux | 8 |
+| Áudio e vídeo | 10 | Avançado N2 | 8 |
 
-O catálogo inclui **212 pares de exemplos Normal vs. Anormal** e **74 guias ilustrativos com zoom**, distribuídos entre 39 telas, 14 exemplos de terminal e 21 imagens de hardware/componentes físicos. Os nomes, valores e controles podem variar de acordo com o equipamento, a versão do sistema e a política da organização.
+O catálogo inclui **358 pares de exemplos Normal vs. Anormal** e **86 guias ilustrativos com zoom**, distribuídos entre 40 telas Windows/M365, 14 exemplos de terminal, 21 imagens de hardware/componentes físicos e 11 diagramas/terminais N2, Redes, AD, Linux, macOS e Multi-fabricante.
 
-As 11 ferramentas incluem **38 comandos** com guia de interpretação, cálculo de sub-redes, análise de MAC, referências de cabeamento, Atlas Visual de Hardware, checklists, inventário temporário e 22 códigos de erro. A aba Treino reúne **48 situações** em três níveis e **12 simulações corporativas** multi-etapa.
+As **12 ferramentas** incluem **60 comandos** (CMD, PowerShell e Bash) com guia de interpretação, calculadora IPv4/CIDR, analisador de MAC, cabeamento e infraestrutura (PoE/Wi-Fi/OSI), Atlas Visual de Hardware, Matriz Multi-fabricante (10 perfis), checklists, inventário temporário, **37 termos** no glossário e **36 códigos de erro**. A aba **Procedimentos** reúne **35 SOPs** em 7 especialidades, e a aba **Treino** reúne **75 situações** em três níveis e **18 simulações corporativas** multi-etapa.
 
 ## Uso e privacidade
 
 1. Abra o [aplicativo](https://luiiz2.github.io/lab-suporte/) e confira a versão em **Guia**. No Android, instale pelo menu do navegador. No iPhone, use **Compartilhar → Adicionar à Tela de Início** no Safari.
 2. Com internet, aguarde **Offline disponível**. Teste a reabertura em modo avião antes de depender do aplicativo em campo.
-3. Escolha um sintoma, verifique cada etapa na estação e siga os procedimentos autorizados. Use **Não consegui verificar** quando faltar evidência.
+3. Escolha um sintoma (ou filtre por categoria, nível N1/N2 ou plataforma), verifique cada etapa na estação e siga os procedimentos autorizados. Use **Não consegui verificar** quando faltar evidência.
 4. Para registrar o resultado no sistema oficial, gere o texto opcional do chamado. Não inclua senhas, chaves ou informações pessoais desnecessárias.
 
-O diagnóstico, o inventário e as listas ficam na memória da aba. Concluir ou descartar remove o diagnóstico. **Encerrar sessão**, sair da página ou recarregá-la descarta os dados da sessão. Não há expiração por inatividade. **Ocultar** apenas esconde a tela. O navegador pode guardar o tema e os recursos offline. O sistema operacional controla o histórico da área de transferência.
+O diagnóstico, o inventário, o progresso de procedimentos e os checklists ficam apenas na memória da aba. Concluir ou descartar remove o diagnóstico. **Encerrar sessão**, sair da página ou recarregá-la descarta os dados da sessão. Não há expiração por inatividade. **Ocultar** apenas esconde a tela. O navegador pode guardar o tema (`lab-tema`), a preferência de modo iniciante (`lab-iniciante`) e os recursos offline. O sistema operacional controla o histórico da área de transferência.
 
 ## Desenvolvimento e validação
 
@@ -59,7 +58,7 @@ npm run build
 npm run test:e2e
 ```
 
-Use `npm run dev` para desenvolver e `npm run audit:catalog` para regenerar o relatório após alterar os roteiros. O build produz a PWA em `dist/` e o arquivo portátil `Lab-de-Suporte.html`. Os testes de navegador usam a porta 4389 e gravam capturas em `test-results/telas/`.
+Use `npm run dev` para desenvolver, `npm run sync:catalog` após alterar metadados dos roteiros e `npm run audit:catalog` para regenerar o relatório de cobertura. O build produz a PWA em `dist/` e o arquivo portátil `Lab-de-Suporte.html`. Os testes de navegador usam a porta 4389 e gravam capturas em `test-results/telas/`.
 
 - [Guia técnico, arquitetura e instalação](lab-suporte/README.md)
 - [Resultados e roteiro de homologação em aparelhos físicos](lab-suporte/docs/RELATORIO.md)

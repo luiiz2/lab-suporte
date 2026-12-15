@@ -1,10 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Briefcase, CheckCircle2, RotateCcw, ShieldCheck } from 'lucide-react'
-import {
-  corporateSimulations,
-  type CorporateSimulation,
-  type SimulationDimension,
-} from './simulations'
+import { type CorporateSimulation, type SimulationDimension } from './simulations'
+import { allCorporateSimulations } from './allSimulations'
 import { flowSummaryById, type FlowSummary } from '../catalogIndex'
 import VisualGuide from '../VisualGuide'
 
@@ -29,7 +26,7 @@ export default function Simulator({ startFlow }: { startFlow?: (f: FlowSummary) 
   const heading = useRef<HTMLHeadingElement>(null)
   const feedbackRef = useRef<HTMLDivElement>(null)
 
-  const sim: CorporateSimulation | undefined = corporateSimulations.find((s) => s.id === selectedId)
+  const sim: CorporateSimulation | undefined = allCorporateSimulations.find((s) => s.id === selectedId)
   const currentStep = sim?.steps[stepIdx]
   const answered = picks.length > stepIdx
   const chosen = answered && currentStep ? currentStep.choices[picks[stepIdx]] : undefined
@@ -59,7 +56,7 @@ export default function Simulator({ startFlow }: { startFlow?: (f: FlowSummary) 
     window.scrollTo(0, 0)
   }
 
-  const filtered = corporateSimulations.filter(
+  const filtered = allCorporateSimulations.filter(
     (s) => levelFilter === 'Todos' || s.level === levelFilter,
   )
 

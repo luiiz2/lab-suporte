@@ -230,15 +230,15 @@ export const networkAccessFlows: Flow[] = [
     icon: 'wifi',
     nodes: {
       start: q(
-        'O equipamento deveria realmente estar conectado nessa rede com portal cativo?',
+        'O notebook precisa mesmo usar essa rede de visitantes/portal cativo, ou deveria estar no Wi-Fi corporativo interno?',
         [
           'Pressione Windows + A (Windows 11) ou clique no ícone de Wi-Fi na barra de tarefas (Windows 10) e leia o nome exato da rede conectada.',
-          'Se o usuário está dentro da empresa, confirme se o notebook não entrou por engano no Wi-Fi de Visitantes em vez da rede corporativa interna.',
+          'Dentro da empresa, notebooks corporativos frequentemente reconectam por engano no Wi-Fi de Visitantes em vez da rede interna.',
         ],
-        'Entrar sem querer na rede de visitantes exige portal cativo e isola o notebook de pastas, impressoras e sistemas internos.',
-        ['Sim, é uma rede externa ou de visitantes que usa portal autorizado.', 'abrir'],
-        ['Não, o computador deveria estar na rede Wi-Fi corporativa interna.', 'trocar'],
-        { visual: 'win-captive-portal' },
+        'Confirmar primeiro se a rede certa foi escolhida evita tentar autenticar um notebook corporativo no portal de visitantes quando bastava voltar ao Wi-Fi interno.',
+        ['Precisa mesmo usar essa rede externa ou de visitantes com portal.', 'abrir'],
+        ['Entrou na rede de visitantes por engano; deveria estar no Wi-Fi corporativo.', 'trocar'],
+        { visual: 'win-captive-portal', yesLabel: 'Rede com portal (autorizada)', noLabel: 'Entrou em Visitantes por engano' },
       ),
       abrir: q(
         'A tela do portal abre pela notificação de rede ou por um endereço de teste autorizado?',
@@ -559,26 +559,20 @@ export const networkAccessFlows: Flow[] = [
     icon: 'shield',
     nodes: {
       start: q(
-        'O adaptador ativo aparece como “Rede pública” em Configurações › Rede e Internet?',
+        'Este computador faz parte de um domínio corporativo (Active Directory) ou está em grupo de trabalho (Workgroup)?',
         [
-          'Pressione Windows + I › Rede e Internet › Ethernet (ou Wi-Fi › Propriedades da rede conectada).',
-          'Observe o campo “Tipo de perfil de rede”: em PCs no domínio deve indicar o domínio corporativo; em redes locais confiáveis sem domínio, Privada.',
+          'Rode Get-NetConnectionProfile no PowerShell para confirmar o perfil atual (Public) e o nome do adaptador ativo.',
+          'Pressione Windows + R, digite sysdm.cpl e confira na aba Nome do Computador se a estação ingressa em Domínio corporativo ou Workgroup.',
         ],
-        'No perfil Público, o Firewall do Windows fecha compartilhamento de pastas, descoberta de rede e portas locais como proteção contra redes abertas.',
-        ['Está classificado como Rede pública fora do padrão.', 'dominio'],
-        ['Já mostra Domínio ou Rede privada corretamente.', 'outro'],
-        { visual: 'win-wifi-mac' },
-      ),
-      dominio: q(
-        'Este computador faz parte de um domínio corporativo (Active Directory)?',
-        [
-          'Pressione Windows + R, digite sysdm.cpl e abra a aba Nome do Computador.',
-          'Confira se o equipamento pertence a um Domínio ou grupo de trabalho. No PowerShell, use Get-NetConnectionProfile para registrar também o perfil da interface ativa.',
-        ],
-        'O ingresso no domínio e o perfil da conexão são informações diferentes. Confirme o vínculo e a política do local antes de mudar o perfil do firewall.',
-        ['O computador pertence ao domínio corporativo.', 'ad'],
-        ['É um PC em grupo de trabalho (WORKGROUP) em rede local confiável.', 'privada'],
-        { command: 'Get-NetConnectionProfile', visual: 'cmd-net-dsreg' },
+        'Ir direto ao tipo de ingresso (Domínio vs. Workgroup) elimina a etapa redundante e define se devemos recuperar a detecção de domínio (NLA/DNS) ou ajustar o perfil local para Privada.',
+        ['Pertence ao domínio corporativo (deveria reconhecer DomainAuthenticated).', 'ad'],
+        ['Está em Workgroup em rede local confiável (ou já mostra perfil Privada/Domínio).', 'privada'],
+        {
+          command: 'Get-NetConnectionProfile',
+          visual: 'cmd-net-dsreg',
+          yesLabel: 'Domínio corporativo (AD)',
+          noLabel: 'Workgroup / Rede local',
+        },
       ),
       ad: r(
         'Estação de domínio não reconheceu a rede corporativa (NLA)',
@@ -601,20 +595,8 @@ export const networkAccessFlows: Flow[] = [
           'Se a tela não permitir trocar, rode no PowerShell como administrador: Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private (usando o nome exato mostrado em Get-NetConnectionProfile).',
         ],
         'Confirme “Rede privada” nas Configurações e valide o acesso à pasta ou impressora local.',
-        'Se o perfil reverter sozinho para Pública ou estiver travado por política, acione o N2 com a saída do Get-NetConnectionProfile.',
+        'Se o perfil reverter sozinho para Pública ou estiver travado por política (ou se já estiver em Privada/Domínio e a porta continuar fechada), acione o N2 com a saída do Get-NetConnectionProfile.',
         { command: 'Get-NetConnectionProfile', visual: 'win-wifi-mac' },
-      ),
-      outro: r(
-        'Perfil de rede correto — investigar porta ou permissão do recurso',
-        'Como a placa já está em Domínio ou Privada, o perfil de rede não é o motivo do bloqueio atual.',
-        [
-          'No PowerShell, teste a porta do recurso afetado (ex.: 445 para pasta compartilhada ou 9100 para impressora) com Test-NetConnection.',
-          'Em Painel de Controle › Central de Rede e Compartilhamento › Configurações de compartilhamento avançadas, confira se Descoberta de Rede e Compartilhamento estão ativos no perfil atual.',
-          'Se o erro for de permissão (“Acesso negado”), siga o roteiro de Pasta compartilhada ou Impressora.',
-        ],
-        'Confirme acesso normal ao recurso local autorizado.',
-        'Se a porta estiver fechada mesmo com o perfil correto, acione Segurança/Redes informando origem, destino, porta testada e perfil de rede.',
-        { command: 'Test-NetConnection -ComputerName example.com -Port 445', visual: 'cmd-tnc' },
       ),
     },
   },
@@ -674,7 +656,7 @@ export const networkAccessFlows: Flow[] = [
         ],
         'Após liberação do ponto no rack, reconecte o cabo e confirme link ativo e IPv4 válido no ipconfig.',
         'Acione Infraestrutura/Redes solicitando ativação ou teste do ponto, informando a etiqueta da tomada, sala/andar e que o PC funcionou em tomada vizinha.',
-        { visual: 'hw-ports' },
+        { visual: 'hw-network-physical' },
       ),
       adaptador: r(
         'Placa Ethernet ou dock desabilitado ou com defeito',

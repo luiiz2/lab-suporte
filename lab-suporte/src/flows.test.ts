@@ -189,11 +189,11 @@ it('calcula detalhes completos de sub-rede, wildcard, RFC 3021 (/31), /32, escop
   expect(sameSubnet('192.168.1.212/25', 'invalido')).toBeUndefined()
 })
 
-it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 100 roteiros', () => {
-  expect(flows.length).toBe(100)
-  expect(flowById.size).toBe(100)
-  expect(flowSearch.size).toBe(100)
-  expect(new Set(flows.map((f) => f.title)).size).toBe(100)
+it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 150 roteiros', () => {
+  expect(flows.length).toBe(150)
+  expect(flowById.size).toBe(150)
+  expect(flowSearch.size).toBe(150)
+  expect(new Set(flows.map((f) => f.title)).size).toBe(150)
   const usedVisuals = new Set<string>()
   for (const f of flows) {
     expect(depth(f, f.nodes.start)).toBeGreaterThanOrEqual(1)
@@ -204,7 +204,7 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
   for (const card of hardwareAtlas) {
     usedVisuals.add(card.visual)
   }
-  expect(visualIds.length).toBeGreaterThanOrEqual(74)
+  expect(visualIds.length).toBeGreaterThanOrEqual(86)
   expect(usedVisuals.size).toBe(visualIds.length)
   for (const [key, sample] of Object.entries(examples)) {
     const [fid, nid] = key.split('.')
@@ -232,11 +232,14 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
       keywords: flows[i].keywords,
       ...(flows[i].category !== undefined ? { category: flows[i].category } : {}),
       ...(flows[i].icon ? { icon: flows[i].icon } : {}),
+      ...(flows[i].tier ? { tier: flows[i].tier } : {}),
+      ...(flows[i].platform ? { platform: flows[i].platform } : {}),
+      ...(flows[i].specialty ? { specialty: flows[i].specialty } : {}),
     })
   }
 })
 
-it('garante coerência entre comando exibido e guia visual em todos os 100 roteiros', () => {
+it('garante coerência entre comando exibido e guia visual em todos os 150 roteiros', () => {
   const rules: [RegExp, RegExp, string][] = [
     [/Test-NetConnection/i, /^(cmd-tnc|cmd-net-dsreg)$/, 'Test-NetConnection deve usar cmd-tnc ou cmd-net-dsreg'],
     [/dsregcmd/i, /^cmd-net-dsreg$/, 'dsregcmd deve usar cmd-net-dsreg'],

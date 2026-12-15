@@ -168,7 +168,9 @@ export default function Session({
   }
 
   const realDanger = isQuestion(node) ? flow.danger : (node.danger ?? flow.danger)
-  const learn = isQuestion(node) ? questionLearning[flow.id + '.' + id]?.learn : undefined
+  const learn = isQuestion(node)
+    ? (node.learn ?? questionLearning[flow.id + '.' + id]?.learn)
+    : undefined
   const activeGlossaryTerm = openTerm?.step === id ? openTerm.term : null
   const previewText = !isQuestion(node) && showTicket ? formatTicketPreview(flow, d, compact) : ''
 
@@ -230,7 +232,7 @@ export default function Session({
                 </>
               )}
               <VisualGuide id={node.visual} />
-              <Examples name={flow.id + '.' + id} />
+              <Examples name={flow.id + '.' + id} inline={node.example} />
               {beginner && learn && (
                 <div className="beginner-box">
                   <div className="beginner-head">
@@ -471,7 +473,18 @@ export default function Session({
                         value={i.system}
                         onChange={(e) => update({ system: e.target.value })}
                       >
-                        {['Não identificado', 'Windows 11', 'Windows 10', 'Outro'].map((v) => (
+                        {[
+                          'Não identificado',
+                          'Windows 11',
+                          'Windows 10',
+                          'Ubuntu / Debian (Linux)',
+                          'Fedora / RHEL (Linux)',
+                          'Outro Linux',
+                          'macOS',
+                          'Microsoft 365 / Entra ID',
+                          'Rede / Infraestrutura',
+                          'Outro',
+                        ].map((v) => (
                           <option key={v}>{v}</option>
                         ))}
                       </select>

@@ -1,41 +1,43 @@
-# Validação do Lab de Suporte 3.3
+# Validação do Lab de Suporte 4.0
 
-14 de dezembro de 2026 · Windows · Node.js 24 · Chrome em modo de teste
+15 de dezembro de 2026 · Windows · Node.js 24 · Chrome em modo de teste
 
-A versão 3.3.0 amplia o aprendizado técnico sobre a base da versão 3.2.0 (commit `1b6da24`), mantendo 100% de execução offline, privacidade em memória e acessibilidade por teclado.
+A versão 4.0.0 implementa a expansão profissional N2 sobre a base da versão 3.3.0 (commit `779b2a4`), otimiza as perguntas dos fluxos existentes, amplia o acervo visual para 86 guias offline, eleva o nível de exigência e volume do treinamento para 75 situações práticas + 18 simulações e mantém 100% de execução offline, privacidade em memória e acessibilidade por teclado.
 
 ## Cobertura e mudanças
 
 | Área | Evidência |
 | --- | --- |
-| Catálogo e aprendizado | 100 roteiros, 212 perguntas (100% com motivo estruturado, dica para iniciantes e exemplo Normal vs. Anormal), 307 soluções e 74 guias ilustrativos. [Ver contagens e referências por roteiro](COBERTURA.md). |
-| Interpretação de comandos | 38 comandos na biblioteca e todos os 69 comandos distintos usados nos roteiros mapeados em `src/commandGuides.ts` com privilégio, anatomia, campos-chave, saída normal vs. falha e pegadinhas. |
-| Atlas Visual de Hardware | 10 novos diagramas físicos otimizados em `.webp` (303,6 KB no total) + 11 fichas interativas de identificação visual na aba Hardware. |
-| Treino e Simulador | 48 situações práticas filtráveis (16 por nível) + 12 simulações corporativas multi-etapa com avaliação em Triagem, Segurança e Resolução. |
-| Privacidade e acessibilidade | Preferências neutras (`lab-tema`, `lab-iniciante`) isoladas da sessão em memória; foco gerenciado em diagnóstico, treino, simulador e lightbox. |
+| Catálogo N1/N2 | 150 roteiros (106 N1 + 44 N2) em 12 categorias, 358 perguntas otimizadas (100% com motivo estruturado, Modo Iniciante e exemplo Normal vs. Anormal), 504 soluções práticas, 514 caminhos completos e 728 saídas parciais. [Ver contagens e referências por roteiro](COBERTURA.md). |
+| Novos domínios v4.0 | +50 roteiros cobrindo Redes corporativas avançadas (8), Infraestrutura de redes (6), Active Directory e Identidade (8), Microsoft 365 (8), Multi-fabricante (4), Suporte Linux (8) e Cenários avançados N2 (8), além de filtros por nível (N1/N2) e plataforma. |
+| Biblioteca de Procedimentos | Nova aba **Procedimentos** com 35 SOPs distribuídos em 7 especialidades (5 por especialidade), com pré-requisitos, privilégios, risco, comandos com guia de interpretação, progresso apenas em memória, validação e rollback. |
+| Guias visuais offline | 86 imagens `.webp` anotadas (40 telas Windows/M365, 14 terminais, 21 hardware/Atlas e 11 novos diagramas/terminais N2, Redes, Infra, AD, M365, Intune, Multi-fabricante, macOS e Linux), 100% vinculadas a roteiros/ferramentas e decodificadas no portátil e no cache PWA. |
+| Comandos e Ferramentas | 12 abas de ferramentas, 60 comandos (CMD, PowerShell e Bash Linux) e 71 guias de interpretação em `src/commandGuides.ts` cobrindo 100% da biblioteca e dos 131 comandos distintos usados nos roteiros; novas tabelas de Infraestrutura (Cat/PoE/Wi-Fi/OSI) e Matriz Multi-fabricante (10 perfis). |
+| Treino e Simulador | 75 situações práticas exigentes (25 por nível, focadas em ocorrências cotidianas reais sem alternativas óbvias) + 18 simulações corporativas multi-etapa (12 N1 + 6 N2) com debriefing em Triagem, Segurança e Resolução. |
+| Privacidade e acessibilidade | Preferências neutras (`lab-tema`, `lab-iniciante`) isoladas da sessão em memória; progresso de procedimentos, inventário e rascunhos limpos no `pagehide`, `pageshow (persisted)` e `Encerrar sessão`. |
 
 ## O que o técnico deve conferir
 
-- **Conexão instável ou IP inválido.** O comando copiável identifica a interface. A renovação depende de DHCP, do adaptador correto e de um meio para retomar o atendimento caso a conexão caia. Um ping sem resposta não comprova que o servidor esteja desligado.
-- **Fila de impressão.** Confirme o trabalho afetado e seu responsável. A reinicialização do serviço pode interromper outras filas. Não apague documentos de terceiros.
-- **Perfil temporário, OneDrive e SharePoint.** Preserve alterações pendentes antes de encerrar uma sessão ou redefinir a sincronização.
-- **Hardware e recuperação.** Verifique o estado do dispositivo e a existência de cópias recuperáveis antes de intervenções que possam afetar dados. Escale situações de risco.
-- **Guias ilustrativos.** Use as legendas e o procedimento autorizado pela organização. A aparência, os comandos ilustrados e as cores de indicadores podem variar.
+- **Conexão instável, DHCP, VPN e 802.1X.** Os comandos copiáveis evitam ações destrutivas (`ipconfig /release`, resets globais de pilha TCP/IP). Renovações e trocas de rede em acesso remoto exigem canal alternativo.
+- **Active Directory, GPO e Kerberos.** Nunca remover estação do domínio sem validar conta local/LAPS e alcance ao DC; novos grupos exigem novo logon para entrar no token (`whoami /groups`).
+- **Microsoft 365, OneDrive e SharePoint.** Preserve sempre alterações locais pendentes antes de redefinir sincronização ou recriar perfis MAPI/OST.
+- **Linux e servidores.** Comandos de diagnóstico são não destrutivos (`rm -rf` e `chmod 777` são barrados por teste automatizado); alterações de serviço e permissões seguem privilégio mínimo.
+- **Hardware, BitLocker e fila compartilhada.** Confirme custódia da chave BitLocker antes de intervenções em BIOS/CMOS/WinRE e nunca cancele trabalhos de terceiros em filas compartilhadas.
 
 ## Verificações locais
 
 | Verificação | Resultado |
 | --- | --- |
-| Oxlint e TypeScript | Lint sem diagnósticos e compilação concluída. |
-| Vitest | 133 testes em seis arquivos. Inclui integridade dos grafos, 212/212 conteúdos didáticos, cobertura de comandos, 48 casos de treino, 12 simulações, armazenamento, sessão, acessibilidade e vínculo 1:1 de 74 WebPs. |
-| Relatório do catálogo | O comando de conferência reproduziu o relatório sem diferenças (100 roteiros, 307 soluções, 74 guias). |
-| Build | PWA com 10 chunks JS e HTML portátil (`Lab-de-Suporte.html`, 5,24 MB) com 74 imagens incorporadas. |
-| Playwright | 100 roteiros, 319 caminhos completos e 438 saídas parciais. Tela inicial sem transbordamento horizontal em dez larguras de 320 a 1366 px. |
-| Conteúdo offline | Decodificação das 74 imagens no HTML portátil e das 74 imagens em cache com o contexto do navegador sem rede. |
-| Privacidade | Retorno real pelo histórico do Chrome e simulação explícita dos eventos de restauração. Testes separados cobrem perda de foco, cancelamento do encerramento, encerramento confirmado e recuperação após erro. |
-| Interação | Zoom, Esc, retorno de foco, bloqueio dos atalhos 1 e 2 no diálogo, abas por teclado, filtros, inventário, treinamento, chamado opcional e limpeza da cópia simulada. |
+| Oxlint e TypeScript | Lint sem diagnósticos (0 warnings, 0 errors em 69 arquivos) e compilação `tsc -b` concluída sem erros. |
+| Vitest | 187 testes em 7 arquivos. Valida 150 grafos de decisão, 358/358 conteúdos didáticos sem chaves órfãs, 100% dos comandos com guia, 35 SOPs, 10 perfis multi-fabricante, 75 situações de treino, 18 simulações, armazenamento, ciclo de vida da sessão, acessibilidade e vínculo 1:1 de 86 WebPs. |
+| Relatório do catálogo | `npm run audit:catalog -- --check` validou sem divergências (150 roteiros, 504 soluções, 86 guias). |
+| Build | PWA com 12 chunks JS e HTML portátil (`Lab-de-Suporte.html`, 6,53 MB) com 86/86 imagens WebP incorporadas. |
+| Playwright E2E | 150 roteiros percorridos integralmente (514 caminhos completos e 728 saídas parciais). Zero transbordamento horizontal em dez larguras de 320 a 1366 px. |
+| Conteúdo offline | Decodificação real das 86 imagens no HTML portátil (`file://`) e das 86 imagens no cache PWA com o contexto do navegador em modo offline. |
+| Privacidade | Retorno real pelo histórico do Chrome e simulação explícita de `pagehide`/`pageshow (persisted)`, limpeza de progresso de procedimentos, perda de foco, encerramento manual e ausência de expiração por tempo. |
+| Interação | Zoom, Esc, retorno de foco, bloqueio de atalhos 1/2 no diálogo, abas por teclado, 12 categorias, filtros N1/N2 e plataforma, Procedimentos, 12 abas de Ferramentas (incluindo Bash, Infra e Multi-fabricante), 75 casos de treino + 18 simulações e chamado opcional. |
 
-Os testes usam dados fictícios. A área de transferência é simulada para preservar o conteúdo do computador. As capturas de teste ficam em `test-results/telas/`. As imagens de documentação correspondem a uma execução selecionada.
+Os testes usam dados fictícios. A área de transferência é simulada para preservar o conteúdo do computador. As capturas de teste ficam em `test-results/telas/`.
 
 ## Como reproduzir
 
@@ -50,15 +52,15 @@ npm run build
 npm run test:e2e
 ```
 
-Após alterar os roteiros, execute `npm run audit:catalog` e examine as diferenças em [COBERTURA.md](COBERTURA.md). A instalação do Chromium para o fluxo automatizado está no [workflow](../../.github/workflows/deploy.yml).
+Após alterar os roteiros, execute `npm run sync:catalog` e `npm run audit:catalog` e examine as diferenças em [COBERTURA.md](COBERTURA.md). A instalação do Chromium para o fluxo automatizado está no [workflow](../../.github/workflows/deploy.yml).
 
 ## Roteiro de homologação
 
 Pendências para validação física e operacional, com dados fictícios e autorização da equipe responsável.
 
-1. **Android e iPhone.** Instale a versão 3.2 a partir de um endereço HTTPS. Confira a versão em Guia. Aguarde “Offline disponível” e reabra pelo ícone em modo avião. Teste filtros, imagens, zoom e uma solução completa.
-2. **Privacidade.** Cadastre um equipamento, marque um checklist e pause um diagnóstico. Alterne entre aplicativos. Se a aba permanecer carregada, o retorno deve preservar a sessão. Navegue para outra página e volte. O inventário, a pesquisa, as anotações e o rascunho devem estar vazios. Repita após recarregar e encerrar a sessão.
-3. **Área de transferência.** Copie um chamado fictício, cole em um editor de teste e verifique Limpar cópia. Confira também o comportamento quando a permissão de copiar é negada. O histórico de cópias do sistema é independente.
-4. **Acessibilidade.** Use NVDA, VoiceOver e TalkBack para percorrer pergunta, resposta, guia ampliado, treino e inventário. Confirme o anúncio do foco, o fechamento do diálogo, a seleção das abas e a leitura dos textos alternativos.
-5. **Windows 10 e 11.** Em máquinas de teste, compare os passos com as políticas internas. Comece por rede, impressão, acesso, sincronização e falhas de hardware. Registre versão do sistema, cenário, evidência esperada, resultado observado e responsável pela aprovação.
+1. **Android e iPhone.** Instale a versão 4.0 a partir de um endereço HTTPS. Confira a versão em Guia. Aguarde “Offline disponível” e reabra pelo ícone em modo avião. Teste filtros N1/N2, Procedimentos, imagens, zoom e uma solução completa.
+2. **Privacidade.** Cadastre um equipamento, marque etapas em um procedimento e pause um diagnóstico. Alterne entre aplicativos. Navegue para outra página e volte. O inventário, a pesquisa, as marcações e o rascunho devem estar vazios. Repita após recarregar e encerrar a sessão.
+3. **Área de transferência.** Copie um chamado fictício, cole em um editor de teste e verifique Limpar cópia.
+4. **Acessibilidade.** Use NVDA, VoiceOver e TalkBack para percorrer pergunta, resposta, procedimentos, guia ampliado, treino e inventário.
+5. **Windows, Linux e macOS.** Em máquinas de teste, compare os passos com as políticas internas de AD, M365, VPN, 802.1X, impressão, BitLocker e Linux.
 6. **Entrega.** Após o deploy, confira o resultado do GitHub Actions e atualize uma instalação anterior. Termine o atendimento antes de aceitar a atualização e confira o funcionamento offline da nova versão.

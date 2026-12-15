@@ -1131,6 +1131,627 @@ export const commandGuides: CommandGuide[] = [
     relatedFlows: ['perfil_temporario', 'barra_tarefas', 'rdp'],
     match: /^(?:echo\s+%USERPROFILE%|explorer\s+%appdata%|taskkill\b|cmd\s+\/c\s+"echo off \| clip")/i,
   },
+  // --- v4.0: Comandos N2 Windows / AD / Infra ---
+  {
+    id: 'klist',
+    shell: 'CMD',
+    command: 'klist',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Lista os tickets Kerberos ativos na sessão atual (TGT e tickets de serviço) para diagnosticar falhas de autenticação no domínio e SPN.',
+    syntaxParts: [
+      ['klist', 'Exibe tickets Kerberos em cache para o usuário atual (somente leitura).'],
+      ['klist purge', 'Limpa tickets antigos da sessão atual quando autorizado após ajuste de grupo ou senha.'],
+    ],
+    lookFor: [
+      ['krbtgt/<DOMINIO>', 'Confirma que a estação obteve o Ticket Granting Ticket (TGT) junto ao KDC/DC.'],
+      ['Renovar / Fim', 'Verifica se o ticket está dentro da validade e se o relógio bate com o domínio.'],
+    ],
+    normalSample:
+      '#0> Cliente: maria.silva @ EMPRESA.LOCAL\n    Servidor: krbtgt/EMPRESA.LOCAL @ EMPRESA.LOCAL\n    Tipo de Criptografia KerbTicket: AES-256-CTS-HMAC-SHA1-96',
+    abnormalSample: 'Tickets em cache: (0) — nenhum ticket Kerberos obtido (fallback para NTLM ou DC inacessível).',
+    pitfalls: [
+      'Acesso por IP (\\\\10.20.1.5\\pasta) usa NTLM, não Kerberos; para testar Kerberos, use sempre o nome FQDN.',
+    ],
+    visual: 'cmd-net-dsreg',
+    match: /^klist\b/i,
+  },
+  {
+    id: 'nltest',
+    shell: 'CMD',
+    command: 'nltest /dsgetdc:empresa.local',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Localiza qual Controlador de Domínio (DC) responde à estação e em qual Site do Active Directory a sub-rede foi enquadrada.',
+    syntaxParts: [
+      ['nltest', 'Utilitário de diagnóstico de canal seguro e localização de Controladores de Domínio.'],
+      ['/dsgetdc:<dominio>', 'Consulta via DNS/SRV qual DC está atendendo o domínio informado.'],
+    ],
+    lookFor: [
+      ['Nome do DC / Endereço', 'Mostra o servidor DC encontrado e seu IP.'],
+      ['Nome do Site do Cliente', 'Confirma se o PC está falando com o DC da unidade correta (evitando latência entre filiais).'],
+    ],
+    normalSample:
+      'DC: \\\\DC01.empresa.local\nEndereço: \\\\10.20.1.10\nNome do Site do Cliente: Matriz-SP\nComando concluído com êxito.',
+    abnormalSample:
+      'Falha ao obter DC: Status = 1355 0x54b ERROR_NO_SUCH_DOMAIN (DNS interno ausente ou VPN desconectada).',
+    pitfalls: [
+      'Substitua empresa.local pelo domínio real da organização; nunca use /sc_reset sem aprovação e canal alternativo.',
+    ],
+    visual: 'cmd-net-dsreg',
+    match: /^nltest\b/i,
+  },
+  {
+    id: 'arp-a',
+    shell: 'CMD',
+    command: 'arp -a',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Exibe a tabela ARP local (mapa de IPv4 → endereço MAC na mesma VLAN) para detectar conflitos de IP ou ausência de resolução do gateway.',
+    syntaxParts: [
+      ['arp', 'Protocolo de resolução de endereço em Camada 2 (LAN).'],
+      ['-a', 'Lista todas as entradas ARP em cache agrupadas por interface.'],
+    ],
+    lookFor: [
+      ['IP do Gateway', 'Deve aparecer associado a um endereço físico (MAC) válido e tipo dinâmico.'],
+      ['MACs inesperados', 'Se o mesmo IP alternar entre dois MACs diferentes, há forte indício de conflito de IP na sub-rede.'],
+    ],
+    normalSample:
+      'Interface: 10.20.4.85 --- 0x7\n  Endereço IP       Endereço Físico     Tipo\n  10.20.4.1         00-1b-2c-3d-4e-5f   dinâmico',
+    abnormalSample:
+      'Gateway ausente na tabela após ping, ou dois dispositivos disputando o mesmo IPv4 com MACs distintos.',
+    pitfalls: [
+      'A tabela ARP mostra apenas dispositivos da MESMA sub-rede/VLAN — servidores em outras redes aparecem atrás do MAC do gateway.',
+    ],
+    visual: 'cmd-ipconfig',
+    match: /^arp\b/i,
+  },
+  {
+    id: 'pathping',
+    shell: 'CMD',
+    command: 'pathping -n 192.168.1.1',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Combina tracert e ping prolongado para calcular o percentual real de perda de pacotes em cada salto da rede.',
+    syntaxParts: [
+      ['pathping', 'Rastreia os saltos e mede perdas durante ~25 segundos por salto.'],
+      ['-n', 'Não resolve nomes DNS dos roteadores intermediários.'],
+    ],
+    lookFor: [
+      ['Perda persistente até o destino final', 'Perda que começa em um salto e continua até o último salto aponta gargalo real naquele trecho.'],
+    ],
+    normalSample:
+      'Salto  RTT   Perdidos/Enviados = Pct  Endereço\n  0                                    10.20.4.85\n  1    1ms     0/ 100 =  0%            10.20.4.1',
+    abnormalSample: 'Perda elevada (ex.: 15%–40%) mantida no enlace até o destino final.',
+    pitfalls: [
+      'Perda de 100% em UM salto intermediário com 0% no destino final é apenas limite de taxa ICMP do roteador, não perda de tráfego.',
+    ],
+    visual: 'cmd-ping',
+    match: /^pathping\b/i,
+  },
+  {
+    id: 'resmon',
+    shell: 'Atalho',
+    command: 'resmon',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Abre o Monitor de Recursos do Windows para análise N2 de fila de disco, arquivos abertos, conexões TCP ativas e falhas pesadas de memória.',
+    syntaxParts: [['resmon', 'Abre o Monitor de Recursos (mais detalhado que o Gerenciador de Tarefas).']],
+    lookFor: [
+      ['Aba Disco › Comprimento da Fila', 'Fila de disco acima de 2–3 de forma contínua explica travamentos severos de I/O.'],
+      ['Aba Memória › Erros Graves/seg', 'Picos altos constantes indicam falta severa de RAM e paginação excessiva.'],
+      ['Aba Rede › Conexões TCP', 'Mostra exatamente para qual IP/porta cada processo está conectando e a latência.'],
+    ],
+    normalSample: 'Comprimento da fila de disco < 1 · Erros graves/seg perto de 0.',
+    abnormalSample: 'Fila de disco > 5 contínua em processo específico ou centenas de erros graves de memória por segundo.',
+    pitfalls: ['Em contas padrão, alguns contadores de sistema ficam restritos; já basta para triagem inicial de processos.'],
+    visual: 'win-taskmgr',
+    match: /^resmon\b/i,
+  },
+  {
+    id: 'certutil-store',
+    shell: 'CMD',
+    command: 'certutil -user -store my',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Lista os certificados pessoais instalados no repositório do usuário (validade, emissor e chave privada) para VPN, 802.1X e assinatura.',
+    syntaxParts: [
+      ['certutil', 'Ferramenta nativa de diagnóstico de certificados do Windows.'],
+      ['-user -store my', 'Inspeciona o repositório “Pessoal” do usuário atual em modo somente leitura.'],
+    ],
+    lookFor: [
+      ['NotAfter (Validade)', 'Confere se o certificado corporativo ainda está vigente ou já expirou.'],
+      ['Issuer (Emissor)', 'Valida se foi emitido pela CA corporativa interna (AD CS).'],
+    ],
+    normalSample:
+      'Emissor: CN=Empresa-CA-Interna\nNotAfter: 14/12/2027\nA chave privada existe e é acessível.',
+    abnormalSample: 'Certificado expirado (NotAfter no passado) ou repositório pessoal vazio (0 certificados).',
+    pitfalls: ['Para certificados de máquina (802.1X de computador), omita -user (exige elevação ou console certlm.msc).'],
+    visual: 'win-cert-proxy-profile',
+    match: /^certutil\b/i,
+  },
+  // --- v4.0: Comandos Linux (Bash) ---
+  {
+    id: 'linux-ip-addr',
+    shell: 'Bash',
+    command: 'ip -br a',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Equivalente moderno do ipconfig no Linux: mostra em formato compacto cada interface de rede, estado (UP/DOWN) e endereços IPv4/IPv6.',
+    syntaxParts: [
+      ['ip', 'Utilitário moderno do pacote iproute2 (substitui o antigo ifconfig).'],
+      ['-br a', 'Modo resumido (-brief) exibindo endereços (address) em uma linha por placa.'],
+    ],
+    lookFor: [
+      ['UP vs DOWN', 'Confirma se o link físico da interface (eth0/enp.../wlan0/wlp...) está ativo.'],
+      ['IPv4/CIDR', 'Ex.: 10.20.4.90/24; ausência de IPv4 indica falha de DHCP ou configuração pendente.'],
+    ],
+    normalSample: 'lo               UNKNOWN        127.0.0.1/8\nenp0s31f6        UP             10.20.4.90/24',
+    abnormalSample: 'enp0s31f6        DOWN\n(ou estado UP sem nenhum endereço IPv4 atribuído)',
+    pitfalls: ['A interface “lo” (127.0.0.1) é apenas loopback local; foque em enp*/eth* (cabo), wlp*/wlan* (Wi-Fi) ou tun*/wg* (VPN).'],
+    match: /^ip\s+(-br\s+)?a(ddr)?\b/i,
+  },
+  {
+    id: 'linux-ip-route',
+    shell: 'Bash',
+    command: 'ip route',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Exibe a tabela de roteamento IPv4 do Linux, mostrando o Gateway Padrão (linha default) e rotas específicas de VPN.',
+    syntaxParts: [
+      ['ip route', 'Lista as rotas ativas no kernel Linux (somente leitura).'],
+    ],
+    lookFor: [
+      ['default via <IP> dev <iface>', 'Identifica o roteador de saída padrão e a interface usada.'],
+      ['metric', 'Quando há mais de uma rota padrão, o menor valor de métrica tem prioridade.'],
+    ],
+    normalSample: 'default via 10.20.4.1 dev enp0s31f6 proto dhcp metric 100\n10.20.4.0/24 dev enp0s31f6 proto kernel scope link src 10.20.4.90',
+    abnormalSample: 'Nenhuma linha “default via ...” (estação isolada na sub-rede local, sem saída externa).',
+    pitfalls: ['Não execute ip route del/add em sessões SSH remotas sem acesso alternativo de console.'],
+    match: /^ip\s+r(oute)?\b/i,
+  },
+  {
+    id: 'linux-nmcli',
+    shell: 'Bash',
+    command: 'nmcli device status',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Consulta o NetworkManager no Linux para ver o estado de Ethernet, Wi-Fi e perfis VPN conectados.',
+    syntaxParts: [
+      ['nmcli', 'Interface de linha de comando do NetworkManager (Ubuntu/Fedora/RHEL).'],
+      ['device status', 'Lista cada placa, tipo, estado (connected/disconnected/unavailable) e perfil ativo.'],
+    ],
+    lookFor: [
+      ['STATE', '“connected” = normal; “unavailable” = sem cabo, rádio Wi-Fi desligado ou firmware ausente.'],
+      ['CONNECTION', 'Mostra qual perfil/SSID ou VPN está vinculado à interface.'],
+    ],
+    normalSample: 'DEVICE     TYPE      STATE         CONNECTION\nenp0s31f6  ethernet  connected     Rede-Corp\nwlp2s0     wifi      disconnected  --',
+    abnormalSample: 'wlp2s0     wifi      unavailable   --  (Wi-Fi bloqueado via rfkill ou driver ausente)',
+    pitfalls: ['Use nmcli connection show --active para listar rapidamente perfis e túneis VPN em uso.'],
+    match: /^nmcli\b/i,
+  },
+  {
+    id: 'linux-resolvectl',
+    shell: 'Bash',
+    command: 'resolvectl status',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Mostra os servidores DNS e domínios de busca configurados por interface no systemd-resolved (incluindo DNS dividido de VPN).',
+    syntaxParts: [
+      ['resolvectl', 'Ferramenta de diagnóstico do resolvedor DNS do systemd.'],
+      ['status', 'Exibe servidores DNS atuais e domínios roteados para cada interface.'],
+    ],
+    lookFor: [
+      ['Current DNS Server', 'Confirma se o DNS interno da empresa está ativo na interface correta.'],
+      ['DNS Domain', 'Em VPN split-DNS, deve listar o domínio corporativo (ex.: ~empresa.local).'],
+    ],
+    normalSample: 'Link 2 (enp0s31f6)\n  Current DNS Server: 10.20.1.10\n  DNS Domain: empresa.local',
+    abnormalSample: 'Current DNS Server vazio ou apontando apenas para roteador doméstico sem resolver nomes internos.',
+    pitfalls: ['Em distribuições sem systemd-resolved, consulte cat /etc/resolv.conf.'],
+    match: /^(?:resolvectl|cat\s+\/etc\/resolv\.conf)\b/i,
+  },
+  {
+    id: 'linux-dig',
+    shell: 'Bash',
+    command: 'dig +short example.com',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Consulta DNS no Linux para validar tradução de nomes internos ou externos e verificar qual servidor respondeu.',
+    syntaxParts: [
+      ['dig', 'Ferramenta padrão de diagnóstico DNS no Linux.'],
+      ['+short', 'Imprime apenas o IP retornado; sem +short mostra cabeçalho completo, tempo e servidor.'],
+    ],
+    lookFor: [
+      ['IP retornado / status: NOERROR', 'NOERROR com endereço IP confirma resolução saudável.'],
+      ['NXDOMAIN / SERVFAIL / timed out', 'Aponta domínio inexistente, falha no servidor DNS ou bloqueio na porta 53.'],
+    ],
+    normalSample: '93.184.216.34',
+    abnormalSample: ';; connection timed out; no servers could be reached',
+    pitfalls: ['Para testar um DNS específico sem alterar nada no sistema, use dig @10.20.1.10 intranet.empresa.local.'],
+    visual: 'cmd-nslookup',
+    match: /^dig\b/i,
+  },
+  {
+    id: 'linux-ss',
+    shell: 'Bash',
+    command: 'ss -tulpn',
+    inLibrary: true,
+    privilege: 'Depende da política',
+    summary:
+      'Lista todas as portas TCP e UDP em escuta na estação/servidor Linux e qual serviço local está atendendo cada porta.',
+    syntaxParts: [
+      ['ss', 'Substituto moderno do netstat no Linux.'],
+      ['-tulpn', 't=TCP, u=UDP, l=listening (escuta), p=processo, n=números de porta (sem DNS).'],
+    ],
+    lookFor: [
+      ['Local Address:Port', 'Diferencia 127.0.0.1:porta (só local) de 0.0.0.0:porta ou *:porta (aceita rede).'],
+      ['Porta esperada (ex.: :22, :631, :443)', 'Confirma se o serviço realmente subiu na porta certa.'],
+    ],
+    normalSample: 'tcp  LISTEN 0  128  0.0.0.0:22  0.0.0.0:*  users:(("sshd",pid=812,fd=3))',
+    abnormalSample: 'Porta do serviço ausente na lista (serviço parado) ou escutando apenas em 127.0.0.1.',
+    pitfalls: ['Sem sudo, a coluna users (nome do processo) pode aparecer em branco para serviços de sistema.'],
+    match: /^ss\b/i,
+  },
+  {
+    id: 'linux-systemctl',
+    shell: 'Bash',
+    command: 'systemctl status cups',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Inspeciona o estado de qualquer serviço gerenciado pelo systemd (ativo, parado, falhou) e mostra as últimas linhas de log.',
+    syntaxParts: [
+      ['systemctl status', 'Consulta o estado atual e eventos recentes do serviço (somente leitura).'],
+      ['cups', 'Nome do serviço (troque por NetworkManager, sshd, docker, systemd-resolved etc.).'],
+    ],
+    lookFor: [
+      ['Active: active (running)', 'Confirma serviço em operação normal.'],
+      ['Active: failed / inactive (dead)', 'Indica serviço parado ou que encerrou com erro (leia as linhas abaixo).'],
+    ],
+    normalSample: '● cups.service - CUPS Scheduler\n     Loaded: loaded\n     Active: active (running) since Mon 08:01:12',
+    abnormalSample: '× cups.service - CUPS Scheduler\n     Active: failed (Result: exit-code)',
+    pitfalls: ['Use systemctl --failed para listar de uma vez todos os serviços em falha na máquina.'],
+    match: /^systemctl\b/i,
+  },
+  {
+    id: 'linux-journalctl',
+    shell: 'Bash',
+    command: 'journalctl -xeu NetworkManager -n 30 --no-pager',
+    inLibrary: true,
+    privilege: 'Depende da política',
+    summary:
+      'Lê os logs detalhados do systemd para um serviço específico com horário exato e explicações dos erros registrados.',
+    syntaxParts: [
+      ['journalctl', 'Leitor do diário de logs (journald) do Linux.'],
+      ['-xeu <serviço>', 'x=explicações extras, e=pula ao fim mais recente, u=filtra pela unidade/serviço.'],
+      ['-n 30 --no-pager', 'Mostra as últimas 30 linhas diretamente no terminal.'],
+    ],
+    lookFor: [
+      ['Horário e mensagem de erro', 'Cruze o horário da falha relatada com linhas contendo error, failed, denied ou timeout.'],
+    ],
+    normalSample: 'Dec 14 09:05:01 nb-linux NetworkManager[712]: <info> device (enp0s31f6): state change: ip-config -> activated',
+    abnormalSample: 'Dec 14 09:05:14 nb-linux NetworkManager[712]: <warn> dhcp4 (enp0s31f6): request timed out',
+    pitfalls: ['Em algumas distribuições, visualizar logs de sistema exige pertencer ao grupo systemd-journal ou usar sudo.'],
+    match: /^journalctl\b/i,
+  },
+  {
+    id: 'linux-df',
+    shell: 'Bash',
+    command: 'df -h',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Mostra o espaço total, usado e livre de cada partição montada (/, /home, /var) em formato legível (GB/MB).',
+    syntaxParts: [
+      ['df', 'Disk Free — consulta uso de espaço dos sistemas de arquivos montados.'],
+      ['-h', 'Formato humano (MiB/GiB em vez de blocos).'],
+    ],
+    lookFor: [
+      ['Use% >= 95% em / ou /var', 'Raiz (/) ou /var em 100% trava login gráfico, logs, banco local e atualizações.'],
+      ['df -i (inodes)', 'Se df -h mostrar espaço livre mas ainda der “No space left”, confira inodes com df -i.'],
+    ],
+    normalSample: 'Filesystem      Size  Used Avail Use% Mounted on\n/dev/nvme0n1p2  468G  142G  302G  32% /',
+    abnormalSample: '/dev/nvme0n1p2  468G  445G     0 100% /',
+    pitfalls: ['Ignore sistemas temporários virtuais (tmpfs, squashfs/snap com 100% somente leitura).'],
+    match: /^df\b/i,
+  },
+  {
+    id: 'linux-du',
+    shell: 'Bash',
+    command: 'du -sh /var/log/* 2>/dev/null | sort -h | tail -n 10',
+    inLibrary: true,
+    privilege: 'Depende da política',
+    summary:
+      'Descobre quais pastas ou arquivos estão consumindo mais espaço em disco antes de qualquer limpeza autorizada.',
+    syntaxParts: [
+      ['du -sh', 'Soma o tamanho de cada item (-s) em formato legível (-h).'],
+      ['sort -h | tail -n 10', 'Ordena por tamanho real e exibe os 10 maiores ocupantes.'],
+    ],
+    lookFor: [
+      ['Diretórios desproporcionais', 'Ex.: logs gigantes em /var/log, cache de pacotes ou arquivos antigos em /home/usuario/Downloads.'],
+    ],
+    normalSample: '12M  /var/log/apt\n180M /var/log/journal',
+    abnormalSample: '42G  /var/log/syslog  (log descontrolado lotando a partição raiz)',
+    pitfalls: ['Nunca apague arquivos de sistema ou logs ativos com rm sem saber qual serviço os mantém abertos.'],
+    match: /^du\b/i,
+  },
+  {
+    id: 'linux-lsblk',
+    shell: 'Bash',
+    command: 'lsblk -f',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Lista em árvore todos os discos físicos (NVMe, SATA, USB), partições, sistemas de arquivos (ext4, xfs, ntfs) e pontos de montagem.',
+    syntaxParts: [
+      ['lsblk', 'List Block Devices — mostra discos e partições reconhecidos pelo kernel.'],
+      ['-f', 'Inclui tipo de sistema de arquivos (FSTYPE), rótulo, UUID e ponto de montagem.'],
+    ],
+    lookFor: [
+      ['Disco/pendrive aparece na árvore', 'Se o pendrive aparece em lsblk mas sem MOUNTPOINT, o hardware foi detectado e falta apenas montar.'],
+    ],
+    normalSample: 'nvme0n1\n├─nvme0n1p1 vfat   /boot/efi\n└─nvme0n1p2 ext4   /',
+    abnormalSample: 'Pendrive/disco não aparece em lsblk (falha física/porta USB) ou aparece sem FSTYPE reconhecido.',
+    pitfalls: ['Verifique sempre o nome exato do dispositivo (ex.: sdb1) — nunca execute utilitários de disco no dispositivo errado.'],
+    match: /^(?:lsblk|mount|findmnt)\b/i,
+  },
+  {
+    id: 'linux-free-uptime',
+    shell: 'Bash',
+    command: 'free -h && uptime',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Mostra consumo real de memória RAM (coluna available), uso de Swap e a média de carga (load average) da CPU nos últimos 1, 5 e 15 min.',
+    syntaxParts: [
+      ['free -h', 'Exibe RAM total, usada, cache/buffers e realmente disponível (-h em GiB/MiB).'],
+      ['uptime', 'Mostra tempo ligado e load average (1 min, 5 min, 15 min).'],
+    ],
+    lookFor: [
+      ['available (não “free”)', 'No Linux, “available” é a memória realmente livre para novos apps; cache em buff/cache é normal.'],
+      ['Swap usado + load average', 'Load muito acima do número de núcleos da CPU com Swap alto indica gargalo severo.'],
+    ],
+    normalSample: 'Mem:   15Gi   5.2Gi   3.1Gi  buff/cache: 7.1Gi  available: 9.8Gi\nload average: 0.45, 0.38, 0.30',
+    abnormalSample: 'Mem:   7.7Gi  7.2Gi   120Mi  available: 240Mi | Swap: 2.0Gi/2.0Gi\nload average: 14.80, 12.10, 9.50',
+    pitfalls: ['Iniciantes frequentemente acham que RAM está lotada olhando a coluna “free”; olhe sempre a coluna “available”.'],
+    match: /^(?:free|uptime|top|htop|ps)\b/i,
+  },
+  {
+    id: 'linux-permissions',
+    shell: 'Bash',
+    command: 'ls -la && id',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Exibe permissões (rwx), dono e grupo de cada arquivo/pasta junto com o usuário e os grupos ativos na sessão Linux.',
+    syntaxParts: [
+      ['ls -la', 'Lista todos os arquivos (incluindo ocultos) com permissões, dono, grupo e tamanho.'],
+      ['id', 'Mostra UID, GID e todos os grupos dos quais o usuário atual faz parte (ex.: sudo, lpadmin).'],
+    ],
+    lookFor: [
+      ['Blocos rwx (dono / grupo / outros)', 'Ex.: -rw-r----- significa leitura/escrita para o dono, só leitura para o grupo e bloqueado para outros.'],
+      ['Grupos em id', 'Confirma se a conta pertence ao grupo exigido pela pasta ou comando.'],
+    ],
+    normalSample: 'drwxr-x--- 2 ana financeiro 4096 Dez 14 09:00 relatorios\nuid=1001(ana) gid=1001(ana) groups=1001(ana),1020(financeiro)',
+    abnormalSample: 'drwx------ 2 root root 4096 Dez 14 09:00 relatorios (dono root bloqueando usuário comum)',
+    pitfalls: ['Nunca aplique chmod 777 como atalho: isso expõe arquivos a qualquer usuário do sistema e quebra SSH/segurança.'],
+    match: /^(?:ls\s+-l|id\b|groups\b|chmod\b|chown\b)/i,
+  },
+  {
+    id: 'linux-packages',
+    shell: 'Bash',
+    command: 'apt list --upgradable',
+    inLibrary: true,
+    privilege: 'Depende da política',
+    summary:
+      'Consulta pacotes pendentes ou testa acesso aos repositórios corporativos (apt em Ubuntu/Debian; dnf em Fedora/RHEL) sem alterar o sistema.',
+    syntaxParts: [
+      ['apt list --upgradable', 'Lista pacotes com atualização disponível no cache local (Ubuntu/Debian).'],
+      ['dnf check-update', 'Equivalente em RHEL/Fedora para checar atualizações sem instalar.'],
+    ],
+    lookFor: [
+      ['Erro de lock (/var/lib/dpkg/lock-frontend)', 'Indica outra atualização rodando em segundo plano (unattended-upgrades) — aguarde antes de intervir.'],
+      ['Erro de proxy/DNS/repositório', 'Mostra falha de rede ou URL de repositório bloqueada.'],
+    ],
+    normalSample: 'Listando... Pronto\nfirefox/noble-updates 133.0 amd64 [atualizável de: 132.0]',
+    abnormalSample: 'E: Não foi possível obter trava /var/lib/dpkg/lock-frontend (processo unattended-upgr em execução)',
+    pitfalls: ['Não apague arquivos de trava (lock) enquanto um processo apt/dpkg ainda estiver ativo; isso corrompe o banco de pacotes.'],
+    match: /^(?:apt|apt-get|dpkg|dnf)\b/i,
+  },
+  {
+    id: 'linux-lpstat',
+    shell: 'Bash',
+    command: 'lpstat -p -d',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Consulta o serviço de impressão CUPS no Linux, exibindo todas as impressoras cadastradas, status (idle/disabled) e fila padrão.',
+    syntaxParts: [
+      ['lpstat', 'Utilitário de status do CUPS (Common UNIX Printing System).'],
+      ['-p -d', '-p lista o estado de cada impressora; -d mostra qual é a impressora padrão.'],
+    ],
+    lookFor: [
+      ['idle / enabled', 'Impressora pronta para imprimir.'],
+      ['disabled since ...', 'Fila pausada pelo CUPS após erro de rede ou papel.'],
+    ],
+    normalSample: 'printer HP-Financeiro is idle.  enabled since Seg 14 Dez 2026\nsystem default destination: HP-Financeiro',
+    abnormalSample: 'lpstat: Bad file descriptor (serviço cups parado) ou printer HP-Financeiro disabled',
+    pitfalls: ['Use lpstat -o para ver trabalhos pendentes na fila e lpstat -v para conferir o endereço IPP/socket da impressora.'],
+    match: /^(?:lpstat|lpq|cupsenable)\b/i,
+  },
+  {
+    id: 'linux-ssh',
+    shell: 'Bash',
+    command: 'ssh -v usuario@servidor',
+    inLibrary: true,
+    privilege: 'Padrão',
+    summary:
+      'Testa conexão SSH com saída detalhada (-v) para separar falha de rede/porta 22, chave recusada ou erro de autenticação.',
+    syntaxParts: [
+      ['ssh', 'Cliente de acesso remoto seguro (porta padrão TCP 22).'],
+      ['-v', 'Modo verbose: imprime cada etapa da negociação TCP, chave do host e autenticação.'],
+    ],
+    lookFor: [
+      ['Connection established', 'Prova que rede, DNS e porta 22 funcionaram.'],
+      ['Connection timed out / refused', 'Porta bloqueada no firewall ou serviço sshd parado no servidor.'],
+      ['Permission denied (publickey/password)', 'A rede funcionou, mas chave SSH, conta ou permissão foi recusada.'],
+    ],
+    normalSample: 'debug1: Connection established.\ndebug1: Authentication succeeded (publickey).',
+    abnormalSample: 'ssh: connect to host servidor port 22: Connection timed out\n(ou Permission denied (publickey))',
+    pitfalls: ['Nunca aceite alerta “REMOTE HOST IDENTIFICATION HAS CHANGED” sem confirmar com Infra se o servidor foi reinstalado.'],
+    match: /^(?:ssh|pactl|echo\s+\$XDG_SESSION_TYPE)\b/i,
+  },
+  {
+    id: 'linux-logs-grep',
+    shell: 'Bash',
+    command: 'grep -i "error" /var/log/syslog | tail -n 20',
+    inLibrary: true,
+    privilege: 'Depende da política',
+    summary:
+      'Filtra rapidamente mensagens de erro recentes em arquivos de log de texto no Linux sem abrir arquivos gigantes no editor.',
+    syntaxParts: [
+      ['grep -i "error"', 'Busca a palavra “error” ignorando maiúsculas/minúsculas (-i).'],
+      ['| tail -n 20', 'Exibe apenas as 20 ocorrências mais recentes no fim do arquivo.'],
+    ],
+    lookFor: [
+      ['Timestamp + processo', 'Identifica qual serviço gerou a falha no horário exato relatado pelo usuário.'],
+    ],
+    normalSample: 'Nenhuma linha crítica no horário do atendimento.',
+    abnormalSample: 'Dec 14 09:12:04 host kernel: blk_update_request: I/O error, dev sda, sector 482910',
+    pitfalls: ['Em sistemas modernos baseados em systemd (Fedora/RHEL/Ubuntu 24+), prefira journalctl quando /var/log/syslog não existir.'],
+    match: /^(?:grep|tail)\b/i,
+  },
+  // --- v4.0: Complementos para Runbooks / Procedimentos N2, Mac e Linux ---
+  {
+    id: 'ipconfig-renew-targeted',
+    shell: 'CMD',
+    command: 'ipconfig /renew "<Nome do Adaptador>"',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Solicita nova concessão DHCP apenas para a interface especificada (sem usar /release global que derrubaria acesso remoto).',
+    syntaxParts: [
+      ['ipconfig /renew', 'Renova o IP via servidor DHCP.'],
+      ['"<Nome do Adaptador>"', 'Nome exato visto em ipconfig /all (ex.: "Ethernet" ou "Wi-Fi").'],
+    ],
+    lookFor: [
+      ['Novo IPv4 e Gateway', 'Deve sair de 169.254.x.x e exibir um endereço válido da sub-rede corporativa.'],
+    ],
+    normalSample: 'Endereço IPv4: 10.20.4.85 · Gateway Padrão: 10.20.4.1',
+    abnormalSample: 'Erro ao renovar a interface: não é possível contatar o servidor DHCP.',
+    pitfalls: ['Em atendimento remoto, garanta canal alternativo antes de renovar a interface pela qual você está conectado.'],
+    visual: 'cmd-ipconfig-renew',
+    match: /^ipconfig\s+\/renew\b/i,
+  },
+  {
+    id: 'netsh-winhttp',
+    shell: 'CMD',
+    command: 'netsh winhttp show proxy',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Mostra o proxy configurado em nível de sistema (WinHTTP) usado por serviços como Windows Update, OneDrive e Intune.',
+    syntaxParts: [['netsh winhttp show proxy', 'Consulta somente leitura do proxy de sistema do Windows.']],
+    lookFor: [['Servidor(es) Proxy', 'Confere se há acesso direto ou proxy corporativo configurado corretamente.']],
+    normalSample: 'Acesso direto (sem servidor proxy) ou servidor proxy corporativo oficial.',
+    abnormalSample: 'Proxy antigo ou desativado travando atualizações e serviços do Windows.',
+    pitfalls: ['O proxy do navegador (WinINET) e o proxy de serviços do sistema (WinHTTP) são independentes.'],
+    visual: 'win-proxy',
+    match: /^netsh\s+winhttp\b/i,
+  },
+  {
+    id: 'echo-logonserver',
+    shell: 'CMD',
+    command: 'echo %LOGONSERVER%',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Mostra qual Controlador de Domínio (DC) autenticou a sessão atual do usuário para diagnosticar atraso de replicação entre filiais.',
+    syntaxParts: [['echo %LOGONSERVER%', 'Imprime a variável de ambiente com o nome do DC que validou o logon.']],
+    lookFor: [['Nome do servidor', 'Se mostrar o nome do próprio PC, a sessão foi autenticada em cache (offline).']],
+    normalSample: '\\\\DC01',
+    abnormalSample: '\\\\NB-FIN-0142 (sessão em cache local sem contato com o DC)',
+    pitfalls: ['Mudanças recentes de grupo no AD exigem novo login para atualizar o token local.'],
+    visual: 'cmd-net-dsreg',
+    match: /^echo\s+%LOGONSERVER%/i,
+  },
+  {
+    id: 'manage-bde',
+    shell: 'CMD',
+    command: 'manage-bde -status C:',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Consulta o status da criptografia BitLocker na unidade C: (proteção ativada, suspensa, percentual criptografado e protetores TPM/chave).',
+    syntaxParts: [
+      ['manage-bde', 'Utilitário de gerenciamento do BitLocker no Windows.'],
+      ['-status C:', 'Consulta somente leitura da unidade do sistema.'],
+    ],
+    lookFor: [
+      ['Status da Proteção', 'Ativada ou Suspensa (importante checar antes de atualizar BIOS ou migrar hardware).'],
+      ['Protetores de Chave', 'Confirma presença de TPM e Senha Numérica (chave de 48 dígitos).'],
+    ],
+    normalSample: 'Status de Conversão: Totalmente Criptografado · Status da Proteção: Proteção Ativada',
+    abnormalSample: 'Proteção suspensa indefinidamente ou unidade bloqueada aguardando chave de recuperação.',
+    pitfalls: ['Nunca desligue ou remova criptografia BitLocker sem aprovação formal de Segurança.'],
+    visual: 'win-bitlocker',
+    match: /^manage-bde\b/i,
+  },
+  {
+    id: 'n2-windows-diag',
+    shell: 'PowerShell',
+    command: 'perfmon /rel  |  bcdedit /enum osloader  |  Get-ChildItem C:\\Windows\\Minidump',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Comandos N2 de coleta somente leitura: Monitor de Confiabilidade (perfmon /rel), inventário de arquivos Minidump/Signatures/SrtTrail, espaço PSDrive, hardware CIM/PnP, diagnóstico MDM Intune e limpeza de área de transferência.',
+    syntaxParts: [
+      ['perfmon /rel', 'Abre a linha do tempo gráfica de falhas críticas e atualizações do Windows.'],
+      ['Get-ChildItem / Get-PSDrive / Get-CimInstance / Get-PnpDevice', 'Coleta estruturada somente leitura de arquivos, memória física, serial e dispositivos com erro.'],
+      ['bcdedit /enum osloader', 'Inspeciona entradas de boot UEFI/Windows sem modificar nada.'],
+    ],
+    lookFor: [
+      ['Arquivos .dmp / Status != OK', 'Confirme horário exato das falhas, tamanho dos dumps e status dos dispositivos.'],
+    ],
+    normalSample: 'Coleta concluída sem erros críticos recentes e dispositivos com Status OK.',
+    abnormalSample: 'Arquivos .dmp recentes em C:\\Windows\\Minidump, dispositivos em Error ou eventos críticos no perfmon /rel.',
+    pitfalls: ['Execute apenas os parâmetros de leitura; não altere entradas do bcdedit sem backup e chave BitLocker em mãos.'],
+    visual: 'win-eventvwr',
+    match:
+      /^(?:perfmon\b|bcdedit\b|dir\s+C:\\Windows|Get-ChildItem\b|Get-PSDrive\b|Get-CimInstance\b|Get-PnpDevice\b|mdmdiagnosticstool\.exe\b|Set-Clipboard\b|Get-FileHash\b|Get-MpThreatDetection\b)/i,
+  },
+  {
+    id: 'unix-extra-diag',
+    shell: 'Bash',
+    command: 'sudo du -xh --max-depth=1 /var  |  namei -l <caminho>  |  scutil --dns',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Utilitários de diagnóstico avançado em Linux e macOS para rastrear consumo de disco (du), cadeia completa de permissões por diretório (namei -l) e pilha DNS no macOS (scutil --dns).',
+    syntaxParts: [
+      ['du -xh --max-depth=1', 'Mede uso real de disco na mesma partição (-x) até 1 nível de profundidade.'],
+      ['namei -l <caminho>', 'Mostra as permissões de cada pasta desde / até o arquivo alvo.'],
+      ['scutil --dns', 'Exibe todos os resolvedores DNS ativos no macOS (incluindo VPN).'],
+    ],
+    lookFor: [
+      ['Permissão faltante em pasta pai / DNS interno', 'No Linux, faltar +x em uma pasta pai bloqueia acesso mesmo com permissão no arquivo.'],
+    ],
+    normalSample: 'Cadeia de diretórios com permissão adequada e resolvedor DNS corporativo listado.',
+    abnormalSample: 'Pasta intermediária sem bit x para o grupo ou DNS corporativo ausente no macOS.',
+    pitfalls: ['Use sempre em modo somente leitura para coletar evidências antes de alterar permissões.'],
+    match: /^(?:sudo\s+du\b|namei\b|scutil\b)/i,
+  },
 ]
 
 export function findCommandGuide(rawCommand?: string): CommandGuide | undefined {

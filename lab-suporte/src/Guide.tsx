@@ -17,7 +17,7 @@ export default function Guide({
       <div className="panel">
         <h2>
           <BookOpen />
-          Atendimento no Windows 10 e 11
+          Atendimento N1 e N2 (Windows, Linux, Redes, AD e M365)
         </h2>
         <ol>
           <li>
@@ -174,7 +174,7 @@ export default function Guide({
         <DataTable heads={['Atalho', 'Função']} rows={shortcuts} />
         <h2>Sobre a aplicação</h2>
         <p>
-          Lab de Suporte 3.3 · Luiz Artur. Feito em React e TypeScript, empacotado com Vite e com
+          Lab de Suporte 4.0 · Luiz Artur. Feito em React e TypeScript, empacotado com Vite e com
           service worker para funcionar offline como aplicativo web (PWA).
         </p>
       </div>

@@ -1,0 +1,2017 @@
+import type { Platform, SupportTier } from '../model'
+
+export const procedureSpecialties = [
+  'Todas',
+  'Redes e Infraestrutura',
+  'Active Directory e Identidade',
+  'Microsoft 365 e Colaboração',
+  'Windows Avançado (N2)',
+  'Hardware e Multi-fabricante',
+  'Linux Corporativo',
+  'Segurança e Operações',
+] as const
+
+export type ProcedureSpecialty = (typeof procedureSpecialties)[number]
+
+export interface ProcedureStep {
+  title: string
+  detail: string
+  command?: string
+}
+
+export interface Procedure {
+  id: string
+  title: string
+  specialty: Exclude<ProcedureSpecialty, 'Todas'>
+  tier: SupportTier
+  platform: Platform
+  estimatedMin: number
+  privilege: 'Usuário padrão' | 'Administrador local' | 'Admin de Domínio / M365' | 'Acesso físico autorizado'
+  risk: 'Baixo' | 'Moderado' | 'Alto (requer aprovação)'
+  summary: string
+  prerequisites: string[]
+  steps: ProcedureStep[]
+  validation: string[]
+  rollback: string[]
+  relatedFlows: string[]
+}
+
+export const procedures: Procedure[] = [
+  // =========================================================================
+  // 1. REDES E INFRAESTRUTURA (5)
+  // =========================================================================
+  {
+    id: 'redes-diagnostico-camadas',
+    title: 'Diagnóstico estruturado em camadas (Camada 1→7)',
+    specialty: 'Redes e Infraestrutura',
+    tier: 'N1',
+    platform: 'Rede/Infra',
+    estimatedMin: 12,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Isola falhas de conectividade seguindo a ordem física, enlace, IP, roteamento, DNS e aplicação, evitando alterações desnecessárias na estação.',
+    prerequisites: [
+      'Acesso ao terminal (PowerShell ou Prompt de Comando) na estação afetada.',
+      'Endereço de destino (FQDN, IP ou URL) e porta do serviço que apresenta falha.',
+      'Confirmação se o sintoma afeta apenas uma estação ou outros equipamentos no mesmo setor.',
+    ],
+    steps: [
+      {
+        title: 'Camadas 1 e 2 — Verificar enlace físico ou Wi-Fi',
+        detail:
+          'Confirme se o adaptador de rede está ativo, conectado e negociando velocidade adequada (ex.: 1 Gbps no cabo ou banda estável no Wi-Fi), descartando cabo solto ou modo avião.',
+        command: 'Get-NetAdapter | Select-Object Name, Status, LinkSpeed',
+      },
+      {
+        title: 'Camada 3 — Validar IPv4, máscara, gateway e DNS',
+        detail:
+          'Consulte a pilha IP do adaptador em uso e descarte endereço APIPA (169.254.x.x), ausência de gateway padrão ou servidores DNS incompatíveis com a rede corporativa.',
+        command: 'ipconfig /all',
+      },
+      {
+        title: 'Camada 3 — Testar alcançabilidade do gateway padrão',
+        detail:
+          'Envie pacotes ICMP para o gateway exibido no passo anterior para confirmar comunicação na sub-rede local e observar perda de pacotes ou latência alta.',
+        command: 'ping -n 4 <gateway>',
+      },
+      {
+        title: 'Camadas 4 e 7 — Testar resolução DNS e porta TCP do serviço',
+        detail:
+          'Verifique se o nome do sistema resolve para o IP esperado e se a porta TCP de destino (ex.: 443, 445, 3389) responde sem timeout ou recusa.',
+        command: 'Test-NetConnection -ComputerName <host> -Port <porta>',
+      },
+      {
+        title: 'Camada 7 — Validar comportamento na aplicação ou navegador',
+        detail:
+          'Com a porta TCP acessível, diferencie falhas de camada de aplicação (erro HTTP 403/407 de proxy, aviso de certificado TLS, sessão expirada ou erro interno do servidor).',
+      },
+    ],
+    validation: [
+      'Camada exata da falha identificada com evidência objetiva (enlace, DHCP/IP, rota, DNS, porta bloqueada ou aplicação).',
+      'Quando o acesso é restabelecido, o teste TCP retorna sucesso e o aplicativo responde normalmente ao usuário.',
+    ],
+    rollback: [
+      'Procedimento exclusivamente de leitura — nenhuma configuração da estação é alterada durante a execução.',
+      'Encerrar janelas de terminal e remover anotações temporárias após consolidar o resumo técnico no chamado.',
+    ],
+    relatedFlows: ['rede', 'dns_corporativo', 'latencia_jitter'],
+  },
+  {
+    id: 'redes-renovacao-ip-dns-segura',
+    title: 'Renovação controlada de IP/DNS preservando acesso remoto',
+    specialty: 'Redes e Infraestrutura',
+    tier: 'N1',
+    platform: 'Windows',
+    estimatedMin: 8,
+    privilege: 'Usuário padrão',
+    risk: 'Moderado',
+    summary:
+      'Renova a concessão DHCP de uma interface específica e atualiza o cache DNS sem derrubar o atendimento remoto nem redefinir todos os adaptadores.',
+    prerequisites: [
+      'Canal alternativo ativo com o usuário (telefone ou chat no celular) caso o acesso remoto oscile momentaneamente.',
+      'Confirmação prévia de que a estação utiliza IP automático (DHCP) e não depende de IP estático cadastrado.',
+      'Nome exato do adaptador de rede que será renovado.',
+    ],
+    steps: [
+      {
+        title: 'Mapear adaptadores e registrar estado atual',
+        detail:
+          'Identifique o nome exato do adaptador ativo e anote IPv4, máscara, gateway, servidor DHCP e DNS atuais antes de qualquer renovação.',
+        command: 'ipconfig /all',
+      },
+      {
+        title: 'Confirmar modo DHCP habilitado',
+        detail:
+          'Verifique no resultado anterior se o campo "DHCP Habilitado" está marcado como "Sim" para o adaptador alvo; se estiver como "Não", interrompa e valide a configuração estática com Redes/N2.',
+      },
+      {
+        title: 'Renovar a concessão apenas na interface alvo',
+        detail:
+          'Solicite a renovação direcionada ao adaptador identificado (sem liberar globalmente a pilha de rede) para reduzir o risco de desconexão definitiva em atendimento remoto.',
+        command: 'ipconfig /renew "<Nome do Adaptador>"',
+      },
+      {
+        title: 'Atualizar o cache local de resolução de nomes',
+        detail:
+          'Limpe registros DNS antigos armazenados localmente na estação e, em seguida, valide a resolução de um servidor corporativo com nslookup.',
+        command: 'ipconfig /flushdns',
+      },
+    ],
+    validation: [
+      'Adaptador apresenta IPv4 válido da sub-rede corporativa (fora de 169.254.x.x), gateway preenchido e servidores DNS corretos.',
+      'Resolução de nomes internos e externos funciona normalmente via nslookup e navegador.',
+      'Sessão de acesso remoto e sistemas do usuário permanecem estáveis após a renovação.',
+    ],
+    rollback: [
+      'Se a interface não receber nova concessão, orientar o usuário pelo canal alternativo a reconectar o cabo de rede ou alternar temporariamente para o Wi-Fi corporativo.',
+      'Caso o equipamento utilize configuração estática documentada, restaurar os valores anotados no passo 1 e escalar ao N2/Redes para verificar o escopo DHCP.',
+    ],
+    relatedFlows: ['ip', 'dns', 'dhcp_escopo'],
+  },
+  {
+    id: 'redes-triagem-ponto-patch-poe',
+    title: 'Triagem de ponto de rede, patch panel e PoE',
+    specialty: 'Redes e Infraestrutura',
+    tier: 'N2',
+    platform: 'Rede/Infra',
+    estimatedMin: 15,
+    privilege: 'Acesso físico autorizado',
+    risk: 'Moderado',
+    summary:
+      'Isola falhas de link físico, negociação em 100 Mbps ou ausência de energia PoE entre a tomada da mesa, o patch panel e a porta do switch no rack.',
+    prerequisites: [
+      'Autorização formal e acesso acompanhado/registrado à sala técnica ou rack de rede.',
+      'Identificação da etiqueta da tomada RJ-45 na mesa e mapa de portas, quando disponível.',
+      'Patch cord homologado sabidamente funcional e equipamento de teste (notebook ou testador de cabo).',
+    ],
+    steps: [
+      {
+        title: 'Inspecionar tomada da mesa e trocar patch cord local',
+        detail:
+          'Verifique integridade física da tomada RJ-45, pinos amassados ou travas quebradas e substitua o cabo da mesa por um patch cord sabidamente funcional.',
+      },
+      {
+        title: 'Isolar estação versus infraestrutura de cabeamento',
+        detail:
+          'Conecte um notebook de teste na mesma tomada e confira se o enlace sobe, a velocidade negociada e o endereço MAC para descartar falha na placa de rede original.',
+        command: 'Get-NetAdapter | Select-Object Name, Status, LinkSpeed, MacAddress',
+      },
+      {
+        title: 'Rastrear o ponto no patch panel até o switch',
+        detail:
+          'Localize a identificação do ponto no patch panel do rack e acompanhe o patch cord correspondente até a porta física do switch sem tensionar nem desconectar cabos vizinhos.',
+      },
+      {
+        title: 'Verificar LEDs de link, atividade e status PoE',
+        detail:
+          'Observe se a porta do switch apresenta LED de link apagado, âmbar/erro ou ausência de alimentação PoE (para telefones IP e pontos de acesso) e anote o hostname/número do switch e da porta.',
+      },
+      {
+        title: 'Validar contingência ou encaminhar evidência para Redes',
+        detail:
+          'Somente se houver autorização e porta reserva documentada na mesma VLAN, valide o ponto com outro patch cord no rack; caso contrário, registre foto e identificação da porta para ativação ou troca pela equipe de Redes.',
+      },
+    ],
+    validation: [
+      'Link físico estabiliza na velocidade esperada (1 Gbps para estações) ou dispositivo PoE energiza normalmente.',
+      'Equipamento obtém endereço IP na VLAN correta e mantém conectividade sem perda de pacotes.',
+    ],
+    rollback: [
+      'Retornar o patch cord exatamente à porta original anotada antes da intervenção caso o teste não solucione ou altere a VLAN esperada.',
+      'Registrar em foto e no chamado qualquer movimentação autorizada no rack para manter o mapeamento físico atualizado.',
+    ],
+    relatedFlows: ['ponto_rack', 'switch_poe', 'vlan_segmento'],
+  },
+  {
+    id: 'redes-evidencias-firewall-proxy',
+    title: 'Coleta de evidências para liberação de regra em firewall/proxy',
+    specialty: 'Redes e Infraestrutura',
+    tier: 'N2',
+    platform: 'Rede/Infra',
+    estimatedMin: 15,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Reúne origem, destino, porta, protocolo, resposta de proxy/TLS e horário exato para embasar a análise de segurança e eventual abertura de regra.',
+    prerequisites: [
+      'FQDN, URL ou IP de destino e porta TCP/UDP informados pelo fornecedor ou pela área solicitante.',
+      'Justificativa de negócio registrada no chamado para avaliação pela equipe de Segurança/Redes.',
+      'Janela rápida de teste na estação ou segmento de rede afetado.',
+    ],
+    steps: [
+      {
+        title: 'Registrar IP de origem e configuração de proxy',
+        detail:
+          'Anote o IPv4 local da estação, se está em rede interna ou VPN e consulte a configuração de proxy do sistema para identificar se o tráfego passa por PAC ou servidor explícito.',
+        command: 'netsh winhttp show proxy',
+      },
+      {
+        title: 'Resolver o destino no DNS corporativo',
+        detail:
+          'Consulte o FQDN solicitado para registrar os endereços IP retornados e verificar se o nome resolve corretamente antes de atribuir a falha ao firewall.',
+        command: 'Resolve-DnsName <destino>',
+      },
+      {
+        title: 'Testar a porta TCP de destino com detalhes',
+        detail:
+          'Execute o teste de conectividade na porta exigida e salve a saída indicando interface de origem, IP resolvido e falha/timeout de handshake TCP.',
+        command: 'Test-NetConnection -ComputerName <destino> -Port <porta> -InformationLevel Detailed',
+      },
+      {
+        title: 'Capturar resposta HTTP/TLS e horário exato',
+        detail:
+          'Reproduza o acesso no navegador ou aplicativo registrando a tela de bloqueio do proxy, código HTTP (403/407), erro de inspeção SSL/certificado e horário exato com fuso.',
+      },
+      {
+        title: 'Consolidar matriz de liberação para Segurança/Redes',
+        detail:
+          'Organize as evidências no chamado no padrão Origem (IP/sub-rede/usuário) → Destino (FQDN/IP) → Porta/Protocolo → Aplicação → Horário exato da tentativa bloqueada.',
+      },
+    ],
+    validation: [
+      'Chamado contém todos os dados obrigatórios (origem, destino, porta, protocolo, erro capturado e timestamp) sem expor credenciais.',
+      'Após eventual aprovação e aplicação da regra pela equipe responsável, o comando Test-NetConnection retorna TcpTestSucceeded : True.',
+    ],
+    rollback: [
+      'Procedimento apenas de coleta — nenhuma regra local de firewall ou configuração de proxy corporativo é alterada.',
+      'Caso tenha sido aberto navegador em janela privada para validar o erro sem cache, encerrar a janela ao concluir a captura.',
+    ],
+    relatedFlows: ['proxy_ssl', 'firewall_nat', 'certificado'],
+  },
+  {
+    id: 'redes-vpn-split-tunnel-rotas',
+    title: 'Diagnóstico de VPN split-tunnel e conflito de rotas',
+    specialty: 'Redes e Infraestrutura',
+    tier: 'N2',
+    platform: 'Rede/Infra',
+    estimatedMin: 15,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Identifica por que recursos internos ou navegação falham com a VPN ativa, avaliando sobreposição de sub-rede doméstica, tabela de rotas e DNS do túnel.',
+    prerequisites: [
+      'Cliente VPN autenticado e conectado na estação do usuário.',
+      'Ao menos um endereço interno afetado e um destino externo para comparação de roteamento.',
+      'Conhecimento da rede local onde o usuário está conectado (Wi-Fi doméstico, roteador 4G/5G ou filial).',
+    ],
+    steps: [
+      {
+        title: 'Checar sobreposição de faixa IP local versus corporativa',
+        detail:
+          'Compare o endereço IPv4 do Wi-Fi/Ethernet doméstico com o IP do adaptador VPN e a sub-rede dos servidores internos para identificar colisão (ex.: rede doméstica em 192.168.0.0/24 igual à matriz).',
+        command: 'ipconfig /all',
+      },
+      {
+        title: 'Inspecionar a tabela de rotas IPv4',
+        detail:
+          'Verifique se a sub-rede corporativa aponta para a interface do túnel VPN e se a rota padrão (0.0.0.0) segue o perfil esperado de split-tunnel ou full-tunnel.',
+        command: 'route print -4',
+      },
+      {
+        title: 'Validar servidor DNS utilizado para nomes internos',
+        detail:
+          'Teste a resolução de um servidor corporativo com a VPN ativa e confirme se a consulta está indo para o DNS interno do túnel e não para o roteador doméstico.',
+        command: 'nslookup <servidor.empresa.local>',
+      },
+      {
+        title: 'Traçar rota e testar porta do recurso corporativo',
+        detail:
+          'Verifique pelo primeiro salto do rastreamento se o tráfego realmente entra pelo túnel VPN e se a porta de destino responde sem bloqueio ou fragmentação.',
+        command: 'Test-NetConnection -ComputerName <servidor-interno> -Port 445 -TraceRoute',
+      },
+      {
+        title: 'Isolar influência da rede local e documentar evidências',
+        detail:
+          'Quando houver suspeita de conflito de sub-rede doméstica ou MTU/ISP, compare o comportamento em rede alternativa (ex.: roteamento 4G/5G) e anexe rotas, IPs e DNS ao escalonamento de Redes.',
+      },
+    ],
+    validation: [
+      'Causa raiz isolada entre colisão de sub-rede local, ausência de rota no perfil VPN, DNS interno não aplicado ou restrição de firewall.',
+      'Em teste controlado em rede sem conflito de faixa, o recurso interno volta a responder pelo túnel.',
+    ],
+    rollback: [
+      'Nenhuma rota estática persistente é adicionada manualmente na estação durante este diagnóstico.',
+      'Caso o usuário tenha trocado temporariamente para rede móvel de teste ou desconectado a VPN, restaurar o perfil padrão aprovado ao encerrar.',
+    ],
+    relatedFlows: ['vpn', 'vpn_avancada', 'mtu_fragmentacao'],
+  },
+
+  // =========================================================================
+  // 2. ACTIVE DIRECTORY E IDENTIDADE (5)
+  // =========================================================================
+  {
+    id: 'ad-bloqueio-recorrente-conta',
+    title: 'Investigação de origem de bloqueio recorrente de conta AD',
+    specialty: 'Active Directory e Identidade',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 20,
+    privilege: 'Admin de Domínio / M365',
+    risk: 'Moderado',
+    summary:
+      'Rastreia qual estação, serviço, sessão desconectada ou dispositivo móvel continua enviando senha antiga e bloqueando a conta no Active Directory.',
+    prerequisites: [
+      'Login (sAMAccountName/UPN) do usuário afetado e horário aproximado dos bloqueios recentes.',
+      'Confirmação com o usuário sobre troca recente de senha ou uso de múltiplos dispositivos.',
+      'Acesso autorizado para leitura de eventos de segurança no PDC Emulator ou apoio da equipe AD.',
+    ],
+    steps: [
+      {
+        title: 'Localizar o controlador de domínio PDC Emulator',
+        detail:
+          'Identifique o PDC Emulator do domínio, pois ele concentra o registro autoritativo de bloqueios de conta e validação de senhas recentes.',
+        command: 'nltest /dsgetdc:<dominio> /pdc',
+      },
+      {
+        title: 'Consultar o Evento 4740 no log de Segurança do PDC',
+        detail:
+          'Filtre o Evento ID 4740 para o usuário afetado e extraia o campo "Caller Computer Name" (estação, servidor de aplicação ou gateway que originou o bloqueio).',
+        command:
+          "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740} -MaxEvents 15 | Select-Object TimeCreated, Message",
+      },
+      {
+        title: 'Auditar credenciais em cache na estação de origem',
+        detail:
+          'No computador apontado pelo evento, liste credenciais salvas no Gerenciador de Credenciais do Windows, unidades mapeadas com credencial antiga e tarefas agendadas.',
+        command: 'cmdkey /list',
+      },
+      {
+        title: 'Verificar sessões RDP desconectadas, serviços e dispositivos móveis',
+        detail:
+          'Confira se o usuário deixou sessões RDP desconectadas em servidores, aplicativos configurados com senha antiga no celular corporativo (e-mail/Wi-Fi) ou serviços rodando sob sua conta.',
+      },
+      {
+        title: 'Eliminar a origem antes de desbloquear a conta',
+        detail:
+          'Remova apenas as credenciais expiradas identificadas, encerre sessões desconectadas autorizadas e efetue o desbloqueio controlado da conta acompanhando o contador badPwdCount.',
+      },
+    ],
+    validation: [
+      'Conta permanece desbloqueada sem novos Eventos 4740 durante a janela de acompanhamento (15 a 30 minutos).',
+      'Contador de tentativas inválidas (badPwdCount) permanece zerado após logon limpo.',
+      'Usuário acessa Windows, e-mail, VPN e pastas corporativas sem novos pedidos recorrentes de senha.',
+    ],
+    rollback: [
+      'Anotar previamente as entradas removidas do Gerenciador de Credenciais para recriação assistida com a senha atual caso algum sistema exija.',
+      'Se a origem for um serviço de produção configurado indevidamente com conta nominal, não parar o serviço sem janela aprovada — escalar para N3/AD.',
+    ],
+    relatedFlows: ['bloqueio_recorrente', 'cofre', 'login'],
+  },
+  {
+    id: 'ad-auditoria-gpo-sysvol',
+    title: 'Auditoria de aplicação de GPOs (gpresult / SYSVOL)',
+    specialty: 'Active Directory e Identidade',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 15,
+    privilege: 'Administrador local',
+    risk: 'Baixo',
+    summary:
+      'Gera o conjunto resultante de políticas (RSoP), valida acesso ao SYSVOL e identifica GPOs negadas por filtro de segurança, filtro WMI ou erro de processamento.',
+    prerequisites: [
+      'Estação conectada à rede corporativa ou VPN com alcance aos controladores de domínio.',
+      'Identificação da política ou recurso esperado (pasta mapeada, impressora, restrição ou configuração).',
+      'Prompt elevado na estação e contexto do usuário afetado.',
+    ],
+    steps: [
+      {
+        title: 'Confirmar controlador de domínio ativo',
+        detail:
+          'Verifique qual controlador de domínio está respondendo à estação e confirme se o compartilhamento SYSVOL está acessível sem erro de rede ou DNS.',
+        command: 'nltest /dsgetdc:<dominio>',
+      },
+      {
+        title: 'Gerar relatório HTML completo de RSoP',
+        detail:
+          'Exporte o relatório consolidado de diretivas de computador e usuário para revisar precedência, ordem de vínculo e motivos de filtragem.',
+        command: 'gpresult /h "$env:TEMP\\gpo-relatorio.html" /f',
+      },
+      {
+        title: 'Conferir OU, grupos de segurança e GPOs negadas',
+        detail:
+          'Revise no resumo em texto a Unidade Organizacional (OU) atual do objeto, os grupos em que a conta participa e se a GPO esperada foi aplicada ou filtrada.',
+        command: 'gpresult /r',
+      },
+      {
+        title: 'Inspecionar o log operacional de Group Policy',
+        detail:
+          'Consulte os eventos recentes de aplicação de diretivas para detectar lentidão de link, falha de leitura no SYSVOL ou erro de extensão do lado do cliente (CSE).',
+        command:
+          "Get-WinEvent -LogName 'Microsoft-Windows-GroupPolicy/Operational' -MaxEvents 20 | Select-Object TimeCreated, Id, LevelDisplayName, Message",
+      },
+      {
+        title: 'Executar atualização controlada de diretivas',
+        detail:
+          'Aplique a atualização das políticas de computador sem forçar reinicialização inesperada e confirme se a configuração entra em vigor.',
+        command: 'gpupdate /target:computer /wait:0',
+      },
+    ],
+    validation: [
+      'Relatório gpresult lista a GPO esperada em "Objetos de Diretiva de Grupo Aplicados" sem erros no log operacional.',
+      'Configuração corporativa prevista passa a refletir na estação após a atualização ou próximo logon.',
+    ],
+    rollback: [
+      'Remover o arquivo temporário gpo-relatorio.html de %TEMP% após extrair as evidências necessárias para não expor estrutura de OUs e grupos.',
+      'Não modificar GPOs diretamente no domínio durante a triagem — conflitos de precedência ou replicação devem ser encaminhados via mudança ao N3/AD.',
+    ],
+    relatedFlows: ['gpo', 'gpo_conflito', 'replicacao_dc'],
+  },
+  {
+    id: 'ad-relacao-confianca-canal-seguro',
+    title: 'Validação de relação de confiança e canal seguro com o domínio',
+    specialty: 'Active Directory e Identidade',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 15,
+    privilege: 'Admin de Domínio / M365',
+    risk: 'Moderado',
+    summary:
+      'Diagnostica e repara de forma controlada o canal seguro entre a estação e o Active Directory em erros de relação de confiança, evitando sair do domínio sem necessidade.',
+    prerequisites: [
+      'Estação conectada à rede corporativa (ou VPN com acesso aos DCs) e DNS apontando para o domínio.',
+      'Acesso confirmado a uma conta de administrador local para contingência.',
+      'Credencial delegada de domínio autorizada a redefinir/reparar conta de computador.',
+    ],
+    steps: [
+      {
+        title: 'Validar alcance ao DC e horário do sistema',
+        detail:
+          'Antes de intervir na confiança do domínio, confirme que o controlador de domínio é alcançável e que o relógio não está defasado em mais de 5 minutos.',
+        command: 'nltest /dsgetdc:<dominio>',
+      },
+      {
+        title: 'Testar o canal seguro em modo somente leitura',
+        detail:
+          'Verifique o status atual da relação de confiança sem alterar a senha da conta de computador para confirmar se o erro é de canal seguro quebrado.',
+        command: 'Test-ComputerSecureChannel -Verbose',
+      },
+      {
+        title: 'Conferir integridade do objeto no Active Directory',
+        detail:
+          'Valide no console do AD se a conta do computador existe, está habilitada e se não houve duplicidade de hostname ou restauração de imagem/snapshot antigo.',
+      },
+      {
+        title: 'Reparar o canal seguro mantendo ingresso no domínio',
+        detail:
+          'Com credencial delegada de domínio, execute o reparo do canal seguro — ação segura que reestabelece a confiança sem perder perfil local nem exigir saída do domínio.',
+        command: 'Test-ComputerSecureChannel -Repair -Credential (Get-Credential)',
+      },
+      {
+        title: 'Validar logs Netlogon e logon de domínio',
+        detail:
+          'Confirme que não surgem novos erros Netlogon (IDs 5722 ou 3210) no log de Sistema e peça ao usuário para realizar um teste de logon corporativo.',
+      },
+    ],
+    validation: [
+      'Comando Test-ComputerSecureChannel retorna True após o reparo.',
+      'Usuário efetua logon com conta de domínio e acessa compartilhamentos internos sem alerta de relação de confiança.',
+    ],
+    rollback: [
+      'Nunca remover a estação do domínio sem confirmar previamente que existe administrador local ativo e chave BitLocker salva no repositório.',
+      'Se o reparo falhar, manter o acesso administrativo local preservado e escalar ao N3/AD para revisão do objeto de computador e replicação entre DCs.',
+    ],
+    relatedFlows: ['confianca_ad', 'dominio', 'kerberos_ntlm'],
+  },
+  {
+    id: 'ad-entra-hibrido-sso-dsregcmd',
+    title: 'Diagnóstico de ingresso híbrido Entra ID e SSO (dsregcmd /status)',
+    specialty: 'Active Directory e Identidade',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 15,
+    privilege: 'Administrador local',
+    risk: 'Moderado',
+    summary:
+      'Inspeciona o estado de ingresso híbrido, a emissão do Primary Refresh Token (PRT) e a saúde do registro de dispositivo para corrigir falhas de SSO e Acesso Condicional.',
+    prerequisites: [
+      'Conectividade aos endpoints do Microsoft Entra ID e ao domínio local.',
+      'Sessão aberta com o usuário corporativo afetado pelo erro de SSO.',
+      'Confirmação de que o usuário possui licença ativa e objeto sincronizado na nuvem.',
+    ],
+    steps: [
+      {
+        title: 'Coletar o estado atual de ingresso e PRT',
+        detail:
+          'Execute o diagnóstico no contexto da sessão afetada e analise AzureAdJoined, DomainJoined, AzureAdPrt e a seção Diagnostic Data.',
+        command: 'dsregcmd /status',
+      },
+      {
+        title: 'Ler o log operacional de registro de dispositivo',
+        detail:
+          'Verifique erros recentes no canal User Device Registration (ex.: falha de certificado, erro TPM 80090016 ou bloqueio de conectividade na porta 443).',
+        command:
+          "Get-WinEvent -LogName 'Microsoft-Windows-User Device Registration/Admin' -MaxEvents 20 | Select-Object TimeCreated, Id, Message",
+      },
+      {
+        title: 'Validar relógio e exceções de inspeção SSL/proxy',
+        detail:
+          'Confirme que data/hora estão sincronizadas com o domínio e que proxy ou firewall não estejam interceptando certificados TLS dos endpoints de login da Microsoft.',
+      },
+      {
+        title: 'Solicitar atualização controlada do PRT',
+        detail:
+          'Quando o dispositivo estiver ingressado (AzureAdJoined : YES) mas sem token ativo (AzureAdPrt : NO), acione a renovação do PRT sem desvincular o equipamento.',
+        command: 'dsregcmd /refreshprt',
+      },
+      {
+        title: 'Revalidar status após bloqueio/desbloqueio da sessão',
+        detail:
+          'Peça ao usuário para bloquear e desbloquear a tela (ou reiniciar a sessão) e execute novamente dsregcmd /status para confirmar AzureAdPrt : YES.',
+      },
+    ],
+    validation: [
+      'Campos AzureAdJoined e DomainJoined confirmados como YES (em ambiente híbrido).',
+      'Campo AzureAdPrt retorna YES com carimbo de data/hora atualizado.',
+      'Aplicativos Microsoft 365 autenticam via SSO sem loop de senha ou bloqueio indevido de Acesso Condicional.',
+    ],
+    rollback: [
+      'Não desvincular o dispositivo do Entra ID sem janela planejada e aprovação do N3/Identidade, pois isso pode revogar conformidade Intune e bloquear acessos.',
+      'Caso o PRT continue indisponível, anexar a saída completa de dsregcmd /status e os eventos coletados ao escalonamento N3.',
+    ],
+    relatedFlows: ['entra_hibrido', 'acesso_condicional', 'certificado_adcs'],
+  },
+  {
+    id: 'ad-sincronizacao-ntp-kerberos',
+    title: 'Sincronização de horário NTP/Kerberos em estação de domínio',
+    specialty: 'Active Directory e Identidade',
+    tier: 'N1',
+    platform: 'Windows',
+    estimatedMin: 10,
+    privilege: 'Administrador local',
+    risk: 'Baixo',
+    summary:
+      'Corrige desvios de relógio e fuso horário que ultrapassam a janela de 5 minutos do Kerberos, restaurando autenticação no domínio, certificados HTTPS e códigos MFA.',
+    prerequisites: [
+      'Conectividade de rede com controlador de domínio (UDP 123 liberada internamente).',
+      'Confirmação do fuso horário oficial da unidade onde o equipamento opera.',
+      'Prompt elevado na estação Windows.',
+    ],
+    steps: [
+      {
+        title: 'Consultar status atual do serviço de horário e fuso',
+        detail:
+          'Verifique a fonte de tempo atual (Source), último sincronismo e se o fuso horário configurado em tzutil /g corresponde à localidade correta.',
+        command: 'w32tm /query /status',
+      },
+      {
+        title: 'Medir o desvio real em relação ao controlador de domínio',
+        detail:
+          'Compare o relógio da estação diretamente com o controlador de domínio para confirmar se a diferença ultrapassa o limite tolerado pelo Kerberos.',
+        command: 'w32tm /stripchart /computer:<controlador-de-dominio> /dataonly /samples:3',
+      },
+      {
+        title: 'Validar execução do serviço W32Time',
+        detail:
+          'Confirme se o serviço Horário do Windows está em execução e configurado corretamente para sincronizar com a hierarquia do domínio (NT5DS).',
+        command: 'Get-Service W32Time | Select-Object Name, Status, StartType',
+      },
+      {
+        title: 'Forçar ressincronização controlada com o domínio',
+        detail:
+          'Execute a redescoberta e sincronização de tempo sem sobrescrever configurações gerenciadas por GPO.',
+        command: 'w32tm /resync /rediscover',
+      },
+      {
+        title: 'Verificar recorrência por bateria CMOS ou BIOS',
+        detail:
+          'Se o relógio voltar a zerar após desligar o computador da tomada, registre suspeita de bateria CMOS descarregada para atendimento de hardware.',
+      },
+    ],
+    validation: [
+      'w32tm /query /status exibe controlador de domínio como fonte (e não Local CMOS Clock) com desvio desprezível.',
+      'Logon de domínio, validação de certificados HTTPS e códigos MFA/TOTP passam a funcionar normalmente.',
+    ],
+    rollback: [
+      'Registrar o fuso horário anterior antes de qualquer alteração com tzutil para reversão imediata se o equipamento pertencer a outra região.',
+      'Se a estação recusar sincronismo ou o próprio controlador de domínio estiver dessincronizado, não fixar servidor NTP externo manualmente — escalar para N3/Infra.',
+    ],
+    relatedFlows: ['relogio', 'kerberos_ntlm', 'certificado'],
+  },
+
+  // =========================================================================
+  // 3. MICROSOFT 365 E COLABORAÇÃO (5)
+  // =========================================================================
+  {
+    id: 'm365-recriacao-perfil-outlook',
+    title: 'Recriação controlada de perfil Outlook preservando assinaturas e arquivos locais',
+    specialty: 'Microsoft 365 e Colaboração',
+    tier: 'N1',
+    platform: 'Nuvem/M365',
+    estimatedMin: 20,
+    privilege: 'Usuário padrão',
+    risk: 'Moderado',
+    summary:
+      'Cria um novo perfil do Outlook Clássico para sanar OST corrompido ou travamentos de sincronização, preservando intactos o perfil anterior, assinaturas e arquivos PST.',
+    prerequisites: [
+      'Confirmação no Outlook na Web (OWA) de que os e-mails e pastas estão íntegros no servidor.',
+      'Levantamento prévio de arquivos PST locais, caixas compartilhadas e assinaturas em uso.',
+      'Espaço livre em disco suficiente na unidade C: para criação do novo arquivo OST.',
+    ],
+    steps: [
+      {
+        title: 'Validar webmail e encerrar o Outlook completamente',
+        detail:
+          'Confirme no OWA que não há mensagens presas apenas localmente na Caixa de Saída, feche o Outlook e confirme no Gerenciador de Tarefas que OUTLOOK.EXE encerrou.',
+      },
+      {
+        title: 'Inventariar assinaturas locais e caminhos de arquivos PST',
+        detail:
+          'Liste os arquivos de assinatura salvos localmente e anote o caminho completo de qualquer arquivo PST conectado para reanexá-los sem risco de perda.',
+        command:
+          'Get-ChildItem "$env:APPDATA\\Microsoft\\Signatures" -ErrorAction SilentlyContinue | Select-Object Name, LastWriteTime',
+      },
+      {
+        title: 'Abrir o gerenciador de perfis do Outlook',
+        detail:
+          'Acesse o módulo Mail do Painel de Controle e clique em "Mostrar Perfis" para visualizar o perfil atual sem excluí-lo.',
+        command: 'control mlcfg32.cpl',
+      },
+      {
+        title: 'Criar novo perfil paralelo e configurar a conta',
+        detail:
+          'Adicione um perfil novo com nome identificável (ex.: Corporativo-Novo), conclua a configuração automática via Autenticação Moderna e selecione "Sempre usar este perfil" apontando para o novo.',
+      },
+      {
+        title: 'Validar sincronização, assinaturas e PSTs antes de descartar o perfil antigo',
+        detail:
+          'Abra o Outlook no novo perfil, aguarde a sincronização inicial das pastas e caixas compartilhadas, confirme assinaturas/PSTs e mantenha o perfil antigo intacto até o aceite final do usuário.',
+      },
+    ],
+    validation: [
+      'Envio e recebimento de e-mail de teste concluem no novo perfil e sincronizam com o Outlook na Web.',
+      'Pastas, calendário, caixas compartilhadas, assinaturas e arquivos PST conferem com o levantamento inicial.',
+      'Barra inferior do Outlook exibe status "Conectado ao Microsoft Exchange" sem alertas de erro.',
+    ],
+    rollback: [
+      'Como o perfil anterior não foi excluído, basta abrir control mlcfg32.cpl, selecionar o perfil antigo como padrão e reabrir o Outlook para restaurar o estado anterior imediatamente.',
+      'Todos os arquivos PST locais e a pasta Signatures permanecem preservados em disco sem sobrescrita.',
+    ],
+    relatedFlows: ['email', 'outlook_novo_classico', 'caixa_compartilhada'],
+  },
+  {
+    id: 'm365-limpeza-cache-teams',
+    title: 'Limpeza segura de cache e dispositivos do Microsoft Teams',
+    specialty: 'Microsoft 365 e Colaboração',
+    tier: 'N1',
+    platform: 'Nuvem/M365',
+    estimatedMin: 12,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Redefine o cache local do Novo Microsoft Teams de forma suportada e revisa permissões e dispositivos de áudio/vídeo sem apagar histórico da nuvem.',
+    prerequisites: [
+      'Usuário fora de reunião ou ligação ativa.',
+      'Confirmação no Teams Web de que a conta, chats e equipes estão operando normalmente.',
+      'Headset e câmera desejados conectados fisicamente à estação.',
+    ],
+    steps: [
+      {
+        title: 'Encerrar completamente o Microsoft Teams',
+        detail:
+          'Clique com o botão direito no ícone do Teams na bandeja do sistema, selecione "Sair" e confirme que nenhum processo ms-teams permanece em execução.',
+        command: 'Get-Process ms-teams -ErrorAction SilentlyContinue | Select-Object Name, Id',
+      },
+      {
+        title: 'Reparar ou redefinir o aplicativo pelo recurso oficial do Windows',
+        detail:
+          'Abra Configurações → Aplicativos → Aplicativos instalados → Microsoft Teams → Opções avançadas; execute primeiro "Reparar" e, se o sintoma persistir, use "Redefinir" para recriar o cache com segurança.',
+      },
+      {
+        title: 'Conferir permissões de privacidade de câmera e microfone',
+        detail:
+          'Em Configurações → Privacidade e segurança, confirme que o acesso a microfone e câmera está habilitado para aplicativos da área de trabalho e não bloqueado por chave física (shutter/mudo no cabo).',
+      },
+      {
+        title: 'Reautenticar e configurar dispositivos de áudio e vídeo',
+        detail:
+          'Reabra o Teams, faça login com a conta corporativa e, em Configurações → Dispositivos, selecione explicitamente alto-falante, microfone e câmera corretos.',
+      },
+      {
+        title: 'Validar qualidade em chamada de teste',
+        detail:
+          'Acione "Fazer uma chamada de teste" nas configurações de dispositivos do Teams para confirmar captura de voz, retorno de som e estabilidade do vídeo.',
+      },
+    ],
+    validation: [
+      'Chats, presença e canais atualizam em tempo real no aplicativo desktop.',
+      'Chamada de teste reproduz a voz gravada com clareza e a câmera exibe imagem sem congelamento.',
+    ],
+    rollback: [
+      'Mensagens, equipes e arquivos ficam armazenados na nuvem do Microsoft 365, portanto a redefinição não apaga dados do usuário.',
+      'Se o aplicativo desktop continuar instável, manter o usuário produtivo via Teams Web no navegador homologado enquanto o caso segue para o N2.',
+    ],
+    relatedFlows: ['teams_corporativo', 'som', 'microfone'],
+  },
+  {
+    id: 'm365-recuperacao-onedrive-sharepoint',
+    title: 'Recuperação de sincronização OneDrive/SharePoint preservando pendências',
+    specialty: 'Microsoft 365 e Colaboração',
+    tier: 'N1',
+    platform: 'Nuvem/M365',
+    estimatedMin: 15,
+    privilege: 'Usuário padrão',
+    risk: 'Moderado',
+    summary:
+      'Restabelece a sincronização do cliente OneDrive e bibliotecas do SharePoint garantindo antes a proteção de arquivos locais ainda não enviados à nuvem.',
+    prerequisites: [
+      'Acesso ao portal web do OneDrive/SharePoint para comparação de arquivos.',
+      'Espaço livre em disco na estação e licença Microsoft 365 ativa.',
+      'Verificação prévia se a sincronização não está apenas pausada manualmente pelo usuário.',
+    ],
+    steps: [
+      {
+        title: 'Inventariar arquivos pendentes ou com erro de sincronização',
+        detail:
+          'Clique no ícone de nuvem do OneDrive na bandeja e liste todos os itens com erro (ícone vermelho ou envio travado), observando caracteres inválidos ou caminhos acima de 400 caracteres.',
+      },
+      {
+        title: 'Resguardar arquivos críticos não enviados à nuvem',
+        detail:
+          'Copie os arquivos editados localmente que ainda não aparecem no portal web para uma pasta temporária segura fora do diretório do OneDrive antes de redefinir o cliente.',
+      },
+      {
+        title: 'Conferir espaço local, cota na nuvem e volume de bibliotecas',
+        detail:
+          'Valide que há espaço livre suficiente no disco C:, que a cota do OneDrive não atingiu 100% e se alguma biblioteca do SharePoint ultrapassou o volume recomendado de itens sincronizados.',
+      },
+      {
+        title: 'Executar a redefinição oficial do cliente OneDrive',
+        detail:
+          'Execute o reset oficial via Executar (Win + R) ou Prompt de Comando; o comando reconstrói o banco de sincronização local sem apagar documentos existentes.',
+        command: '%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe /reset',
+      },
+      {
+        title: 'Acompanhar reconexão e reconciliação completa',
+        detail:
+          'Aguarde até 2 minutos pelo reinício automático do cliente (ou inicie OneDrive pelo Menu Iniciar se não voltar sozinho) e monitore a fila até concluir a reconciliação.',
+      },
+    ],
+    validation: [
+      'Ícone do OneDrive indica "Seus arquivos estão sincronizados" sem erros vermelhos ou pendências travadas.',
+      'Arquivo de teste criado na pasta local sincroniza rapidamente com o portal web (e vice-versa).',
+      'Todos os documentos listados no passo 1 conferem com suas versões mais recentes na nuvem.',
+    ],
+    rollback: [
+      'O comando de reset oficial não remove arquivos locais nem da nuvem; caso surja cópia em conflito após reconciliar, utilizar o respaldo criado no passo 2.',
+      'Para alterações indesejadas em arquivos sincronizados, utilizar o Histórico de Versões do OneDrive/SharePoint para restaurar a versão anterior.',
+    ],
+    relatedFlows: ['onedrive', 'onedrive_limites', 'sharepoint'],
+  },
+  {
+    id: 'm365-triagem-ndr-quarentena-exchange',
+    title: 'Triagem de devolução de e-mail (NDR) e quarentena Exchange Online',
+    specialty: 'Microsoft 365 e Colaboração',
+    tier: 'N2',
+    platform: 'Nuvem/M365',
+    estimatedMin: 15,
+    privilege: 'Admin de Domínio / M365',
+    risk: 'Baixo',
+    summary:
+      'Analisa códigos SMTP em mensagens de devolução (NDR), executa rastreamento de mensagens no Exchange Online e avalia quarentena sem comprometer a segurança.',
+    prerequisites: [
+      'Mensagem NDR completa recebida pelo usuário (incluindo código 5.x.x e detalhes de diagnóstico).',
+      'Remetente, destinatário, assunto e horário aproximado do envio.',
+      'Acesso de leitura ao Exchange Admin Center (EAC) e ao portal Microsoft Defender.',
+    ],
+    steps: [
+      {
+        title: 'Extrair código de status e servidor emissor do NDR',
+        detail:
+          'Identifique o código estendido (ex.: 550 5.1.1 destinatário inexistente, 552 5.3.4 tamanho excedido, 550 5.7.x política/antispam) e confirme se a rejeição ocorreu no Exchange Online ou no servidor externo.',
+      },
+      {
+        title: 'Executar Message Trace no Exchange Admin Center',
+        detail:
+          'Pesquise a mensagem por remetente, destinatário e janela de data/hora para confirmar o status real (Delivered, Failed, Quarantined ou FilteredAsSpam) e o motivo detalhado.',
+      },
+      {
+        title: 'Inspecionar item em quarentena antes de qualquer decisão',
+        detail:
+          'Se o e-mail estiver retido na Quarentena do Defender, revise o motivo da detecção (spam, phishing, malware ou política de transporte), cabeçalhos SPF/DKIM/DMARC e tipos de anexo.',
+      },
+      {
+        title: 'Orientar remediação técnica adequada à causa',
+        detail:
+          'Para anexos grandes ou bloqueados, orientar compartilhamento via OneDrive/SharePoint; para falha SPF/DKIM externa, fornecer o código NDR para correção pelo domínio remetente.',
+      },
+      {
+        title: 'Aprovar liberação somente quando a legitimidade for comprovada',
+        detail:
+          'Libere da quarentena apenas falsos positivos validados (nunca itens marcados como malware ou phishing sem parecer do SOC) e documente a decisão no chamado.',
+      },
+    ],
+    validation: [
+      'Causa da devolução ou retenção comprovada por código NDR + Rastreamento de Mensagens e registrada no chamado.',
+      'Após a correção aplicável, novo envio de teste aparece com status Delivered no Message Trace.',
+    ],
+    rollback: [
+      'Não adicionar domínios inteiros em listas globais de remetentes seguros para contornar bloqueios SPF/DKIM/DMARC.',
+      'Se uma mensagem suspeita for liberada por engano, acionar imediatamente o SOC para remoção centralizada nas caixas afetadas.',
+    ],
+    relatedFlows: ['exchange_ndr', 'email', 'licenca_m365'],
+  },
+  {
+    id: 'm365-validacao-intune-portal-empresa',
+    title: 'Validação de conformidade e sincronização no Intune/Portal da Empresa',
+    specialty: 'Microsoft 365 e Colaboração',
+    tier: 'N2',
+    platform: 'Nuvem/M365',
+    estimatedMin: 15,
+    privilege: 'Administrador local',
+    risk: 'Baixo',
+    summary:
+      'Identifica o requisito exato que tornou a estação não conforme no Microsoft Intune, valida o serviço IME e aciona a ressincronização controlada das políticas MDM.',
+    prerequisites: [
+      'Estação conectada à internet com a conta corporativa autenticada.',
+      'Acesso ao aplicativo Portal da Empresa (Company Portal) na máquina ou visualização no console Intune.',
+      'Hostname e número de série do dispositivo para conferência de registro duplicado.',
+    ],
+    steps: [
+      {
+        title: 'Identificar o item exato de não conformidade',
+        detail:
+          'Abra o Portal da Empresa → Dispositivos → selecione o equipamento e anote qual política falhou (ex.: criptografia BitLocker, versão mínima do SO, requisito de senha/PIN ou status do antivírus).',
+      },
+      {
+        title: 'Verificar o serviço Intune Management Extension (IME)',
+        detail:
+          'Confirme se o agente responsável por aplicativos Win32 e scripts de remediação do Intune está em execução sem falhas.',
+        command: 'Get-Service IntuneManagementExtension | Select-Object Name, Status, StartType',
+      },
+      {
+        title: 'Validar estado de registro MDM e Entra ID',
+        detail:
+          'Consulte o vínculo corporativo e confirme que há URLs MDM configuradas e PRT ativo para comunicação com o serviço Intune.',
+        command: 'dsregcmd /status',
+      },
+      {
+        title: 'Forçar sincronização MDM pelo Windows ou Portal da Empresa',
+        detail:
+          'Acesse Configurações → Contas → Acessar trabalho ou escola → conta corporativa → Informações → clique em "Sincronizar" (ou "Verificar acesso" no Portal da Empresa) e aguarde a atualização.',
+      },
+      {
+        title: 'Coletar pacote de diagnóstico MDM se a falha persistir',
+        detail:
+          'Caso a conformidade ou instalação de aplicativo não normalize após 15 minutos, gere o pacote oficial de logs MDM para análise pelo N3/Endpoint.',
+        command:
+          'mdmdiagnosticstool.exe -area DeviceEnrollment;DeviceProvisioning;Autopilot -zip "$env:TEMP\\mdm-diag.zip"',
+      },
+    ],
+    validation: [
+      'Dispositivo retorna ao estado "Conforme" no Portal da Empresa e no console do Intune.',
+      'Aplicativos corporativos e acessos protegidos por Acesso Condicional voltam a operar normalmente.',
+    ],
+    rollback: [
+      'Não clicar em "Desconectar" a conta corporativa nas configurações do Windows sem aprovação, pois isso pode revogar acesso a e-mail, Teams e VPN.',
+      'Excluir o arquivo temporário mdm-diag.zip de %TEMP% após anexá-lo ao chamado de escalonamento.',
+    ],
+    relatedFlows: ['intune_conformidade', 'acesso_condicional', 'entra_hibrido'],
+  },
+
+  // =========================================================================
+  // 4. WINDOWS AVANÇADO (N2) (5)
+  // =========================================================================
+  {
+    id: 'win-coleta-eventviewer-timestamp',
+    title: 'Coleta correlacionada de logs no Event Viewer por timestamp',
+    specialty: 'Windows Avançado (N2)',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 15,
+    privilege: 'Administrador local',
+    risk: 'Baixo',
+    summary:
+      'Correlaciona eventos de Sistema, Aplicativo e Histórico de Confiabilidade em torno do horário exato da falha para apontar a causa raiz com precisão.',
+    prerequisites: [
+      'Horário exato da ocorrência informado pelo usuário (com tolerância de ±5 minutos).',
+      'Descrição clara do sintoma observado (congelamento, crash de app, queda de serviço ou erro de driver).',
+      'Sessão PowerShell elevada na estação afetada.',
+    ],
+    steps: [
+      {
+        title: 'Confirmar data, hora e fuso da estação',
+        detail:
+          'Verifique o relógio local para garantir que o timestamp relatado pelo usuário esteja alinhado ao horário gravado no Visualizador de Eventos.',
+        command: 'Get-Date',
+      },
+      {
+        title: 'Filtrar erros e alertas na janela exata do incidente',
+        detail:
+          'Extraia eventos críticos, erros e avisos dos logs System e Application limitados à janela recente da ocorrência para eliminar ruído.',
+        command:
+          "Get-WinEvent -FilterHashtable @{LogName='System','Application'; Level=1,2,3; StartTime=(Get-Date).AddMinutes(-30)} | Select-Object TimeCreated, LogName, ProviderName, Id, LevelDisplayName, Message -First 30",
+      },
+      {
+        title: 'Correlacionar eventos antecedentes à falha visível',
+        detail:
+          'Analise a sequência cronológica buscando gatilhos prévios (ex.: erro de disco ID 7/153, reset de vídeo 4101, queda de serviço 7031/7034 ou falha de aplicativo 1000/1001).',
+      },
+      {
+        title: 'Cruzar com o Monitor de Confiabilidade do Windows',
+        detail:
+          'Abra a linha do tempo de estabilidade para verificar se o início das falhas coincide com atualização do Windows, driver recém-instalado ou novo software.',
+        command: 'perfmon /rel',
+      },
+      {
+        title: 'Consolidar recorte limpo de evidências',
+        detail:
+          'Registre no chamado apenas os eventos pertinentes (timestamp, Log, Provider, Event ID e resumo da mensagem) sem expor informações sensíveis.',
+      },
+    ],
+    validation: [
+      'Eventos diretamente correlacionados ao horário da falha identificados com Provider, ID e mensagem completa.',
+      'Padrão de recorrência esclarecido (episódio isolado ou gatilho recorrente após mudança específica).',
+    ],
+    rollback: [
+      'Procedimento exclusivamente de leitura — nunca limpar os logs do Event Viewer durante uma investigação.',
+      'Descartar arquivos temporários exportados na estação após o anexo oficial no ticket.',
+    ],
+    relatedFlows: ['n2_eventviewer', 'n2_incidente_recorrente', 'lento'],
+  },
+  {
+    id: 'win-integridade-dism-sfc',
+    title: 'Verificação de integridade do Windows com DISM e SFC',
+    specialty: 'Windows Avançado (N2)',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 25,
+    privilege: 'Administrador local',
+    risk: 'Moderado',
+    summary:
+      'Avalia e repara corrupção na imagem de componentes (WinSxS) e nos arquivos protegidos do Windows executando DISM antes do SFC na sequência recomendada.',
+    prerequisites: [
+      'Mínimo de 10 GB livres na unidade C: e carregador conectado em notebooks.',
+      'Janela combinada com o usuário, evitando reinício brusco durante o reparo.',
+      'Conectividade com Windows Update ou servidor WSUS corporativo caso o DISM precise baixar arquivos íntegros.',
+    ],
+    steps: [
+      {
+        title: 'Conferir espaço livre e descartar erro físico grave de disco',
+        detail:
+          'Verifique o espaço disponível na unidade C: e certifique-se de que não há falhas críticas de leitura/SMART no disco antes de iniciar reparos de arquivos.',
+        command:
+          "Get-PSDrive C | Select-Object Name, @{N='LivreGB';E={[math]::Round($_.Free/1GB,2)}}",
+      },
+      {
+        title: 'Avaliar integridade do repositório WinSxS sem alterar arquivos',
+        detail:
+          'Execute primeiro a varredura de integridade para confirmar se há corrupção reparável na imagem de componentes do Windows.',
+        command: 'DISM /Online /Cleanup-Image /ScanHealth',
+      },
+      {
+        title: 'Restaurar a imagem de componentes quando necessário',
+        detail:
+          'Se o ScanHealth apontar corrupção reparável (ou em falhas persistentes do Windows Update/serviços), execute o reparo do repositório WinSxS.',
+        command: 'DISM /Online /Cleanup-Image /RestoreHealth',
+      },
+      {
+        title: 'Verificar e reparar arquivos protegidos do sistema',
+        detail:
+          'Com o repositório saudável, rode o Verificador de Arquivos do Sistema para substituir binários corrompidos a partir da imagem íntegra.',
+        command: 'sfc /scannow',
+      },
+      {
+        title: 'Registrar resultado e planejar reinicialização controlada',
+        detail:
+          'Anote a mensagem final do SFC (nenhuma violação, reparado com êxito ou falha pendente no CBS.log) e combine um reinício limpo com o usuário.',
+      },
+    ],
+    validation: [
+      'DISM conclui a restauração com êxito e sfc /scannow confirma integridade ou reparo bem-sucedido.',
+      'Sintoma original (erro no Windows Update, serviço travando ou falha de componente do sistema) não se repete após reiniciar.',
+    ],
+    rollback: [
+      'Se o DISM falhar por origem ausente (0x800f081f), anotar o código e o arquivo C:\\Windows\\Logs\\DISM\\dism.log para reparo via imagem WIM homologada pelo N2/N3.',
+      'Se surgirem erros de E/S de disco durante a execução, interromper o reparo imediatamente e priorizar backup dos dados do usuário.',
+    ],
+    relatedFlows: ['atualizacao', 'sistema', 'disco'],
+  },
+  {
+    id: 'win-triagem-bsod-minidump',
+    title: 'Triagem N2 de BSOD e coleta de Minidump para N3',
+    specialty: 'Windows Avançado (N2)',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 20,
+    privilege: 'Administrador local',
+    risk: 'Baixo',
+    summary:
+      'Coleta código de parada (BugCheck), linha do tempo de drivers/atualizações recentes e arquivos Minidump para diferenciar falha de driver, atualização ou hardware.',
+    prerequisites: [
+      'Estação inicializando no Windows ou acessível via Modo de Segurança.',
+      'Relato da ação que precedeu a tela azul (uso de dock, vídeo, VPN, suspensão ou carga pesada).',
+      'Permissão de administrador local para leitura da pasta C:\\Windows\\Minidump.',
+    ],
+    steps: [
+      {
+        title: 'Extrair eventos BugCheck (1001) e Kernel-Power (41)',
+        detail:
+          'Consulte o log de Sistema para obter o código Stop exato, parâmetros de parada, horário e confirmação se o dump de memória foi gravado.',
+        command:
+          "Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001,41} -MaxEvents 10 | Select-Object TimeCreated, Id, ProviderName, Message",
+      },
+      {
+        title: 'Localizar arquivos Minidump recentes',
+        detail:
+          'Verifique a existência de arquivos .dmp recentes em C:\\Windows\\Minidump; se a pasta estiver vazia, confira em Propriedades do Sistema se o despejo de memória pequeno (256 KB) está habilitado.',
+        command:
+          'Get-ChildItem C:\\Windows\\Minidump -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object Name, Length, LastWriteTime',
+      },
+      {
+        title: 'Correlacionar atualizações e drivers recentes',
+        detail:
+          'Liste os pacotes de atualização mais recentes e verifique no Gerenciador de Dispositivos se houve instalação recente de driver de vídeo, rede, dock ou antivírus.',
+        command:
+          'Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID, Description, InstalledOn',
+      },
+      {
+        title: 'Testar estabilidade sem periféricos externos',
+        detail:
+          'Em telas azuis recorrentes, desconecte temporariamente docks, hubs e adaptadores USB para isolar se o gatilho está em um periférico externo ou driver acoplado.',
+      },
+      {
+        title: 'Empacotar evidências para análise em WinDbg no N3',
+        detail:
+          'Copie os arquivos .dmp mais recentes junto com o modelo do equipamento, versão da BIOS e eventos coletados para o repositório seguro de escalonamento ao N3.',
+      },
+    ],
+    validation: [
+      'Código BugCheck, histórico de atualizações e arquivos .dmp íntegros anexados ao chamado.',
+      'Quando identificado driver ou periférico causador e aplicada a correção, a estação opera estável sem novas telas azuis.',
+    ],
+    rollback: [
+      'Não apagar os arquivos originais de C:\\Windows\\Minidump nem rodar ferramentas de limpeza de disco antes da coleta e validação pelo N3.',
+      'Caso um driver suspeito seja revertido no Gerenciador de Dispositivos, registrar a versão anterior e a atual para restauração rápida se necessário.',
+    ],
+    relatedFlows: ['n2_bsod_dump', 'azul', 'driver'],
+  },
+  {
+    id: 'win-migracao-troca-computador',
+    title: 'Preparação segura de troca/migração de computador (backup + BitLocker)',
+    specialty: 'Windows Avançado (N2)',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 30,
+    privilege: 'Administrador local',
+    risk: 'Moderado',
+    summary:
+      'Padroniza o checklist de dados locais, sincronização em nuvem, validação de chave BitLocker e inventário de aplicativos antes e depois da troca de estação.',
+    prerequisites: [
+      'Chamado aprovado de substituição e equipamento novo provisionado no domínio/Intune.',
+      'Alinhamento com o usuário para revisar pastas fora dos diretórios padrão.',
+      'Acesso ao repositório corporativo para conferência da chave BitLocker.',
+    ],
+    steps: [
+      {
+        title: 'Inventariar dados locais fora da sincronização padrão',
+        detail:
+          'Revise junto ao usuário a pasta Downloads, diretórios na raiz de C:, arquivos PST locais, assinaturas do Outlook, favoritos de navegadores e certificados digitais A1.',
+      },
+      {
+        title: 'Confirmar 100% de sincronização do OneDrive',
+        detail:
+          'Valide que as pastas conhecidas (Área de Trabalho, Documentos e Imagens) estão protegidas pelo OneDrive e sem arquivos pendentes ou com erro de envio.',
+      },
+      {
+        title: 'Verificar status e custódia da chave BitLocker',
+        detail:
+          'Confira o status da criptografia na estação antiga e assegure que a chave de recuperação correspondente está salva no Entra ID ou Active Directory antes de recolher o equipamento.',
+        command: 'manage-bde -status C:',
+      },
+      {
+        title: 'Documentar impressoras, unidades mapeadas e aplicativos',
+        detail:
+          'Exporte a lista de impressoras locais/rede, compartilhamentos e softwares específicos da função do usuário para conferência no computador substituto.',
+        command: 'Get-Printer | Select-Object Name, PortName, DriverName',
+      },
+      {
+        title: 'Validar o novo computador e manter período de guarda do antigo',
+        detail:
+          'Realize logon do usuário na máquina nova, aguarde políticas/OneDrive/aplicativos, confira abertura dos arquivos críticos e mantenha o computador antigo intacto em guarda pelo prazo da política de TI.',
+      },
+    ],
+    validation: [
+      'Usuário confirma acesso íntegro a arquivos, e-mail, certificados, impressoras e sistemas corporativos no novo equipamento.',
+      'Proteção BitLocker ativa e chave de recuperação do computador novo confirmada no repositório oficial.',
+      'Equipamento antigo etiquetado com número do chamado e mantido em guarda sem formatação prematura.',
+    ],
+    rollback: [
+      'Manter a estação antiga íntegra e sem formatação durante o período de guarda definido pela empresa, permitindo recuperação imediata de qualquer arquivo ou configuração esquecida.',
+      'Não apagar cópias temporárias de migração até obter o aceite formal do usuário no chamado.',
+    ],
+    relatedFlows: ['n2_migracao_perfil', 'bitlocker', 'perfiltemp'],
+  },
+  {
+    id: 'win-recuperacao-inicializacao-winre',
+    title: 'Recuperação controlada de inicialização no WinRE',
+    specialty: 'Windows Avançado (N2)',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 25,
+    privilege: 'Acesso físico autorizado',
+    risk: 'Alto (requer aprovação)',
+    summary:
+      'Conduz a recuperação de falhas de boot no Ambiente de Recuperação do Windows (WinRE) preservando dados do usuário e respeitando volumes protegidos por BitLocker.',
+    prerequisites: [
+      'Chave de recuperação BitLocker de 48 dígitos validada no repositório corporativo (se criptografado).',
+      'Confirmação se o erro ocorreu logo após atualização do Windows, queda de energia ou alteração de BIOS.',
+      'Aprovação do N2/gestão para remoção de atualização ou restauração de ponto do sistema.',
+      'Equipamento conectado à fonte de alimentação elétrica estável.',
+    ],
+    steps: [
+      {
+        title: 'Desbloquear o WinRE e registrar o sintoma exato',
+        detail:
+          'Em Solução de Problemas → Opções avançadas, informe a chave BitLocker oficial quando solicitada e fotografe o código de parada ou mensagem exata do loop de inicialização.',
+      },
+      {
+        title: 'Priorizar opções não destrutivas de recuperação',
+        detail:
+          'Quando a falha começou após atualização recente, utilize "Desinstalar atualizações" (última atualização de qualidade) ou "Reparo de Inicialização" antes de intervenções manuais.',
+      },
+      {
+        title: 'Inspecionar entradas de boot no Prompt do WinRE',
+        detail:
+          'Se abrir o Prompt de Comando do WinRE, verifique a configuração do carregador de inicialização e a letra real atribuída ao volume do Windows (que pode diferir de C: nesse ambiente).',
+        command: 'bcdedit /enum osloader',
+      },
+      {
+        title: 'Consultar o log SrtTrail.txt para identificar a causa raiz',
+        detail:
+          'Verifique a existência e o conteúdo final do log gerado pelo Reparo de Inicialização (ajustando a letra do volume do Windows conforme observado no WinRE) para apontar driver ou arquivo corrompido.',
+        command: 'dir C:\\Windows\\System32\\Logfiles\\Srt\\SrtTrail.txt',
+      },
+      {
+        title: 'Testar Modo de Segurança ou escalar preservando os dados',
+        detail:
+          'Caso o boot normal não retorne, tente Configurações de Inicialização → Modo de Segurança com Rede para resguardo de evidências; nunca selecione restauração com remoção de arquivos sem backup validado e autorização.',
+      },
+    ],
+    validation: [
+      'Windows conclui o carregamento até a tela de login corporativa sem retornar ao ambiente WinRE.',
+      'Perfil do usuário, arquivos locais, BitLocker e conectividade permanecem íntegros.',
+    ],
+    rollback: [
+      'Não alterar configurações de controlador de armazenamento (AHCI/RAID/VMD) ou Secure Boot na BIOS sem anotar o estado original para retorno imediato.',
+      'Se duas tentativas controladas não recuperarem o boot, interromper intervenções manuais para preservar os dados e encaminhar para backup offline seguido de reimagem homologada.',
+    ],
+    relatedFlows: ['n2_winre_boot', 'bitlocker', 'atualizacao'],
+  },
+
+  // =========================================================================
+  // 5. HARDWARE E MULTI-FABRICANTE (5)
+  // =========================================================================
+  {
+    id: 'hw-diagnostico-embarcado-fabricante',
+    title: 'Execução de diagnóstico embarcado (Dell ePSA / Lenovo / HP) e coleta de Service Tag',
+    specialty: 'Hardware e Multi-fabricante',
+    tier: 'N1',
+    platform: 'Multiplataforma',
+    estimatedMin: 20,
+    privilege: 'Acesso físico autorizado',
+    risk: 'Baixo',
+    summary:
+      'Coleta número de série/Service Tag e executa o diagnóstico pré-boot oficial do fabricante para gerar códigos de erro e validação exigidos em garantia.',
+    prerequisites: [
+      'Carregador original conectado (notebooks) ou alimentação elétrica estável (desktops).',
+      'Periféricos USB, docks e mídias externas desconectados para evitar interferência nos testes.',
+      'Ciência do usuário de que o equipamento precisará ser reiniciado.',
+    ],
+    steps: [
+      {
+        title: 'Coletar fabricante, modelo e Service Tag / Número de Série',
+        detail:
+          'Consulte os identificadores pelo sistema operacional (ou pela etiqueta física/tela de BIOS caso o equipamento não carregue o Windows).',
+        command:
+          'Get-CimInstance Win32_ComputerSystemProduct | Select-Object Vendor, Name, IdentifyingNumber',
+      },
+      {
+        title: 'Acessar o diagnóstico pré-boot do fabricante',
+        detail:
+          'Reinicie o equipamento e pressione a tecla correspondente na tela do logotipo: Dell (F12 → Diagnostics / ePSA), Lenovo (F10 ou F12 → Lenovo Diagnostics) ou HP (Esc → F2 → System Diagnostics).',
+      },
+      {
+        title: 'Executar o teste rápido e aprofundar no componente suspeito',
+        detail:
+          'Rode inicialmente o teste rápido completo (memória, armazenamento, bateria, ventoinha e placa-mãe); havendo suspeita intermitente de RAM ou SSD, execute o teste estendido do componente.',
+      },
+      {
+        title: 'Registrar exatamente os códigos de erro e validação',
+        detail:
+          'Fotografe ou transcreva integralmente o Error Code, Validation Code (Dell) ou Failure ID de 24 dígitos (HP/Lenovo) exibido na tela final.',
+      },
+      {
+        title: 'Conferir cobertura de garantia e documentar chamado/RMA',
+        detail:
+          'Valide o status de garantia no portal oficial do fabricante utilizando o serial coletado e anexe as evidências ao chamado para abertura de atendimento técnico.',
+      },
+    ],
+    validation: [
+      'Service Tag/Serial, modelo e resultado completo do diagnóstico embarcado registrados no chamado.',
+      'Falha de hardware comprovada com código oficial do fabricante ou descartada de forma objetiva.',
+    ],
+    rollback: [
+      'O diagnóstico pré-boot opera fora do sistema operacional e não modifica dados, partições ou configurações do Windows.',
+      'Ao finalizar, sair pelo botão padrão de reinicialização sem alterar parâmetros da BIOS/UEFI para não disparar recuperação do BitLocker.',
+    ],
+    relatedFlows: ['diagnostico_fabricante', 'energia', 'calor'],
+  },
+  {
+    id: 'hw-inspecao-portas-dock-fonte',
+    title: 'Inspeção física de portas, dock USB-C/Thunderbolt e potência de fonte',
+    specialty: 'Hardware e Multi-fabricante',
+    tier: 'N1',
+    platform: 'Multiplataforma',
+    estimatedMin: 15,
+    privilege: 'Acesso físico autorizado',
+    risk: 'Baixo',
+    summary:
+      'Verifica integridade de conectores, compatibilidade de portas USB-C (DisplayPort Alt Mode/Thunderbolt) e potência da fonte da dock para eliminar quedas de vídeo e carga.',
+    prerequisites: [
+      'Acesso físico ao notebook, dock station, cabos de vídeo e fontes de alimentação.',
+      'Verificação da etiqueta de potência (Watts) da fonte original do notebook e da dock.',
+      'Iluminação adequada para inspeção visual das portas sem uso de objetos metálicos.',
+    ],
+    steps: [
+      {
+        title: 'Inspecionar fisicamente portas, cabos e conectores',
+        detail:
+          'Verifique visualmente conectores USB-C, HDMI, DisplayPort e cabo de força quanto a folga excessiva, pinos tortos, resíduos ou aquecimento anormal.',
+      },
+      {
+        title: 'Validar compatibilidade da porta USB-C e potência da fonte',
+        detail:
+          'Confirme se o cabo da dock está ligado à porta com suporte a vídeo/energia (ícone Thunderbolt ou DisplayPort/Power Delivery) e se a fonte conectada entrega a potência exigida pelo conjunto (ex.: 90W/130W).',
+      },
+      {
+        title: 'Executar ciclo de energia completo na dock station',
+        detail:
+          'Desconecte o cabo USB-C do notebook e retire a fonte da dock da tomada por 30 segundos para drenar energia residual e reiniciar os controladores internos da dock.',
+      },
+      {
+        title: 'Isolar a dock testando monitor e periféricos direto no notebook',
+        detail:
+          'Teste o carregador original e um monitor diretamente nas portas nativas do notebook e verifique se há dispositivos com erro reportado no Windows.',
+        command:
+          "Get-PnpDevice -Class Display,USB,Monitor | Where-Object Status -ne 'OK' | Select-Object Class, FriendlyName, Status",
+      },
+      {
+        title: 'Conferir necessidade de firmware ou driver homologado da dock',
+        detail:
+          'Se a falha ocorrer apenas via dock com outro cabo testado, verifique pendência de atualização de firmware da dock ou driver Thunderbolt via ferramenta oficial do fabricante.',
+      },
+    ],
+    validation: [
+      'Notebook recebe carga estável sem aviso de carregador lento ou insuficiente.',
+      'Monitores externos, porta Ethernet e periféricos USB ligados à dock permanecem estáveis sem piscar ou desconectar.',
+    ],
+    rollback: [
+      'Enquanto a dock defeituosa é substituída, manter carregador original e monitor essencial ligados diretamente ao notebook para não interromper o usuário.',
+      'Etiquetar a dock ou fonte reprovada com o número do chamado para evitar reutilização acidental em outra mesa.',
+    ],
+    relatedFlows: ['dock_multifabricante', 'dock', 'bateria'],
+  },
+  {
+    id: 'hw-triagem-ram-ssd',
+    title: 'Identificação e triagem segura de memória RAM e SSD M.2/SATA',
+    specialty: 'Hardware e Multi-fabricante',
+    tier: 'N2',
+    platform: 'Multiplataforma',
+    estimatedMin: 20,
+    privilege: 'Administrador local',
+    risk: 'Moderado',
+    summary:
+      'Inspeciona módulos de memória, saúde SMART e contadores de confiabilidade de SSD NVMe/SATA via sistema antes de qualquer intervenção física no gabinete.',
+    prerequisites: [
+      'Confirmação de backup recente caso haja suspeita de falha de armazenamento.',
+      'Verificação da política de garantia e lacres antes de considerar abertura física.',
+      'Sessão PowerShell elevada na estação Windows.',
+    ],
+    steps: [
+      {
+        title: 'Inventariar módulos de memória RAM instalados sem abrir o equipamento',
+        detail:
+          'Consulte capacidade reconhecida por slot, fabricante e frequência para detectar se algum módulo deixou de ser reconhecido pelo sistema.',
+        command:
+          "Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Manufacturer, @{N='GB';E={[math]::Round($_.Capacity/1GB,0)}}, Speed",
+      },
+      {
+        title: 'Consultar saúde e contadores SMART/confiabilidade do SSD',
+        detail:
+          'Verifique estado de saúde, temperatura, erros acumulados de leitura/escrita e nível de desgaste (Wear) dos discos físicos NVMe ou SATA.',
+        command:
+          'Get-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType, HealthStatus, OperationalStatus; Get-PhysicalDisk | Get-StorageReliabilityCounter | Select-Object DeviceId, Temperature, ReadErrorsTotal, WriteErrorsTotal, Wear',
+      },
+      {
+        title: 'Executar teste de memória e armazenamento fora do sistema',
+        detail:
+          'Agende o Diagnóstico de Memória do Windows (mdsched.exe) ou utilize o teste de memória/armazenamento embarcado do fabricante (ePSA/Lenovo/HP) para validação completa.',
+      },
+      {
+        title: 'Proteger dados imediatamente diante de alerta de disco',
+        detail:
+          'Se o status indicar Warning/Unhealthy, desgaste crítico ou erros de leitura crescentes, interrompa testes intensivos de disco e priorize backup imediato do perfil do usuário.',
+      },
+      {
+        title: 'Encaminhar intervenção física apenas para bancada ESD autorizada',
+        detail:
+          'Havendo confirmação de falha de módulo ou necessidade de reencaixe fora de garantia ativa, encaminhar o equipamento à bancada com proteção antiestática seguindo o manual de serviço.',
+      },
+    ],
+    validation: [
+      'Relatório completo de capacidade de RAM e saúde/SMART do SSD anexado ao chamado.',
+      'Causa diferenciada com clareza entre defeito físico (para troca/RMA) e sobrecarga de software.',
+    ],
+    rollback: [
+      'Os comandos executados no sistema operacional são somente leitura e não modificam dados nem partições.',
+      'Nunca abrir equipamentos sob garantia do fabricante nem manipular módulos internos sem desconectar a fonte e a bateria interna conforme procedimento técnico.',
+    ],
+    relatedFlows: ['ram', 'disco', 'n2_gargalo_io'],
+  },
+  {
+    id: 'hw-manutencao-desatolamento-impressora',
+    title: 'Manutenção de rotina e desatolamento seguro em impressora laser',
+    specialty: 'Hardware e Multi-fabricante',
+    tier: 'N1',
+    platform: 'Multiplataforma',
+    estimatedMin: 15,
+    privilege: 'Acesso físico autorizado',
+    risk: 'Moderado',
+    summary:
+      'Remove folhas presas sem danificar o fusor ou sensores, verifica consumíveis e guias da bandeja e confirma a impressão local antes de liberar o equipamento ao setor.',
+    prerequisites: [
+      'Leitura do código de erro ou zona de atolamento exibida no painel da impressora.',
+      'Resfriamento prévio do conjunto fusor antes de manipular áreas internas quentes.',
+      'Folhas A4 secas, alinhadas e livres de grampos para teste.',
+    ],
+    steps: [
+      {
+        title: 'Identificar a zona de atolamento e garantir segurança térmica',
+        detail:
+          'Anote o aviso exato no visor (Bandeja, Duplex, Porta Traseira ou Fusor) e desligue/aguarde alguns minutos caso o papel esteja preso próximo ao fusor quente.',
+      },
+      {
+        title: 'Retirar o papel preso no sentido natural do percurso',
+        detail:
+          'Remova a bandeja, abra as tampas correspondentes e puxe a folha devagar com as duas mãos no sentido de saída do papel, verificando se não ficaram pedaços rasgados sobre sensores.',
+      },
+      {
+        title: 'Checar guias de papel, roletes e encaixe de toner/cilindro',
+        detail:
+          'Verifique se as guias laterais da bandeja estão ajustadas ao formato correto (A4), se os roletes não apresentam desgaste evidente e se toner e cilindro estão bem assentados (sem expor o cilindro à luz direta).',
+      },
+      {
+        title: 'Recolocar papel arejado e fechar todas as tampas',
+        detail:
+          'Folheie levemente a pilha de papel antes de recarregar a bandeja sem exceder o limite máximo, feche as tampas com firmeza e aguarde o painel indicar "Pronta" (Ready).',
+      },
+      {
+        title: 'Imprimir página de teste diretamente pelo painel',
+        detail:
+          'Gere uma Página de Configuração/Qualidade pelo menu físico da impressora para validar mecânica de tração e qualidade do toner independentemente da rede ou driver.',
+      },
+    ],
+    validation: [
+      'Painel livre de alertas de atolamento, tampa aberta ou erro de consumível.',
+      'Página de teste local imprime alinhada, sem listras repetitivas e sem puxar múltiplas folhas.',
+    ],
+    rollback: [
+      'Jamais utilizar chaves de fenda, pinças metálicas ou força brusca junto ao rolo fusor e sensores ópticos.',
+      'Se restar fragmento inacessível ou o atolamento repetir na mesma zona, sinalizar a impressora como indisponível, orientar o setor a usar fila alternativa e acionar o contrato de manutenção/outsourcing.',
+    ],
+    relatedFlows: ['atolamento', 'impressora_fabricante', 'impressora'],
+  },
+  {
+    id: 'hw-integracao-mac-corporativo',
+    title: 'Integração básica de Mac corporativo em Wi-Fi, SMB e impressão IPP',
+    specialty: 'Hardware e Multi-fabricante',
+    tier: 'N2',
+    platform: 'Multiplataforma',
+    estimatedMin: 20,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Valida Wi-Fi corporativo, resolução DNS, montagem de compartilhamentos SMB e configuração de impressora IPP/AirPrint em macOS gerenciado.',
+    prerequisites: [
+      'Equipamento Mac autorizado/gerenciado pela TI com conta corporativa do usuário ativa.',
+      'Endereço FQDN do servidor de arquivos SMB e IP/FQDN da impressora ou servidor de impressão.',
+      'Perfil de certificado Wi-Fi corporativo já distribuído via MDM, quando aplicável.',
+    ],
+    steps: [
+      {
+        title: 'Validar Wi-Fi corporativo e resolução DNS no macOS',
+        detail:
+          'Conecte o Mac ao SSID corporativo (verificando se o Endereço Wi-Fi Privado não conflita com controle NAC) e confirme os servidores DNS e domínio de busca ativos no Terminal.',
+        command: 'scutil --dns | head -n 40',
+      },
+      {
+        title: 'Confirmar conectividade básica e relógio automático',
+        detail:
+          'Em Ajustes do Sistema → Geral → Data e Hora, confirme o ajuste automático ativo para evitar falhas de certificado TLS ou autenticação Kerberos/NTLM.',
+      },
+      {
+        title: 'Montar compartilhamento de rede via SMB no Finder',
+        detail:
+          'No Finder, pressione Cmd + K (Conectar ao Servidor), informe smb://servidor.dominio/compartilhamento, autentique com usuário corporativo e valide leitura e criação de arquivo de teste na pasta autorizada.',
+      },
+      {
+        title: 'Configurar impressora corporativa via IPP/AirPrint',
+        detail:
+          'Em Ajustes do Sistema → Impressoras e Scanners, adicione a impressora por IP usando protocolo IPP (Internet Printing Protocol) ou driver homologado do fabricante e confira a fila no Terminal.',
+        command: 'lpstat -p -d',
+      },
+      {
+        title: 'Realizar validação fim a fim com o usuário',
+        detail:
+          'Confirme abertura de sistema interno no navegador, acesso consistente ao compartilhamento SMB e conclusão de uma página de teste na impressora configurada.',
+      },
+    ],
+    validation: [
+      'Wi-Fi corporativo permanece estável com resolução correta de nomes internos.',
+      'Compartilhamento SMB monta no Finder sem erro de credencial ou permissão.',
+      'Impressão de teste via IPP conclui sem travar a fila nem pedir reinstalação.',
+    ],
+    rollback: [
+      'Caso uma credencial SMB errada fique armazenada, remover apenas a entrada correspondente no Acesso às Chaves (Keychain Access) e reconectar.',
+      'Não remover perfis MDM nem desativar proteções nativas do macOS (FileVault/Gatekeeper); em falhas de certificado 802.1X, escalar para N2/N3 Apple/MDM.',
+    ],
+    relatedFlows: ['mac_corporativo', 'pasta', 'wifi_corporativo'],
+  },
+
+  // =========================================================================
+  // 6. LINUX CORPORATIVO (5)
+  // =========================================================================
+  {
+    id: 'linux-triagem-rede-rota-dns',
+    title: 'Triagem de rede, rota e DNS no Linux (nmcli/ip/resolvectl)',
+    specialty: 'Linux Corporativo',
+    tier: 'N2',
+    platform: 'Linux',
+    estimatedMin: 15,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Audita interfaces de rede, conexões NetworkManager, tabela de rotas e resolvedor DNS (systemd-resolved) em estações ou servidores Linux corporativos.',
+    prerequisites: [
+      'Acesso ao terminal local ou sessão SSH funcional no host Linux.',
+      'FQDN/IP e porta do destino que apresenta falha de conexão.',
+      'Referência da sub-rede ou VPN esperada para o equipamento.',
+    ],
+    steps: [
+      {
+        title: 'Conferir estado das interfaces e endereçamento IP',
+        detail:
+          'Verifique se a interface física ou Wi-Fi está conectada no NetworkManager e se possui endereço IPv4/IPv6 válido atribuído.',
+        command: 'nmcli device status && ip -br addr',
+      },
+      {
+        title: 'Inspecionar tabela de roteamento',
+        detail:
+          'Confirme a existência de rota padrão (default via) apontando para o gateway correto e rotas adicionais para redes corporativas ou VPN.',
+        command: 'ip route show',
+      },
+      {
+        title: 'Consultar servidores DNS e domínios de busca ativos',
+        detail:
+          'Analise quais servidores DNS estão associados a cada interface no systemd-resolved (ou verifique /etc/resolv.conf em sistemas sem resolved).',
+        command: 'resolvectl status',
+      },
+      {
+        title: 'Testar resolução de nomes internos e externos',
+        detail:
+          'Valide a tradução do FQDN corporativo diretamente pelo resolvedor do sistema para detectar falha de sufixo DNS ou servidor inacessível.',
+        command: 'resolvectl query <servidor.empresa.local>',
+      },
+      {
+        title: 'Validar alcance ao gateway e registrar evidências',
+        detail:
+          'Teste a resposta do gateway com ping controlado (-c 4) e confirme portas de escuta locais (ss -tulpn) quando o host atuar como serviço, registrando o ponto exato da falha.',
+      },
+    ],
+    validation: [
+      'Interface conectada com IP válido, rota padrão coerente e DNS resolvendo nomes internos e externos.',
+      'Ponto exato da falha isolado com evidências ou conectividade com o destino restabelecida.',
+    ],
+    rollback: [
+      'Procedimento puramente de diagnóstico (somente leitura) — nenhum perfil NetworkManager, netplan ou arquivo /etc é alterado.',
+      'Caso seja necessária alteração posterior de configuração de rede, criar cópia de backup do arquivo original antes de editar e validar acesso alternativo.',
+    ],
+    relatedFlows: ['linux_rede', 'dns_corporativo', 'linux_ssh_desktop'],
+  },
+  {
+    id: 'linux-diagnostico-systemd-journalctl',
+    title: 'Diagnóstico de serviços systemd e leitura de logs (journalctl)',
+    specialty: 'Linux Corporativo',
+    tier: 'N2',
+    platform: 'Linux',
+    estimatedMin: 15,
+    privilege: 'Administrador local',
+    risk: 'Baixo',
+    summary:
+      'Localiza unidades falhas no systemd, lê erros recentes filtrados por serviço e janela de tempo no journalctl e valida reinício controlado quando autorizado.',
+    prerequisites: [
+      'Nome do serviço afetado ou sintoma que permita identificar a unidade.',
+      'Janela aproximada de horário em que o serviço parou ou degradou.',
+      'Acesso sudo autorizado para leitura completa dos logs do sistema.',
+    ],
+    steps: [
+      {
+        title: 'Listar unidades em estado de falha no sistema',
+        detail:
+          'Obtenha uma visão rápida de todos os serviços systemd que falharam desde o último boot para identificar dependências quebradas.',
+        command: 'systemctl --failed',
+      },
+      {
+        title: 'Inspecionar status detalhado da unidade alvo',
+        detail:
+          'Verifique estado atual, PID, código de saída (ExecMainStatus), consumo de memória e caminho do arquivo de unidade.',
+        command: 'systemctl status <servico> --no-pager',
+      },
+      {
+        title: 'Consultar logs do serviço filtrados por janela de tempo',
+        detail:
+          'Leia o histórico recente da unidade no boot atual para capturar a mensagem exata de erro de configuração, permissão ou porta em uso.',
+        command: 'journalctl -u <servico> -b --since "30 min ago" --no-pager',
+      },
+      {
+        title: 'Verificar erros críticos do sistema ou OOM Killer',
+        detail:
+          'Cheque se o kernel encerrou o processo por falta de memória ou falha de armazenamento na mesma janela de horário.',
+        command: 'journalctl -p err -b --since "1 hour ago" --no-pager',
+      },
+      {
+        title: 'Executar reinício controlado apenas após validar a causa',
+        detail:
+          'Se aprovado e após confirmar que não há erro de sintaxe de configuração, reinicie o serviço (sudo systemctl restart <servico>) e confirme estabilidade nos logs seguintes.',
+      },
+    ],
+    validation: [
+      'Unidade permanece em estado active (running) sem reiniciar em loop.',
+      'Aplicação, socket ou porta esperada responde normalmente aos testes funcionais.',
+    ],
+    rollback: [
+      'Não editar diretamente arquivos de unidade distribuídos pelo pacote em /usr/lib/systemd/system; usar drop-ins controlados apenas sob mudança aprovada.',
+      'Se o serviço voltar a cair imediatamente após o reinício, interromper novas tentativas e escalar ao N3/Linux com a saída completa do journalctl.',
+    ],
+    relatedFlows: ['linux_servicos', 'linux_desempenho', 'linux_pacotes'],
+  },
+  {
+    id: 'linux-lentidao-espaco-disco',
+    title: 'Análise de lentidão e limpeza segura de espaço em disco (df/du/free)',
+    specialty: 'Linux Corporativo',
+    tier: 'N2',
+    platform: 'Linux',
+    estimatedMin: 15,
+    privilege: 'Administrador local',
+    risk: 'Moderado',
+    summary:
+      'Diagnostica gargalos de CPU, RAM, swap, blocos e inodes no Linux, aplicando apenas limpezas seguras e reversíveis de journal e cache de pacotes.',
+    prerequisites: [
+      'Acesso ao terminal/SSH com permissão sudo para leitura de diretórios do sistema.',
+      'Conhecimento dos serviços críticos em execução no host antes de qualquer limpeza.',
+    ],
+    steps: [
+      {
+        title: 'Avaliar CPU, carga média, RAM e processos ofensores',
+        detail:
+          'Consulte uso de memória física, swap, load average e os processos com maior consumo momentâneo de CPU/RAM.',
+        command: 'free -h && uptime && ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu | head -n 12',
+      },
+      {
+        title: 'Conferir ocupação de espaço e esgotamento de inodes',
+        detail:
+          'Analise tanto o percentual de blocos livres quanto o uso de inodes, pois partições com inodes em 100% impedem gravação mesmo com GB livres.',
+        command: 'df -hT && df -ih',
+      },
+      {
+        title: 'Mapear diretórios que mais consomem espaço na partição cheia',
+        detail:
+          'Identifique os maiores diretórios sem atravessar outros pontos de montagem (-x) para localizar logs crescentes, caches ou arquivos temporários.',
+        command: 'sudo du -xh --max-depth=1 /var | sort -hr | head -n 15',
+      },
+      {
+        title: 'Aplicar retenção segura nos logs do systemd journal',
+        detail:
+          'Verifique o volume ocupado pelo journal e reduza apenas arquivos rotacionados antigos utilizando o mecanismo oficial do journalctl.',
+        command: 'journalctl --disk-usage && sudo journalctl --vacuum-time=14d',
+      },
+      {
+        title: 'Limpar somente cache oficial de pacotes quando necessário',
+        detail:
+          'Se ainda precisar liberar espaço imediato, limpe exclusivamente o cache de pacotes gerenciado (ex.: sudo apt-get clean ou sudo dnf clean all), evitando remoção manual recursiva em pastas de dados ou logs abertos.',
+      },
+    ],
+    validation: [
+      'Partições críticas ficam abaixo de 85% de ocupação em blocos e inodes.',
+      'Responsividade do sistema, memória disponível e gravação de serviços retornam ao padrão normal.',
+    ],
+    rollback: [
+      'A limpeza limita-se ao vacuum oficial de logs antigos e cache de pacotes (recuperável pelo repositório), sem risco de exclusão de arquivos de usuário ou banco de dados.',
+      'Se o espaço voltar a cair rapidamente por log descontrolado ou crescimento de aplicação, escalar imediatamente ao N3/Linux para ajuste de logrotate ou expansão de volume.',
+    ],
+    relatedFlows: ['linux_disco', 'linux_desempenho', 'linux_pacotes'],
+  },
+  {
+    id: 'linux-revisao-permissoes-grupos',
+    title: 'Revisão segura de permissões de arquivos e grupos (ls -la/id)',
+    specialty: 'Linux Corporativo',
+    tier: 'N2',
+    platform: 'Linux',
+    estimatedMin: 12,
+    privilege: 'Administrador local',
+    risk: 'Moderado',
+    summary:
+      'Audita grupos do usuário, permissões POSIX, caminho de diretórios e ACLs estendidas para solucionar "Permissão negada" mantendo o princípio do menor privilégio.',
+    prerequisites: [
+      'Nome do usuário afetado e caminho completo do arquivo ou diretório alvo.',
+      'Confirmação formal de que o usuário possui autorização de negócio para acessar o recurso.',
+    ],
+    steps: [
+      {
+        title: 'Conferir identidade e grupos efetivos do usuário',
+        detail:
+          'Valide UID, GID e todos os grupos vinculados à conta, lembrando que inclusões recentes em grupos exigem abertura de nova sessão/logon.',
+        command: 'id <usuario>',
+      },
+      {
+        title: 'Auditar permissões em toda a árvore até o recurso',
+        detail:
+          'Verifique o bit de travessia (x) e a propriedade em cada diretório pai do caminho, pois uma pasta intermediária restrita bloqueia o acesso mesmo que o arquivo final esteja liberado.',
+        command: 'namei -l <caminho-do-arquivo>',
+      },
+      {
+        title: 'Verificar permissões detalhadas e ACLs estendidas',
+        detail:
+          'Confira proprietário, grupo e modo do item; se houver o símbolo "+" nas permissões, inspecione também a lista de controle de acesso estendida (ACL).',
+        command: 'ls -la <caminho> && getfacl <caminho>',
+      },
+      {
+        title: 'Aplicar apenas o privilégio mínimo necessário',
+        detail:
+          'Corrija o acesso preferencialmente vinculando o usuário ao grupo corporativo adequado ou ajustando apenas a permissão mínima necessária de grupo (ex.: leitura/execução), nunca concedendo escrita irrestrita para todos os usuários.',
+      },
+      {
+        title: 'Preservar requisitos estritos de segurança de serviços',
+        detail:
+          'Antes de modificar permissões em diretórios sensíveis (como ~/.ssh ou chaves privadas que exigem modo restrito ao dono), confirme que a alteração não quebrará validações de segurança do daemon.',
+      },
+    ],
+    validation: [
+      'Usuário acessa o arquivo ou diretório autorizado exatamente com o nível requerido (leitura ou leitura/escrita).',
+      'Permissões finais preservam o menor privilégio e não expõem o recurso ao escopo "others".',
+    ],
+    rollback: [
+      'Registrar integralmente as saídas de ls -la e getfacl antes de qualquer ajuste para restaurar proprietário, grupo e bits originais caso algum serviço apresente erro.',
+      'Alterações em grupos corporativos gerenciados centralmente (AD/LDAP/SSSD) devem seguir aprovação formal de acessos, sem contornos locais.',
+    ],
+    relatedFlows: ['linux_permissoes', 'linux_ssh_desktop', 'linux_servicos'],
+  },
+  {
+    id: 'linux-diagnostico-cups-impressao',
+    title: 'Diagnóstico de fila de impressão CUPS no Linux (lpstat)',
+    specialty: 'Linux Corporativo',
+    tier: 'N1',
+    platform: 'Linux',
+    estimatedMin: 12,
+    privilege: 'Administrador local',
+    risk: 'Baixo',
+    summary:
+      'Verifica o daemon CUPS, estado das filas, trabalhos pendentes e logs de erro de impressão no Linux sem descartar documentos de terceiros.',
+    prerequisites: [
+      'Nome da fila de impressão cadastrada ou endereço IP da impressora.',
+      'Confirmação de que a impressora física está ligada, sem atolamento e acessível na rede.',
+      'Acesso ao terminal local do host Linux.',
+    ],
+    steps: [
+      {
+        title: 'Verificar se o serviço CUPS está ativo',
+        detail:
+          'Confirme que o daemon de impressão está rodando no systemd sem travamentos ou erros de inicialização.',
+        command: 'systemctl status cups --no-pager',
+      },
+      {
+        title: 'Listar filas, impressora padrão, URIs e status',
+        detail:
+          'Verifique se a fila está habilitada (idle/printing) ou pausada/desabilitada, além de conferir o endereço IPP/LPD/Socket configurado.',
+        command: 'lpstat -p -d -v',
+      },
+      {
+        title: 'Consultar documentos presos na fila afetada',
+        detail:
+          'Liste os trabalhos pendentes identificando dono, ID e tamanho para distinguir um documento corrompido do usuário de trabalhos legítimos de outros colegas.',
+        command: 'lpstat -o <nome-da-fila>',
+      },
+      {
+        title: 'Analisar erros recentes nos logs do CUPS',
+        detail:
+          'Consulte as últimas mensagens do serviço para detectar falha de filtro/PPD, autenticação rejeitada ou impressora inacessível na rede.',
+        command: 'journalctl -u cups -n 30 --no-pager',
+      },
+      {
+        title: 'Liberar apenas o trabalho travado e reativar a fila',
+        detail:
+          'Com ciência do solicitante, cancele apenas o job específico com problema (cancel <id-do-trabalho>) e, se a fila tiver sido pausada automaticamente por erro anterior, reabilite-a com sudo cupsenable e sudo cupsaccept.',
+      },
+    ],
+    validation: [
+      'Comando lpstat -p <nome-da-fila> exibe a impressora habilitada e pronta (idle).',
+      'Página de teste enviada pelo host Linux imprime completamente sem erro de filtro ou travamento.',
+    ],
+    rollback: [
+      'Anotar URI e driver/PPD exibidos em lpstat -v antes de qualquer ajuste e nunca excluir filas compartilhadas sem autorização.',
+      'Se o erro vier do servidor central de impressão ou exigir atualização de driver PPD corporativo, manter a configuração original e escalar ao N2/N3.',
+    ],
+    relatedFlows: ['linux_impressao', 'impressora', 'spooler'],
+  },
+
+  // =========================================================================
+  // 7. SEGURANÇA E OPERAÇÕES (5)
+  // =========================================================================
+  {
+    id: 'seg-triagem-phishing-malware',
+    title: 'Triagem inicial de suspeita de phishing ou malware sem apagar evidências',
+    specialty: 'Segurança e Operações',
+    tier: 'N1',
+    platform: 'Multiplataforma',
+    estimatedMin: 15,
+    privilege: 'Usuário padrão',
+    risk: 'Alto (requer aprovação)',
+    summary:
+      'Conduz a contenção inicial diante de suspeita de phishing, anexo malicioso ou comportamento anômalo preservando evidências forenses para o SOC.',
+    prerequisites: [
+      'Contato direto com o usuário para apurar exatamente o que foi clicado, executado ou digitado.',
+      'Canal de acionamento prioritário do SOC ou equipe de Segurança da Informação.',
+      'Orientação imediata para não formatar nem desligar abruptamente a estação antes de avaliar a contenção.',
+    ],
+    steps: [
+      {
+        title: 'Coletar cronologia objetiva da interação suspeita',
+        detail:
+          'Registre horário exato, remetente/assunto do e-mail ou URL acessada, se houve download/execução de arquivo e se o usuário chegou a informar senha ou aprovar MFA.',
+      },
+      {
+        title: 'Isolar a rede em suspeita de execução maliciosa ativa',
+        detail:
+          'Havendo indício de execução de malware (telas anômalas, arquivos renomeados, processos desconhecidos), desconecte cabo/Wi-Fi ou solicite isolamento pelo EDR ao SOC mantendo a máquina ligada para preservar evidências em memória.',
+      },
+      {
+        title: 'Preservar integralmente e-mails, arquivos e alertas',
+        detail:
+          'Não exclua o e-mail suspeito, histórico do navegador, arquivos baixados nem registros do antivírus; capture foto ou print nítido do alerta e mantenha a evidência intacta para análise forense.',
+      },
+      {
+        title: 'Acionar contenção imediata de credenciais comprometidas',
+        detail:
+          'Se o usuário digitou credenciais corporativas ou aprovou MFA em página fraudulenta, acione imediatamente o fluxo autorizado de troca de senha e revogação de sessões ativas no Entra ID/AD.',
+      },
+      {
+        title: 'Escalar ao SOC com dados completos e links desarmados',
+        detail:
+          'Registre incidente prioritário informando hostname, IP, usuário, timestamp, nome/caminho do arquivo, URL desarmada (ex.: hxxps://) e medidas de contenção já aplicadas.',
+      },
+    ],
+    validation: [
+      'Contenção aplicada conforme o cenário (rede isolada em execução suspeita e/ou sessões/senha revogadas em exposição de credencial).',
+      'Equipe de Segurança/SOC confirmou recebimento do incidente com evidências preservadas e intactas.',
+    ],
+    rollback: [
+      'Nunca reconectar à rede corporativa uma estação isolada por suspeita de malware sem liberação formal documentada pelo SOC.',
+      'Caso o SOC confirme falso positivo após análise, restabelecer a conectividade e anexar o parecer oficial no chamado.',
+    ],
+    relatedFlows: ['n2_edr_conflito', 'login', 'n2_handoff_n3'],
+  },
+  {
+    id: 'seg-protocolo-privacidade-presencial',
+    title: 'Protocolo de privacidade, senhas e área de transferência em atendimento presencial',
+    specialty: 'Segurança e Operações',
+    tier: 'N1',
+    platform: 'Multiplataforma',
+    estimatedMin: 8,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Estabelece práticas obrigatórias de sigilo, proteção de credenciais, conformidade LGPD e higienização da área de transferência em suportes presenciais ou remotos.',
+    prerequisites: [
+      'Confirmação da identidade do solicitante e do chamado correspondente ao atendimento.',
+      'Consentimento explícito do usuário antes de assumir o controle físico ou remoto da estação.',
+    ],
+    steps: [
+      {
+        title: 'Proteger informações confidenciais visíveis em tela',
+        detail:
+          'Antes de iniciar os testes, peça ao usuário que minimize ou feche documentos sensíveis (RH, financeiro, jurídico ou dados pessoais) que não tenham relação com o problema.',
+      },
+      {
+        title: 'Nunca solicitar nem digitar a senha pessoal do usuário',
+        detail:
+          'Sempre ceda o teclado ou o controle da sessão para que o próprio usuário digite sua senha e valide o MFA; jamais peça senhas por telefone, chat ou bilhete.',
+      },
+      {
+        title: 'Proteger credenciais técnicas durante elevação UAC',
+        detail:
+          'Ao autenticar com conta administrativa do suporte, digite de forma reservada, recuse qualquer oferta de salvar senha em navegador/cofre e nunca compartilhe a credencial técnica.',
+      },
+      {
+        title: 'Encerrar sessões técnicas e limpar a área de transferência',
+        detail:
+          'Ao concluir o atendimento, feche portais administrativos e terminais elevados abertos, limpe a área de transferência caso algum dado sensível tenha sido copiado e oriente bloquear a tela (Win + L) se o usuário sair da mesa.',
+        command: 'Set-Clipboard -Value $null',
+      },
+    ],
+    validation: [
+      'Nenhuma aba administrativa, terminal elevado ou credencial técnica permanece aberta ou salva na estação do usuário.',
+      'Área de transferência higienizada e registro do chamado sem senhas, tokens ou dados pessoais desnecessários.',
+    ],
+    rollback: [
+      'Se alguma credencial administrativa for salva acidentalmente no navegador ou no Gerenciador de Credenciais do usuário, removê-la imediatamente e solicitar rotação preventiva da senha técnica se houver risco de exposição.',
+      'Caso algum dado sensível tenha sido colado por engano no texto do chamado, acionar a gestão da ferramenta de ITSM para expurgo imediato.',
+    ],
+    relatedFlows: ['cofre', 'login', 'rdp'],
+  },
+  {
+    id: 'seg-alerta-bitlocker-tpm',
+    title: 'Tratamento seguro de alerta BitLocker / TPM sem risco de perda de dados',
+    specialty: 'Segurança e Operações',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 15,
+    privilege: 'Admin de Domínio / M365',
+    risk: 'Alto (requer aprovação)',
+    summary:
+      'Conduz o desbloqueio autenticado da tela de recuperação BitLocker e investiga o gatilho do disparo (BIOS, TPM, dock ou atualização) sem jamais limpar o TPM.',
+    prerequisites: [
+      'Validação rigorosa da identidade do solicitante segundo a política interna de segurança.',
+      'ID da Chave de Recuperação (8 primeiros dígitos) exibido na tela azul do BitLocker.',
+      'Acesso autorizado ao cofre de chaves (Entra ID, Intune ou Active Directory).',
+      'Regra estrita de não limpar nem resetar o módulo TPM na BIOS.',
+    ],
+    steps: [
+      {
+        title: 'Validar identidade do solicitante e conferir o ID da Chave',
+        detail:
+          'Confirme quem solicita o desbloqueio por canal validado e obtenha o patrimônio/hostname junto com os 8 primeiros caracteres do ID da Chave exibido na tela.',
+      },
+      {
+        title: 'Localizar a chave de 48 dígitos correspondente',
+        detail:
+          'Consulte o objeto do dispositivo no Entra ID/Intune ou Active Directory garantindo correspondência exata do ID da Chave antes de repassar qualquer código.',
+      },
+      {
+        title: 'Repassar a chave por canal seguro e acompanhar o desbloqueio',
+        detail:
+          'Forneça a chave apenas em canal autorizado durante o atendimento (nunca gravar a chave no corpo aberto do chamado nem em anotações físicas) e acompanhe a entrada no Windows.',
+      },
+      {
+        title: 'Auditar status do BitLocker e identificar o gatilho do pedido',
+        detail:
+          'Após o logon, verifique o status de proteção e os protetores do volume C:, investigando se o disparo ocorreu por atualização de BIOS/firmware, alteração de ordem de boot ou dock conectada.',
+        command: 'manage-bde -status C:',
+      },
+      {
+        title: 'Confirmar estabilidade e rotação de chave conforme política',
+        detail:
+          'Verifique se a política de rotação automática de chave após recuperação está ativa (ou solicite rotação no Intune) e realize um reinício controlado para confirmar que a tela azul não retorna.',
+      },
+    ],
+    validation: [
+      'Volume C: desbloqueado com integridade total dos dados e Status da Proteção ativo.',
+      'Equipamento reinicia normalmente até o logon corporativo sem pedir a chave novamente.',
+    ],
+    rollback: [
+      'Nunca executar Clear TPM, desativar Secure Boot ou iniciar reinstalação do Windows sem confirmação prévia de backup e aprovação da Segurança.',
+      'Se a chave não for encontrada no Entra ID/AD ou não bater com o ID exibido na tela, interromper ações locais e escalar imediatamente ao N3/Segurança com serial e ID completo.',
+    ],
+    relatedFlows: ['bitlocker', 'n2_winre_boot', 'n2_migracao_perfil'],
+  },
+  {
+    id: 'seg-evidencias-conflito-edr-antivirus',
+    title: 'Coleta de evidências em conflito legítimo com EDR/Antivírus',
+    specialty: 'Segurança e Operações',
+    tier: 'N2',
+    platform: 'Windows',
+    estimatedMin: 15,
+    privilege: 'Administrador local',
+    risk: 'Moderado',
+    summary:
+      'Coleta hash SHA-256, assinatura digital e eventos de detecção em bloqueios ou lentidão envolvendo software legítimo para avaliação do SOC, sem desativar o EDR.',
+    prerequisites: [
+      'Confirmação de que o aplicativo ou processo impactado é oficial e homologado pela empresa.',
+      'Horário exato da ocorrência e texto/captura do alerta exibido ao usuário.',
+      'Compromisso de não desabilitar proteção em tempo real nem criar exclusões locais sem aprovação do SOC.',
+    ],
+    steps: [
+      {
+        title: 'Registrar processo, caminho completo e comportamento observado',
+        detail:
+          'Anote o executável exato, diretório completo, fornecedor do sistema corporativo e se o sintoma é bloqueio imediato, arquivo em quarentena ou consumo elevado de CPU/disco.',
+      },
+      {
+        title: 'Calcular hash SHA-256 e validar assinatura digital do binário',
+        detail:
+          'Extraia a impressão digital criptográfica e o certificado de assinatura do arquivo legítimo (quando acessível) para validação objetiva pela equipe de Segurança.',
+        command:
+          'Get-FileHash -Path "<caminho-do-arquivo>" -Algorithm SHA256; Get-AuthenticodeSignature -FilePath "<caminho-do-arquivo>" | Select-Object Status, SignerCertificate',
+      },
+      {
+        title: 'Coletar histórico recente de detecções sem alterar políticas',
+        detail:
+          'Extraia os eventos de detecção do Microsoft Defender (ou status/ID de alerta do agente EDR corporativo) correlacionados ao horário do bloqueio.',
+        command:
+          'Get-MpThreatDetection | Select-Object -First 10 InitialDetectionTime, ProcessName, Resources, ActionSuccess',
+      },
+      {
+        title: 'Documentar impacto de desempenho quando não houver bloqueio explícito',
+        detail:
+          'Em conflitos de performance (ex.: ERP, backup ou compilação), registre o processo concorrente, tempo de duração e impacto de E/S no Monitor de Recursos.',
+      },
+      {
+        title: 'Submeter pacote técnico completo ao SOC para análise de exceção',
+        detail:
+          'Encaminhe chamado à Segurança contendo hash SHA-256, assinatura, caminho completo, justificativa de negócio e quantidade de usuários afetados, aguardando ajuste centralizado e aprovado.',
+      },
+    ],
+    validation: [
+      'Pacote de evidências completo (hash, assinatura, evento de detecção e justificativa) entregue ao SOC sem redução da proteção local.',
+      'Após política aprovada e aplicada centralmente pelo SOC, o aplicativo legítimo opera normalmente com o EDR ativo.',
+    ],
+    rollback: [
+      'Como nenhuma proteção local é desativada neste procedimento, a postura de segurança do endpoint permanece preservada durante toda a triagem.',
+      'Se o SOC negar a liberação por risco identificado, comunicar a decisão ao solicitante e orientar alternativa homologada.',
+    ],
+    relatedFlows: ['n2_edr_conflito', 'n2_eventviewer', 'n2_gargalo_io'],
+  },
+  {
+    id: 'seg-protocolo-handoff-n1-n2-n3',
+    title: 'Protocolo de escalonamento (handoff) estruturado N1 → N2 → N3',
+    specialty: 'Segurança e Operações',
+    tier: 'N1',
+    platform: 'Multiplataforma',
+    estimatedMin: 10,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Padroniza a passagem de bastão entre níveis de suporte com escopo, ambiente, testes descartados e evidências limpas, eliminando retrabalho para a equipe especialista e o usuário.',
+    prerequisites: [
+      'Triagem do nível atual concluída até o limite real de acesso, ferramenta ou alçada.',
+      'Evidências técnicas já conferidas e higienizadas (sem senhas ou dados sigilosos).',
+      'Disponibilidade e melhor canal de contato do usuário confirmados.',
+    ],
+    steps: [
+      {
+        title: 'Registrar escopo, impacto e linha do tempo do incidente',
+        detail:
+          'Informe objetivamente quantos usuários ou setores são afetados, o impacto na operação, quando o sintoma começou e se o recurso funcionava anteriormente.',
+      },
+      {
+        title: 'Identificar completamente o ambiente afetado',
+        detail:
+          'Preencha hostname/patrimônio, modelo do equipamento, sistema operacional, login/UPN do usuário, forma de conexão (cabo, Wi-Fi ou VPN) e IP observado.',
+      },
+      {
+        title: 'Listar testes já executados e seus resultados reais',
+        detail:
+          'Descreva em tópicos curtos o que foi verificado e descartado, incluindo mensagens de erro literais, códigos numéricos, IDs de evento e horários exatos com fuso.',
+      },
+      {
+        title: 'Anexar evidências limpas e explicitar o motivo do escalonamento',
+        detail:
+          'Inclua apenas capturas legíveis e recortes relevantes (saída de diagnóstico, NDR ou logs filtrados) deixando claro por que o caso exige o próximo nível (ex.: privilégio de servidor, console N3 ou regra de firewall).',
+      },
+      {
+        title: 'Alinhar expectativa com o usuário e encaminhar à fila correta',
+        detail:
+          'Comunique ao solicitante que o caso seguirá com o histórico completo para a equipe especialista (sem prometer prazos fora do SLA) e direcione para o grupo solucionador correto.',
+      },
+    ],
+    validation: [
+      'Texto de handoff cobre os 5 blocos essenciais (Impacto, Ambiente, Testes feitos, Evidências e Motivo) de forma clara e objetiva.',
+      'Equipe especialista consegue prosseguir com a investigação sem solicitar que o usuário repita a triagem básica.',
+    ],
+    rollback: [
+      'Caso o chamado tenha sido enviado à fila errada ou falte uma evidência solicitada, complementar o mesmo protocolo em vez de abrir chamados duplicados.',
+      'Se o sintoma mudar para incidente crítico/massivo após o encaminhamento, atualizar imediatamente a prioridade e notificar a coordenação de operações.',
+    ],
+    relatedFlows: ['n2_handoff_n3', 'n2_incidente_recorrente', 'n2_eventviewer'],
+  },
+]

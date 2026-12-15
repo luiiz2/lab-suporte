@@ -4,6 +4,13 @@ import { networkAccessFlows } from './catalog/networkAccess'
 import { printSystemFlows } from './catalog/printSystem'
 import { hardwareMediaFlows } from './catalog/hardwareMedia'
 import { appsCloudFlows } from './catalog/appsCloud'
+import { corpNetworkFlows } from './catalog/corpNetwork'
+import { networkInfraFlows } from './catalog/networkInfra'
+import { identityAdFlows } from './catalog/identityAd'
+import { microsoft365Flows } from './catalog/microsoft365'
+import { multiVendorFlows } from './catalog/multiVendor'
+import { linuxSupportFlows } from './catalog/linuxSupport'
+import { advancedN2Flows } from './catalog/advancedN2'
 import { normalize } from './tickets'
 import { registerFlowLookup } from './storage'
 export * from './model'
@@ -93,26 +100,15 @@ const internet: Flow = {
       { visual: 'win-network' },
     ),
     externo: q(
-      'Um endereço IP externo responde ao ping?',
+      'O computador alcança a internet externa (por IP no ping ou abrindo um site em aba anônima)?',
       [
-        'No cmd, rode ping 8.8.8.8 (ou outro IP externo liberado na sua empresa) e aguarde as 4 tentativas.',
-        'Veja se retorna “Resposta de 8.8.8.8” com tempo e TTL. Se der tempo esgotado nas 4 tentativas, marque Não.',
+        'No cmd, rode ping 8.8.8.8 (ou outro IP externo autorizado). Se a rede bloquear ping ICMP, teste abrir dois sites comuns em uma aba anônima (Ctrl + Shift + N).',
+        'Se nem o ping externo responde nem qualquer site abre na aba anônima, a saída externa está bloqueada; se o IP responde (ou sites abrem), o próximo passo checa DNS.',
       ],
-      'O teste por IP verifica um destino sem depender de DNS. Mesmo com resposta, vale testar resolução e acesso web separadamente.',
-      ['Pelo menos uma resposta válida veio do IP externo.', 'dns'],
-      ['Nenhuma resposta chegou (tempo esgotado ou destino inacessível).', 'web'],
+      'Combinar o teste de IP externo com a aba anônima evita perguntas repetidas quando o firewall corporativo filtra ICMP mas permite navegação web.',
+      ['Responde ao ping 8.8.8.8 ou abre sites em aba anônima.', 'dns'],
+      ['Nenhum IP externo responde e nenhum site abre na aba anônima.', 'saida'],
       { command: 'ping 8.8.8.8', visual: 'cmd-ping' },
-    ),
-    web: q(
-      'Algum site externo abre normalmente em aba anônima?',
-      [
-        'Abra uma janela anônima/InPrivate (Ctrl + Shift + N) no Edge ou Chrome.',
-        'Tente abrir dois sites comuns diferentes para não confundir queda de um único portal com falta de internet.',
-      ],
-      'Em redes com proxy ou firewall rígido, o ping externo é barrado, mas a navegação web passa. A aba anônima também descarta extensões e cache corrompido.',
-      ['Os sites carregam normalmente na aba anônima.', 'app'],
-      ['Nenhum site externo abre; mostra erro de conexão ou proxy.', 'saida'],
-      { visual: 'win-cert-proxy-profile' },
     ),
     dns: q(
       'O DNS traduz o nome do site para um endereço IP?',
@@ -247,59 +243,48 @@ const printer: Flow = {
       { visual: 'hw-printer-body' },
     ),
     instalada: q(
-      'A impressora certa aparece instalada na lista do Windows?',
+      'No Windows (Impressoras e scanners), ela aparece instalada com status “Pronta”?',
       [
-        'Pressione Windows + I › Bluetooth e dispositivos › Impressoras e scanners (no Windows 10: Dispositivos › Impressoras e scanners).',
-        'Procure pelo nome exato do equipamento na lista — ignore “Microsoft Print to PDF”, “OneNote” ou “Fax”.',
+        'Pressione Windows + I › Impressoras e scanners (ou Windows + R › control printers) e localize o nome exato do equipamento — ignore “Print to PDF” e “OneNote”.',
+        'Observe se o status está normal (“Pronta”/“Ociosa”) ou se ela sumiu da lista / aparece como “Offline” ou “Pausada”.',
       ],
-      'É comum o Windows definir “Print to PDF” como padrão ou a impressora do setor nunca ter sido mapeada neste perfil de usuário.',
-      ['A impressora correta está na lista.', 'online'],
-      ['A impressora correta não aparece na lista.', 'ausente'],
-      { visual: 'win-printer-queue' },
-    ),
-    online: q(
-      'A impressora aparece como “Offline” ou “Pausada” no Windows?',
-      [
-        'Clique na impressora e abra “Abrir fila de impressão” (ou execute control printers no Windows + R para ver o status clássico).',
-        'Observe o título da janela da fila e o menu Impressora no topo: procure os termos “Offline”, “Usar impressora offline” ou “Pausar impressão”.',
-      ],
-      'Quando o Windows perde contato com o equipamento por alguns segundos, costuma marcar a fila como Offline ou Pausada e não destrava sozinho.',
-      ['Mostra Offline, Pausada ou Desconectada.', 'conexao'],
-      ['Está Pronta/Ociosa e sem marca de offline.', 'fila'],
-      { visual: 'win-printer-queue' },
+      'Conferir presença e status Online/Offline na mesma tela já separa impressora desconectada/ausente de uma fila ativa que não imprime.',
+      ['Está instalada e com status Pronta/Ociosa.', 'fila'],
+      ['Não aparece na lista ou mostra Offline / Pausada.', 'conexao'],
+      { visual: 'win-printer-queue', yesLabel: 'Instalada e Pronta', noLabel: 'Ausente ou Offline' },
     ),
     conexao: q(
-      'Como essa impressora está ligada ao computador?',
+      'Como essa impressora se conecta ao computador?',
       [
-        'Olhe a parte traseira do equipamento para ver se sai um cabo USB ligado direto neste PC ou um cabo de rede/sinal Wi-Fi.',
-        'Se tiver dúvida, abra Propriedades da impressora › aba Portas: portas “USB001” são locais; portas “IP_...”, “WSD-...” ou “\\\\servidor\\...” são de rede.',
+        'Olhe na parte traseira da impressora ou em Propriedades › aba Portas para saber se usa cabo USB ligado direto neste PC ou conexão em rede (Wi-Fi, cabo LAN ou servidor compartilhado).',
+        'Se ela ainda não está instalada no PC, escolha a opção correspondente ao tipo de conexão para adicioná-la ou restabelecer a fila.',
       ],
-      'Impressora USB offline quase sempre se resolve no cabo, na porta ou desmarcando “Usar impressora offline”; impressora de rede depende de IP, porta TCP/IP e servidor de impressão.',
-      ['Ligada por cabo USB direto neste computador.', 'usbImp'],
-      ['Conectada por rede cabeada, Wi-Fi ou fila compartilhada.', 'redeImp'],
-      { visual: 'hw-ports', yesLabel: 'Cabo USB direto', noLabel: 'Rede / Wi-Fi / Servidor' },
+      'Impressora USB offline envolve cabo, porta USB00x e modo offline local; já impressora de rede/compartilhada envolve IP, porta WSD/TCP ou servidor de impressão.',
+      ['Conectada por cabo USB direto neste computador.', 'usbImp'],
+      ['Impressora de rede (cabo LAN, Wi-Fi ou servidor compartilhado).', 'redeImp'],
+      { visual: 'hw-printer-sensors-rollers', yesLabel: 'Cabo USB direto', noLabel: 'Rede / Wi-Fi / Servidor' },
     ),
     fila: q(
-      'Existe algum documento travado em “Erro” ou “Excluindo” na fila?',
+      'Na fila de impressão do Windows, existe algum documento travado em “Erro” ou “Excluindo”?',
       [
-        'Na janela da fila de impressão, olhe o primeiro documento da lista (o mais antigo no topo).',
-        'Veja se ele está parado em “Erro - Imprimindo”, “Excluindo” ou sem mudar de tamanho há mais de 2 minutos. Um PDF grande ainda enviando páginas não é travamento.',
+        'Clique na impressora › “Abrir fila de impressão” e veja se há algum trabalho preso no topo travando os documentos seguintes.',
+        'Se a fila estiver vazia (ou sem erros travando o topo), marque Não para testar a página de teste do Windows.',
       ],
-      'A fila do Spooler (serviço que gerencia impressões no Windows) funciona por ordem de chegada: um único arquivo travado no topo segura todos os documentos que vierem depois.',
-      ['Há trabalho travado em erro, excluindo ou parado sem progresso.', 'travada'],
-      ['A fila está vazia ou os itens avançam normalmente.', 'teste'],
-      { visual: 'win-printer-queue' },
+      'Um único documento corrompido parado no topo trava todos os demais; identificar isso primeiro evita mexer em driver ou aplicativo à toa.',
+      ['Sim, há documento travado em Erro ou Excluindo na fila.', 'travada'],
+      ['Não, a fila está vazia (ou sem trabalho travado).', 'teste'],
+      { visual: 'win-printer-queue', yesLabel: 'Há trabalho preso', noLabel: 'Fila vazia / livre' },
     ),
     teste: q(
-      'A página de teste do próprio Windows imprime normalmente?',
+      'Ao clicar em “Imprimir página de teste” nas Propriedades da impressora, a folha sai normalmente?',
       [
-        'Em Impressoras e scanners, clique na impressora › Propriedades da impressora (no Windows 10: Gerenciar › Propriedades da impressora).',
-        'Na aba Geral, clique uma vez em “Imprimir página de teste” e confira se a folha sai legível no equipamento.',
+        'Em Propriedades da impressora › aba Geral, clique em “Imprimir página de teste” para testar o Windows diretamente, fora do Word, navegador ou ERP.',
+        'Observe se o papel sai legível na bandeja ou se o envio falha / sai com caracteres estranhos.',
       ],
-      'A página de teste elimina o Word, navegador ou ERP da jogada. Se ela sai no papel, o Windows e a impressora estão perfeitos — o ajuste é só dentro do aplicativo.',
-      ['A página de teste saiu completa na impressora certa.', 'programa'],
-      ['A página de teste não saiu ou saiu com caracteres estranhos.', 'driver'],
-      { visual: 'win-printer-queue' },
+      'Se a página de teste do Windows sai normal, impressora, cabo e driver estão bons — o ajuste é só dentro do programa do usuário.',
+      ['Sim, a página de teste do Windows imprimiu normalmente.', 'programa'],
+      ['Não, nem a página de teste sai (ou sai ilegível).', 'driver'],
+      { visual: 'win-printer-queue', yesLabel: 'Página de teste saiu', noLabel: 'Nem página de teste sai' },
     ),
     painel: result(
       'Resolver alerta físico no painel da impressora',
@@ -312,20 +297,7 @@ const printer: Flow = {
       ],
       'Confirme se o painel volta para “Pronta” (LED verde/azul fixo) e mande imprimir uma folha de teste.',
       'Se continuar exibindo código numérico de erro (ex.: 50.2, SC-xxx, erro de fusor/scanner) ou não ligar em outra tomada boa, acione a manutenção/outsourcing de impressão informando modelo, número de série/patrimônio e o código do visor.',
-      { visual: 'hw-printer-body' },
-    ),
-    ausente: result(
-      'Adicionar a impressora no Windows',
-      'A impressora não foi instalada neste perfil do Windows ou foi removida após atualização ou troca de estação.',
-      [
-        'Em Windows + I › Impressoras e scanners, clique em “Adicionar dispositivo” e aguarde a detecção automática (para USB, reconecte o cabo com a impressora ligada).',
-        'Se for impressora corporativa compartilhada, pressione Windows + R, digite o caminho do servidor (ex.: \\\\servidor-impressao) e dê duplo clique na fila do setor.',
-        'Se for impressora de rede direta por IP, escolha “Adicionar manualmente” › “Adicionar uma impressora usando um endereço IP ou nome de host” e informe o IP do equipamento.',
-        'Após instalar, abra Propriedades da impressora e defina como padrão se o usuário utilizar essa fila no dia a dia.',
-      ],
-      'Imprima uma página de teste pela aba Geral de Propriedades da impressora e confirme a saída no equipamento certo.',
-      'Se o Windows pedir credencial de administrador para instalar o driver ou o servidor de impressão não responder, acione o N2 informando o nome/IP da impressora, o setor e o nome do computador.',
-      { command: 'control printers', visual: 'win-printer-queue' },
+      { visual: 'hw-printer-sensors-rollers' },
     ),
     usbImp: result(
       'Tirar impressora USB do modo Offline',
@@ -341,13 +313,13 @@ const printer: Flow = {
       { command: 'net stop spooler && net start spooler', visual: 'win-printer-queue' },
     ),
     redeImp: result(
-      'Restabelecer comunicação com impressora de rede',
-      'A impressora mudou de IP, perdeu conexão de rede, ficou presa em porta WSD instável ou o serviço Spooler do Windows travou.',
+      'Restabelecer comunicação ou mapear impressora de rede',
+      'A impressora não estava mapeada neste perfil, mudou de IP, perdeu conexão de rede, ficou presa em porta WSD instável ou o serviço Spooler do Windows travou.',
       [
+        'Se a fila nem aparecia na lista, adicione-a em Windows + I › Impressoras e scanners ou via \\\\servidor-impressao em Windows + R › control printers.',
         'Na fila de impressão, verifique no menu Impressora se “Usar impressora offline” ou “Pausar impressão” está marcado e desmarque.',
         'Descubra o IP da impressora (em Propriedades da impressora › Portas ou imprimindo o relatório de rede no painel dela) e rode ping <IP> no cmd para confirmar se ela responde na rede.',
         'Compare a mesma fila em outra estação. Se só esta estação falhar, confirme que não há impressões em andamento e, com autorização, reinicie apenas o Spooler local no Prompt de Comando (Administrador).',
-        'Se o endereço da fila divergir do IP oficial, encaminhe à equipe de Impressão para corrigir a porta. Preserve o padrão das filas compartilhadas.',
       ],
       'Confirme se o status sai de Offline e se a página de teste imprime na impressora correta. Registre o ping como evidência complementar.',
       'Se o ping não responder (ou todos no setor estiverem sem imprimir), acione Redes/Infra de Impressão levando o IP da impressora, o nome da fila/servidor e se o problema afeta mais de um PC.',
@@ -383,13 +355,13 @@ const printer: Flow = {
       { visual: 'win-printer-queue' },
     ),
     driver: result(
-      'Corrigir porta, Spooler ou driver da impressora',
-      'Nem a página de teste do Windows saiu — isso aponta para driver corrompido ou incompatível (comum quando saem folhas com códigos estranhos), porta trocada ou Spooler travado.',
+      'Corrigir porta, instalação, Spooler ou driver da impressora',
+      'A fila está vazia ou ausente e nem a página de teste do Windows saiu — aponta para impressora não mapeada, driver corrompido/incompatível, porta trocada ou Spooler travado.',
       [
+        'Se a impressora não estava instalada, adicione-a em Windows + I › Impressoras e scanners (ou via \\\\servidor-impressao em Windows + R › control printers).',
         'Confira se a falha ocorre só nesta estação. Sem impressões em andamento e com autorização, reinicie apenas o Spooler local no Prompt de Comando (Administrador).',
         'Em Propriedades da impressora › aba Portas, confira se a porta marcada bate com o IP atual ou a porta USB correta; desmarque “Ativar suporte bidirecional” se a impressão falhar de forma intermitente.',
-        'Em Propriedades da impressora › aba Avançado, confira qual driver está selecionado (evite driver genérico errado se saírem caracteres embaralhados).',
-        'Se persistir, remova a impressora em Impressoras e scanners e adicione novamente usando o driver oficial do fabricante.',
+        'Em Propriedades da impressora › aba Avançado, confira qual driver está selecionado e reinstale usando o driver oficial do fabricante se persistir.',
       ],
       'Envie novamente a página de teste do Windows e confirme se o texto sai limpo e legível.',
       'Se precisar de privilégio de administrador para trocar o driver ou se o erro acontecer em vários computadores com a mesma fila, acione o N2 levando o modelo da impressora, o driver listado na aba Avançado e a porta configurada.',
@@ -405,48 +377,52 @@ const slow: Flow = {
   keywords: 'cpu ram hd ssd desempenho login programa windows travando lento gerenciador tarefas disco 100',
   nodes: {
     start: q(
-      'A lentidão acontece só em um programa específico?',
+      'O computador fica lento em todas as tarefas do sistema?',
       [
-        'Enquanto o programa reclamado está travando, abra o Bloco de Notas (Windows + R › notepad) e uma pasta no Explorador de Arquivos (Windows + E).',
-        'Compare na hora: se o Windows e o Bloco de Notas respondem rápido enquanto só aquele sistema ou navegador engasga, marque Sim.',
+        'Enquanto o problema ocorre, abra o Bloco de Notas (Windows + R › notepad) e uma pasta (Windows + E) para comparar se o Windows inteiro está arrastado.',
+        'Se o restante do Windows responde bem e o atraso é pontual (só nos primeiros minutos ao ligar ou só dentro de um único programa), marque a segunda opção.',
       ],
-      'Isolar se a lentidão é de um único aplicativo ou do PC inteiro evita perder tempo analisando disco e memória quando o culpado é só uma aba pesada ou sistema travado.',
-      ['Só um programa trava; o resto do Windows responde bem.', 'programa'],
-      ['O Windows inteiro fica lento ou demora muito ao ligar.', 'inicio'],
-      { visual: 'win-taskmgr' },
+      'Separar lentidão geral do Windows de um atraso pontual evita investigar hardware e recursos quando o problema está só em um app ou no boot.',
+      ['O Windows inteiro fica lento de forma contínua durante o uso.', 'disco'],
+      ['Só demora nos primeiros minutos ao ligar ou só trava em um aplicativo.', 'inicio'],
+      {
+        visual: 'win-taskmgr',
+        yesLabel: 'Sim, no sistema todo',
+        noLabel: 'Não, é pontual (boot ou 1 app)',
+      },
     ),
     inicio: q(
-      'A lentidão some depois que o Windows termina de iniciar?',
+      'Essa lentidão pontual acontece ao ligar o PC (boot) ou dentro de um programa específico?',
       [
-        'Pergunte se o PC só demora nos primeiros minutos após ligar/colocar a senha e depois trabalha normal durante o dia.',
-        'Se acabou de ligar, espere 2 a 3 minutos para os apps de inicialização carregarem e teste abrir pastas e programas.',
+        'Confirme com o usuário se o computador só demora 2–5 minutos após entrar na tela inicial e depois trabalha normal (excesso de programas no boot).',
+        'Se o PC inicia rápido e só congela dentro de um único software/navegador, escolha a opção do programa.',
       ],
-      'Computador que só sofre no boot quase sempre está sobrecarregado de programas abrindo junto com o Windows (Teams, OneDrive, atualizadores), e não com defeito de hardware.',
-      ['Só demora para ligar/entrar; depois funciona normalmente.', 'login'],
-      ['Continua lento e travando mesmo minutos depois de iniciado.', 'disco'],
-      { visual: 'win-taskmgr' },
+      'Excesso de programas na inicialização se resolve em Aplicativos de Inicialização; já um único aplicativo travando se isola sem mexer no resto do PC.',
+      ['Só demora nos primeiros minutos ao ligar/entrar; depois normaliza.', 'login'],
+      ['O PC inicia bem e trava apenas em um programa específico.', 'programa'],
+      { visual: 'win-startup', yesLabel: 'Só ao ligar (boot)', noLabel: 'Só em um programa' },
     ),
     disco: q(
-      'O uso de Disco fica cravado perto de 100% no Gerenciador de Tarefas?',
+      'No Gerenciador de Tarefas (Processos), a coluna Disco está travada em 95–100%?',
       [
-        'Pressione Ctrl + Shift + Esc para abrir o Gerenciador de Tarefas e clique em Processos (se estiver compacto no Windows 10, clique em Mais detalhes).',
-        'Clique no título da coluna “Disco” para ordenar do maior para o menor e observe por cerca de 1 minuto — ignore picos rápidos de poucos segundos.',
+        'Pressione Ctrl + Shift + Esc › aba Processos e observe a coluna Disco durante ~30 segundos (ignore picos rápidos de 2 segundos).',
+        'Se o Disco estiver baixo/normal, marque Não para conferir a coluna Memória (RAM) logo ao lado.',
       ],
-      'A porcentagem de Disco mede fila de leitura e gravação (atividade), não espaço cheio. Disco preso em 100% faz até o menu Iniciar congelar — muito comum em HD mecânico, Windows Update ou unidade C: quase lotada.',
-      ['Disco permanece em 90%–100% enquanto o PC trava.', 'io'],
-      ['Disco fica baixo ou só dá picos rápidos.', 'memoria'],
-      { visual: 'win-taskmgr' },
+      'Disco cravado em 100% paralisa todo o sistema (HDD mecânico, Windows Update, antivírus ou espaço quase esgotado) e precisa ser isolado antes de mexer em RAM ou CPU.',
+      ['Sim, a coluna Disco fica travada em 95%–100% contínuo.', 'io'],
+      ['Não, o uso de Disco está baixo/normal.', 'memoria'],
+      { visual: 'win-taskmgr', yesLabel: 'Disco em 95–100%', noLabel: 'Disco normal' },
     ),
     memoria: q(
-      'A memória RAM fica acima de 90% durante o uso?',
+      'Ainda no Gerenciador de Tarefas, a coluna Memória (RAM) passa de 85%?',
       [
-        'No Gerenciador de Tarefas › Processos, clique no título da coluna “Memória” para ver quais programas estão consumindo mais RAM.',
-        'Clique na aba Desempenho › Memória e compare os valores “Em uso” e “Disponível” durante cerca de 1 minuto.',
+        'Na mesma aba Processos, olhe o topo da coluna Memória ou abra Desempenho › Memória para ver quanto resta em “Disponível”.',
+        'Se a RAM tiver folga, marque Não para checar CPU, aquecimento ou outra causa.',
       ],
-      'Quando a memória RAM acaba, o Windows passa a usar o disco como memória improvisada (paginação), deixando o computador arrastado para alternar janelas.',
-      ['Memória fica acima de 90% com quase nada disponível.', 'ram'],
-      ['Ainda há boa folga de memória disponível.', 'cpu'],
-      { visual: 'win-taskmgr' },
+      'Quando a RAM passa de 85%–90%, o Windows começa a paginar no disco e qualquer troca de janela congela.',
+      ['Sim, a Memória RAM está acima de 85%–90% (quase sem memória livre).', 'ram'],
+      ['Não, a Memória RAM está com folga.', 'cpu'],
+      { visual: 'win-taskmgr', yesLabel: 'RAM acima de 85%', noLabel: 'RAM normal' },
     ),
     cpu: q(
       'O uso de CPU (processador) fica preso perto de 100%?',
@@ -1003,7 +979,7 @@ const display: Flow = {
       'Se o computador estiver desligado, hibernando ou travado antes do vídeo, o monitor vai ficar em “Sem sinal” mesmo com cabos e entradas perfeitos.',
       ['O computador está ligado (LEDs ativos, Caps Lock responde ou outra tela mostra imagem).', 'fonte'],
       ['O computador parece desligado ou não dá nenhum sinal de atividade.', 'estacao'],
-      { visual: 'hw-safety-dock' },
+      { visual: 'hw-status-leds' },
     ),
     fonte: q(
       'A entrada selecionada no monitor (Input/Source) bate com a porta onde o cabo está ligado?',
@@ -1014,7 +990,7 @@ const display: Flow = {
       'É super comum alguém ligar o cabo na porta HDMI 2 enquanto o monitor está procurando sinal na DisplayPort ou HDMI 1.',
       ['A entrada escolhida no monitor corresponde à porta do cabo.', 'segundaTela'],
       ['O monitor está selecionado em outra entrada de vídeo.', 'entrada'],
-      { visual: 'hw-monitor-back' },
+      { visual: 'hw-video-connectors' },
     ),
     segundaTela: q(
       'Existe outra tela funcionando (ex.: tela do notebook ou outro monitor) mostrando o Windows?',
@@ -1111,7 +1087,7 @@ const power: Flow = {
       'Se há luz ou ventoinha, a energia está chegando e o defeito está na imagem ou na inicialização (boot). Se não acende nada, o foco é tomada, carregador, bateria ou fonte.',
       ['Algum LED acende, a ventoinha gira ou o equipamento emite bipes.', 'tela'],
       ['Completamente morto: nenhum LED, som ou movimento.', 'tipo'],
-      { visual: 'hw-safety-dock' },
+      { visual: 'hw-status-leds' },
     ),
     tela: q(
       'Aparece alguma imagem, logotipo ou texto de erro na tela ao ligar?',
@@ -1133,7 +1109,7 @@ const power: Flow = {
       'No notebook conseguimos testar carregador, porta USB-C correta e drenagem de carga estática; no desktop checamos tomada, cabo de força, filtro de linha e chave da fonte.',
       ['É um notebook (usa carregador e bateria).', 'portatil'],
       ['É um desktop ou computador integrado ao monitor.', 'mesa'],
-      { visual: 'hw-safety-dock', yesLabel: 'Notebook (portátil)', noLabel: 'Desktop / All-in-One' },
+      { visual: 'hw-power-supply-cables', yesLabel: 'Notebook (portátil)', noLabel: 'Desktop / All-in-One' },
     ),
     boot: result(
       'Tratar falha durante a inicialização (boot)',
@@ -1497,6 +1473,13 @@ export const flows: Flow[] = [
   ...printSystemFlows,
   ...hardwareMediaFlows,
   ...appsCloudFlows,
+  ...corpNetworkFlows,
+  ...networkInfraFlows,
+  ...identityAdFlows,
+  ...microsoft365Flows,
+  ...multiVendorFlows,
+  ...linuxSupportFlows,
+  ...advancedN2Flows,
 ]
 export const flowById = new Map<string, Flow>(flows.map((f) => [f.id, f]))
 registerFlowLookup((id) => flowById.get(id))

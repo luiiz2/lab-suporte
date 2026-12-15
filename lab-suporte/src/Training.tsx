@@ -7,8 +7,8 @@ import {
   type TrainingCase,
   type TrainingCategory,
 } from './training/cases'
-import { corporateSimulations } from './training/simulations'
 import Simulator from './training/Simulator'
+import { allCorporateSimulations } from './training/allSimulations'
 import VisualGuide from './VisualGuide'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
 
@@ -101,7 +101,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
           onClick={() => setMode('sim')}
         >
           <Briefcase aria-hidden="true" />
-          Simulações corporativas ({corporateSimulations.length})
+          Simulações corporativas ({allCorporateSimulations.length})
         </button>
       </div>
 

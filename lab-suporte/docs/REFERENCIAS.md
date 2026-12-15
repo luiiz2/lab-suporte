@@ -37,3 +37,16 @@ Consultas usadas na revisão dos roteiros e da biblioteca. A aplicação funcion
 - [Microsoft Support · Serviço de impressão do Windows](https://support.microsoft.com/en-us/windows/hardware/printer/fix-print-spooler-service-not-running-errors-in-windows)
 - [MDN · Evento pageshow e restauração pelo histórico](https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event)
 - [Playwright · Integração contínua](https://playwright.dev/docs/ci)
+
+## Referências das revisões 3.3 e 4.0
+
+- [Microsoft Learn · Troubleshoot devices by using the dsregcmd command (Entra ID)](https://learn.microsoft.com/en-us/entra/identity/devices/troubleshoot-device-dsregcmd)
+- [Microsoft Learn · Kerberos authentication overview & troubleshooting](https://learn.microsoft.com/en-us/windows-server/security/kerberos/kerberos-authentication-overview)
+- [Microsoft Learn · Email non-delivery reports (NDRs) and SMTP errors in Exchange Online](https://learn.microsoft.com/en-us/exchange/mail-flow-best-practices/non-delivery-reports-in-exchange-online/non-delivery-reports-in-exchange-online)
+- [Microsoft Learn · Restrictions and limitations in OneDrive and SharePoint](https://support.microsoft.com/en-us/office/restrictions-and-limitations-in-onedrive-and-sharepoint-64883a5d-228e-48f5-b3d2-eb39e07630fa)
+- [Microsoft Learn · Prepare your organization's network for Microsoft Teams](https://learn.microsoft.com/en-us/microsoftteams/prepare-network)
+- [Microsoft Learn · Troubleshoot device compliance in Microsoft Intune](https://learn.microsoft.com/en-us/mem/intune/protect/compliance-policy-monitor)
+- [systemd · systemctl and journalctl manual pages](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html)
+- [CUPS · Common UNIX Printing System documentation](https://openprinting.github.io/cups/doc/man-lpstat.html)
+- [Dell Support · Pre-Boot System Assessment (ePSA / SupportAssist)](https://www.dell.com/support/kbdoc/pt-br/000181163/como-executar-um-teste-de-diagn%C3%B3stico-de-pr%C3%A9-inicializa%C3%A7%C3%A3o-em-um-computador-dell)
+- [IEEE 802.1X / 802.3af/at/bt (PoE) & ANSI/TIA-568 cabling standards](https://standards.ieee.org/)

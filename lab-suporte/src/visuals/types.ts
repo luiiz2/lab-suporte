@@ -80,7 +80,20 @@ export const visualIds = [
   // Aplicativos, Office & Nuvem (novos dedicados)
   'win-teams-devices',
   'win-onedrive-tray',
+  'win-onedrive-web',
   'win-browser-cache',
+  // Expansão profissional N2, Redes Corp, AD, M365, Multi-fabricante e Linux (v4.0)
+  'n2-network-osi-vlan',
+  'n2-infra-rack-switch',
+  'n2-ad-kerberos',
+  'n2-m365-ndr',
+  'n2-intune-compliance',
+  'n2-vendor-bios-epsa',
+  'n2-macos-network',
+  'n2-resmon-minidump',
+  'n2-linux-network',
+  'n2-linux-systemd',
+  'n2-linux-cups-perm',
 ] as const
 
 export type VisualId = (typeof visualIds)[number]

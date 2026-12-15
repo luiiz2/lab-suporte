@@ -26,6 +26,7 @@ export const additional: Flow[] = [
         'Comparar serviços e uma pasta local ajuda a distinguir lentidão de um aplicativo, da conexão ou do próprio computador.',
         ['Vários sites/sistemas atrasam, mas pastas locais abrem rápido.', 'setor'],
         ['Só um site ou sistema específico está lento.', 'site'],
+        { visual: 'win-network' },
       ),
       setor: q(
         'O computador de um colega ao lado também está lento na mesma rede?',
@@ -36,6 +37,7 @@ export const additional: Flow[] = [
         'O mesmo sintoma no mesmo horário em várias estações aponta para algo compartilhado, como o acesso à rede ou o serviço testado.',
         ['Sim, outras máquinas do setor oscilam junto.', 'coletiva'],
         ['Não, só este computador está lento ou caindo.', 'meio'],
+        { visual: 'n2-network-osi-vlan' },
       ),
       meio: q(
         'Este computador está conectado via Wi-Fi ou cabo de rede?',
@@ -63,6 +65,7 @@ export const additional: Flow[] = [
         ],
         'Recarregue a tela do sistema afetado e confira se o tempo de resposta voltou ao normal.',
         'Se falhar em mais de um navegador, acione o suporte do sistema levando o endereço exato, o horário do pico de lentidão e se outros usuários sentem o mesmo.',
+        { visual: 'win-browser-cache' },
       ),
       coletiva: r(
         'Lentidão ou instabilidade na rede do setor',
@@ -222,6 +225,7 @@ export const additional: Flow[] = [
         'Se falha para todo o setor, o problema está no servidor de impressão ou na própria impressora; se só falha aqui, o ajuste é local nesta estação.',
         ['Sim, falha para outros colegas também.', 'host'],
         ['Não, para os colegas imprime normalmente.', 'local'],
+        { visual: 'win-printer-queue' },
       ),
       host: q(
         'O computador ou servidor que compartilha a impressora está ligado e respondendo?',
@@ -381,7 +385,7 @@ export const additional: Flow[] = [
         'Quando a RAM quase acaba, o Windows passa a usar o disco como memória reserva, deixando tudo muito lento mesmo sem defeito físico.',
         ['Sim, a memória fica quase no limite (> 85%).', 'pressao'],
         ['Não, há bastante memória livre durante a falha.', 'outro'],
-        { visual: 'win-taskmgr' },
+        { visual: 'hw-ram-modules' },
       ),
       erro: r(
         'Falha física detectada na memória RAM',
@@ -418,7 +422,7 @@ export const additional: Flow[] = [
         ],
         'Se executar o mdsched.exe, confira o resultado em eventvwr.msc › Sistema › MemoryDiagnostics-Results após o reinício.',
         'Se o mdsched.exe acusar erro ou o travamento continuar sem causa aparente, acione Hardware/N2 levando o patrimônio e os sintomas.',
-        { command: 'mdsched.exe', visual: 'hw-internal-parts' },
+        { command: 'mdsched.exe', visual: 'hw-ram-modules' },
       ),
     },
   },
@@ -492,7 +496,7 @@ export const additional: Flow[] = [
         ],
         'Aguarde 2 minutos e confira no Gerenciador de Tarefas se o uso de Disco caiu abaixo de 30% em repouso.',
         'Se o equipamento ainda usar HD mecânico com tempo de resposta muito alto ou o PowerShell indicar status diferente de Healthy/OK, solicite troca para SSD.',
-        { command: 'Get-PhysicalDisk | Select FriendlyName, MediaType, HealthStatus', visual: 'hw-internal-parts' },
+        { command: 'Get-PhysicalDisk | Select FriendlyName, MediaType, HealthStatus', visual: 'hw-storage-drives' },
       ),
     },
   },
@@ -524,7 +528,7 @@ export const additional: Flow[] = [
         'Bloquear a entrada de ar faz a temperatura subir rapidamente mesmo com o cooler funcionando perfeitamente.',
         ['Sim, a ventilação está bloqueada ou abafada.', 'bloqueio'],
         ['Não, o equipamento está em mesa rígida e com saídas livres.', 'carga'],
-        { visual: 'hw-cooling-vents' },
+        { visual: 'hw-laptop-bottom-ports' },
       ),
       pare: r(
         'Parar uso imediatamente — risco térmico ou de bateria',
@@ -632,6 +636,7 @@ export const additional: Flow[] = [
         ],
         'Repita o uso dentro do aplicativo onde o problema ocorria.',
         'Se funcionar no Windows mas falhar só em um software corporativo, acione o suporte desse aplicativo informando a versão instalada.',
+        { visual: 'win-devmgmt' },
       ),
     },
   },
@@ -652,6 +657,7 @@ export const additional: Flow[] = [
         'Erro de relação de confiança exige reparar o vínculo da máquina com o domínio, enquanto outros erros podem ser só falta de rede ou conta bloqueada.',
         ['Sim, menciona falha na relação de confiança.', 'trust'],
         ['Não, mostra outra mensagem de erro ao entrar.', 'servico'],
+        { visual: 'n2-ad-kerberos' },
       ),
       servico: q(
         'A mensagem diz "Não há servidores de logon disponíveis" ou domínio indisponível?',
@@ -662,6 +668,7 @@ export const additional: Flow[] = [
         'Sem comunicação com o controlador de domínio (rede interna ou VPN pré-logon), o Windows não consegue validar logins novos ou senhas recém-trocadas.',
         ['Sim, diz que não há servidores de logon disponíveis.', 'rede'],
         ['Não, recusa o usuário/senha ou diz conta bloqueada.', 'conta'],
+        { visual: 'n2-ad-kerberos' },
       ),
       trust: r(
         'Relação de confiança quebrada entre o PC e o domínio',
@@ -673,7 +680,7 @@ export const additional: Flow[] = [
         ],
         'Peça ao titular para entrar com o usuário de rede normal na tela de login e confirme acesso à área de trabalho e pastas.',
         'Acione Infraestrutura/AD com o hostname, patrimônio, setor, mensagem de erro, DNS e resultado do teste, se disponível.',
-        { command: 'Test-ComputerSecureChannel' },
+        { command: 'Test-ComputerSecureChannel', visual: 'n2-ad-kerberos' },
       ),
       rede: r(
         'Computador sem comunicação com o servidor de domínio',
@@ -685,6 +692,7 @@ export const additional: Flow[] = [
         ],
         'Após conectar na rede corporativa ou VPN, peça ao titular para fazer login novamente.',
         'Se estiver conectado por cabo na rede corporativa e mesmo assim não achar servidor de logon, acione Redes/AD informando o ponto de rede, patrimônio e DNS recebido.',
+        { visual: 'n2-ad-kerberos' },
       ),
       conta: r(
         'Conta bloqueada, senha expirada ou erro de digitação',
@@ -728,6 +736,7 @@ export const additional: Flow[] = [
         'Se a VPN conectou mas o sistema interno não abre, o problema é rota, DNS da VPN ou permissão; se nem conecta, o foco é o cliente, MFA ou bloqueio na rede local.',
         ['Sim, a VPN aparece como Conectada.', 'recurso'],
         ['Não conecta, fica girando ou dá erro.', 'falha'],
+        { visual: 'n2-network-osi-vlan' },
       ),
       recurso: r(
         'VPN conectada, mas recurso interno não abre',
@@ -864,6 +873,7 @@ export const additional: Flow[] = [
         'Se iniciar normalmente, o BitLocker só disparou por causa do dispositivo externo na ordem de boot.',
         ['Sim, o Windows entrou normal sem pedir a chave.', 'resolvido'],
         ['Não, a tela azul do BitLocker continua aparecendo.', 'id'],
+        { visual: 'win-bitlocker' },
       ),
       id: q(
         'A tela azul mostra o "ID da chave de recuperação"?',
@@ -885,6 +895,7 @@ export const additional: Flow[] = [
         ],
         'Reinicie uma vez sem dispositivos USB e confirme que o Windows entra direto na tela de login.',
         'Se o BitLocker voltar a pedir chave mesmo sem nada conectado nas portas USB, acione o N2 para verificar o TPM e atualizações de BIOS.',
+        { visual: 'win-bitlocker' },
       ),
       custodia: r(
         'Solicitar a chave de 48 dígitos usando o ID da chave',
@@ -913,6 +924,7 @@ export const additional: Flow[] = [
         'A validação de acesso só deve ser feita pela equipe especializada após avaliar a integridade do SSD.',
         'Acione Infraestrutura/Dados com prioridade Crítica informando o patrimônio, o modelo do notebook e a mensagem exata da tela.',
         {
+          visual: 'win-bitlocker',
           danger: 'Não formate nem execute reparos destrutivos no disco para preservar possibilidade de recuperação.',
         },
       ),
@@ -933,6 +945,7 @@ export const additional: Flow[] = [
         'Se na web funciona tudo certo, a conta e o serviço da Microsoft estão OK — o ajuste é só no aplicativo OneDrive deste PC.',
         ['Sim, no navegador abre normalmente.', 'app'],
         ['Não, no navegador também dá erro ou não carrega.', 'web'],
+        { visual: 'win-onedrive-web' },
       ),
       app: q(
         'O ícone de nuvem do OneDrive perto do relógio aparece e mostra algum aviso?',
@@ -966,6 +979,7 @@ export const additional: Flow[] = [
         ],
         'Confirme que o usuário consegue listar e abrir um arquivo no OneDrive Web.',
         'Se o erro aparecer também em aba anônima ou para colegas do setor, acione M365/Identidades levando a mensagem exata da tela.',
+        { visual: 'win-onedrive-web' },
       ),
       fechado: r(
         'Aplicativo OneDrive fechado ou travado',
@@ -978,7 +992,7 @@ export const additional: Flow[] = [
         ],
         'Verifique se o ícone da nuvem aparece ativo e se uma edição simples em arquivo local sobe para a web.',
         'Se o cliente continuar fechando sozinho após o reset, acione o N2 para reinstalar o pacote oficial do OneDrive.',
-        { command: '%localappdata%\\Microsoft\\OneDrive\\onedrive.exe /reset' },
+        { command: '%localappdata%\\Microsoft\\OneDrive\\onedrive.exe /reset', visual: 'win-onedrive-tray' },
       ),
       conflito: r(
         'Sincronização pausada, sessão expirada ou arquivo bloqueando a fila',
@@ -991,7 +1005,7 @@ export const additional: Flow[] = [
         ],
         'Crie um arquivo de teste simples na pasta e confirme o ícone verde e o aparecimento no OneDrive Web.',
         'Se o erro continuar no mesmo arquivo ou biblioteca SharePoint, acione o suporte de Colaboração/M365 levando o texto exato do aviso.',
-        { command: '%localappdata%\\Microsoft\\OneDrive\\onedrive.exe /reset' },
+        { command: '%localappdata%\\Microsoft\\OneDrive\\onedrive.exe /reset', visual: 'win-onedrive-web' },
       ),
       espaco: r(
         'Sem espaço no Disco C: ou cota da nuvem esgotada',
@@ -1092,6 +1106,7 @@ export const additional: Flow[] = [
         ],
         'Repita o login ou assinatura no portal (peça ao titular para digitar o próprio PIN) e confirme o sucesso.',
         'Se continuar falhando apenas naquele portal, acione o suporte de Aplicativos informando o nome do portal, navegador e versão do assinador.',
+        { visual: 'win-cert-proxy-profile' },
       ),
       tokenerro: r(
         'Token USB não detectado ou certificado vencido',
@@ -1124,6 +1139,7 @@ export const additional: Flow[] = [
         ['Câmera, microfone ou som não funciona na chamada.', 'periferico'],
         ['A chamada congela, picota ou desconecta.', 'rede'],
         {
+          visual: 'win-teams-devices',
           yesLabel: 'Câmera, som ou mic',
           noLabel: 'Chamada trava ou cai',
         },
@@ -1228,6 +1244,7 @@ export const additional: Flow[] = [
         'Quando já mostra Conectado mas não sai som, quase sempre é perfil de áudio/saída errada no Windows; quando está só Emparelhado, o vínculo travou.',
         ['Sim, mostra "Conectado" mas não funciona direito.', 'perfil'],
         ['Não, está só "Emparelhado", desconectado ou não acha na busca.', 'conectar'],
+        { visual: 'win-bluetooth' },
       ),
       adaptador: r(
         'Adaptador Bluetooth sumiu ou está desativado no Windows',
@@ -1266,6 +1283,7 @@ export const additional: Flow[] = [
         ],
         'Confirme que o status mudou para "Conectado" e teste o funcionamento.',
         'Se o Windows bloquear a adição ("Bloqueado pela política") ou o acessório não aparecer nem no celular, acione o suporte (ou troque o acessório se falhar também no celular).',
+        { visual: 'win-bluetooth' },
       ),
     },
   },

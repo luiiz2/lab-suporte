@@ -31,7 +31,7 @@ try {
         seen.add(key)
         count[question ? 0 : 1]++
         if (!question && node.command) count[2]++
-        if (question && (questionLearning[id + '.' + key] || examples[id + '.' + key])) count[3]++
+        if (question && (node.example || questionLearning[id + '.' + key] || examples[id + '.' + key])) count[3]++
         if (node.visual) guides.get(node.visual).add(title)
       }
       if (question) {

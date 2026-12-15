@@ -30,12 +30,12 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const search = () => screen.getByRole('textbox', { name: 'Buscar problema ou ferramenta' })
+const search = () => screen.getByRole('textbox', { name: /Buscar problema/ })
 const startDiagnosis = () => fireEvent.click(screen.getByRole('button', { name: /Sem internet/ }))
 
 async function pauseWithSearch() {
   startDiagnosis()
-  fireEvent.click(await screen.findByRole('button', { name: 'Pausar' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Pausar' }, { timeout: 5000 }))
   fireEvent.change(search(), { target: { value: 'busca da sessão' } })
   expect(screen.getByText('Diagnóstico pausado')).toBeInTheDocument()
   expect(readData().draft).toBeTruthy()

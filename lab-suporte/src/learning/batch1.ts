@@ -207,58 +207,29 @@ export const learningBatch1: Record<string, QuestionLearningEntry> = {
   'rede.externo': {
     learn: {
       purpose:
-        'Comprova se a máquina consegue alcançar um destino na internet pública usando um endereço IP numérico direto, sem depender do DNS.',
+        'Comprova se a máquina consegue alcançar a internet externa usando um IP numérico direto ou carregando um site em janela anônima (caso o firewall bloqueie ICMP).',
       eliminates:
-        'Obter resposta de 8.8.8.8 (ou outro IP externo liberado) elimina queda do link de internet e falha de NAT, isolando qualquer problema restante em resolução de nomes (DNS) ou proxy/navegador.',
+        'Obter resposta externa (por ping IP ou navegação limpa) elimina queda do link de internet e falha de NAT, isolando o problema restante em DNS, proxy ou aplicativo específico.',
       riskIfSkipped:
-        'Sem o teste por IP numérico, fica difícil separar falta de saída de internet de uma simples falha de DNS, levando a chamados desnecessários para a operadora.',
+        'Sem confirmar saída externa fora do cache normal do navegador, fica difícil separar falta geral de internet de uma simples falha de DNS ou extensão corrompida.',
       beginnerTip:
-        'Pingar um número IP pula a tradução de nomes (DNS). Se o número responde mas os sites digitados por nome não abrem, a internet está viva e o gargalo está no DNS ou no proxy.',
-      beginnerTerms: ['IP (Endereço IP)', 'DNS', 'NAT'],
+        'Pingar um número IP pula o DNS. Como alguns firewalls bloqueiam ping externo, testar também um site conhecido em aba anônima (Ctrl + Shift + N) confirma a saída HTTPS sem depender de extensões.',
+      beginnerTerms: ['IP (Endereço IP)', 'DNS', 'NAT', 'Proxy'],
     },
     example: {
       normal: {
-        label: 'Conectividade externa confirmada por IP',
+        label: 'Conectividade externa confirmada (IP ou aba anônima)',
         output:
-          'Disparando 8.8.8.8 com 32 bytes de dados:\nResposta de 8.8.8.8: bytes=32 tempo=14ms TTL=117\nPacotes: Enviados = 4, Recebidos = 4, Perdidos = 0 (0% de perda)',
-        cue: 'O destino público retorna respostas com tempo em ms e TTL, provando saída de internet funcional até fora da empresa.',
+          'Disparando 8.8.8.8: Resposta de 8.8.8.8: tempo=14ms (0% de perda)\nou Edge/Chrome anônimo: https://www.microsoft.com carrega normal',
+        cue: 'O IP público responde ou o site abre em aba anônima, provando que há saída de internet funcional fora da rede local.',
       },
       abnormal: {
-        label: 'Sem resposta do IP externo',
+        label: 'Sem saída externa (ping sem resposta e aba anônima falha)',
         output:
-          'Disparando 8.8.8.8 com 32 bytes de dados:\nEsgotado o tempo limite do pedido.\nPacotes: Enviados = 4, Recebidos = 0, Perdidos = 4 (100% de perda)',
-        cue: 'Nenhum dos 4 pacotes retornou, sugerindo queda do link externo, rota/NAT ausente ou bloqueio de ICMP de saída pelo firewall.',
+          'Esgotado o tempo limite do pedido (100% de perda)\nAba anônima: ERR_PROXY_CONNECTION_FAILED / ERR_CONNECTION_TIMED_OUT',
+        cue: 'Nem o IP externo nem a navegação limpa respondem, apontando para queda do link externo, proxy incorreto, VPN travada ou bloqueio no firewall.',
       },
-      tip: 'Receber resposta de 8.8.8.8 comprova que a internet sai da empresa direitinho, mesmo que sites pelo nome ainda falhem. Caso os 4 pacotes esgotem o tempo, vale ainda testar navegação em aba anônima porque firewalls corporativos com proxy frequentemente bloqueiam ping externo.',
-    },
-  },
-
-  'rede.web': {
-    learn: {
-      purpose:
-        'Valida a navegação HTTPS externa em uma sessão limpa do navegador, verificando se o tráfego web atravessa proxy e firewall mesmo quando ICMP externo está bloqueado.',
-      eliminates:
-        'Abrir dois sites externos distintos na aba anônima elimina queda de internet e falha de proxy, restringindo a queixa a extensões, cache corrompido ou queda de um portal isolado.',
-      riskIfSkipped:
-        'Declarar falta geral de internet só porque o ping externo foi bloqueado pelo firewall — ou porque um único site falhou na aba normal — gera diagnósticos incorretos.',
-      beginnerTip:
-        'Sempre teste dois sites públicos diferentes na janela anônima (Ctrl + Shift + N). Se apenas o portal de trabalho falhar enquanto os outros abrem rápido, o link de internet está normal.',
-      beginnerTerms: ['Proxy', 'DNS'],
-    },
-    example: {
-      normal: {
-        label: 'Navegação web funcional em aba anônima',
-        output:
-          'Edge/Chrome (Ctrl + Shift + N):\n  https://www.google.com     → Carrega normalmente\n  https://www.microsoft.com  → Carrega normalmente',
-        cue: 'Dois destinos externos independentes carregam sem erro, comprovando que proxy, DNS e saída HTTPS estão operacionais.',
-      },
-      abnormal: {
-        label: 'Nenhum site externo abre na aba anônima',
-        output:
-          'Edge/Chrome (Ctrl + Shift + N):\n  ERR_PROXY_CONNECTION_FAILED / ERR_NAME_NOT_RESOLVED / ERR_CONNECTION_TIMED_OUT',
-        cue: 'A navegação externa falha mesmo sem cache nem extensões, apontando para proxy incorreto, DNS quebrado ou bloqueio/queda de saída.',
-      },
-      tip: 'Registre o código exato mostrado pelo navegador (como ERR_PROXY_CONNECTION_FAILED, ERR_NAME_NOT_RESOLVED ou ERR_CONNECTION_TIMED_OUT): ele diferencia rapidamente erro de proxy, falha de DNS e ausência de saída externa.',
+      tip: 'Registre o código exato mostrado pelo navegador (como ERR_PROXY_CONNECTION_FAILED, ERR_NAME_NOT_RESOLVED ou ERR_CONNECTION_TIMED_OUT): ele separa na hora erro de proxy, DNS e ausência de saída externa.',
     },
   },
 
@@ -322,58 +293,29 @@ export const learningBatch1: Record<string, QuestionLearningEntry> = {
   'impressora.instalada': {
     learn: {
       purpose:
-        'Verifica se a fila correspondente à impressora física desejada está realmente instalada ou mapeada no perfil atual do Windows.',
+        'Verifica na mesma tela se a fila correspondente à impressora física está instalada no perfil atual do Windows e com status “Pronta” (e não Offline ou Pausada).',
       eliminates:
-        'Confirmar a presença do modelo correto na lista elimina o envio equivocado para impressoras virtuais (Print to PDF, OneNote, Fax) e ausência de mapeamento no perfil do usuário.',
+        'Confirmar a presença do equipamento certo em status Pronta/Ociosa elimina envio para filas virtuais (Print to PDF/OneNote), falta de mapeamento e modo Offline lógico.',
       riskIfSkipped:
-        'Investigar rede ou Spooler quando o usuário estava enviando documentos para “Microsoft Print to PDF” faz o atendimento perder tempo em um problema inexistente.',
+        'Reenviar documentos ou reinstalar driver enquanto a fila está ausente ou marcada como “Usar impressora offline” apenas acumula trabalhos parados.',
       beginnerTip:
-        '“Microsoft Print to PDF”, “OneNote” e “Fax” são filas virtuais nativas do Windows e nunca imprimem em papel. Procure pelo nome exato do equipamento ou da fila corporativa do setor.',
+        'Use Windows + R › control printers para ver rapidamente se o modelo certo está listado e se não há marcação em “Usar impressora offline” ou “Pausar impressão”.',
       beginnerTerms: ['Driver', 'Spooler'],
     },
     example: {
       normal: {
-        label: 'Impressora física presente na lista',
+        label: 'Impressora física instalada e Pronta',
         output:
-          'Impressoras e scanners:\n  HP LaserJet Financeiro (Padrão)\n  Microsoft Print to PDF',
-        cue: 'O equipamento físico do setor consta instalado no perfil do usuário e disponível para seleção.',
+          'Impressoras e scanners:\n  HP LaserJet Financeiro — Pronta (Padrão)\nMenu Impressora: [ ] Pausar  [ ] Usar impressora offline',
+        cue: 'O equipamento físico certo consta instalado e ativo no Windows, pronto para receber trabalhos.',
       },
       abnormal: {
-        label: 'Apenas filas virtuais ou impressora ausente',
+        label: 'Ausente da lista ou marcada como Offline / Pausada',
         output:
-          'Impressoras e scanners:\n  Microsoft Print to PDF (Padrão)\n  OneNote (Desktop)\n  Fax',
-        cue: 'A impressora correta não aparece na lista deste usuário, indicando necessidade de instalação ou mapeamento de fila.',
+          'Impressoras e scanners:\n  HP LaserJet Financeiro — Offline (ou apenas Print to PDF / OneNote na lista)',
+        cue: 'A fila está ausente no perfil do usuário ou retida em modo Offline/Pausada, exigindo checagem da conexão USB ou de rede.',
       },
-      tip: 'Em trocas de computador ou perfis novos, é frequente o Windows definir “Microsoft Print to PDF” como padrão até que a impressora do setor seja mapeada manualmente ou aplicada por GPO.',
-    },
-  },
-
-  'impressora.online': {
-    learn: {
-      purpose:
-        'Verifica se o Windows colocou a fila lógica em estado “Offline” ou “Pausada”, segurando os documentos no computador mesmo com a impressora ligada.',
-      eliminates:
-        'Fila em estado Pronta/Ociosa sem marcações de bloqueio elimina pausa acidental e modo offline lógico, avançando para checagem de documento travado na fila.',
-      riskIfSkipped:
-        'Reenviar o documento várias vezes ou reinstalar a impressora com “Usar impressora offline” ticado apenas acumula mais trabalhos presos sem imprimir nada.',
-      beginnerTip:
-        'Executar control printers em Windows + R abre o painel clássico onde o status da fila e as caixas “Usar impressora offline” e “Pausar impressão” ficam imediatamente visíveis no menu Impressora.',
-      beginnerTerms: ['Spooler'],
-    },
-    example: {
-      normal: {
-        label: 'Fila pronta e ativa',
-        output:
-          'Fila: HP LaserJet Financeiro\nMenu Impressora:\n  [ ] Pausar impressão\n  [ ] Usar impressora offline',
-        cue: 'A barra de título não exibe Offline nem Pausada, e nenhuma opção de retenção está marcada no menu Impressora.',
-      },
-      abnormal: {
-        label: 'Fila marcada como Offline ou Pausada',
-        output:
-          'Fila: HP LaserJet Financeiro - Offline\nMenu Impressora:\n  [✓] Usar impressora offline\n  [ ] Pausar impressão',
-        cue: 'O título da janela ou o menu Impressora confirma que o Windows está retendo os trabalhos localmente sem enviá-los ao equipamento.',
-      },
-      tip: 'Quando a impressora perde comunicação por alguns segundos, o Windows pode acionar “Usar impressora offline” sozinho e não voltar ao normal mesmo depois que o equipamento retorna. Verifique sempre a barra de título e o menu Impressora.',
+      tip: 'Em trocas de PC ou quedas breves de rede, o Windows frequentemente deixa “Microsoft Print to PDF” como padrão ou ativa “Usar impressora offline” sozinho.',
     },
   },
 

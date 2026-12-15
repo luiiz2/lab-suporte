@@ -77,10 +77,10 @@ fs.mkdirSync(capture, { recursive: true })
       await p.screenshot({ path: require('node:path').join(capture, s + '.png') })
     }
 
-    // 1. HTML portátil (file://) — 100 roteiros, direto na Pergunta 1, guias visuais, lightbox, solução prática
+    // 1. HTML portátil (file://) — 150 roteiros, direto na Pergunta 1, 86 guias visuais, lightbox, solução prática
     await p.goto(pathToFileURL('Lab-de-Suporte.html').href)
     await p.locator('.card').first().waitFor()
-    assert.match(await p.locator('footer').textContent(), /v3\.3/)
+    assert.match(await p.locator('footer').textContent(), /v4\.0/)
     // Decodificar os arquivos reais embutidos no HTML, inclusive os de rotas pouco usadas.
     const portableImages = await p.evaluate(async () => {
       const images = new Set(document.querySelector('script[type=module]').textContent.match(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g))
@@ -92,8 +92,8 @@ fs.mkdirSync(capture, { recursive: true })
       }
       return images.size
     })
-    assert.equal(portableImages, 74)
-    assert.equal(await p.locator('.card').count(), 100)
+    assert.equal(portableImages, 86)
+    assert.equal(await p.locator('.card').count(), 150)
     assert.equal(await p.getByRole('button', { name: 'Histórico', exact: true }).count(), 0)
     for (const w of [320, 360, 375, 390, 412, 430, 768, 900, 1024, 1366]) {
       await p.setViewportSize({ width: w, height: 844 })
@@ -185,9 +185,9 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('Diagnóstico pausado')
     await p.reload()
     assert.equal(await p.getByText('Diagnóstico pausado').count(), 0)
-    console.log('HTML portátil, 10 larguras, 74 visuais, lightbox, solução prática, chamado opcional e reload OK')
+    console.log('HTML portátil, 10 larguras, 86 visuais, lightbox, solução prática, chamado opcional e reload OK')
 
-    // 2. PWA offline, limpeza de legado, 7 categorias, Inventário e Ferramentas
+    // 2. PWA offline, limpeza de legado, 12 categorias, filtros N1/N2 e plataforma, Procedimentos, Inventário e Ferramentas
     const base = 'http://127.0.0.1:4389/'
     await p.goto(base)
     await p.evaluate(() => {
@@ -230,13 +230,43 @@ fs.mkdirSync(capture, { recursive: true })
       'Equipamentos',
       'Áudio e vídeo',
       'Aplicativos',
+      'AD e Identidade',
+      'Microsoft 365',
+      'Infra de Redes',
+      'Linux',
+      'Avançado N2',
     ]) {
       await click(cat)
       const count = await p.locator('.card').count()
-      assert(count > 0 && count < 100, 'Categoria ' + cat + ' retornou ' + count)
+      assert(count > 0 && count < 150, 'Categoria ' + cat + ' retornou ' + count)
     }
     await click('Todos')
-    assert.equal(await p.locator('.card').count(), 100)
+    assert.equal(await p.locator('.card').count(), 150)
+
+    // Filtros N1/N2 e Plataforma (v4.0)
+    await click('N2')
+    const n2Count = await p.locator('.card').count()
+    assert(n2Count >= 40 && n2Count < 150, 'Filtro N2 retornou ' + n2Count)
+    await p.getByRole('group', { name: 'Filtrar por plataforma' }).getByRole('button', { name: 'Linux', exact: true }).click()
+    assert(await p.locator('.card').count() > 0)
+    await click('N1 + N2')
+    await click('Todas plataformas')
+    assert.equal(await p.locator('.card').count(), 150)
+
+    // Aba Procedimentos (SOPs por especialidade + checklist apenas em memória)
+    await click('Procedimentos')
+    await contains('Biblioteca de procedimentos')
+    await width()
+    await shot('procedimentos')
+    await click('Active Directory e Identidade')
+    await p.locator('.proc-toggle').first().click()
+    const firstProcCheck = p.locator('.proc-step input[type=checkbox]').first()
+    await firstProcCheck.check()
+    assert(await firstProcCheck.isChecked())
+    await click('Limpar marcações deste procedimento')
+    assert(!(await firstProcCheck.isChecked()))
+    await click('Todas')
+    await click('Diagnóstico')
 
     await click('Ferramentas')
     const commandsTab = p.getByRole('tab', { name: 'Comandos', exact: true })
@@ -279,7 +309,7 @@ fs.mkdirSync(capture, { recursive: true })
       sessionLen: sessionStorage.length,
     }))
     assert.deepEqual(noDisk, { keys: [], sessionLen: 0 })
-    console.log('PWA offline, legado limpo, 7 filtros, inventário e pré-preenchimento opcional OK')
+    console.log('PWA offline, legado limpo, 12 filtros, N1/N2, Procedimentos, inventário e pré-preenchimento OK')
 
     // 3. Ferramentas (incluindo guias visuais em Hardware e Cabeamento), Treino, Temas, Tela oculta
     await click('Ferramentas')
@@ -309,8 +339,9 @@ fs.mkdirSync(capture, { recursive: true })
     for (const title of [
       'Portas e protocolos',
       'IPs privados',
-      'Cabeamento',
+      'Cabeamento e Infra',
       'Hardware',
+      'Multi-fabricante',
       'Glossário',
       'Códigos de erro',
       'Checklists',
@@ -328,8 +359,12 @@ fs.mkdirSync(capture, { recursive: true })
     await field('Endereço MAC').fill('02:1a:2b:3c:4d:5e')
     await contains('Aleatório / local')
     await contains('021a.2b3c.4d5e')
-    await click('Cabeamento')
+    await click('Cabeamento e Infra')
     assert.equal(await p.locator('.wire').count(), 16)
+    await contains('802.3af')
+    await assertVisualLoaded()
+    await click('Multi-fabricante')
+    await contains('ePSA')
     await assertVisualLoaded()
     await click('Hardware')
     await assertVisualLoaded()
@@ -356,7 +391,7 @@ fs.mkdirSync(capture, { recursive: true })
       await click(new RegExp('^' + level))
       if (!j) await shot('treino')
       const total = await p.locator('.progress span').count()
-      assert(total >= 16, 'Esperado ao menos 16 situações no nível ' + level)
+      assert(total >= 25, 'Esperado ao menos 25 situações no nível ' + level)
       for (let i = 0; i < total; i++) {
         await p.locator('.case button').nth(i % 3).click()
         await click(i === total - 1 ? 'Ver desempenho' : 'Próxima situação')
@@ -368,8 +403,8 @@ fs.mkdirSync(capture, { recursive: true })
     }
     await contains('melhor:')
 
-    // Simulação corporativa multi-etapa
-    await click(/Simulações corporativas/)
+    // Simulação corporativa multi-etapa (18 simulações: 12 N1 + 6 N2)
+    await click(/Simulações corporativas \(18\)/)
     await p.locator('.sim-card').first().click()
     const simSteps = await p.locator('.progress span').count()
     assert(simSteps >= 4)
@@ -394,7 +429,7 @@ fs.mkdirSync(capture, { recursive: true })
     await shot('desktop')
     console.log('Ferramentas, visuais offline, treino, temas, tela oculta e busca OK')
 
-    // 4. Travessia completa de TODOS os 100 roteiros (direto do card, sem Iniciar diagnóstico!)
+    // 4. Travessia completa de TODOS os 150 roteiros (direto do card, sem Iniciar diagnóstico!)
     await p.setViewportSize({ width: 360, height: 780 })
     const totals = await p.evaluate(async () => {
       const settle = () => new Promise((r) => queueMicrotask(r))
@@ -434,9 +469,9 @@ fs.mkdirSync(capture, { recursive: true })
       return { count, paths, skips }
     })
     console.log('Navegação nos roteiros', totals)
-    assert.equal(totals.count, 100)
-    assert.equal(totals.paths, 319)
-    assert.equal(totals.skips, 438)
+    assert.equal(totals.count, 150)
+    assert.equal(totals.paths, 514)
+    assert.equal(totals.skips, 728)
 
     // 5. Sem exclusão automática por tempo + Encerrar sessão manual + Glossário + Guia
     await click('Ferramentas')
@@ -468,13 +503,15 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('IP automático de emergência')
     await click('Comandos')
     await click('PowerShell')
+    await click('Bash (Linux)')
+    await contains('systemctl')
     await click('Todos')
     for (const b of (await p.locator('.command button').all()).slice(0, 6)) await b.click()
     await click('Guia')
     await contains('Android (Chrome ou Edge)')
     await contains('Primeiros passos para técnicos iniciantes')
     await contains('Windows + Ctrl + Shift + B')
-    await contains('Lab de Suporte 3.3')
+    await contains('Lab de Suporte 4.0')
 
     // Simular restauração com o mesmo DOM, inclusive se o Chrome descartar o cache de navegação.
     await click('Diagnóstico')
