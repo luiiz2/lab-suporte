@@ -22,6 +22,7 @@ import { subnet, subnetDetails, sameSubnet, ipv4Scope } from './subnet'
 import { examples } from './examplesData'
 import { flowSummaries } from './catalogIndex'
 import { visualIds } from './visuals/types'
+import { hardwareAtlas } from './hardwareVisuals'
 import {
   commands,
   errorCodes,
@@ -200,8 +201,11 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
       if (node.visual) usedVisuals.add(node.visual)
     }
   }
-  expect(visualIds.length).toBe(64)
-  expect(usedVisuals.size).toBe(64)
+  for (const card of hardwareAtlas) {
+    usedVisuals.add(card.visual)
+  }
+  expect(visualIds.length).toBeGreaterThanOrEqual(74)
+  expect(usedVisuals.size).toBe(visualIds.length)
   for (const [key, sample] of Object.entries(examples)) {
     const [fid, nid] = key.split('.')
     const node = flowById.get(fid)?.nodes[nid]

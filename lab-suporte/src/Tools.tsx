@@ -31,6 +31,9 @@ import { matchNormalized, queryWords } from './tickets'
 import { SearchBox, CopyButton, DataTable } from './shared'
 import Inventory, { type InventoryProps } from './Inventory'
 import VisualGuide from './VisualGuide'
+import CommandInterpreter from './CommandInterpreter'
+import { findCommandGuide } from './commandGuides'
+import { hardwareAtlas, hardwareZones, type HardwareZone } from './hardwareVisuals'
 
 const errorAreas = [
   'Todos',
@@ -65,7 +68,8 @@ export default function Tools({
     [sizeRaw, setSizeRaw] = useState(''),
     [sizeUnit, setSizeUnit] = useState<StorageUnit>('GB'),
     [macRaw, setMacRaw] = useState(''),
-    [area, setArea] = useState<string>('Todos')
+    [area, setArea] = useState<string>('Todos'),
+    [hwZone, setHwZone] = useState<HardwareZone>('Todos')
 
   const { db, commit } = inventory
   const safeHost = useMemo(() => sanitizeHost(targetHost), [targetHost])
@@ -98,6 +102,32 @@ export default function Tools({
           (!words.length || matchNormalized(normalizedErrors[idx], words)),
       ),
     [area, words],
+  )
+
+  const filteredAtlas = useMemo(
+    () =>
+      hardwareAtlas.filter((card) => {
+        if (hwZone !== 'Todos' && card.zone !== hwZone) return false
+        if (!words.length) return true
+        const hay = [
+          card.title,
+          card.zone,
+          card.summary,
+          card.doNotConfuse,
+          card.safety,
+          ...card.howToSpot,
+          ...card.symptoms,
+        ].join(' ')
+        return matchNormalized(
+          hay
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .replace(/[-\s]/g, ''),
+          words,
+        )
+      }),
+    [hwZone, words],
   )
 
   function selectTab(index: number) {
@@ -178,7 +208,13 @@ export default function Tools({
               <SearchBox
                 value={term}
                 onChange={find}
-                placeholder={tab === 0 ? 'Buscar CMD ou PowerShell' : 'Buscar termo'}
+                placeholder={
+                  tab === 0
+                    ? 'Buscar CMD ou PowerShell'
+                    : tab === 7
+                      ? 'Buscar peça, conector ou sintoma (ex.: NVMe, DisplayPort, CMOS)'
+                      : 'Buscar termo'
+                }
               />
               {tab === 0 && (
                 <>
@@ -234,30 +270,138 @@ export default function Tools({
                   </details>
                 </>
               )}
-              {!list.length && <p>Nenhum resultado.</p>}
-              {list.map(([k, v, t]) => {
-                const cmdText = tab === 0 ? formatCommand(v, safeHost, safePort) : v
-                return t ? (
-                  <div className="cmd" key={v}>
-                    <b>{k}</b>
-                    <div className="command">
-                      <code>{cmdText}</code>
-                      <CopyButton text={cmdText} />
+              {tab !== 7 && !list.length && <p>Nenhum resultado.</p>}
+              {tab !== 7 &&
+                list.map(([k, v, t]) => {
+                  const cmdText = tab === 0 ? formatCommand(v, safeHost, safePort) : v
+                  const cmdGuide = tab === 0 ? findCommandGuide(v) : undefined
+                  return t ? (
+                    <div className="cmd" key={v}>
+                      <div className="cmd-head-row">
+                        <b>{k}</b>
+                        {cmdGuide && (
+                          <span
+                            className="badge"
+                            data-state={cmdGuide.privilege === 'Padrão' ? 'ok' : undefined}
+                          >
+                            {cmdGuide.privilege}
+                          </span>
+                        )}
+                      </div>
+                      <div className="command">
+                        <code>{cmdText}</code>
+                        <CopyButton text={cmdText} />
+                      </div>
+                      <p>{t}</p>
+                      {cmdGuide && (
+                        <CommandInterpreter
+                          guide={cmdGuide}
+                          summaryLabel="Como interpretar a saída deste comando"
+                          showVisual
+                        />
+                      )}
                     </div>
-                    <p>{t}</p>
-                  </div>
-                ) : (
-                  <div key={k} className="entry">
-                    <b>{k}</b>
-                    <p>{v}</p>
-                  </div>
-                )
-              })}
+                  ) : (
+                    <div key={k} className="entry">
+                      <b>{k}</b>
+                      <p>{v}</p>
+                    </div>
+                  )
+                })}
               {tab === 7 && (
                 <>
-                  <VisualGuide id="hw-ports" />
-                  <VisualGuide id="hw-pc-backpanel" />
-                  <VisualGuide id="hw-internal-parts" />
+                  <p className="small">
+                    Identificação visual de conectores, módulos internos, LEDs de diagnóstico, rede
+                    física e partes de impressora. Toque na imagem para ampliar os detalhes.
+                  </p>
+                  <div className="pills pills-spaced" role="group" aria-label="Filtrar por área física">
+                    {hardwareZones.map((z) => (
+                      <button
+                        key={z}
+                        type="button"
+                        aria-pressed={hwZone === z}
+                        onClick={() => setHwZone(z)}
+                      >
+                        {z}
+                      </button>
+                    ))}
+                  </div>
+                  {!filteredAtlas.length && !list.length && (
+                    <p>Nenhum componente encontrado para este filtro.</p>
+                  )}
+                  {filteredAtlas.map((card) => (
+                    <article key={card.id} className="hw-atlas-card">
+                      <div className="error-head">
+                        <h3>{card.title}</h3>
+                        <span className="badge">{card.zone}</span>
+                      </div>
+                      <p>{card.summary}</p>
+                      <VisualGuide id={card.visual} />
+                      <details className="why">
+                        <summary>
+                          Ficha de identificação, cuidados e sintomas
+                          <ChevronDown />
+                        </summary>
+                        <div className="learn-section">
+                          <b>Como identificar a olho nu</b>
+                          <ul className="plain-list">
+                            {card.howToSpot.map((item) => (
+                              <li key={item}>{item}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div className="learn-section">
+                          <b>Não confunda com</b>
+                          <p>{card.doNotConfuse}</p>
+                        </div>
+                        <div className="learn-section">
+                          <b>Sintomas comuns ligados a esta peça</b>
+                          <ul className="plain-list">
+                            {card.symptoms.map((s) => (
+                              <li key={s}>{s}</li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div className="learn-section">
+                          <b>Cuidado físico e segurança</b>
+                          <p>{card.safety}</p>
+                        </div>
+                        {startFlow && card.relatedFlows.length > 0 && (
+                          <div className="actions">
+                            {card.relatedFlows.map((fid) => {
+                              const rel = flowSummaryById.get(fid)
+                              if (!rel) return null
+                              return (
+                                <button
+                                  key={fid}
+                                  type="button"
+                                  className="link"
+                                  onClick={() => startFlow(rel)}
+                                >
+                                  Roteiro: {rel.title}
+                                  <ArrowRight />
+                                </button>
+                              )
+                            })}
+                          </div>
+                        )}
+                      </details>
+                    </article>
+                  ))}
+                  {list.length > 0 && (
+                    <details className="why block-spaced">
+                      <summary>
+                        Resumo rápido dos componentes principais ({list.length})
+                        <ChevronDown />
+                      </summary>
+                      {list.map(([k, v]) => (
+                        <div key={k} className="entry">
+                          <b>{k}</b>
+                          <p>{v}</p>
+                        </div>
+                      ))}
+                    </details>
+                  )}
                   <details className="why block-spaced">
                   <summary>
                     Conversor de armazenamento e memória (Bytes / MB / GB / GiB)

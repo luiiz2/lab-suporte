@@ -1,8 +1,16 @@
-import { BookOpen, LockKeyhole } from 'lucide-react'
+import { BookOpen, GraduationCap, LockKeyhole } from 'lucide-react'
 import { shortcuts } from './library'
 import { DataTable } from './shared'
 
-export default function Guide() {
+export default function Guide({
+  beginner = false,
+  toggleBeginner,
+  goTraining,
+}: {
+  beginner?: boolean
+  toggleBeginner?: () => void
+  goTraining?: () => void
+}) {
   return (
     <>
       <h1>Como usar</h1>
@@ -52,6 +60,64 @@ export default function Guide() {
               ou copie direto no formato <b>Completo</b> ou <b>Compacto</b>. Depois de colar, use{' '}
               <b>Limpar cópia</b> se quiser esvaziar a área de transferência e clique em{' '}
               <b>Concluir e voltar</b>. Para praticar em segurança, use a aba <b>Treino</b>.
+            </span>
+          </li>
+        </ol>
+        <h2>
+          <GraduationCap />
+          Primeiros passos para técnicos iniciantes
+        </h2>
+        <p>
+          Se você está começando no suporte N1, ative o <b>Modo iniciante</b> para ver explicações
+          extras em linguagem direta, glossário rápido e alertas de “o que evitar” dentro de cada
+          pergunta do diagnóstico.
+        </p>
+        {toggleBeginner && (
+          <div className="actions">
+            <button
+              type="button"
+              className={beginner ? 'primary' : 'secondary'}
+              aria-pressed={beginner}
+              onClick={toggleBeginner}
+            >
+              <GraduationCap />
+              {beginner ? 'Modo iniciante: ativado' : 'Ativar Modo iniciante'}
+            </button>
+            {goTraining && (
+              <button type="button" className="secondary" onClick={goTraining}>
+                Praticar na aba Treino
+              </button>
+            )}
+          </div>
+        )}
+        <ol>
+          <li>
+            <span>
+              <b>Método dos 5 passos:</b> (1) ouça o sintoma sem interromper, (2) colete evidências
+              na tela ou no terminal, (3) isole se a falha é física, de rede, de conta ou de
+              aplicativo, (4) aplique apenas ações autorizadas preservando arquivos abertos e (5)
+              reteste com o usuário antes de encerrar.
+            </span>
+          </li>
+          <li>
+            <span>
+              <b>Nunca peça nem anote senhas:</b> deixe o próprio usuário digitar credenciais e
+              códigos de verificação. Em chamados, registre sintomas, códigos de erro e evidências —
+              nunca senhas ou dados pessoais desnecessários.
+            </span>
+          </li>
+          <li>
+            <span>
+              <b>Compare antes de mexer no sistema:</b> testar em outro ponto, outro navegador
+              anônimo ou no webmail descarta metade das hipóteses em segundos sem risco para o
+              equipamento.
+            </span>
+          </li>
+          <li>
+            <span>
+              <b>Escalar bem é sinal de profissionalismo:</b> quando faltar permissão administrativa
+              ou a causa estiver no servidor/rede, leve ao N2 o horário do erro, o código exato,
+              quais testes já foram feitos e o patrimônio do equipamento.
             </span>
           </li>
         </ol>
@@ -108,7 +174,7 @@ export default function Guide() {
         <DataTable heads={['Atalho', 'Função']} rows={shortcuts} />
         <h2>Sobre a aplicação</h2>
         <p>
-          Lab de Suporte 3.2 · Luiz Artur. Feito em React e TypeScript, empacotado com Vite e com
+          Lab de Suporte 3.3 · Luiz Artur. Feito em React e TypeScript, empacotado com Vite e com
           service worker para funcionar offline como aplicativo web (PWA).
         </p>
       </div>

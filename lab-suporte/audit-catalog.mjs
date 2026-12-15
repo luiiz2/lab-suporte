@@ -11,8 +11,13 @@ const server = await createServer({
 try {
   const { flows, isQuestion } = await server.ssrLoadModule('/src/flows.ts')
   const { examples } = await server.ssrLoadModule('/src/examplesData.ts')
+  const { questionLearning } = await server.ssrLoadModule('/src/learning/index.ts')
+  const { hardwareAtlas } = await server.ssrLoadModule('/src/hardwareVisuals.ts')
   const { visualIds } = await server.ssrLoadModule('/src/visuals/types.ts')
   const guides = new Map(visualIds.map((id) => [id, new Set()]))
+  for (const card of hardwareAtlas) {
+    guides.get(card.visual)?.add('Atlas de Hardware')
+  }
   const totals = [0, 0, 0, 0, 0, 0]
   const rows = flows.map(({ id, title, nodes }) => {
     const count = [0, 0, 0, 0, 0, 0]
@@ -26,7 +31,7 @@ try {
         seen.add(key)
         count[question ? 0 : 1]++
         if (!question && node.command) count[2]++
-        if (examples[id + '.' + key]) count[3]++
+        if (question && (questionLearning[id + '.' + key] || examples[id + '.' + key])) count[3]++
         if (node.visual) guides.get(node.visual).add(title)
       }
       if (question) {

@@ -1,0 +1,114 @@
+import { describe, expect, it } from 'vitest'
+import { flows, flowById, isQuestion } from './flows'
+import { questionLearning } from './learning'
+import { commands, glossaryByTerm } from './library'
+import { commandGuides, findCommandGuide } from './commandGuides'
+import { hardwareAtlas } from './hardwareVisuals'
+import { visualIds } from './visuals/types'
+import { trainingCases } from './training/cases'
+import { corporateSimulations } from './training/simulations'
+
+const validVisuals = new Set<string>(visualIds)
+
+describe('v3.3 — Aprendizado técnico', () => {
+  it('cobre 100% das perguntas com explicação estruturada, Modo Iniciante e exemplos Normal vs Anormal', () => {
+    let totalQuestions = 0
+    for (const flow of flows) {
+      for (const [nid, node] of Object.entries(flow.nodes)) {
+        if (!isQuestion(node)) continue
+        totalQuestions++
+        const key = flow.id + '.' + nid
+        const entry = questionLearning[key]
+        expect(entry, 'Falta conteúdo didático para ' + key).toBeDefined()
+        expect(entry.learn.purpose.trim().length, key).toBeGreaterThan(20)
+        expect(entry.learn.eliminates.trim().length, key).toBeGreaterThan(15)
+        expect(entry.learn.riskIfSkipped.trim().length, key).toBeGreaterThan(15)
+        expect(entry.learn.beginnerTip.trim().length, key).toBeGreaterThan(20)
+        for (const term of entry.learn.beginnerTerms ?? []) {
+          expect(glossaryByTerm.has(term), `Termo inválido "${term}" em ${key}`).toBe(true)
+        }
+        expect(entry.example.normal.output.trim().length, key).toBeGreaterThan(5)
+        expect(entry.example.normal.cue.trim().length, key).toBeGreaterThan(12)
+        expect(entry.example.abnormal.output.trim().length, key).toBeGreaterThan(5)
+        expect(entry.example.abnormal.cue.trim().length, key).toBeGreaterThan(12)
+        expect(entry.example.tip.trim().length, key).toBeGreaterThan(15)
+        expect(entry.example.tip, key).not.toMatch(/Se você observar .+ escolha Sim/i)
+        expect(entry.example.normal.cue, key).not.toMatch(/Se você observar .+ escolha Sim/i)
+        expect(entry.example.abnormal.cue, key).not.toMatch(/Se você observar .+ escolha Sim/i)
+      }
+    }
+    expect(totalQuestions).toBeGreaterThanOrEqual(212)
+    expect(Object.keys(questionLearning).length).toBeGreaterThanOrEqual(totalQuestions)
+  })
+
+  it('oferece guia de interpretação para todos os comandos da biblioteca e dos roteiros', () => {
+    expect(commandGuides.length).toBeGreaterThanOrEqual(38)
+    for (const [, cmd] of commands) {
+      const g = findCommandGuide(cmd)
+      expect(g, 'Sem guia de interpretação para comando da biblioteca: ' + cmd).toBeDefined()
+      expect(g!.lookFor.length, cmd).toBeGreaterThanOrEqual(1)
+      expect(g!.normalSample.trim().length, cmd).toBeGreaterThan(3)
+      expect(g!.abnormalSample.trim().length, cmd).toBeGreaterThan(3)
+    }
+    for (const flow of flows) {
+      for (const [nid, node] of Object.entries(flow.nodes)) {
+        if (!node.command) continue
+        const g = findCommandGuide(node.command)
+        expect(g, `Sem guia para ${flow.id}.${nid}: ${node.command}`).toBeDefined()
+      }
+    }
+  })
+
+  it('mantém integridade do Atlas Visual de Componentes Físicos', () => {
+    expect(hardwareAtlas.length).toBeGreaterThanOrEqual(11)
+    const ids = new Set<string>()
+    for (const card of hardwareAtlas) {
+      expect(ids.has(card.id), 'ID duplicado no Atlas: ' + card.id).toBe(false)
+      ids.add(card.id)
+      expect(validVisuals.has(card.visual), 'Visual inválido: ' + card.visual).toBe(true)
+      expect(card.howToSpot.length).toBeGreaterThanOrEqual(3)
+      expect(card.doNotConfuse.length).toBeGreaterThan(20)
+      expect(card.safety.length).toBeGreaterThan(20)
+      for (const fid of card.relatedFlows) {
+        expect(flowById.has(fid), `Roteiro inexistente ${fid} em ${card.id}`).toBe(true)
+      }
+    }
+  })
+
+  it('valida 48 situações de treino distribuídas nos 3 níveis e 12 simulações corporativas multi-etapa', () => {
+    expect(trainingCases.length).toBeGreaterThanOrEqual(48)
+    const caseIds = new Set<string>()
+    const byLevel = [0, 0, 0]
+    for (const c of trainingCases) {
+      expect(caseIds.has(c.id), 'ID duplicado no treino: ' + c.id).toBe(false)
+      caseIds.add(c.id)
+      byLevel[c.level]++
+      expect(c.answers.length).toBe(3)
+      expect(c.correct).toBeGreaterThanOrEqual(0)
+      expect(c.correct).toBeLessThan(3)
+      if (c.visual) expect(validVisuals.has(c.visual), 'Visual inválido: ' + c.visual).toBe(true)
+      if (c.relatedFlowId) expect(flowById.has(c.relatedFlowId), 'Flow inválido: ' + c.relatedFlowId).toBe(true)
+    }
+    expect(byLevel[0]).toBeGreaterThanOrEqual(16)
+    expect(byLevel[1]).toBeGreaterThanOrEqual(16)
+    expect(byLevel[2]).toBeGreaterThanOrEqual(16)
+
+    expect(corporateSimulations.length).toBeGreaterThanOrEqual(12)
+    const simIds = new Set<string>()
+    for (const sim of corporateSimulations) {
+      expect(simIds.has(sim.id), 'Simulação duplicada: ' + sim.id).toBe(false)
+      simIds.add(sim.id)
+      expect(flowById.has(sim.relatedFlowId), 'Flow inválido na simulação: ' + sim.relatedFlowId).toBe(true)
+      expect(sim.steps.length).toBeGreaterThanOrEqual(4)
+      expect(sim.takeaways.length).toBeGreaterThanOrEqual(3)
+      for (const st of sim.steps) {
+        expect(st.choices.length).toBe(3)
+        const qualities = new Set(st.choices.map((ch) => ch.quality))
+        expect(qualities.has('best'), `${sim.id}.${st.id}`).toBe(true)
+        expect(qualities.has('partial'), `${sim.id}.${st.id}`).toBe(true)
+        expect(qualities.has('risky'), `${sim.id}.${st.id}`).toBe(true)
+        if (st.visual) expect(validVisuals.has(st.visual), 'Visual inválido: ' + st.visual).toBe(true)
+      }
+    }
+  })
+})

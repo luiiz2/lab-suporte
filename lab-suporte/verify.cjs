@@ -80,7 +80,7 @@ fs.mkdirSync(capture, { recursive: true })
     // 1. HTML portátil (file://) — 100 roteiros, direto na Pergunta 1, guias visuais, lightbox, solução prática
     await p.goto(pathToFileURL('Lab-de-Suporte.html').href)
     await p.locator('.card').first().waitFor()
-    assert.match(await p.locator('footer').textContent(), /v3\.2/)
+    assert.match(await p.locator('footer').textContent(), /v3\.3/)
     // Decodificar os arquivos reais embutidos no HTML, inclusive os de rotas pouco usadas.
     const portableImages = await p.evaluate(async () => {
       const images = new Set(document.querySelector('script[type=module]').textContent.match(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g))
@@ -92,7 +92,7 @@ fs.mkdirSync(capture, { recursive: true })
       }
       return images.size
     })
-    assert.equal(portableImages, 64)
+    assert.equal(portableImages, 74)
     assert.equal(await p.locator('.card').count(), 100)
     assert.equal(await p.getByRole('button', { name: 'Histórico', exact: true }).count(), 0)
     for (const w of [320, 360, 375, 390, 412, 430, 768, 900, 1024, 1366]) {
@@ -133,9 +133,13 @@ fs.mkdirSync(capture, { recursive: true })
     await button(/^Sim/).tap()
     await shot('diagnostico')
     await p.locator('.sample summary').click()
-    await contains('Exemplo ilustrativo')
+    await contains('Exemplos ilustrativos')
     await p.locator('.sample summary').click()
-    await p.locator('.why:not(.sample) summary').click()
+    await p.locator('.cmd-guide summary').click()
+    await contains('O que observar na saída')
+    await p.locator('.cmd-guide summary').click()
+    await p.locator('.why:not(.sample):not(.cmd-guide) summary').click()
+    await contains('Objetivo desta verificação')
     await p.locator('.observation summary').click()
     await field('Anotação desta etapa').fill('IP 169.254 visto no ipconfig')
     await click('Não consegui verificar')
@@ -181,7 +185,7 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('Diagnóstico pausado')
     await p.reload()
     assert.equal(await p.getByText('Diagnóstico pausado').count(), 0)
-    console.log('HTML portátil, 10 larguras, 64 visuais, lightbox, solução prática, chamado opcional e reload OK')
+    console.log('HTML portátil, 10 larguras, 74 visuais, lightbox, solução prática, chamado opcional e reload OK')
 
     // 2. PWA offline, limpeza de legado, 7 categorias, Inventário e Ferramentas
     const base = 'http://127.0.0.1:4389/'
@@ -271,7 +275,7 @@ fs.mkdirSync(capture, { recursive: true })
     await click('Concluir e voltar')
 
     const noDisk = await p.evaluate(() => ({
-      keys: Object.keys(localStorage).filter((k) => k !== 'lab-tema'),
+      keys: Object.keys(localStorage).filter((k) => k !== 'lab-tema' && k !== 'lab-iniciante'),
       sessionLen: sessionStorage.length,
     }))
     assert.deepEqual(noDisk, { keys: [], sessionLen: 0 })
@@ -329,6 +333,9 @@ fs.mkdirSync(capture, { recursive: true })
     await assertVisualLoaded()
     await click('Hardware')
     await assertVisualLoaded()
+    await click('Memória e armazenamento')
+    await contains('M.2 NVMe')
+    await click('Todos')
     await p.locator('summary', { hasText: 'Conversor de armazenamento' }).click()
     await field('Valor numérico').fill('500')
     await contains('465,7')
@@ -346,11 +353,13 @@ fs.mkdirSync(capture, { recursive: true })
 
     await click('Treino')
     for (const [j, level] of ['Iniciante', 'Intermediário', 'Avançado'].entries()) {
-      await click(new RegExp(level))
+      await click(new RegExp('^' + level))
       if (!j) await shot('treino')
-      for (let i = 0; i < 6; i++) {
+      const total = await p.locator('.progress span').count()
+      assert(total >= 16, 'Esperado ao menos 16 situações no nível ' + level)
+      for (let i = 0; i < total; i++) {
         await p.locator('.case button').nth(i % 3).click()
-        await click(i === 5 ? 'Ver desempenho' : 'Próxima situação')
+        await click(i === total - 1 ? 'Ver desempenho' : 'Próxima situação')
       }
       await contains('de aproveitamento')
       await contains('Conduta indicada:')
@@ -358,6 +367,18 @@ fs.mkdirSync(capture, { recursive: true })
       await click('Escolher nível')
     }
     await contains('melhor:')
+
+    // Simulação corporativa multi-etapa
+    await click(/Simulações corporativas/)
+    await p.locator('.sim-card').first().click()
+    const simSteps = await p.locator('.progress span').count()
+    assert(simSteps >= 4)
+    for (let s = 0; s < simSteps; s++) {
+      await p.locator('.case button').first().click()
+      await click(s === simSteps - 1 ? 'Ver debriefing final' : 'Avançar atendimento')
+    }
+    await contains('Lições-chave deste atendimento')
+    await click('Voltar às simulações')
 
     await click('Ocultar tela')
     await contains('Tela oculta')
@@ -451,8 +472,9 @@ fs.mkdirSync(capture, { recursive: true })
     for (const b of (await p.locator('.command button').all()).slice(0, 6)) await b.click()
     await click('Guia')
     await contains('Android (Chrome ou Edge)')
+    await contains('Primeiros passos para técnicos iniciantes')
     await contains('Windows + Ctrl + Shift + B')
-    await contains('Lab de Suporte 3.2')
+    await contains('Lab de Suporte 3.3')
 
     // Simular restauração com o mesmo DOM, inclusive se o Chrome descartar o cache de navegação.
     await click('Diagnóstico')

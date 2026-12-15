@@ -46,13 +46,25 @@ it('mantém uma categoria focável e ativa os painéis com setas, Home e End', (
 
 it('leva o foco à pergunta e à devolutiva após responder no treinamento', () => {
   render(<Training />)
-  fireEvent.click(screen.getAllByRole('button')[0])
+  fireEvent.click(screen.getByRole('button', { name: /^Iniciante/ }))
   expect(screen.getByRole('heading', { level: 2 })).toHaveFocus()
 
   const firstAnswer = document.querySelector<HTMLButtonElement>('.case button')!
   fireEvent.click(firstAnswer)
   const feedback = within(firstAnswer.parentElement!).getByRole('paragraph')
   expect(feedback).toHaveFocus()
+})
+
+it('leva o foco ao cenário e ao feedback nas simulações corporativas', () => {
+  render(<Training />)
+  fireEvent.click(screen.getByRole('button', { name: /Simulações corporativas/ }))
+  const firstSim = document.querySelector<HTMLButtonElement>('.sim-card')!
+  fireEvent.click(firstSim)
+  expect(screen.getByRole('heading', { level: 2 })).toHaveFocus()
+
+  const firstChoice = document.querySelector<HTMLButtonElement>('.case button')!
+  fireEvent.click(firstChoice)
+  expect(document.querySelector('.sim-feedback')).toHaveFocus()
 })
 
 it('devolve o foco ao campo quando o botão de limpar a busca desaparece', () => {

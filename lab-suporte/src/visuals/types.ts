@@ -27,7 +27,7 @@ export const visualIds = [
   'cmd-dism-sfc',
   'cmd-gpupdate',
   'cmd-netuse',
-  // Hardware, portas e físico (base + partes físicas detalhadas)
+  // Hardware, portas e físico (base + partes físicas detalhadas + Atlas v3.3)
   'hw-ports',
   'hw-monitor-back',
   'hw-laptop-keys',
@@ -39,6 +39,16 @@ export const visualIds = [
   'hw-cooling-vents',
   'hw-audio-webcam',
   'hw-printer-consumables',
+  'hw-video-connectors',
+  'hw-usb-power-ports',
+  'hw-ram-modules',
+  'hw-storage-drives',
+  'hw-motherboard-map',
+  'hw-power-supply-cables',
+  'hw-status-leds',
+  'hw-network-physical',
+  'hw-laptop-bottom-ports',
+  'hw-printer-sensors-rollers',
   // Rede & VPN (novos dedicados)
   'win-vpn',
   'win-proxy',

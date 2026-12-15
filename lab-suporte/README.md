@@ -1,6 +1,6 @@
 # Lab de Suporte
 
-**Versão 3.2 · Desenvolvido por Luiz Artur**
+**Versão 3.3 · Desenvolvido por Luiz Artur**
 
 Guia de atendimento presencial para técnicos que usam o celular enquanto verificam estações Windows. Reúne diagnóstico, registro de evidências, inventário e treinamento. O objetivo é reduzir consultas dispersas, orientar decisões e evitar que uma sugestão seja registrada como procedimento executado.
 
@@ -22,11 +22,12 @@ O aplicativo não inventa números de protocolo, não transmite dados externos e
 
 ## Recursos
 
-- **100 roteiros práticos** organizados em **7 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo* e *Aplicativos*), com **212 perguntas**, **307 soluções passo a passo**, **319 caminhos completos**, **149 exemplos ilustrativos** e **64 guias visuais anotados (`.webp`)** — 39 telas de referência, **14 exemplos de terminal** e **11 imagens de hardware** — com zoom (lightbox).
+- **100 roteiros práticos** organizados em **7 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo* e *Aplicativos*), com **212 perguntas** (100% com motivo estruturado, dica para iniciantes e exemplos **Normal vs. Anormal**), **307 soluções passo a passo**, **319 caminhos completos** e **74 guias visuais anotados (`.webp`)** — 39 telas de referência, **14 exemplos de terminal** e **21 imagens de hardware/componentes físicos** — com zoom (lightbox).
+- **Modo iniciante (opcional):** ativável no cabeçalho ou em **Guia**, exibe explicações simplificadas, chips interativos do glossário na própria pergunta e uma trilha de primeiros passos para técnicos iniciantes.
 - **Chamado 100% opcional (sem protocolo inventado e sem histórico):** na tela de solução, o botão **Gerar texto para chamado (opcional)** abre campos livres (incluindo nº de chamado real se já existir) e formata em **Completo** ou **Compacto** com **Copiar texto** e **Limpar cópia**. Ao concluir, o rascunho é limpo sem salvar histórico.
 - **Ferramentas › Inventário** permite cadastrar, editar e iniciar **Novo atendimento** já vinculado ao equipamento durante a sessão. A foto serve só para transcrição manual e não é salva.
-- **Treino** contém 18 situações corporativas fictícias em três níveis (Iniciante, Intermediário e Avançado), com justificativas, revisão completa ao final e registro da melhor marca na sessão. A simulação não gera chamados.
-- **Ferramentas** reúne explicações simplificadas em todas as abas: 27 comandos de CMD e PowerShell (com filtro e construtor seguro de destino/porta), calculadora IPv4 avançada com explicação de cada campo e comparador de gateway, conversor CIDR com cálculo de hosts, 16 portas/protocolos + 8 códigos HTTP (401/403/407/500/502/503/504), IPs privados + endereços especiais IPv4/IPv6 + analisador de endereço MAC (incluindo detecção de MAC aleatório), pinagem RJ-45 visual T568A/T568B, hardware com conversor Bytes/MB/GB/GiB, glossário didático (27 termos), guia de 22 códigos de erro com link direto ao roteiro e 4 checklists (manutenção, configuração, troca/migração de computador e instalação de impressoras).
+- **Treino** reúne **48 situações práticas** filtráveis por tema em três níveis (Iniciante, Intermediário e Avançado), incluindo interpretação de comandos e reconhecimento de hardware, além de **12 simulações corporativas multi-etapa** com avaliação em Triagem, Segurança e Resolução. A simulação não gera chamados.
+- **Ferramentas** reúne 38 comandos de CMD e PowerShell com guia completo de interpretação de saída (e construtor seguro de destino/porta), calculadora IPv4 avançada, conversor CIDR, 16 portas/protocolos + 8 códigos HTTP, IPs privados + analisador de MAC, pinagem RJ-45 visual T568A/T568B, **Atlas Visual de Componentes Físicos** em Hardware + conversor Bytes/MB/GB/GiB, glossário didático (27 termos), guia de 22 códigos de erro e 4 checklists.
 
 ## Execução a partir do código
 

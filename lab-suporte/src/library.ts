@@ -116,6 +116,61 @@ export const commands = [
     'Get-Date',
     'Mostra data e hora exatas do PC. Se o relógio estiver atrasado ou adiantado, pode falhar o login no domínio (Kerberos) e dar erro de certificado em sites HTTPS.',
   ],
+  [
+    'CMD',
+    'ipconfig /flushdns',
+    'Limpa o cache local de DNS quando um site ou servidor interno mudou de endereço ou reteve uma resposta antiga.',
+  ],
+  [
+    'CMD',
+    'ipconfig /displaydns',
+    'Mostra os nomes DNS atualmente guardados em cache na estação, incluindo registros negativos.',
+  ],
+  [
+    'CMD',
+    'gpupdate /force',
+    'Solicita ao Controlador de Domínio a reaplicação imediata das Diretivas de Grupo (GPOs) de usuário e computador.',
+  ],
+  [
+    'CMD',
+    'w32tm /query /status',
+    'Mostra qual servidor de relógio (NTP/domínio) sincroniza o PC e a data/hora da última sincronização.',
+  ],
+  [
+    'CMD',
+    'cmdkey /list',
+    'Lista destinos com credenciais salvas no Gerenciador de Credenciais do Windows (sem expor senhas).',
+  ],
+  [
+    'CMD',
+    'sfc /scannow',
+    'Verifica arquivos protegidos do Windows e tenta reparar corrupções (exige Prompt como Administrador).',
+  ],
+  [
+    'CMD',
+    'powercfg /batteryreport',
+    'Gera relatório HTML comparando a capacidade original de fábrica da bateria com a capacidade atual.',
+  ],
+  [
+    'CMD',
+    'netsh wlan show wlanreport',
+    'Gera relatório HTML com os últimos 3 dias de quedas e eventos do Wi-Fi (exige Prompt como Administrador).',
+  ],
+  [
+    'CMD',
+    'slmgr /dlv',
+    'Exibe detalhes da licença e ativação do Windows (OEM, Volume ou servidor KMS) sem alterar a chave.',
+  ],
+  [
+    'PowerShell',
+    'Get-NetConnectionProfile',
+    'Mostra o perfil de rede ativo (DomainAuthenticated, Private ou Public) e o estado de conectividade IPv4/IPv6.',
+  ],
+  [
+    'PowerShell',
+    'Test-ComputerSecureChannel',
+    'Valida em modo somente leitura se a relação de confiança entre a estação e o domínio Active Directory está íntegra.',
+  ],
 ]
 export const ports = [
   ['SSH', '22 · TCP', 'Acesso remoto seguro por linha de comando a servidores Linux, switches e equipamentos de rede'],
@@ -595,11 +650,13 @@ export const indexes = [
   ports.flat().join(' ') + ' ' + httpCodes.flat().join(' ') + ' http erro web proxy',
   ranges.flat().join(' ') + ' ' + specialRanges.flat().join(' ') + ' mac oui aleatorio randomico nac',
   'T568A T568B cabo RJ45 pinagem cores',
-  parts.flat().join(' ') + ' conversor bytes mb gb gib mib armazenamento memória',
+  parts.flat().join(' ') +
+    ' conversor bytes mb gb gib mib armazenamento memória hdmi displayport vga dvi usb-c thunderbolt dimm so-dimm ddr4 ddr5 nvme sata m.2 placa-mae cmos tpm fonte atx eps pcie led power keystone sfp fusora toner rolete kensington pinhole',
   checklists.flat().join(' '),
   glossary.flat().join(' '),
   errorCodes.map((e) => [e.code, e.area, e.summary, e.check].join(' ')).join(' '),
 ]
+export const glossaryByTerm = new Map<string, string>(glossary.map(([term, def]) => [term, def]))
 export const normalizedToolIndexes = indexes.map((idx, i) => normalize(tools[i] + ' ' + idx))
 export const normalizedCommands = commands.map((row) => normalize(row.join(' ')))
 export const normalizedParts = parts.map((row) => normalize(row.join(' ')))

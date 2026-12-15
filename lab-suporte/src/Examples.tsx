@@ -1,7 +1,43 @@
-import { ChevronDown, Monitor } from 'lucide-react'
+import { AlertCircle, CheckCircle2, ChevronDown, Monitor } from 'lucide-react'
 import { examples } from './examplesData'
+import { questionLearning } from './learning'
 
 export default function Examples({ name }: { name: string }) {
+  const structured = questionLearning[name]?.example
+  if (structured) {
+    return (
+      <details className="why sample">
+        <summary>
+          <Monitor />
+          Ver exemplos: normal vs. anormal
+          <ChevronDown />
+        </summary>
+        <div className="outcome-grid">
+          <div className="outcome-box" data-kind="normal">
+            <div className="outcome-head">
+              <CheckCircle2 aria-hidden="true" />
+              {structured.normal.label ?? 'Resultado normal'}
+            </div>
+            <pre>{structured.normal.output}</pre>
+            <p className="outcome-cue">{structured.normal.cue}</p>
+          </div>
+          <div className="outcome-box" data-kind="abnormal">
+            <div className="outcome-head">
+              <AlertCircle aria-hidden="true" />
+              {structured.abnormal.label ?? 'Resultado anormal'}
+            </div>
+            <pre>{structured.abnormal.output}</pre>
+            <p className="outcome-cue">{structured.abnormal.cue}</p>
+          </div>
+        </div>
+        <p className="sample-tip">
+          <b>O que observar:</b> {structured.tip}
+        </p>
+        <small>Exemplos ilustrativos — nomes, IPs e textos variam conforme o equipamento e o ambiente.</small>
+      </details>
+    )
+  }
+
   const sample = examples[name]
   if (!sample) return null
   return (

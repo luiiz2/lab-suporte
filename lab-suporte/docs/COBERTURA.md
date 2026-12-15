@@ -4,50 +4,50 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 
 | Roteiro | Perguntas | Soluções | Com comando | Exemplos | Caminhos | Saídas parciais |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Sem internet | 10 | 8 | 5 | 7 | 17 | 32 |
-| Impressora não imprime | 6 | 7 | 5 | 2 | 7 | 12 |
-| Computador lento | 5 | 6 | 2 | 3 | 6 | 10 |
-| Não consigo entrar | 4 | 5 | 1 | 3 | 5 | 8 |
-| E-mail e Outlook | 4 | 5 | 1 | 3 | 5 | 8 |
-| Sistema não abre | 3 | 4 | 2 | 1 | 4 | 6 |
-| Pasta de rede | 3 | 4 | 3 | 2 | 4 | 6 |
-| Monitor sem imagem | 4 | 5 | 0 | 2 | 5 | 8 |
-| Computador não liga | 3 | 4 | 0 | 2 | 4 | 6 |
-| Sem som | 3 | 4 | 3 | 1 | 4 | 6 |
-| Microfone não funciona | 3 | 4 | 1 | 1 | 4 | 6 |
-| Teclado ou mouse | 3 | 4 | 1 | 2 | 4 | 6 |
-| Internet lenta ou instável | 3 | 4 | 3 | 1 | 4 | 6 |
+| Sem internet | 10 | 8 | 5 | 10 | 17 | 32 |
+| Impressora não imprime | 6 | 7 | 5 | 6 | 7 | 12 |
+| Computador lento | 5 | 6 | 2 | 5 | 6 | 10 |
+| Não consigo entrar | 4 | 5 | 1 | 4 | 5 | 8 |
+| E-mail e Outlook | 4 | 5 | 1 | 4 | 5 | 8 |
+| Sistema não abre | 3 | 4 | 2 | 3 | 4 | 6 |
+| Pasta de rede | 3 | 4 | 3 | 3 | 4 | 6 |
+| Monitor sem imagem | 4 | 5 | 0 | 4 | 5 | 8 |
+| Computador não liga | 3 | 4 | 0 | 3 | 4 | 6 |
+| Sem som | 3 | 4 | 3 | 3 | 4 | 6 |
+| Microfone não funciona | 3 | 4 | 1 | 3 | 4 | 6 |
+| Teclado ou mouse | 3 | 4 | 1 | 3 | 4 | 6 |
+| Internet lenta ou instável | 3 | 4 | 3 | 3 | 4 | 6 |
 | Conflito de IP e DHCP | 3 | 4 | 4 | 3 | 4 | 6 |
-| Impressora compartilhada | 3 | 4 | 1 | 1 | 4 | 6 |
-| Tela azul ou reinício inesperado | 2 | 3 | 3 | 1 | 3 | 4 |
+| Impressora compartilhada | 3 | 4 | 1 | 3 | 4 | 6 |
+| Tela azul ou reinício inesperado | 2 | 3 | 3 | 2 | 3 | 4 |
 | Suspeita de falha na memória RAM | 2 | 3 | 1 | 2 | 3 | 4 |
 | SSD ou HD com falhas | 2 | 3 | 2 | 2 | 3 | 4 |
-| Superaquecimento | 2 | 3 | 0 | 0 | 3 | 4 |
-| Dispositivo ou driver com erro | 2 | 3 | 2 | 1 | 3 | 4 |
-| Conta de domínio e Active Directory | 2 | 3 | 1 | 1 | 3 | 4 |
-| VPN não conecta | 2 | 3 | 1 | 1 | 3 | 4 |
-| Windows Update | 2 | 3 | 2 | 1 | 3 | 4 |
-| BitLocker e chave de recuperação | 3 | 3 | 0 | 1 | 5 | 8 |
-| OneDrive ou nuvem não sincroniza | 3 | 4 | 2 | 1 | 4 | 6 |
-| Certificado digital ou aviso HTTPS | 3 | 4 | 2 | 2 | 4 | 6 |
-| Reuniões (Teams, Zoom ou Meet) | 3 | 4 | 2 | 1 | 4 | 6 |
-| Bluetooth e periféricos sem fio | 2 | 3 | 1 | 1 | 3 | 4 |
-| Dock Station e múltiplos monitores | 2 | 3 | 0 | 1 | 3 | 4 |
+| Superaquecimento | 2 | 3 | 0 | 2 | 3 | 4 |
+| Dispositivo ou driver com erro | 2 | 3 | 2 | 2 | 3 | 4 |
+| Conta de domínio e Active Directory | 2 | 3 | 1 | 2 | 3 | 4 |
+| VPN não conecta | 2 | 3 | 1 | 2 | 3 | 4 |
+| Windows Update | 2 | 3 | 2 | 2 | 3 | 4 |
+| BitLocker e chave de recuperação | 3 | 3 | 0 | 3 | 5 | 8 |
+| OneDrive ou nuvem não sincroniza | 3 | 4 | 2 | 3 | 4 | 6 |
+| Certificado digital ou aviso HTTPS | 3 | 4 | 2 | 3 | 4 | 6 |
+| Reuniões (Teams, Zoom ou Meet) | 3 | 4 | 2 | 3 | 4 | 6 |
+| Bluetooth e periféricos sem fio | 2 | 3 | 1 | 2 | 3 | 4 |
+| Dock Station e múltiplos monitores | 2 | 3 | 0 | 2 | 3 | 4 |
 | Sites não abrem por nome (DNS) | 2 | 3 | 3 | 2 | 3 | 4 |
-| Erro de proxy ou acesso web bloqueado | 2 | 3 | 3 | 1 | 3 | 4 |
-| Wi-Fi cai ao mudar de sala ou sinal fraco | 2 | 3 | 3 | 1 | 3 | 4 |
-| Wi-Fi sem tela de login (portal cativo) | 2 | 3 | 1 | 1 | 3 | 4 |
-| Rede recusa conexão (MAC / 802.1X) | 2 | 3 | 3 | 1 | 3 | 4 |
+| Erro de proxy ou acesso web bloqueado | 2 | 3 | 3 | 2 | 3 | 4 |
+| Wi-Fi cai ao mudar de sala ou sinal fraco | 2 | 3 | 3 | 2 | 3 | 4 |
+| Wi-Fi sem tela de login (portal cativo) | 2 | 3 | 1 | 2 | 3 | 4 |
+| Rede recusa conexão (MAC / 802.1X) | 2 | 3 | 3 | 2 | 3 | 4 |
 | Velocidade de rede muito baixa | 2 | 3 | 2 | 2 | 3 | 4 |
 | Falha em rede com IPv6 ou DNS misto | 1 | 2 | 2 | 1 | 2 | 2 |
 | VPN conectada mas intranet ou pasta falha | 2 | 3 | 3 | 2 | 3 | 4 |
-| Rede classificada como Pública no Windows | 2 | 3 | 3 | 1 | 3 | 4 |
+| Rede classificada como Pública no Windows | 2 | 3 | 3 | 2 | 3 | 4 |
 | Ponto de rede na parede sem sinal | 2 | 3 | 2 | 2 | 3 | 4 |
-| Código MFA / autenticador não funciona | 2 | 3 | 0 | 1 | 3 | 4 |
+| Código MFA / autenticador não funciona | 2 | 3 | 0 | 2 | 3 | 4 |
 | PIN ou Windows Hello não funciona | 1 | 2 | 1 | 1 | 2 | 2 |
 | Senha expirada ou troca fora do escritório | 1 | 2 | 0 | 1 | 2 | 2 |
-| Perfil temporário (arquivos sumiram da tela) | 2 | 3 | 2 | 1 | 3 | 4 |
-| Pedido de senha de administrador (UAC) | 2 | 3 | 0 | 1 | 3 | 4 |
+| Perfil temporário (arquivos sumiram da tela) | 2 | 3 | 2 | 2 | 3 | 4 |
+| Pedido de senha de administrador (UAC) | 2 | 3 | 0 | 2 | 3 | 4 |
 | Conta corporativa Microsoft (Entra ID) com erro | 2 | 3 | 3 | 2 | 3 | 4 |
 | Área de Trabalho Remota (RDP) não conecta | 1 | 2 | 2 | 1 | 2 | 2 |
 | Windows pede senha repetidamente (cache) | 1 | 2 | 2 | 1 | 2 | 2 |
@@ -56,7 +56,7 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 | Computador bloqueado por outro usuário | 1 | 2 | 0 | 1 | 2 | 2 |
 | Falha em SFTP / FTPS ou portal de transferência | 1 | 2 | 1 | 1 | 2 | 2 |
 | Scanner ou digitalização não funciona | 3 | 4 | 1 | 3 | 4 | 6 |
-| Papel atolado ou puxando várias folhas | 2 | 2 | 0 | 1 | 3 | 4 |
+| Papel atolado ou puxando várias folhas | 2 | 2 | 0 | 2 | 3 | 4 |
 | Impressão manchada, clara ou com listras | 1 | 2 | 0 | 1 | 2 | 2 |
 | Serviço de impressão (Spooler) para sozinho | 2 | 3 | 1 | 2 | 3 | 4 |
 | Impressora térmica ou de etiquetas desalinhada | 1 | 2 | 0 | 1 | 2 | 2 |
@@ -75,21 +75,21 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 | Teclado desconfigurado (acentos e ç errados) | 1 | 2 | 0 | 1 | 2 | 2 |
 | Lupa, alto contraste ou teclas presas ativados | 1 | 2 | 0 | 1 | 2 | 2 |
 | Arquivos abrem no programa errado | 1 | 2 | 0 | 1 | 2 | 2 |
-| Notebook não carrega ou bateria acaba rápido | 3 | 4 | 1 | 2 | 4 | 6 |
+| Notebook não carrega ou bateria acaba rápido | 3 | 4 | 1 | 3 | 4 | 6 |
 | Touchpad do notebook parou de funcionar | 2 | 3 | 1 | 2 | 3 | 4 |
-| Teclas do notebook falham ou digitam números | 2 | 3 | 0 | 1 | 3 | 4 |
-| Porta USB-C não carrega ou não reconhece | 2 | 3 | 1 | 1 | 3 | 4 |
-| Tela piscando, cintilando ou brilho travado | 2 | 3 | 1 | 1 | 3 | 4 |
-| Notebook não acorda da suspensão ou hiberna só | 2 | 3 | 2 | 1 | 3 | 4 |
-| Leitor de digital ou reconhecimento facial falha | 2 | 3 | 1 | 1 | 3 | 4 |
+| Teclas do notebook falham ou digitam números | 2 | 3 | 0 | 2 | 3 | 4 |
+| Porta USB-C não carrega ou não reconhece | 2 | 3 | 1 | 2 | 3 | 4 |
+| Tela piscando, cintilando ou brilho travado | 2 | 3 | 1 | 2 | 3 | 4 |
+| Notebook não acorda da suspensão ou hiberna só | 2 | 3 | 2 | 2 | 3 | 4 |
+| Leitor de digital ou reconhecimento facial falha | 2 | 3 | 1 | 2 | 3 | 4 |
 | Pendrive ou HD externo não aparece | 2 | 3 | 1 | 2 | 3 | 4 |
 | Barulho incomum (ventoinha alta ou estalo) | 2 | 3 | 1 | 2 | 3 | 4 |
-| Webcam não dá imagem ou fica preta | 3 | 4 | 1 | 1 | 4 | 6 |
-| Eco, microfonia ou chiado em chamadas | 2 | 3 | 2 | 1 | 3 | 4 |
-| Headset só funciona fone ou só microfone | 2 | 3 | 1 | 1 | 3 | 4 |
+| Webcam não dá imagem ou fica preta | 3 | 4 | 1 | 3 | 4 | 6 |
+| Eco, microfonia ou chiado em chamadas | 2 | 3 | 2 | 2 | 3 | 4 |
+| Headset só funciona fone ou só microfone | 2 | 3 | 1 | 2 | 3 | 4 |
 | Projetor ou TV da sala de reunião sem imagem | 2 | 3 | 0 | 2 | 3 | 4 |
-| Não consegue compartilhar tela em reunião | 2 | 3 | 0 | 1 | 3 | 4 |
-| Som muito baixo ou saindo só de um lado | 2 | 3 | 1 | 1 | 3 | 4 |
+| Não consegue compartilhar tela em reunião | 2 | 3 | 0 | 2 | 3 | 4 |
+| Som muito baixo ou saindo só de um lado | 2 | 3 | 1 | 2 | 3 | 4 |
 | Vídeo congela ou áudio corta em reuniões | 2 | 3 | 2 | 2 | 3 | 4 |
 | Excel travando, lento ou não abre planilha | 3 | 4 | 1 | 3 | 4 | 6 |
 | Office (Word/Excel) sem licença ou só leitura | 2 | 3 | 1 | 2 | 3 | 4 |
@@ -104,7 +104,7 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 | Não consegue instalar ou atualizar programa | 1 | 2 | 1 | 1 | 2 | 2 |
 | Aviso “Arquivo em uso por outro usuário” | 2 | 3 | 1 | 2 | 3 | 4 |
 | Arquivo compactado (ZIP / RAR) não abre | 1 | 2 | 0 | 1 | 2 | 2 |
-| **Total de 100 roteiros** | 212 | 307 | 133 | 149 | 319 | 438 |
+| **Total de 100 roteiros** | 212 | 307 | 133 | 212 | 319 | 438 |
 
 ## Guias visuais por roteiro
 
@@ -144,11 +144,21 @@ Os links abrem as imagens de referência. A tabela considera o diagnóstico e a 
 | [hw-printer-body](../src/assets/visuals/hw-printer-body.webp) | Impressora não imprime, Scanner ou digitalização não funciona, Papel atolado ou puxando várias folhas, Impressão manchada, clara ou com listras, Impressora térmica ou de etiquetas desalinhada, Impressão segura com crachá ou PIN falha |
 | [hw-safety-dock](../src/assets/visuals/hw-safety-dock.webp) | Monitor sem imagem, Computador não liga, Superaquecimento, Dock Station e múltiplos monitores, Ponto de rede na parede sem sinal, Notebook não carrega ou bateria acaba rápido, Notebook não acorda da suspensão ou hiberna só, Barulho incomum (ventoinha alta ou estalo) |
 | [hw-rj45-leds](../src/assets/visuals/hw-rj45-leds.webp) | Sem internet, Ponto de rede na parede sem sinal |
-| [hw-pc-backpanel](../src/assets/visuals/hw-pc-backpanel.webp) | Monitor sem imagem, Computador não liga |
+| [hw-pc-backpanel](../src/assets/visuals/hw-pc-backpanel.webp) | Atlas de Hardware, Monitor sem imagem, Computador não liga |
 | [hw-internal-parts](../src/assets/visuals/hw-internal-parts.webp) | Suspeita de falha na memória RAM, SSD ou HD com falhas, Barulho incomum (ventoinha alta ou estalo) |
 | [hw-cooling-vents](../src/assets/visuals/hw-cooling-vents.webp) | Superaquecimento, Barulho incomum (ventoinha alta ou estalo) |
 | [hw-audio-webcam](../src/assets/visuals/hw-audio-webcam.webp) | Microfone não funciona, Webcam não dá imagem ou fica preta, Headset só funciona fone ou só microfone |
 | [hw-printer-consumables](../src/assets/visuals/hw-printer-consumables.webp) | Papel atolado ou puxando várias folhas, Impressão manchada, clara ou com listras |
+| [hw-video-connectors](../src/assets/visuals/hw-video-connectors.webp) | Atlas de Hardware |
+| [hw-usb-power-ports](../src/assets/visuals/hw-usb-power-ports.webp) | Atlas de Hardware |
+| [hw-ram-modules](../src/assets/visuals/hw-ram-modules.webp) | Atlas de Hardware |
+| [hw-storage-drives](../src/assets/visuals/hw-storage-drives.webp) | Atlas de Hardware |
+| [hw-motherboard-map](../src/assets/visuals/hw-motherboard-map.webp) | Atlas de Hardware |
+| [hw-power-supply-cables](../src/assets/visuals/hw-power-supply-cables.webp) | Atlas de Hardware |
+| [hw-status-leds](../src/assets/visuals/hw-status-leds.webp) | Atlas de Hardware |
+| [hw-network-physical](../src/assets/visuals/hw-network-physical.webp) | Atlas de Hardware |
+| [hw-laptop-bottom-ports](../src/assets/visuals/hw-laptop-bottom-ports.webp) | Atlas de Hardware |
+| [hw-printer-sensors-rollers](../src/assets/visuals/hw-printer-sensors-rollers.webp) | Atlas de Hardware |
 | [win-vpn](../src/assets/visuals/win-vpn.webp) | VPN não conecta, VPN conectada mas intranet ou pasta falha |
 | [win-proxy](../src/assets/visuals/win-proxy.webp) | Erro de proxy ou acesso web bloqueado |
 | [win-wifi-mac](../src/assets/visuals/win-wifi-mac.webp) | Rede recusa conexão (MAC / 802.1X), Rede classificada como Pública no Windows |

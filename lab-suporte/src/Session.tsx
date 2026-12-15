@@ -11,10 +11,14 @@ import {
   CheckCircle2,
   ArrowUpRight,
   FileText,
+  GraduationCap,
   RotateCcw,
 } from 'lucide-react'
 import Examples from './Examples'
 import VisualGuide from './VisualGuide'
+import CommandInterpreter from './CommandInterpreter'
+import { questionLearning } from './learning'
+import { glossaryByTerm } from './library'
 import { CopyButton } from './shared'
 import {
   answerLabel,
@@ -40,6 +44,8 @@ import {
 type Props = {
   d: Draft
   assets: Asset[]
+  beginner?: boolean
+  toggleBeginner?: () => void
   change: (d: Draft) => void
   exit: () => void
   pause: () => void
@@ -54,11 +60,22 @@ function identify(f: Flow, steps: Step[]) {
   return (f.nodes[last.id] as Question)[last.answer === 'Sim' ? 'yes' : 'no'][1]
 }
 
-export default function Session({ d, assets, change, exit, pause, finish, stored }: Props) {
+export default function Session({
+  d,
+  assets,
+  beginner = false,
+  toggleBeginner,
+  change,
+  exit,
+  pause,
+  finish,
+  stored,
+}: Props) {
   const [notes, remember] = useState<Record<string, string>>({})
   const [showTicket, setShowTicket] = useState(false)
   const [compact, setCompact] = useState(false)
   const [elapsedMin, setElapsedMin] = useState(0)
+  const [openTerm, setOpenTerm] = useState<{ step: string; term: string } | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const ticketId = useId()
   const { steps, previous, info: i } = d
@@ -151,6 +168,8 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
   }
 
   const realDanger = isQuestion(node) ? flow.danger : (node.danger ?? flow.danger)
+  const learn = isQuestion(node) ? questionLearning[flow.id + '.' + id]?.learn : undefined
+  const activeGlossaryTerm = openTerm?.step === id ? openTerm.term : null
   const previewText = !isQuestion(node) && showTicket ? formatTicketPreview(flow, d, compact) : ''
 
   return (
@@ -202,20 +221,79 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
                 ))}
               </ol>
               {node.command && (
-                <div className="command">
-                  <code>{node.command}</code>
-                  <CopyButton text={node.command} />
-                </div>
+                <>
+                  <div className="command">
+                    <code>{node.command}</code>
+                    <CopyButton text={node.command} />
+                  </div>
+                  <CommandInterpreter command={node.command} />
+                </>
               )}
               <VisualGuide id={node.visual} />
               <Examples name={flow.id + '.' + id} />
-              <details className="why">
+              {beginner && learn && (
+                <div className="beginner-box">
+                  <div className="beginner-head">
+                    <GraduationCap aria-hidden="true" />
+                    Para técnicos iniciantes
+                  </div>
+                  <p>{learn.beginnerTip}</p>
+                  {learn.beginnerTerms && learn.beginnerTerms.length > 0 && (
+                    <>
+                      <div className="term-chips">
+                        {learn.beginnerTerms.map((t) => {
+                          const activeTerm = activeGlossaryTerm === t
+                          return (
+                            <button
+                              key={t}
+                              type="button"
+                              className="term-chip"
+                              aria-expanded={activeTerm}
+                              onClick={() => setOpenTerm(activeTerm ? null : { step: id, term: t })}
+                            >
+                              O que é {t}?
+                            </button>
+                          )
+                        })}
+                      </div>
+                      {activeGlossaryTerm && glossaryByTerm.has(activeGlossaryTerm) && (
+                        <div className="term-def" role="status">
+                          <b>{activeGlossaryTerm}:</b> {glossaryByTerm.get(activeGlossaryTerm)}
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
+              <details className="why" open={beginner || undefined}>
                 <summary>
                   <Lightbulb />
                   Por que verificar isso?
                   <ChevronDown />
                 </summary>
                 <p>{node.why}</p>
+                {learn && (
+                  <>
+                    <div className="learn-section">
+                      <b>Objetivo desta verificação</b>
+                      <p>{learn.purpose}</p>
+                    </div>
+                    <div className="learn-section">
+                      <b>O que ela confirma ou elimina</b>
+                      <p>{learn.eliminates}</p>
+                    </div>
+                    <div className="learn-section">
+                      <b>Risco de pular esta etapa</b>
+                      <p>{learn.riskIfSkipped}</p>
+                    </div>
+                    {!beginner && (
+                      <div className="learn-section">
+                        <b>Dica para iniciantes</b>
+                        <p>{learn.beginnerTip}</p>
+                      </div>
+                    )}
+                  </>
+                )}
               </details>
               <details open={!!d.pending || undefined} className="observation">
                 <summary>
@@ -282,13 +360,30 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
               </ol>
 
               {node.command && (
-                <div className="command">
-                  <code>{node.command}</code>
-                  <CopyButton text={node.command} />
-                </div>
+                <>
+                  <div className="command">
+                    <code>{node.command}</code>
+                    <CopyButton text={node.command} />
+                  </div>
+                  <CommandInterpreter command={node.command} />
+                </>
               )}
 
               <VisualGuide id={node.visual} />
+
+              {beginner && (
+                <div className="beginner-box">
+                  <div className="beginner-head">
+                    <GraduationCap aria-hidden="true" />
+                    Orientação para iniciantes nesta solução
+                  </div>
+                  <p>
+                    Execute um passo por vez dentro do que a TI autoriza, confirme no quadro verde
+                    abaixo se o sintoma desapareceu com o usuário e, se precisar escalar, leve as
+                    evidências já coletadas no resumo ao lado.
+                  </p>
+                </div>
+              )}
 
               <div className="verify-box">
                 <CheckCircle2 aria-hidden="true" />
@@ -494,6 +589,17 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
               ? 'Mantido só em memória. Pause se quiser consultar uma ferramenta e voltar depois.'
               : 'Mantido só nesta tela.'}
           </p>
+          {toggleBeginner && (
+            <button
+              type="button"
+              className="link"
+              aria-pressed={beginner}
+              onClick={toggleBeginner}
+            >
+              <GraduationCap />
+              {beginner ? 'Modo iniciante: ligado' : 'Ativar modo iniciante'}
+            </button>
+          )}
           <button className="link danger" onClick={exit}>
             Descartar diagnóstico
           </button>

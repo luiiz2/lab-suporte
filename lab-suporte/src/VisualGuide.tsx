@@ -39,6 +39,16 @@ import hwInternalParts from './assets/visuals/hw-internal-parts.webp'
 import hwCoolingVents from './assets/visuals/hw-cooling-vents.webp'
 import hwAudioWebcam from './assets/visuals/hw-audio-webcam.webp'
 import hwPrinterConsumables from './assets/visuals/hw-printer-consumables.webp'
+import hwVideoConnectors from './assets/visuals/hw-video-connectors.webp'
+import hwUsbPowerPorts from './assets/visuals/hw-usb-power-ports.webp'
+import hwRamModules from './assets/visuals/hw-ram-modules.webp'
+import hwStorageDrives from './assets/visuals/hw-storage-drives.webp'
+import hwMotherboardMap from './assets/visuals/hw-motherboard-map.webp'
+import hwPowerSupplyCables from './assets/visuals/hw-power-supply-cables.webp'
+import hwStatusLeds from './assets/visuals/hw-status-leds.webp'
+import hwNetworkPhysical from './assets/visuals/hw-network-physical.webp'
+import hwLaptopBottomPorts from './assets/visuals/hw-laptop-bottom-ports.webp'
+import hwPrinterSensorsRollers from './assets/visuals/hw-printer-sensors-rollers.webp'
 import winVpn from './assets/visuals/win-vpn.webp'
 import winProxy from './assets/visuals/win-proxy.webp'
 import winWifiMac from './assets/visuals/win-wifi-mac.webp'
@@ -782,6 +792,116 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
       'Se o site abrir em janela anônima, investigue diferenças de sessão, extensões e cache.',
       'Selecione apenas imagens e arquivos em cache. Remover cookies pode desconectar o usuário de vários sites.',
       'Confira que “Senhas” e “Preenchimento automático” estão DESMARCADOS antes de limpar.',
+    ],
+  },
+  'hw-video-connectors': {
+    src: hwVideoConnectors,
+    title: 'Conectores de vídeo: HDMI, DisplayPort, Mini-DP, USB-C, VGA e DVI',
+    alt: 'Quadro visual numerado de 1 a 6 comparando portas e plugues HDMI, DisplayPort, Mini DisplayPort, USB-C com vídeo e Thunderbolt, VGA azul de 15 pinos e DVI branco',
+    caption: 'Compare formato, pinos e travas mecânicas para identificar o cabo de vídeo correto sem forçar conectores.',
+    points: [
+      'HDMI tem dois cantos chanfrados simétricos; DisplayPort tem apenas um canto chanfrado e trava mecânica no plugue.',
+      'USB-C só gera vídeo quando acompanhado do ícone DP (DisplayPort Alt Mode) ou raio (Thunderbolt).',
+      'VGA (azul, 15 pinos) e DVI antigos transmitem apenas vídeo (sem áudio integrado).',
+    ],
+  },
+  'hw-usb-power-ports': {
+    src: hwUsbPowerPorts,
+    title: 'Portas USB-A, USB-C (dados vs. PD/vídeo), áudio P3 e energia',
+    alt: 'Quadro visual numerado de 1 a 6 mostrando USB-A 2.0 preto, USB-A 3.x azul SuperSpeed, USB-C apenas dados, USB-C Power Delivery e vídeo, conector P3 combo de headset e entradas de energia P4 e Slim-Tip',
+    caption: 'Identifique pela cor interna e pelos ícones gravados na carcaça o que cada porta USB e de energia suporta.',
+    points: [
+      'USB-A 3.x costuma usar lingueta azul e ícone SS; USB-A 2.0 usa lingueta preta ou branca.',
+      'USB-C com raio ou bateria/DP aceita carregador e dock; USB-C com tridente simples costuma transferir apenas dados.',
+      'Plugue P3 (3 anéis pretos) une fone e microfone em um único conector combo.',
+    ],
+  },
+  'hw-ram-modules': {
+    src: hwRamModules,
+    title: 'Memória RAM: DIMM Desktop, SO-DIMM Notebook, chanfro guia e travas',
+    alt: 'Fotografia técnica sobre manta antiestática comparando pente DIMM longo de desktop, módulo compacto SO-DIMM de notebook, chanfro guia nos contatos dourados e travas laterais dos slots na placa-mãe',
+    caption: 'Diferencie módulos de desktop e notebook e verifique sempre o alinhamento do chanfro antes de qualquer encaixe.',
+    points: [
+      'DIMM é longo (desktops); SO-DIMM é compacto (notebooks e mini-PCs).',
+      'A posição do chanfro nos contatos muda entre DDR3, DDR4 e DDR5 — nunca force o encaixe.',
+      'Segure o módulo pelas bordas, evitando tocar nos contatos dourados, e confira se as travas laterais fecharam.',
+    ],
+  },
+  'hw-storage-drives': {
+    src: hwStorageDrives,
+    title: 'Armazenamento: HD mecânico, SSD 2,5" SATA, M.2 SATA e M.2 NVMe',
+    alt: 'Comparativo fotográfico sobre bancada antiestática mostrando HD mecânico, SSD 2,5 polegadas com conectores SATA em L, SSD M.2 SATA com dois cortes chave B+M e SSD M.2 NVMe PCIe com um corte chave M e parafuso',
+    caption: 'Compare formato físico e quantidade de cortes no conector dourado para distinguir SATA de NVMe.',
+    points: [
+      'HD mecânico e SSD 2,5" compartilham conectores SATA em formato de L (dados + energia).',
+      'SSD M.2 SATA costuma apresentar dois cortes (chave B+M); SSD M.2 NVMe PCIe moderno usa um corte (chave M).',
+      'Antes de trocar um M.2, confirme na ficha da placa-mãe se o slot aceita NVMe, SATA ou ambos.',
+    ],
+  },
+  'hw-motherboard-map': {
+    src: hwMotherboardMap,
+    title: 'Mapa de identificação da placa-mãe corporativa',
+    alt: 'Vista superior fotográfica anotada de placa-mãe ATX corporativa identificando de 1 a 6 o soquete CPU, slots de RAM, slot M.2 e portas SATA, slots PCIe, conectores ATX 24 pinos e CPU 8 pinos, pilha CMOS CR2032 e cabeçalho TPM',
+    caption: 'Localize soquete, memória, armazenamento, energia, pilha CMOS e cabeçalho TPM durante inspeções autorizadas.',
+    points: [
+      'Soquete CPU ao centro, slots de memória RAM à direita e slots PCIe horizontais logo abaixo.',
+      'Conectores de força ATX 24 pinos (borda direita) e CPU 8 pinos (topo esquerdo) alimentam placa e processador.',
+      'Pilha CMOS (CR2032 3V) mantém data, hora e configurações de BIOS sem energia elétrica.',
+    ],
+  },
+  'hw-power-supply-cables': {
+    src: hwPowerSupplyCables,
+    title: 'Conectores de fonte ATX e leitura de etiqueta de carregador',
+    alt: 'Quadro visual numerado de 1 a 5 exibindo conectores ATX 24 pinos, EPS 4+4 pinos de CPU, PCIe 6+2 pinos de vídeo, SATA energia em L largo e detalhe de etiqueta de carregador destacando saída 20V 3.25A 65W',
+    caption: 'Identifique cada chicote de fonte de desktop e confira tensão, corrente e potência (W) na etiqueta do carregador.',
+    points: [
+      'ATX 24 pinos alimenta a placa-mãe; EPS 4+4 pinos alimenta a CPU; PCIe 6+2 pinos alimenta a GPU (não troque EPS por PCIe).',
+      'Conector SATA de energia é largo e em formato de L; alimenta SSDs e HDs 2,5"/3,5".',
+      'Na etiqueta do carregador de notebook, multiplique Volts × Amperes para confirmar a potência em Watts (W).',
+    ],
+  },
+  'hw-status-leds': {
+    src: hwStatusLeds,
+    title: 'LEDs de diagnóstico: Power, Disco, Bateria, Teclado e RJ-45',
+    alt: 'Painel fotográfico com 5 quadros numerados mostrando LED Power branco, LED de atividade de disco com ícone de cilindro, LED âmbar e branco de carregador USB-C, indicador de Caps Lock e Fn no teclado e LEDs verde e âmbar na porta RJ-45',
+    caption: 'Use os LEDs externos do equipamento para obter evidências imediatas mesmo quando não há imagem na tela.',
+    points: [
+      'LED Power e LED de disco (cilindro) diferenciam máquina apagada de equipamento ligado sem vídeo.',
+      'LED da bateria/carregador âmbar piscando costuma sinalizar bateria crítica ou código de diagnóstico do fabricante.',
+      'Caps Lock respondendo prova que o sistema reagiu ao teclado; LEDs da RJ-45 indicam link físico e tráfego.',
+    ],
+  },
+  'hw-network-physical': {
+    src: hwNetworkPhysical,
+    title: 'Componentes físicos de rede: Patch Cord, Keystone, USB-Ethernet, Switch e SFP',
+    alt: 'Quadro fotográfico numerado de 1 a 6 apresentando patch cord RJ-45 Cat6 azul, tomada keystone de parede etiquetada PT-04, adaptador USB-C para Ethernet, fileira de portas de switch corporativo, placa Wi-Fi M.2 com antenas e transceiver óptico SFP',
+    caption: 'Reconheça os componentes físicos entre o computador e o rack para registrar o ponto certo no chamado.',
+    points: [
+      'Anote sempre a etiqueta da tomada de parede (ex.: PT-04) ao encaminhar ponto morto para Infraestrutura.',
+      'Em notebooks sem RJ-45, teste o adaptador USB-C/Ethernet em outra porta e confira se subiu no Gerenciador de Dispositivos.',
+      'Módulos SFP e portas de switch corporativo só devem ser manuseados com autorização da equipe de Redes.',
+    ],
+  },
+  'hw-laptop-bottom-ports': {
+    src: hwLaptopBottomPorts,
+    title: 'Notebook corporativo: saídas de ar, Serial, pinhole de reset e dock',
+    alt: 'Fotografia da base e lateral de notebook corporativo preto com 5 marcações indicando saídas de ventilação, etiqueta S/N ABC1234, furo de reset de bateria pinhole, trava Kensington e porta USB-C de dock com leitor SmartCard',
+    caption: 'Localize ventilação, identificação patrimonial de fábrica, trava física e orifício de reset de bateria.',
+    points: [
+      'Verifique obstrução nas grades de ventilação inferior e lateral em casos de lentidão e aquecimento.',
+      'A etiqueta inferior traz Serial/Service Tag quando o equipamento não liga para consulta no Windows.',
+      'O pinhole de reset de bateria (com carregador desconectado) deve ser usado apenas conforme procedimento do fabricante.',
+    ],
+  },
+  'hw-printer-sensors-rollers': {
+    src: hwPrinterSensorsRollers,
+    title: 'Impressora laser corporativa: bandejas, roletes, toner, fusor e portas',
+    alt: 'Ilustração técnica fotográfica de impressora laser aberta com 5 marcações indicando bandeja principal e bypass, roletes tracionadores de papel, cartucho de toner e cilindro, unidade fusora com alerta de calor e detalhe traseiro de portas USB-B e RJ-45',
+    caption: 'Identifique as áreas de atolamento, suprimentos, alerta térmico do fusor e portas traseiras antes de intervir.',
+    points: [
+      'Ajuste as guias da bandeja ao tamanho do papel e verifique sujeira ou desgaste nos roletes tracionadores.',
+      'Retire o toner/cilindro seguindo as alças indicadas para liberar papel preso sem rasgar a folha.',
+      'Atenção à unidade fusora (superfície quente): desligue e aguarde esfriar. Na traseira, diferencie USB-B de rede RJ-45.',
     ],
   },
 }

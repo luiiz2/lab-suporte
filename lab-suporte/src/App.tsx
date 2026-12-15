@@ -370,6 +370,13 @@ function App() {
       return false
     }
   })
+  const [beginner, setBeginner] = useState(() => {
+    try {
+      return localStorage.getItem('lab-iniciante') === '1'
+    } catch {
+      return false
+    }
+  })
   const [online, connected] = useState(navigator.onLine),
     [ready, offline] = useState(location.protocol === 'file:')
   const [waitingSw, setWaitingSw] = useState<ServiceWorker | null>(null)
@@ -467,11 +474,25 @@ function App() {
     }
   }
 
+  function toggleBeginner() {
+    setBeginner((prev) => {
+      const next = !prev
+      try {
+        localStorage.setItem('lab-iniciante', next ? '1' : '0')
+      } catch {
+        /* Preferência só nesta sessão */
+      }
+      return next
+    })
+  }
+
   return (
     <ErrorBoundary key={session.id}>
       <Workspace
         dark={dark}
         toggleTheme={toggleTheme}
+        beginner={beginner}
+        toggleBeginner={toggleBeginner}
         online={online}
         ready={ready}
         waitingSw={waitingSw}
@@ -485,6 +506,8 @@ function App() {
 function Workspace({
   dark,
   toggleTheme,
+  beginner,
+  toggleBeginner,
   online,
   ready,
   waitingSw,
@@ -493,6 +516,8 @@ function Workspace({
 }: {
   dark: boolean
   toggleTheme: () => void
+  beginner: boolean
+  toggleBeginner: () => void
   online: boolean
   ready: boolean
   waitingSw: ServiceWorker | null
@@ -656,6 +681,19 @@ function Workspace({
                 {!online ? 'Sem conexão' : ready ? 'Offline disponível' : 'Online'}
               </span>
               <button
+                className={beginner ? 'icon beginner-active' : 'icon'}
+                aria-label={beginner ? 'Desativar modo iniciante' : 'Ativar modo iniciante'}
+                aria-pressed={beginner}
+                title={
+                  beginner
+                    ? 'Modo iniciante ativado (explicações extras no diagnóstico)'
+                    : 'Ativar modo iniciante (explicações didáticas extras)'
+                }
+                onClick={toggleBeginner}
+              >
+                <GraduationCap />
+              </button>
+              <button
                 className="icon"
                 aria-label={dark ? 'Tema claro' : 'Tema escuro'}
                 onClick={toggleTheme}
@@ -733,6 +771,8 @@ function Workspace({
                 d={db.draft}
                 stored={!failure}
                 assets={db.assets}
+                beginner={beginner}
+                toggleBeginner={toggleBeginner}
                 change={draft}
                 exit={discard}
                 pause={() => navigate(0)}
@@ -767,18 +807,22 @@ function Workspace({
             </Suspense>
           ) : page === 2 ? (
             <Suspense fallback={<div className="panel small">Carregando treinamento…</div>}>
-              <Training />
+              <Training startFlow={(f) => open(begin(f))} />
             </Suspense>
           ) : (
             <Suspense fallback={<div className="panel small">Carregando guia…</div>}>
-              <Guide />
+              <Guide
+                beginner={beginner}
+                toggleBeginner={toggleBeginner}
+                goTraining={() => navigate(2)}
+              />
             </Suspense>
           )}
         </main>
         <footer className="wrap row">
           <span>
             <ShieldCheck />
-            Sessão em memória · v3.2
+            Sessão em memória · v3.3
           </span>
           <button className="link" onClick={() => navigate(3)}>
             Como usar

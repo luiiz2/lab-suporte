@@ -2,7 +2,7 @@
 
 Guia para técnicos de suporte N1 e N2 que usam o celular durante o atendimento a estações Windows 10 e 11. Escolha um sintoma, confira as evidências e siga o roteiro até encontrar uma ação para testar. O aplicativo orienta o técnico e não executa comandos na estação.
 
-**Versão do código 3.2.0** · Luiz Artur · [Abrir a versão publicada](https://luiiz2.github.io/lab-suporte/) · [Histórico de publicação](https://github.com/luiiz2/lab-suporte/actions)
+**Versão do código 3.3.0** · Luiz Artur · [Abrir a versão publicada](https://luiiz2.github.io/lab-suporte/) · [Histórico de publicação](https://github.com/luiiz2/lab-suporte/actions)
 
 <p>
   <img src="lab-suporte/docs/telas/inicio.png" alt="Lista de sintomas no celular" width="245">
@@ -10,16 +10,17 @@ Guia para técnicos de suporte N1 e N2 que usam o celular durante o atendimento 
   <img src="lab-suporte/docs/telas/solucao.png" alt="Solução com passos para retestar a conexão" width="245">
 </p>
 
-## O que mudou na versão 3.2
+## O que mudou na versão 3.3
 
-- **Atendimento.** Os roteiros revisados distinguem indícios de causas confirmadas. Há orientações para preservar o acesso remoto, o trabalho do usuário e as filas de impressão compartilhadas.
-- **Privacidade.** Ao sair da página, o aplicativo limpa a sessão em memória e descarta os formulários. O retorno pelo histórico do navegador também é tratado.
-- **Acessibilidade.** Use as setas, Home e End nas abas de Ferramentas. Ao ampliar um guia, o foco fica no diálogo. Esc fecha a imagem e devolve o foco ao controle de origem.
-- **Qualidade.** A verificação do catálogo e os testes de navegação fazem parte do fluxo do GitHub Actions antes da publicação. Alterações em pull requests são verificadas sem publicar.
+- **Aprendizado técnico em 100% das verificações.** Todas as 212 perguntas exibem explicação estruturada (*Objetivo*, *O que confirma ou elimina* e *Risco de pular*) e exemplos comparativos **Normal vs. Anormal** (212/212).
+- **Interpretação de comandos.** Todos os 38 comandos da biblioteca e os comandos usados nos roteiros incluem guia de leitura passo a passo (privilégio exigido, anatomia de flags, o que observar, saída normal vs. falha e pegadinhas comuns).
+- **Modo iniciante.** Ativável pelo ícone de aprendizado no topo ou na aba **Guia**, exibe explicações em linguagem direta, glossário clicável inline e trilha de primeiros passos para quem está começando no suporte N1.
+- **Identificação visual de componentes físicos.** A aba **Ferramentas › Hardware** virou um Atlas Visual com 11 fichas interativas (10 novos diagramas `.webp` otimizados + guias anteriores) cobrindo conectores de vídeo, USB/energia, RAM, SSD SATA/M.2 NVMe, placa-mãe, fontes, LEDs, rede física e impressoras.
+- **Treino ampliado e Simulador Corporativo.** A aba **Treino** cresceu para **48 situações práticas** (16 por nível, com filtro por tema, saídas de comando e reconhecimento de hardware) e ganhou **12 simulações corporativas multi-etapa** com avaliação em Triagem, Segurança e Resolução.
 
 ## Conteúdo
 
-São **100 roteiros** em sete categorias, com **212 perguntas**, **307 soluções**, 319 caminhos completos e 438 saídas parciais. Cada solução inclui passos, reteste e indicação de quando escalar. Há comandos para copiar quando aplicáveis. Consulte a [cobertura por roteiro e imagem](lab-suporte/docs/COBERTURA.md).
+São **100 roteiros** em sete categorias, com **212 perguntas**, **307 soluções**, 319 caminhos completos e 438 saídas parciais. Cada solução inclui passos, reteste e indicação de quando escalar. Há comandos para copiar com guia de interpretação quando aplicáveis. Consulte a [cobertura por roteiro e imagem](lab-suporte/docs/COBERTURA.md).
 
 | Categoria | Roteiros |
 | --- | ---: |
@@ -31,9 +32,9 @@ São **100 roteiros** em sete categorias, com **212 perguntas**, **307 soluçõe
 | Áudio e vídeo | 10 |
 | Aplicativos | 16 |
 
-O catálogo inclui 149 exemplos e 64 guias ilustrativos com zoom, distribuídos entre 39 telas, 14 exemplos de terminal e 11 imagens de hardware. Os nomes, valores e controles podem variar de acordo com o equipamento, a versão do sistema e a política da organização.
+O catálogo inclui **212 pares de exemplos Normal vs. Anormal** e **74 guias ilustrativos com zoom**, distribuídos entre 39 telas, 14 exemplos de terminal e 21 imagens de hardware/componentes físicos. Os nomes, valores e controles podem variar de acordo com o equipamento, a versão do sistema e a política da organização.
 
-As 11 ferramentas incluem 27 comandos, cálculo de sub-redes, análise de MAC, referências de cabeamento, checklists, inventário temporário e 22 códigos de erro. A aba Treino reúne 18 situações em três níveis.
+As 11 ferramentas incluem **38 comandos** com guia de interpretação, cálculo de sub-redes, análise de MAC, referências de cabeamento, Atlas Visual de Hardware, checklists, inventário temporário e 22 códigos de erro. A aba Treino reúne **48 situações** em três níveis e **12 simulações corporativas** multi-etapa.
 
 ## Uso e privacidade
 
