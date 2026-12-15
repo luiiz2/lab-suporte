@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import {
   Check,
   X,
@@ -59,6 +59,8 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
   const [showTicket, setShowTicket] = useState(false)
   const [compact, setCompact] = useState(false)
   const [elapsedMin, setElapsedMin] = useState(0)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const ticketId = useId()
   const { steps, previous, info: i } = d
   const f = flowById.get(d.flow)
   const node = f ? current(f, steps) : undefined
@@ -66,8 +68,8 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
 
   useEffect(() => {
     window.scrollTo(0, 0)
-    document.querySelector<HTMLElement>('.session h1')?.focus({ preventScroll: true })
-  }, [steps.length, onQuestion])
+    heading.current?.focus()
+  }, [d.flow, steps.length, onQuestion])
 
   useEffect(() => {
     const sync = () => setElapsedMin(Math.max(0, Math.floor((Date.now() - d.time) / 60000)))
@@ -76,50 +78,38 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
     return () => clearInterval(t)
   }, [d.time])
 
-  const answer = useCallback(
-    (ans: Answer) => {
-      const flowNow = flowById.get(d.flow)
-      if (!flowNow) return
-      const curId = identify(flowNow, d.steps)
-      const step = { id: curId, answer: ans, note: d.pending.trim() }
-      const changed = d.previous.length > 0 && d.previous[0].answer !== ans
-      if (changed) remember({})
-      const next = changed ? [] : d.previous.slice(1)
-      const path = [...d.steps, step]
-      setShowTicket(false)
-      change({
-        ...d,
-        steps: path,
-        previous: next,
-        pending: next[0]?.note ?? (changed ? '' : (notes[identify(flowNow, path)] ?? '')),
-      })
-    },
-    [d, notes, change],
-  )
+  function answer(ans: Answer) {
+    if (!f) return
+    const curId = identify(f, d.steps)
+    const step = { id: curId, answer: ans, note: d.pending.trim() }
+    const changed = d.previous.length > 0 && d.previous[0].answer !== ans
+    if (changed) remember({})
+    const next = changed ? [] : d.previous.slice(1)
+    const path = [...d.steps, step]
+    setShowTicket(false)
+    change({
+      ...d,
+      steps: path,
+      previous: next,
+      pending: next[0]?.note ?? (changed ? '' : (notes[identify(f, path)] ?? '')),
+    })
+  }
 
-  useEffect(() => {
-    if (!onQuestion || !f) return
-    function onKey(e: KeyboardEvent) {
-      if (e.ctrlKey || e.metaKey || e.altKey) return
-      const el = document.activeElement
-      if (
-        el instanceof HTMLInputElement ||
-        el instanceof HTMLTextAreaElement ||
-        el instanceof HTMLSelectElement ||
-        (el as HTMLElement | null)?.isContentEditable
-      )
-        return
-      if (e.key === '1') {
-        e.preventDefault()
-        answer('Sim')
-      } else if (e.key === '2') {
-        e.preventDefault()
-        answer('Não')
-      }
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onQuestion, f, answer])
+  function handleShortcut(event: KeyboardEvent<HTMLElement>) {
+    if (!onQuestion || (event.key !== '1' && event.key !== '2')) return
+    if (
+      event.defaultPrevented || event.repeat || event.nativeEvent.isComposing ||
+      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey
+    ) return
+    const target = event.target
+    if (
+      !(target instanceof HTMLElement) || target.isContentEditable ||
+      target.closest('input, textarea, select, dialog[open]')
+    ) return
+
+    event.preventDefault()
+    answer(event.key === '1' ? 'Sim' : 'Não')
+  }
 
   if (!f || !node) return null
   const flow = f
@@ -164,7 +154,7 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
   const previewText = !isQuestion(node) && showTicket ? formatTicketPreview(flow, d, compact) : ''
 
   return (
-    <section className="session">
+    <section className="session" onKeyDown={handleShortcut}>
       <div className="row top">
         <button className="link" onClick={back}>
           <ArrowLeft />
@@ -179,7 +169,7 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
         <div className="panel">
           <div
             className="progress progress-two"
-            aria-label={onQuestion ? 'Etapa 1 de 2: Diagnóstico' : 'Etapa 2 de 2: Solução'}
+            aria-hidden="true"
           >
             <span className="reached" />
             <span className={onQuestion ? '' : 'reached'} />
@@ -204,8 +194,8 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
                   ? 'até ' + (depth(flow, node) - 1) + ' depois desta'
                   : 'última pergunta'}
               </div>
-              <h1 tabIndex={-1}>{node.question}</h1>
-              <h3>Como verificar</h3>
+              <h1 ref={heading} tabIndex={-1}>{node.question}</h1>
+              <h2 className="section-subheading">Como verificar</h2>
               <ol>
                 {node.steps.map((s) => (
                   <li key={s}>{s}</li>
@@ -241,14 +231,14 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
                   onChange={(e) => patch({ pending: e.target.value })}
                 />
               </details>
-              <h3>O que você encontrou?</h3>
+              <h2 className="section-subheading">O que você encontrou?</h2>
               {previous.length > 0 && (
                 <p className="small">
                   Antes você escolheu “{answerLabel(node, previous[0].answer)}”.
                 </p>
               )}
               <div className="choices">
-                <button onClick={() => answer('Sim')}>
+                <button aria-keyshortcuts="1" onClick={() => answer('Sim')}>
                   <strong>
                     <Check />
                     {node.yesLabel ?? 'Sim'}
@@ -258,7 +248,7 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
                   </strong>
                   {node.yes[0]}
                 </button>
-                <button onClick={() => answer('Não')}>
+                <button aria-keyshortcuts="2" onClick={() => answer('Não')}>
                   <strong>
                     <X />
                     {node.noLabel ?? 'Não'}
@@ -281,10 +271,10 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
             </div>
           ) : (
             <div className="solution-view">
-              <h1 tabIndex={-1}>{node.title}</h1>
+              <h1 ref={heading} tabIndex={-1}>{node.title}</h1>
               <p className="solution-cause">{node.cause}</p>
 
-              <h3>Como resolver passo a passo</h3>
+              <h2 className="section-subheading">Como resolver passo a passo</h2>
               <ol>
                 {node.steps.map((s) => (
                   <li key={s}>{s}</li>
@@ -325,6 +315,7 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
                   type="button"
                   className="secondary"
                   aria-expanded={showTicket}
+                  aria-controls={showTicket ? ticketId : undefined}
                   onClick={() => setShowTicket((v) => !v)}
                 >
                   <FileText />
@@ -337,7 +328,7 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
               </div>
 
               {showTicket && (
-                <div className="ticket-drawer">
+                <div id={ticketId} className="ticket-drawer">
                   <h2>Texto para chamado (opcional)</h2>
                   <p className="small">
                     Todos os campos abaixo são opcionais. O aplicativo não inventa número de
@@ -472,10 +463,10 @@ export default function Session({ d, assets, change, exit, pause, finish, stored
         </div>
 
         <aside className="panel">
-          <h3>
+          <h2>
             <ClipboardCheck />
             Resumo do diagnóstico
-          </h3>
+          </h2>
           <p className="small flush">
             Tempo na tela: {elapsedMin < 1 ? 'menos de 1 min' : elapsedMin + ' min'}
           </p>

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { GraduationCap } from 'lucide-react'
 const levels = ['Iniciante', 'Intermediário', 'Avançado']
 type Case = { prompt: string; answers: [string, string][]; correct: number }
@@ -357,7 +357,20 @@ export default function Training() {
   const items = cases[level] ?? [],
     item = items[index]
   const score = results.filter((v, j) => items[j].correct === v).length
+  const answered = results.length > index
+  const heading = useRef<HTMLHeadingElement>(null)
+  const feedback = useRef<HTMLParagraphElement>(null)
+
+  useEffect(() => {
+    if (level < 0) return
+    if (answered) feedback.current?.focus()
+    else heading.current?.focus()
+  }, [level, index, answered])
+
+  const levelsHeading = useRef<HTMLHeadingElement>(null)
+
   function reset(n: number) {
+    if (n < 0) levelsHeading.current?.focus()
     choose(n)
     record([])
     next(0)
@@ -372,7 +385,7 @@ export default function Training() {
   }
   return (
     <>
-      <h1>Treinamento</h1>
+      <h1 ref={levelsHeading} tabIndex={-1}>Treinamento</h1>
       <p className="hint">
         <GraduationCap /> Simulação prática · Nada aqui altera o computador nem gera chamado. A
         pontuação vale só para esta sessão.
@@ -392,7 +405,7 @@ export default function Training() {
           <div
             className="progress"
             style={{ gridTemplateColumns: 'repeat(' + items.length + ', minmax(0, 1fr))' }}
-            aria-label={'Situação ' + Math.min(index + 1, items.length) + ' de ' + items.length}
+            aria-hidden="true"
           >
             {items.map((_, j) => (
               <span key={j} className={j < results.length ? 'reached' : ''} />
@@ -406,9 +419,8 @@ export default function Training() {
               <small>
                 Situação {index + 1} de {items.length}
               </small>
-              <h2>{item.prompt}</h2>
+              <h2 ref={heading} tabIndex={-1}>{item.prompt}</h2>
               {item.answers.map(([answer, reason], i) => {
-                const answered = results.length > index
                 const state = !answered
                   ? undefined
                   : i === item.correct
@@ -428,7 +440,11 @@ export default function Training() {
                       {answer}
                     </button>
                     {answered && (
-                      <p data-state={state}>
+                      <p
+                        data-state={state}
+                        ref={i === results[index] ? feedback : undefined}
+                        tabIndex={i === results[index] ? -1 : undefined}
+                      >
                         <b>
                           {i === item.correct
                             ? 'Correta'
@@ -451,7 +467,7 @@ export default function Training() {
             </>
           ) : (
             <>
-              <h2>{Math.round((100 * score) / items.length)}% de aproveitamento</h2>
+              <h2 ref={heading} tabIndex={-1}>{Math.round((100 * score) / items.length)}% de aproveitamento</h2>
               <p>
                 Você acertou {score} de {items.length} situações simuladas no nível {levels[level]}.
               </p>

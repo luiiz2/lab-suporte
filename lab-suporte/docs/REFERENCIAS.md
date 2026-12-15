@@ -31,3 +31,9 @@ Consultas usadas na revisão dos roteiros e da biblioteca. A aplicação funcion
 - [nslookup](https://learn.microsoft.com/pt-br/windows-server/administration/windows-commands/nslookup)
 - [Fila de impressão](https://support.microsoft.com/pt-br/windows/hardware/printer/view-a-printer-s-print-queue-in-windows)
 - [Instalação de um aplicativo web no iPhone](https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/27/ios/27)
+
+## Referências da revisão 3.2
+
+- [Microsoft Support · Serviço de impressão do Windows](https://support.microsoft.com/en-us/windows/hardware/printer/fix-print-spooler-service-not-running-errors-in-windows)
+- [MDN · Evento pageshow e restauração pelo histórico](https://developer.mozilla.org/en-US/docs/Web/API/Window/pageshow_event)
+- [Playwright · Integração contínua](https://playwright.dev/docs/ci)

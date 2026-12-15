@@ -10,9 +10,11 @@ export function CopyButton({
   label?: string
   sensitive?: boolean
 }) {
-  const [state, set] = useState('')
+  const [copiedText, setCopiedText] = useState<string>()
+  const [copyFailed, setCopyFailed] = useState(false)
   const [cleared, setCleared] = useState(false)
   const [hasCopied, setHasCopied] = useState(false)
+  const copyButton = useRef<HTMLButtonElement>(null)
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   const clearTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(
@@ -25,20 +27,26 @@ export function CopyButton({
   async function copy() {
     try {
       await navigator.clipboard.writeText(text)
-      set(text)
+      setCopiedText(text)
+      setCopyFailed(false)
       setCleared(false)
       if (sensitive) setHasCopied(true)
       clearTimeout(copyTimer.current)
-      copyTimer.current = setTimeout(() => set(''), 2300)
+      copyTimer.current = setTimeout(() => setCopiedText(undefined), 2300)
     } catch {
-      set('manual')
+      setCopiedText(undefined)
+      setCopyFailed(true)
+      setCleared(false)
     }
   }
   async function clearClipboard() {
     try {
       await navigator.clipboard.writeText('')
+      copyButton.current?.focus()
       setHasCopied(false)
       setCleared(true)
+      setCopiedText(undefined)
+      setCopyFailed(false)
       clearTimeout(clearTimer.current)
       clearTimer.current = setTimeout(() => setCleared(false), 2600)
     } catch {
@@ -47,8 +55,8 @@ export function CopyButton({
   }
   return (
     <>
-      <button className="secondary" onClick={copy}>
-        {state === text ? (
+      <button ref={copyButton} type="button" className="secondary" onClick={copy}>
+        {copiedText === text ? (
           <>
             <Check />
             Copiado
@@ -71,12 +79,14 @@ export function CopyButton({
           Limpar cópia
         </button>
       )}
-      {cleared && (
-        <span className="small" role="status" aria-live="polite">
-          Área de transferência limpa.
-        </span>
-      )}
-      {state === 'manual' && (
+      <span className={cleared ? 'small copy-status' : 'sr-only'} role="status">
+        {cleared
+          ? 'Área de transferência limpa.'
+          : copyFailed
+            ? 'Cópia automática indisponível. Selecione e copie o texto manualmente.'
+            : copiedText === text && 'Texto copiado.'}
+      </span>
+      {copyFailed && (
         <label>
           Selecione e copie o texto manualmente
           <textarea readOnly value={text} onFocus={(e) => e.target.select()} />
@@ -98,13 +108,14 @@ export function SearchBox({
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return
+      if (e.key !== '/' || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return
       const el = document.activeElement
       if (
         el instanceof HTMLInputElement ||
         el instanceof HTMLTextAreaElement ||
         el instanceof HTMLSelectElement ||
-        (el as HTMLElement | null)?.isContentEditable
+        (el as HTMLElement | null)?.isContentEditable ||
+        el?.closest('dialog[open]')
       )
         return
       if (!ref.current || !ref.current.offsetParent) return
@@ -121,6 +132,7 @@ export function SearchBox({
         ref={ref}
         autoComplete="off"
         aria-label={placeholder}
+        aria-keyshortcuts="/"
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(e.target.value)}
@@ -132,7 +144,15 @@ export function SearchBox({
         }}
       />
       {value ? (
-        <button className="icon" aria-label="Limpar busca" onClick={() => onChange('')}>
+        <button
+          type="button"
+          className="icon"
+          aria-label="Limpar busca"
+          onClick={() => {
+            onChange('')
+            ref.current?.focus()
+          }}
+        >
           <X />
         </button>
       ) : (
@@ -150,7 +170,7 @@ export function DataTable({ heads, rows }: { heads: string[]; rows: string[][] }
       <thead>
         <tr>
           {heads.map((s) => (
-            <th key={s}>{s}</th>
+            <th key={s} scope="col">{s}</th>
           ))}
         </tr>
       </thead>

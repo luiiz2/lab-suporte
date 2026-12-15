@@ -7,10 +7,10 @@ export default function Guide() {
     <>
       <h1>Como usar</h1>
       <div className="panel">
-        <h3>
+        <h2>
           <BookOpen />
           Atendimento no Windows 10 e 11
-        </h3>
+        </h2>
         <ol>
           <li>
             <span>
@@ -24,8 +24,9 @@ export default function Guide() {
               <b>Teste na máquina antes de responder:</b> siga o bloco <b>Como verificar</b> e
               compare o que aparece na estação com <b>Sim</b> e <b>Não</b>. Se precisar de
               referência, abra o exemplo ou o <b>guia visual anotado</b> (toque na imagem para
-              ampliar). No teclado, <b>Windows</b> é a tecla com o ícone da janela e <b>+</b> quer
-              dizer apertar as teclas juntas.
+              ampliar ou pressione Enter e feche com Esc). As telas são ilustrativas e podem variar
+              entre versões. No teclado, <b>Windows</b> é a tecla com o ícone da janela e <b>+</b>{' '}
+              quer dizer apertar as teclas juntas.
             </span>
           </li>
           <li>
@@ -54,21 +55,23 @@ export default function Guide() {
             </span>
           </li>
         </ol>
-        <h3>
+        <h2>
           <LockKeyhole />
           Armazenamento e privacidade
-        </h3>
+        </h2>
         <p>
-          Nada fica gravado no aparelho nem é enviado pela internet, e o app não mantém histórico de
-          chamados. O atendimento em andamento, o inventário temporário e os checklists existem só
-          na memória desta página e só são apagados ao concluir ou descartar, ao recarregar ou
-          fechar a página ou ao clicar em <b>Encerrar sessão</b> — sem exclusão automática por
-          tempo. Use <b>Ocultar</b> na barra de sessão para esconder a tela temporariamente enquanto
-          atende no setor. Cada aba tem sua própria sessão. O único registro que sai do app é o
-          texto que você copia para o sistema oficial. Nunca anote senhas nem dados de pacientes. Só
-          a preferência de tema fica salva no navegador.
+          O atendimento, o inventário e as listas ficam na memória da aba. Concluir ou descartar
+          remove o diagnóstico atual. Para apagar também o inventário e as listas, use{' '}
+          <b>Encerrar sessão</b>. Sair da página, recarregar ou fechar a aba encerra a sessão.
+          Alternar entre abas não inicia um temporizador. Use <b>Ocultar</b> para esconder a tela.
         </p>
-        <h3>Instalar no celular (Android e iPhone) ou computador</h3>
+        <p>
+          O navegador pode guardar o tema e os arquivos do aplicativo para uso offline.
+          O texto copiado fica na área de transferência do sistema. O botão <b>Limpar cópia</b>{' '}
+          substitui a cópia atual, mas o sistema pode manter um histórico próprio.
+          Nunca registre senhas, chaves de recuperação ou dados pessoais desnecessários.
+        </p>
+        <h2>Instalar no celular (Android e iPhone) ou computador</h2>
         <p>
           <b>Android (Chrome ou Edge):</b> abra o endereço HTTPS com internet, toque no menu (<b>⋮</b>{' '}
           no canto superior direito) e escolha <b>Instalar aplicativo</b> ou{' '}
@@ -94,11 +97,18 @@ export default function Guide() {
           Já instalar, atualizar o app e testar sites, VPN ou e-mail continuam dependendo de conexão
           — e os testes de rede são feitos manualmente na estação atendida.
         </p>
-        <h3>Atalhos úteis no Windows 10 e 11</h3>
-        <DataTable heads={['Atalho', 'Função']} rows={shortcuts} />
-        <h3>Sobre a aplicação</h3>
+        <h2>Navegação pelo teclado</h2>
         <p>
-          Lab de Suporte 3.1 · Luiz Artur. Feito em React e TypeScript, empacotado com Vite e com
+          Pressione <kbd>/</kbd> para buscar e <kbd>1</kbd> ou <kbd>2</kbd> para escolher uma das
+          duas primeiras respostas no diagnóstico. Em Ferramentas, use as setas para a esquerda e
+          para a direita para mudar de categoria. <kbd>Home</kbd> leva à primeira e <kbd>End</kbd>{' '}
+          à última. Com uma imagem ampliada, pressione <kbd>Esc</kbd> para voltar.
+        </p>
+        <h2>Atalhos úteis no Windows 10 e 11</h2>
+        <DataTable heads={['Atalho', 'Função']} rows={shortcuts} />
+        <h2>Sobre a aplicação</h2>
+        <p>
+          Lab de Suporte 3.2 · Luiz Artur. Feito em React e TypeScript, empacotado com Vite e com
           service worker para funcionar offline como aplicativo web (PWA).
         </p>
       </div>

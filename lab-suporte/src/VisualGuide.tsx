@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
 import { Image as ImageIcon, Maximize2, X } from 'lucide-react'
 import type { VisualId } from './visuals/types'
 
@@ -95,7 +95,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     caption: 'Principais pontos para conferir conexão, perfil de rede, proxy e IP/DNS.',
     points: [
       'Estado no topo: diferencia Wi-Fi conectado sem internet de cabo desconectado.',
-      'Perfil de rede: Rede pública bloqueia pastas e impressoras locais; Rede privada libera na rede confiável.',
+      'O perfil de rede influencia as regras de compartilhamento. Confirme com a TI qual perfil a rede exige.',
       'Proxy: confira se há proxy manual ou script automático corporativo.',
       'Propriedades: mostra rapidamente se o IP é DHCP e qual DNS está em uso.',
     ],
@@ -115,10 +115,10 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     src: winPrinterQueue,
     title: 'Impressoras e Fila de impressão',
     alt: 'Telas do Windows 11 mostrando impressora Offline, menu com opção Usar impressora offline marcada e documento travado em erro na fila',
-    caption: 'Como identificar impressora Offline e cancelar trabalho travado na fila.',
+    caption: 'Veja o estado da impressora e identifique o trabalho afetado. Confirme com o responsável antes de cancelar qualquer impressão.',
     points: [
       'Status Offline ou Erro indica perda de comunicação ou opção offline ligada.',
-      'No menu Impressora, desmarque “Usar impressora offline” e “Pausar impressão”.',
+      'Verifique se a fila está pausada ou em modo offline. Consulte o responsável antes de retomar uma fila compartilhada.',
       'Um documento travado em Erro segura toda a fila atrás dele.',
     ],
   },
@@ -183,7 +183,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     caption: 'O que ler na tela azul do BitLocker para pedir a chave à TI sem risco aos dados.',
     points: [
       'Anote os 8 primeiros caracteres do ID da chave de recuperação (ex.: A1B2C3D4).',
-      'A chave de 48 dígitos fica guardada no AD / Entra ID da empresa — nunca formate o disco.',
+      'Encaminhe o ID pelo canal autorizado. A TI pode localizar a chave conforme a política da organização. Nunca a registre no chamado.',
     ],
   },
   'win-bsod': {
@@ -202,7 +202,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     alt: 'Tela do Microsoft Office e Outlook destacando faixa amarela de Modo de Exibição Protegido, menu Arquivo > Conta e rodapé Trabalhando Offline',
     caption: 'Os 3 pontos que mais travam edição de arquivos, ativação e envio de e-mails.',
     points: [
-      'Faixa amarela de Modo de Exibição Protegido bloqueia edição e macros até clicar em Habilitar Edição (só em arquivos confiáveis).',
+      'A faixa amarela indica exibição protegida. Verifique a origem do arquivo e siga a política da empresa antes de editar.',
       'Em Arquivo › Conta, confira se a conta corporativa está conectada e o Office ativado.',
       'No rodapé do Outlook, “Trabalhando Offline” pausa envio e recebimento até ser desmarcado na aba Enviar/Receber.',
     ],
@@ -215,7 +215,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     points: [
       'Certificado HTTPS inválido: nunca clique em “Avançar mesmo assim”; confira hora do PC e URL.',
       'Erro HTTP 407: o proxy da empresa pediu login de rede, não é falha do site.',
-      'Perfil Temporário: não salve arquivos na Área de Trabalho/Documentos temporários — reinicie o PC primeiro.',
+      'Perfil temporário pode perder alterações ao sair. Antes de reiniciar, preserve o trabalho em um destino autorizado.',
     ],
   },
   'cmd-ipconfig': {
@@ -234,7 +234,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     src: cmdIpconfigRenew,
     title: 'Renovar IP e limpar cache DNS (ipconfig /release, /renew e /flushdns)',
     alt: 'Prompt de Comando mostrando ipconfig /release deixando Gateway vazio, ipconfig /renew recebendo IPv4 e Gateway válidos e ipconfig /flushdns liberando cache DNS com êxito',
-    caption: 'Como confirmar se o PC pegou um IP novo do DHCP e limpou o cache DNS corretamente.',
+    caption: 'Use a imagem para interpretar o resultado. O comando /release interrompe a conexão DHCP e pode derrubar o acesso remoto.',
     points: [
       'No /release, o Gateway ficar vazio é normal porque o PC devolveu o endereço antigo.',
       'No /renew, confira se voltou um IPv4 da rede (fora de 169.254.x.x) e o Gateway Padrão preenchido.',
@@ -245,11 +245,11 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     src: cmdNetreset,
     title: 'Redefinir pilha de rede (netsh winsock reset e netsh int ip reset)',
     alt: 'Prompt de Comando mostrando erro de elevação sem administrador, execução como administrador de netsh winsock reset e netsh int ip reset com êxito e aviso para reiniciar',
-    caption: 'Execute sempre em Prompt como Administrador e reinicie o PC ao terminar.',
+    caption: 'A redefinição pode interromper o acesso. Confirme autorização, registre a configuração anterior e combine uma janela de manutenção local.',
     points: [
-      'Se aparecer “requer elevação”, feche e abra o Prompt com botão direito › Executar como administrador.',
+      'Se o Windows exigir elevação, encaminhe a quem tem permissão administrativa.',
       '“Catálogo do Winsock redefinido com êxito” confirma a limpeza da pilha de rede do Windows.',
-      'Reinicie o computador para aplicar (se o PC usava IP fixo manual, reconfigure depois).',
+      'Antes de reiniciar, salve o trabalho e confirme com a TI como restaurar os ajustes de rede.',
     ],
   },
   'cmd-ping': {
@@ -259,7 +259,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     caption: 'Cuidado: “Host de destino inacessível” também é falha, mesmo começando com “Resposta de”.',
     points: [
       'Verde: “tempo=2ms TTL=64” confirma comunicação real com o destino.',
-      'Âmbar: “Esgotado o tempo limite” significa sem resposta (destino desligado ou firewall bloqueando ping).',
+      'O tempo limite indica que não houve resposta dentro do prazo. Isso pode acontecer mesmo com o serviço disponível.',
       'Vermelho: “Host de destino inacessível” indica falha na rede local ou rota ausente.',
     ],
   },
@@ -290,8 +290,8 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     alt: 'Terminal azul do PowerShell mostrando Test-NetConnection com TcpTestSucceeded True e dsregcmd /status com AzureAdJoined e AzureAdPrt',
     caption: 'Dois comandos essenciais de PowerShell para testar portas TCP e login corporativo Entra ID.',
     points: [
-      'TcpTestSucceeded : True confirma que a porta TCP está aberta até o servidor (False indica bloqueio ou serviço fora).',
-      'AzureAdJoined : YES e AzureAdPrt : YES confirmam vínculo Entra ID e token SSO ativos.',
+      'TcpTestSucceeded informa se o teste conseguiu estabelecer a conexão TCP com aquela porta.',
+      'AzureAdJoined e AzureAdPrt indicam o estado do dispositivo e do token do usuário. Teste o acesso ao aplicativo separadamente.',
     ],
   },
   'cmd-tnc': {
@@ -309,9 +309,9 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     src: cmdServices,
     title: 'Consultar e reiniciar serviços (Get-Service, Restart-Service e net stop/start)',
     alt: 'PowerShell como Administrador mostrando Get-Service com Spooler Stopped, Restart-Service voltando para Running e net stop spooler no CMD',
-    caption: 'Use para destravar impressão (Spooler), scanner (stisvc), busca (WSearch) e áudio (Audiosrv).',
+    caption: 'Verifique o estado do serviço. Combine a interrupção com as pessoas afetadas antes de um reinício autorizado.',
     points: [
-      'Status Stopped significa serviço parado — a função correspondente para de responder no Windows.',
+      'Stopped indica serviço parado. Confira se ele deveria estar ativo ou se inicia sob demanda.',
       'Após Restart-Service (ou net stop / net start como administrador), confirme se voltou para Running.',
       'Se voltar a parar em segundos, anote o erro no Visualizador de Eventos.',
     ],
@@ -344,7 +344,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     alt: 'Prompt de Comando mostrando gpupdate /force concluído com êxito para computador e usuário e gpresult /r listando Objetos de Política de Grupo aplicados',
     caption: 'Confirme se o PC recebeu as políticas (GPO) do Active Directory sem erro de comunicação.',
     points: [
-      'As duas linhas “concluída com êxito” (Computador e Usuário) confirmam comunicação com o domínio.',
+      'A mensagem de êxito indica que o Windows concluiu o processamento. Confira se aplicou a política esperada.',
       'No gpresult /r, verifique em “Objetos de Política de Grupo aplicados” se a regra esperada aparece.',
       'Se der erro de controlador de domínio, conecte à rede interna ou VPN e execute novamente.',
     ],
@@ -355,9 +355,9 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     alt: 'Prompt de Comando exibindo net use com unidade Z: OK, unidades S: Indisponível e P: Desconectado, seguido por net use /delete e remapeamento',
     caption: 'Veja em segundos quais letras de rede estão OK, indisponíveis ou presas em servidor antigo.',
     points: [
-      'Status OK indica pasta de rede mapeada e acessível normalmente.',
+      'Status OK indica mapeamento ativo. Abra a pasta para confirmar o acesso do usuário.',
       'Indisponível ou Desconectado aponta servidor fora, caminho antigo, VPN desligada ou senha vencida.',
-      'Para limpar um mapeamento travado, use net use LETRA: /delete e mapeie novamente o caminho atual.',
+      'Antes de um remapeamento autorizado, feche os arquivos, registre o caminho correto e confirme a letra da unidade.',
     ],
   },
   'hw-ports': {
@@ -367,7 +367,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     caption: 'Identifique rapidamente o cabo certo — atenção especial ao USB-C (nem toda porta envia vídeo ou carrega).',
     points: [
       'RJ-45 (1) é cabo de rede; HDMI (2), DisplayPort (3) e VGA (4) são vídeo.',
-      'USB-C (6) com ícone de raio ou “DP” aceita vídeo/dock e carregador; USB-C só com símbolo USB transfere apenas dados.',
+      'USB-A (5) e USB-C (6) indicam formatos de conector. Confirme suporte a vídeo, dados e energia nas especificações da porta e do cabo.',
       'P2 (7) conecta fones/headsets analógicos (observe o ícone de fone/microfone ao lado).',
     ],
   },
@@ -379,7 +379,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     points: [
       'Empurre firmemente o cabo de força (1) e o cabo de vídeo HDMI/DP (2).',
       'Aperte o botão Input/Source (3) para selecionar exatamente a entrada onde o cabo está ligado.',
-      'Observe o LED (4): apagado = sem energia; piscando/âmbar = ligado, mas sem sinal do PC.',
+      'Compare o LED (4) com o manual do monitor. As cores de espera e de funcionamento variam conforme o modelo.',
     ],
   },
   'hw-laptop-keys': {
@@ -401,7 +401,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     points: [
       'Leia primeiro o visor/painel (1) — ele costuma dizer exatamente onde está o problema.',
       'Confira se as guias azuis da bandeja (2) encostam no papel sem dobrá-lo.',
-      'Cuidado com a área do fusor (4): fica muito quente — espere esfriar ou puxe o papel devagar sem tocar nas peças quentes.',
+      'O fusor (4) pode estar quente. Não toque nessa área. Se o papel estiver preso ali, siga o manual do modelo e acione a assistência.',
     ],
   },
   'hw-safety-dock': {
@@ -419,12 +419,12 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
   'hw-rj45-leds': {
     src: hwRj45Leds,
     title: 'Conector RJ-45 (T568B) e LEDs da porta Ethernet',
-    alt: 'Guia físico de conector RJ-45 mostrando ordem de cores T568B, trava plástica quebrada e 3 estados dos LEDs da porta Ethernet (1 Gbps, 100 Mbps e apagado)',
+    alt: 'Conector de rede com contatos e trava destacados, ao lado de uma porta Ethernet com luzes de estado.',
     caption: 'Compare os fios do cabo, a trava plástica e as luzes da placa de rede antes de mexer no Windows.',
     points: [
       'Confira se todos os 8 fios encostam no topo sob as lâminas douradas no padrão T568B (1).',
       'Trava plástica quebrada (2) deixa o cabo escorregar e derruba a rede aleatoriamente.',
-      'Verde fixo + âmbar piscando (3) confirma enlace físico Gigabit (1 Gbps) normal.',
+      'As luzes (3) podem indicar enlace e atividade. A cor varia por modelo. Confira a velocidade negociada no Windows.',
       'LEDs apagados (4) indicam cabo solto, rompido, porta desativada ou ponto de parede morto.',
     ],
   },
@@ -448,7 +448,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     points: [
       'Memória RAM (1): observe o chanfro guia e as travas laterais (mau contato causa tela preta ou bipes).',
       'SSD M.2 NVMe vs SATA 2,5" (2): M.2 vai direto na placa com parafuso; SATA usa cabos em “L” de dados e energia.',
-      'Bateria CMOS CR2032 (3): quando fraca, o relógio zera toda vez que o PC desliga da tomada.',
+      'Bateria do relógio (3) com pouca carga pode causar perda da data e da hora. Confira também o fuso e a sincronização.',
       'Cooler da CPU (4): poeira nas aletas ou ventoinha parada provoca travamento e desligamento térmico.',
     ],
   },
@@ -460,8 +460,8 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     points: [
       'Entradas inferiores (1): use sempre em mesa plana e rígida — nunca sobre tecido, colo ou papéis.',
       'Poeira visível nas grades (2) abafa o fluxo e dispara a rotação da ventoinha.',
-      'Saída lateral/traseira (3): aproxime a mão para sentir se o ar quente está saindo com fluxo livre.',
-      'Ventoinha no máximo em repouso, base muito quente ou desligamento súbito (4) pedem limpeza interna.',
+      'Confira se a saída lateral ou traseira (3) está livre, sem tocar em superfícies quentes.',
+      'Se houver aquecimento excessivo ou desligamento súbito, interrompa o uso e encaminhe à assistência.',
     ],
   },
   'hw-audio-webcam': {
@@ -490,66 +490,66 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
   'win-vpn': {
     src: winVpn,
     title: 'VPN Corporativa e Split Tunnel',
-    alt: 'Tela de VPN do Windows destacando status Conectado com IP do túnel, Split Tunnel e pré-requisito de internet base',
+    alt: 'Tela de VPN do Windows com a conexão da empresa ativa e opções para redes limitadas e roaming.',
     caption: 'Como diferenciar VPN desconectada de falha de rota/DNS com o túnel já ativo.',
     points: [
       'Confirme se a VPN mostra “Conectado” e recebeu IP interno do túnel.',
-      'Com Split Tunnel, internet externa sai direto e só sistemas internos passam pela VPN.',
-      'Se não fecha no Wi-Fi local, teste 1 minuto no 4G do celular para descartar bloqueio do roteador.',
+      'A tela não informa quais rotas passam pelo túnel. Confira com a TI quais recursos devem estar acessíveis.',
+      'Se a VPN não conectar, anote a mensagem e compare com outra rede autorizada pela organização.',
     ],
   },
   'win-proxy': {
     src: winProxy,
     title: 'Configurações › Rede e internet › Proxy',
-    alt: 'Tela de configurações de Proxy do Windows 11 destacando Detectar automaticamente, script PAC, proxy manual ativado e aviso HTTP 407',
+    alt: 'Configurações de proxy com detecção automática, script de configuração e endereço manual.',
     caption: 'Confira se um proxy manual antigo está travando a navegação ou se o erro é HTTP 407.',
     points: [
       'Detectar automaticamente / Script PAC costuma ser o padrão dentro da rede corporativa.',
-      'Proxy manual ativado fora da empresa bloqueia praticamente todos os sites.',
+      'Compare a configuração com a indicada pela empresa. Preserve o proxy e o script gerenciados pela TI.',
       'Erro HTTP 407 significa que o proxy pediu autenticação de rede, não que o site caiu.',
     ],
   },
   'win-wifi-mac': {
     src: winWifiMac,
     title: 'Propriedades do Wi-Fi (MAC aleatório e Perfil de rede)',
-    alt: 'Tela de propriedades do Wi-Fi no Windows 11 destacando chave de Endereços de hardware aleatórios, perfil Rede pública vs privada e botão Esquecer',
-    caption: 'As duas opções do Windows 11 que mais bloqueiam Wi-Fi corporativo e compartilhamentos.',
+    alt: 'Propriedades da rede Wi-Fi com o perfil de rede, endereços de hardware aleatórios e atribuição automática de IP.',
+    caption: 'Consulte a configuração prevista pela TI antes de alterar o perfil da rede ou o uso de MAC aleatório.',
     points: [
-      'Desative “Endereços de hardware aleatórios” se a rede filtra por endereço MAC ou 802.1X.',
-      'Troque o perfil de “Rede pública” para “Rede privada” em redes confiáveis da empresa.',
-      'Use “Esquecer” para apagar senha antiga ou certificado 802.1X travado e reconectar limpo.',
+      'Confira se o cadastro da empresa depende de um endereço MAC específico.',
+      'Mantenha o perfil definido pela política da organização. Não transforme uma rede de visitantes em rede privada.',
+      'Antes de esquecer a rede, confirme com a TI como recuperar o acesso e os certificados.',
     ],
   },
   'win-captive-portal': {
     src: winCaptivePortal,
     title: 'Portal cativo em Wi-Fi de visitantes / hotel',
     alt: 'Guia visual mostrando aviso Ação necessária no Wi-Fi, uso de http://neverssl.com para forçar a página de login e pausa da VPN',
-    caption: 'Como destravar a tela de login/aceite que não abre sozinha em redes públicas.',
+    caption: 'Confirme o nome da rede com o estabelecimento. Preserve as políticas de VPN e DNS da empresa.',
     points: [
       'O Wi-Fi aparece conectado com aviso “Ação necessária” ou “Sem internet”.',
-      'Digite http://neverssl.com ou http://captive.apple.com no navegador para forçar o redirecionamento.',
-      'Desligue a VPN e deixe o DNS automático até aceitar o portal; só depois ligue a VPN.',
+      'Abra o aviso de conexão do Windows e confira se a página pertence ao provedor esperado.',
+      'Se o portal exigir que você desative uma proteção corporativa, interrompa a tentativa e consulte a TI.',
     ],
   },
   'cmd-netadapter': {
     src: cmdNetadapter,
     title: 'Velocidade do link de rede (Get-NetAdapter)',
     alt: 'Terminal escuro do PowerShell exibindo Get-NetAdapter comparando link Gigabit 1 Gbps, link degradado a 100 Mbps e adaptador desabilitado',
-    caption: 'Descubra em segundos se o cabo/switch limitou a placa de rede a 100 Mbps.',
+    caption: 'Confira a velocidade negociada pelo adaptador. A taxa exibida não mede a velocidade de acesso à internet.',
     points: [
       '1 Gbps com Status Up confirma negociação Gigabit normal.',
       'Preso em 100 Mbps ou 10 Mbps costuma apontar cabo danificado, mal crimpado ou porta Fast Ethernet.',
-      'Status Disabled indica placa desativada no Windows (reative em ncpa.cpl).',
+      'Disabled indica adaptador desativado. Confirme se a desativação faz parte da política da estação.',
     ],
   },
   'win-credman': {
     src: winCredman,
     title: 'Gerenciador de Credenciais do Windows',
     alt: 'Painel do Gerenciador de Credenciais destacando Credenciais do Windows para remover senhas em cache de pastas de rede e Microsoft Office',
-    caption: 'Onde limpar senhas antigas em cache que ficam pedindo login ou bloqueando a conta.',
+    caption: 'Confira qual serviço pede login. A remoção de uma credencial pode interromper outros acessos.',
     points: [
       'Abra Credenciais do Windows (Win + R → control /name Microsoft.CredentialManager).',
-      'Remova entradas antigas de pastas de rede (\\\\servidor) e tokens antigos do Office/Teams.',
+      'Remova somente a entrada identificada, com autorização e após confirmar como o usuário voltará a entrar.',
       'Feche e reabra o aplicativo para autenticar uma única vez com a senha atual.',
     ],
   },
@@ -592,20 +592,20 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     alt: 'Tela de Ativação do Windows 11 destacando erro KMS 0xC004F074, comando slmgr /dli e renovação via slmgr /ato conectado na VPN',
     caption: 'Como identificar licença KMS expirada fora da rede da empresa.',
     points: [
-      'Erro 0xC004F074 geralmente significa que o PC ficou muito tempo sem conectar à rede/VPN corporativa.',
+      'O erro 0xC004F074 indica dificuldade de contato com o serviço de ativação. Confira a rede da empresa, a data e a hora.',
       'Execute slmgr /dli para confirmar se a licença é VOLUME_KMSCLIENT, OEM ou Retail.',
-      'Conectado à rede interna/VPN com relógio certo, rode slmgr /ato — nunca use ativadores paralelos.',
+      'Se a TI autorizar uma nova tentativa, use a rede corporativa e o procedimento oficial de ativação.',
     ],
   },
   'win-temp-profile': {
     src: winTempProfile,
     title: 'Alerta de Perfil Temporário do Windows',
-    alt: 'Tela de alerta de Perfil Temporário mostrando C:\\Users\\TEMP, confirmação de que os arquivos originais continuam em C:\\Users\\usuario e orientação para reiniciar antes de salvar',
-    caption: 'Os arquivos do usuário não sumiram — o Windows apenas abriu uma pasta temporária.',
+    alt: 'Exemplo de perfil temporário com uma pasta TEMP e aviso do Windows sobre a possibilidade de perda de alterações.',
+    caption: 'A pasta temporária pode ser descartada ao sair. Preserve o trabalho atual em local autorizado e verifique o perfil original com a TI.',
     points: [
-      'Confirme no Prompt com echo %USERPROFILE%: se mostrar C:\\Users\\TEMP, nada salvo ali ficará gravado.',
-      'Mostre ao usuário que os arquivos antigos continuam salvos em C:\\Users\\<nome.usuario>.',
-      'Não salve arquivos novos no perfil temporário; reinicie o PC completamente primeiro.',
+      'Confira o aviso de perfil temporário e use echo %USERPROFILE% para verificar qual pasta está em uso.',
+      'Com o usuário, verifique a pasta do perfil original e a sincronização antes de concluir que os arquivos estão disponíveis.',
+      'Depois de salvar as alterações em local autorizado, encerre a sessão do Windows e teste o login novamente.',
     ],
   },
   'win-defender': {
@@ -622,12 +622,12 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
   'win-services-spooler': {
     src: winServicesSpooler,
     title: 'Serviço Spooler de Impressão (services.msc)',
-    alt: 'Janela Serviços do Windows destacando Spooler de Impressão parado, comando net stop/start spooler e limpeza da pasta C:\\Windows\\System32\\spool\\PRINTERS',
-    caption: 'Como destravar o serviço responsável por todas as filas de impressão do Windows.',
+    alt: 'Painel Serviços com o Spooler de Impressão em execução e a opção de reiniciar o serviço.',
+    caption: 'O spooler atende várias filas. Excluir o conteúdo da pasta de impressão pode descartar documentos de outras pessoas.',
     points: [
       'Em services.msc, confirme se “Spooler de Impressão” está Em execução e Automático.',
-      'Reinicie o serviço com botão direito › Reiniciar (ou net stop spooler && net start spooler).',
-      'Se voltar a parar em segundos, esvazie C:\\Windows\\System32\\spool\\PRINTERS com o serviço parado.',
+      'Só reinicie com autorização, depois de verificar os trabalhos pendentes e combinar a interrupção.',
+      'Se o serviço parar de novo, registre o erro e encaminhe à TI. Preserve os arquivos da fila.',
     ],
   },
   'win-print-prefs': {
@@ -692,8 +692,8 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     caption: 'Como recuperar espaço livre em C: com segurança sem apagar documentos do usuário.',
     points: [
       'Busque tirar o Disco C: da faixa vermelha (ideal acima de 15% ou 20 GB livres).',
-      'Execute cleanmgr para limpar temporários e cache do Windows Update com segurança.',
-      'Ative “Arquivos Sob Demanda” no OneDrive para liberar gigabytes na hora.',
+      'Revise as categorias de arquivos temporários com o usuário e preserve Downloads e arquivos de recuperação.',
+      'Confirme a sincronização e a necessidade de acesso offline antes de liberar espaço no OneDrive.',
     ],
   },
   'win-keyboard-lang': {
@@ -703,7 +703,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     caption: 'Resolve em segundos ç/acentos trocados, Lupa/Teclas de Filtro presas e PDF abrindo no app errado.',
     points: [
       'Pressione Win + Espaço para voltar o teclado de ENG para POR PTB2 (ABNT2).',
-      'Win + Esc fecha a Lupa; desative Teclas de Aderência/Filtro em Configurações › Acessibilidade › Teclado.',
+      'Pergunte ao usuário quais recursos de acessibilidade ele utiliza antes de alterar os ajustes de teclado.',
       'Use Botão direito no arquivo › Abrir com › Escolher outro app › Sempre para corrigir extensões.',
     ],
   },
@@ -713,9 +713,9 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     alt: 'Tela de Bluetooth do Windows 11 destacando chave geral do Bluetooth, dispositivo Conectado versus apenas Emparelhado e botão Remover',
     caption: 'Diferencie adaptador ausente, dispositivo desconectado e fone puxado pelo celular.',
     points: [
-      'Se a chave Bluetooth sumiu, desligue o PC, tire da energia por 30s e religue.',
-      '“Emparelhado” significa salvo mas desconectado — só funciona quando mostra “Conectado”.',
-      'Desligue o Bluetooth do celular próximo, remova o dispositivo e pareie novamente.',
+      'Se o botão Bluetooth não aparecer, confira o modo avião e o estado do adaptador no Gerenciador de Dispositivos.',
+      'Emparelhado indica um vínculo salvo. Veja se o acessório também está conectado e selecionado no aplicativo.',
+      'Verifique se o acessório se conectou a outro aparelho. Combine a desconexão com o responsável antes de repetir o teste.',
     ],
   },
   'win-privacy-cam': {
@@ -724,9 +724,9 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     alt: 'Tela de Privacidade e segurança do Windows 11 destacando Acesso à câmera, Permitir que aplicativos da área de trabalho acessem e permissão no navegador',
     caption: 'Sem essas duas chaves ativadas, a câmera fica preta mesmo com driver normal.',
     points: [
-      'Ative “Acesso à câmera” e “Acesso ao microfone”.',
-      'Ative também “Permitir que aplicativos da área de trabalho acessem” (obrigatório para Teams/Zoom/Chrome).',
-      'No navegador, clique no cadeado ao lado do endereço e mude para “Permitir”.',
+      'Confira com o usuário se o aplicativo precisa de câmera ou microfone e se a política permite esse acesso.',
+      'Confira as permissões de aplicativos da área de trabalho. Se a opção estiver bloqueada pela empresa, acione a TI.',
+      'Confira o domínio e as permissões do site. Autorize somente o recurso necessário com o consentimento do usuário.',
     ],
   },
   'win-display-settings': {
@@ -743,8 +743,8 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
   'win-touchpad-power': {
     src: winTouchpadPower,
     title: 'Touchpad, Suspensão e Relatório de Bateria',
-    alt: 'Tela de Configurações de Touchpad e Energia destacando chave do Touchpad, opções de suspensão e comando powercfg /batteryreport',
-    caption: 'Onde destravar touchpad desativado, ajustar suspensão e medir desgaste real da bateria.',
+    alt: 'Configurações do Windows com a opção de manter o touchpad ativo ao conectar um mouse e as opções de energia.',
+    caption: 'Confira as preferências de touchpad e suspensão. Os controles variam conforme o modelo do notebook.',
     points: [
       'Ative o Touchpad e marque “Deixar touchpad ativado quando mouse conectado”.',
       'Ajuste tempos de Tela e suspensão (e ação ao fechar a tampa quando usar dock station).',
@@ -754,7 +754,7 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
   'win-teams-devices': {
     src: winTeamsDevices,
     title: 'Microsoft Teams › Configurações › Dispositivos',
-    alt: 'Tela de Dispositivos do Microsoft Teams destacando seleção de Alto-falante e Microfone, botão Fazer uma chamada de teste e limpeza de cache',
+    alt: 'Configurações do Teams com seletores de alto-falante, microfone e câmera e a opção de chamada de teste.',
     caption: 'Confirme fone, microfone e câmera dentro do próprio Teams antes da reunião.',
     points: [
       'Selecione o mesmo headset em Alto-falante e Microfone para evitar eco e som mudo.',
@@ -770,17 +770,17 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
     points: [
       'Clique na nuvem perto do relógio e clique em “Retomar” ou “Entrar” se aparecer no topo.',
       'Clique no X vermelho para ver qual arquivo está aberto ou com caractere inválido (* : ? < > |).',
-      'Execute onedrive.exe /reset em Win + R para destravar fila presa sem apagar arquivos.',
+      'Se a sincronização continuar parada, anote o erro. Verifique os arquivos locais pendentes antes de qualquer redefinição autorizada.',
     ],
   },
   'win-browser-cache': {
     src: winBrowserCache,
     title: 'Limpar cache do navegador sem apagar senhas (Ctrl + Shift + Del)',
     alt: 'Janela Limpar dados de navegação do navegador destacando teste em janela anônima Ctrl+Shift+N, marcar apenas Imagens e arquivos em cache e manter Senhas desmarcado',
-    caption: 'Resolva sites em branco, erro 500 ou loop de login preservando todas as senhas salvas.',
+    caption: 'Teste o comportamento do site antes de limpar dados. Erros HTTP 500 também podem exigir intervenção no servidor.',
     points: [
-      'Teste primeiro na janela anônima (Ctrl + Shift + N): se abrir lá, o problema é cache ou extensão.',
-      'Em Ctrl + Shift + Del, marque “Imagens e arquivos em cache” (e Cookies se houver loop de login).',
+      'Se o site abrir em janela anônima, investigue diferenças de sessão, extensões e cache.',
+      'Selecione apenas imagens e arquivos em cache. Remover cookies pode desconectar o usuário de vários sites.',
       'Confira que “Senhas” e “Preenchimento automático” estão DESMARCADOS antes de limpar.',
     ],
   },
@@ -794,14 +794,23 @@ export default function VisualGuide({
   compact?: boolean
 }) {
   const [open, setOpen] = useState(false)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const close = useRef<HTMLButtonElement>(null)
+  const titleId = useId()
+  const thumbnailId = useId()
+  const captionId = useId()
+
   useEffect(() => {
-    if (!open) return
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') setOpen(false)
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    if (!open || !dialog.current || dialog.current.open) return
+    dialog.current.showModal()
+    close.current?.focus()
   }, [open])
+
+  function showZoom(event: MouseEvent<HTMLButtonElement>) {
+    trigger.current = event.currentTarget
+    setOpen(true)
+  }
 
   if (!id) return null
   const guide = visualCatalog[id]
@@ -814,14 +823,15 @@ export default function VisualGuide({
           <span>
             <ImageIcon aria-hidden="true" />
             <span className="visual-title">
-              <b>Guia visual:</b> {guide.title}
+              <b>Guia ilustrativo</b> · {guide.title}
             </span>
           </span>
           <button
             type="button"
             className="visual-zoom-btn"
             aria-label={'Ampliar imagem: ' + guide.title}
-            onClick={() => setOpen(true)}
+            aria-haspopup="dialog"
+            onClick={showZoom}
           >
             <Maximize2 aria-hidden="true" />
             Ampliar
@@ -830,15 +840,17 @@ export default function VisualGuide({
         <button
           type="button"
           className="visual-frame"
-          aria-label={'Toque para ampliar: ' + guide.title}
-          onClick={() => setOpen(true)}
+          aria-label={'Abrir visual em tamanho maior: ' + guide.title}
+          aria-describedby={thumbnailId + ' ' + captionId}
+          aria-haspopup="dialog"
+          onClick={showZoom}
         >
-          <img src={guide.src} alt={guide.alt} loading="lazy" />
+          <img id={thumbnailId} src={guide.src} alt={guide.alt} loading="lazy" />
         </button>
         <figcaption className="visual-caption">
-          <p>{guide.caption}</p>
+          <p id={captionId}>{guide.caption}</p>
           {!compact && guide.points.length > 0 && (
-            <ul className="visual-points">
+            <ol className="visual-points" role="list">
               {guide.points.map((pt, idx) => (
                 <li key={pt}>
                   <span className="visual-badge" aria-hidden="true">
@@ -847,35 +859,41 @@ export default function VisualGuide({
                   <span>{pt}</span>
                 </li>
               ))}
-            </ul>
+            </ol>
           )}
         </figcaption>
       </figure>
       {open && (
-        <div
+        <dialog
+          ref={dialog}
           className="lightbox"
-          role="dialog"
-          aria-modal="true"
-          aria-label={guide.title}
-          onClick={() => setOpen(false)}
+          aria-labelledby={titleId}
+          onClose={() => {
+            setOpen(false)
+            trigger.current?.focus()
+          }}
+          onClick={(e) => {
+            if (e.target === e.currentTarget) e.currentTarget.close()
+          }}
         >
-          <div className="lightbox-inner" onClick={(e) => e.stopPropagation()}>
+          <div className="lightbox-inner">
             <div className="lightbox-bar">
-              <b>{guide.title}</b>
+              <b id={titleId}>{guide.title}</b>
               <button
+                ref={close}
                 type="button"
                 className="secondary"
                 aria-label="Fechar imagem ampliada"
-                onClick={() => setOpen(false)}
+                onClick={() => dialog.current?.close()}
               >
                 <X aria-hidden="true" />
                 Fechar
               </button>
             </div>
-            <img src={guide.src} alt={guide.alt} className="lightbox-img" />
             <p className="small">{guide.caption}</p>
+            <img src={guide.src} alt={guide.alt} className="lightbox-img" />
             {guide.points.length > 0 && (
-              <ul className="visual-points">
+              <ol className="visual-points" role="list">
                 {guide.points.map((pt, idx) => (
                   <li key={pt}>
                     <span className="visual-badge" aria-hidden="true">
@@ -884,10 +902,10 @@ export default function VisualGuide({
                     <span>{pt}</span>
                   </li>
                 ))}
-              </ul>
+              </ol>
             )}
           </div>
-        </div>
+        </dialog>
       )}
     </>
   )

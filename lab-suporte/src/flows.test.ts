@@ -89,6 +89,59 @@ describe('Diagnóstico guiado e soluções práticas', () => {
     })
 })
 
+it('identifica a interface antes de renovar DHCP tanto por cabo quanto por Wi-Fi', () => {
+  const flow = flowById.get('rede')!
+  const paths: Step[][] = [
+    [{ id: 'start', answer: 'Não' }, { id: 'cabo', answer: 'Sim' }, { id: 'ip', answer: 'Não' }],
+    [{ id: 'start', answer: 'Sim' }, { id: 'wifi', answer: 'Sim' }, { id: 'ip', answer: 'Não' }],
+  ]
+  for (const path of paths) {
+    const solution = current(flow, path)
+    expect(solution).toBe(flow.nodes.dhcp)
+    expect(solution.command).toBe('ipconfig /all')
+    expect(solution.steps.join(' ')).toMatch(/DHCP Habilitado: Sim.*canal alternativo.*ipconfig \/renew.*nome exato/i)
+  }
+})
+
+it('mantém os comandos de diagnóstico de rede sem liberação de IP nem reset global automático', () => {
+  for (const flow of flows) {
+    for (const [id, node] of Object.entries(flow.nodes)) {
+      expect(node.command ?? '', `${flow.id}.${id}`).not.toMatch(
+        /ipconfig\s+\/release\b|netsh\s+(?:winsock|int ip)\s+reset\b/i,
+      )
+    }
+  }
+  const solution = flowById.get('rede')!.nodes.adaptador
+  expect(solution.visual).toBe('cmd-netreset')
+  expect(solution.steps.join(' ')).toMatch(/canal alternativo/i)
+})
+
+it('limita o tratamento de trabalhos presos à fila autorizada e preserva trabalhos de terceiros', () => {
+  const printer = flowById.get('impressora')!.nodes.travada
+  const spooler = flowById.get('spooler')!.nodes.corrompido
+  expect(printer.steps.join(' ')).toMatch(/trabalho dele.*terceiros.*autorização.*Spooler local/i)
+  expect(spooler.command).toBe('Get-Service Spooler')
+  expect(spooler.steps.join(' ')).toMatch(/todas as filas daquela máquina.*autorização.*servidor compartilhado/i)
+  for (const flow of flows) {
+    for (const [id, node] of Object.entries(flow.nodes)) {
+      expect(node.command ?? '', `${flow.id}.${id}`).not.toMatch(
+        /(?:remove-item|\bdel\b).*spool[\\/]+printers/i,
+      )
+    }
+  }
+})
+
+it('preserva alterações locais antes de redefinir sincronização em OneDrive e SharePoint', () => {
+  for (const id of ['onedrive', 'sharepoint']) {
+    const nodes = Object.values(flowById.get(id)!.nodes)
+    const resetOptions = nodes.filter((node) => node.command?.includes('onedrive.exe /reset'))
+    expect(resetOptions.length).toBeGreaterThan(0)
+    for (const node of resetOptions) {
+      expect(node.steps.join(' ')).toMatch(/preserve (?:as )?alterações locais pendentes/i)
+    }
+  }
+})
+
 it('calcula blocos IPv4 e rejeita entradas inválidas', () => {
   expect(subnet('192.168.1.212/25')?.map((v) => v[1])).toEqual([
     '255.255.255.128',

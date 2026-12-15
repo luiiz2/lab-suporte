@@ -3,7 +3,7 @@ const { preview } = require('vite')
 const fs = require('node:fs')
 const assert = require('node:assert/strict')
 const { pathToFileURL } = require('node:url')
-const capture = 'docs/telas/'
+const capture = process.env.CAPTURE_DIR || 'test-results/telas'
 fs.mkdirSync(capture, { recursive: true })
 ;(async () => {
   const server = await preview({ preview: { host: '127.0.0.1', port: 4389, strictPort: true } })
@@ -12,13 +12,23 @@ fs.mkdirSync(capture, { recursive: true })
     browser = await chromium.launch({
       channel: process.env.BROWSER_CHANNEL || 'chrome',
       headless: true,
+      ignoreDefaultArgs: ['--disable-back-forward-cache'],
     })
     const ctx = await browser.newContext({
       viewport: { width: 390, height: 844 },
       isMobile: true,
       hasTouch: true,
       acceptDownloads: true,
-      permissions: ['clipboard-read', 'clipboard-write'],
+    })
+    // Não sobrescrever a área de transferência de quem executa os testes.
+    await ctx.addInitScript(() => {
+      let copied = ''
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text) => { copied = text },
+          readText: async () => copied,
+        },
+      })
     })
     const p = await ctx.newPage()
     const errors = []
@@ -29,12 +39,15 @@ fs.mkdirSync(capture, { recursive: true })
         console.error(e.message)
       })
       page.on('console', (m) => {
-        if (m.type() === 'error') errors.push(m.text())
+        if (m.type() === 'error') errors.push(m.text() + ' ' + m.location().url.slice(0, 180))
       })
       page.on('dialog', (d) => d.accept())
     }
     watch(p)
-    const button = (s) => p.getByRole('button', { name: s, exact: typeof s === 'string' }).first()
+    const button = (s) => {
+      const options = { name: s, exact: typeof s === 'string' }
+      return p.getByRole('button', options).or(p.getByRole('tab', options)).first()
+    }
     const click = (s) => button(s).click()
     const field = (s) => p.getByLabel(s, { exact: true })
     const contains = async (s) => {
@@ -61,12 +74,25 @@ fs.mkdirSync(capture, { recursive: true })
     async function shot(s) {
       await p.evaluate(() => document.fonts.ready)
       await width()
-      await p.screenshot({ path: capture + s + '.png' })
+      await p.screenshot({ path: require('node:path').join(capture, s + '.png') })
     }
 
     // 1. HTML portátil (file://) — 100 roteiros, direto na Pergunta 1, guias visuais, lightbox, solução prática
     await p.goto(pathToFileURL('Lab-de-Suporte.html').href)
     await p.locator('.card').first().waitFor()
+    assert.match(await p.locator('footer').textContent(), /v3\.2/)
+    // Decodificar os arquivos reais embutidos no HTML, inclusive os de rotas pouco usadas.
+    const portableImages = await p.evaluate(async () => {
+      const images = new Set(document.querySelector('script[type=module]').textContent.match(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g))
+      for (const uri of images) {
+        const img = new Image()
+        img.src = uri
+        await img.decode()
+        if (!img.naturalWidth || !img.naturalHeight) throw Error('Imagem vazia no HTML portátil')
+      }
+      return images.size
+    })
+    assert.equal(portableImages, 64)
     assert.equal(await p.locator('.card').count(), 100)
     assert.equal(await p.getByRole('button', { name: 'Histórico', exact: true }).count(), 0)
     for (const w of [320, 360, 375, 390, 412, 430, 768, 900, 1024, 1366]) {
@@ -87,7 +113,20 @@ fs.mkdirSync(capture, { recursive: true })
     // Testa zoom (lightbox) no guia visual
     await click(/Ampliar imagem/)
     await p.locator('.lightbox-img').waitFor()
-    await click(/Fechar imagem/)
+    const zoom = p.getByRole('dialog')
+    await zoom.waitFor()
+    await width()
+    assert(await zoom.getByRole('button', { name: /Fechar imagem/ }).evaluate(el => el === document.activeElement))
+    await p.keyboard.press('1')
+    await p.keyboard.press('2')
+    assert.equal(await zoom.count(), 1)
+    assert.match(await p.locator('body').innerText(), /Pergunta 1/)
+    await p.keyboard.press('Escape')
+    await zoom.waitFor({ state: 'detached' })
+    assert(await button(/Ampliar imagem/).evaluate(el => el === document.activeElement))
+    await button(/Abrir visual em tamanho maior/).click()
+    await zoom.getByRole('button', { name: /Fechar imagem/ }).click()
+    await zoom.waitFor({ state: 'detached' })
 
     // Testa botões diretos (Wi-Fi / Cabo de rede) e exemplo real na tela
     await button(/Cabo de rede/).tap()
@@ -129,8 +168,10 @@ fs.mkdirSync(capture, { recursive: true })
     await click('Completo')
     await click('Copiar texto')
     await contains('Copiado')
+    assert.equal(await p.evaluate(() => navigator.clipboard.readText()), fullText)
     await click('Limpar cópia')
     await contains('Área de transferência limpa.')
+    assert.equal(await p.evaluate(() => navigator.clipboard.readText()), '')
     await click('Concluir e voltar')
     await contains('Diagnóstico concluído. Nenhum dado foi salvo no histórico.')
 
@@ -163,6 +204,20 @@ fs.mkdirSync(capture, { recursive: true })
     await ctx.setOffline(true)
     await p.reload()
     await p.locator('.card').first().waitFor()
+    // O cache da PWA precisa conter todas as imagens válidas, sem depender de rede.
+    const offlineImages = await p.evaluate(async () => {
+      const cacheNames = (await caches.keys()).filter(name => name.startsWith('lab-suporte-' + location.href + '-'))
+      if (cacheNames.length !== 1) throw Error('Cache da instalação não encontrado ou duplicado')
+      const cache = await caches.open(cacheNames[0])
+      const files = (await cache.keys()).filter(req => req.url.endsWith('.webp'))
+      for (const file of files) {
+        const img = new Image()
+        img.src = file.url
+        await img.decode()
+      }
+      return files.length
+    })
+    assert.equal(offlineImages, portableImages)
     for (const cat of [
       'Rede e VPN',
       'Acesso e contas',
@@ -180,6 +235,12 @@ fs.mkdirSync(capture, { recursive: true })
     assert.equal(await p.locator('.card').count(), 100)
 
     await click('Ferramentas')
+    const commandsTab = p.getByRole('tab', { name: 'Comandos', exact: true })
+    await commandsTab.focus()
+    await p.keyboard.press('ArrowRight')
+    await p.getByRole('tab', { name: 'Sub-rede', selected: true }).waitFor()
+    await p.keyboard.press('Home')
+    await p.getByRole('tab', { name: 'Comandos', selected: true }).waitFor()
     await click('Inventário')
     await click('Cadastrar')
     await field('Patrimônio').fill('LAB-001')
@@ -200,7 +261,7 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('ID da chave de recuperação')
     await click('Pausar')
     await contains('Em memória:')
-    await contains('apaga ao recarregar ou encerrar')
+    await contains('apaga ao sair da página ou encerrar')
     assert.equal(await p.getByText(/expira em/i).count(), 0)
     await click('Retomar')
     await p.keyboard.press('1')
@@ -354,7 +415,7 @@ fs.mkdirSync(capture, { recursive: true })
     console.log('Navegação nos roteiros', totals)
     assert.equal(totals.count, 100)
     assert.equal(totals.paths, 319)
-    assert(totals.skips >= 424, 'Skips inesperados: ' + totals.skips)
+    assert.equal(totals.skips, 438)
 
     // 5. Sem exclusão automática por tempo + Encerrar sessão manual + Glossário + Guia
     await click('Ferramentas')
@@ -391,7 +452,37 @@ fs.mkdirSync(capture, { recursive: true })
     await click('Guia')
     await contains('Android (Chrome ou Edge)')
     await contains('Windows + Ctrl + Shift + B')
-    await contains('Lab de Suporte 3.1')
+    await contains('Lab de Suporte 3.2')
+
+    // Simular restauração com o mesmo DOM, inclusive se o Chrome descartar o cache de navegação.
+    await click('Diagnóstico')
+    await click(/Sem internet/)
+    await p.locator('.observation summary').click()
+    await field('Anotação desta etapa').fill('ANOTACAO-PRIVADA')
+    await p.evaluate(() => {
+      window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))
+    })
+    const assertFresh = async () => {
+      await p.locator('.card').first().waitFor()
+      assert.equal(await p.locator('.session-bar').count(), 0)
+      assert.equal(await p.locator('.observation, .ticket-drawer, .lightbox').count(), 0)
+      assert.equal(await p.locator('.search input').inputValue(), '')
+      assert(!await p.evaluate(() => [...document.querySelectorAll('input,textarea')].some(el => el.value.includes('PRIVADA'))))
+    }
+    await assertFresh()
+    // Navegação real e retorno pelo histórico, com ou sem BFCache.
+    await click(/Sem internet/)
+    await click('Pausar')
+    await contains('Diagnóstico pausado')
+    await p.locator('.search input').fill('BUSCA-PRIVADA')
+    await p.goto(base + 'index.html')
+    await p.locator('.card').first().waitFor()
+    // Uma página restaurada do BFCache não dispara um novo evento load.
+    await p.goBack({ waitUntil: 'commit' })
+    assert.equal(p.url(), base)
+    await assertFresh()
+    console.log('Retorno pelo histórico, restauração simulada e imagens offline OK')
     assert.deepEqual(errors, [])
     console.log('Encerramento manual, ausência de exclusão automática e zero erros OK')
   } finally {

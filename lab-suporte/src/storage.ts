@@ -18,7 +18,7 @@ export const key = 'lab-suporte-dados'
 /** Chaves gravadas no localStorage pelas versões 1 e 2. São apagadas ao abrir. */
 export const legacyKeys = ['lab-suporte-dados-v2', 'lab-suporte-chamados']
 
-/** Armazenamento apenas em memória: nada é gravado em disco e tudo some ao recarregar, fechar ou encerrar. */
+/** Armazenamento em memória, limpo pelo aplicativo ao sair da página ou encerrar a sessão. */
 export function memoryStorage(): Storage {
   const data = new Map<string, string>()
   return {

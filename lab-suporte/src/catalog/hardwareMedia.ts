@@ -50,7 +50,7 @@ export const hardwareMediaFlows: Flow[] = [
         ],
         'Separar limite intencional de conservação (que protege a bateria na tomada) de desgaste real evita trocar peça boa ou ignorar bateria no fim da vida útil.',
         ['Trava em percentual fixo (ex.: 80%) na tomada.', 'conservacao'],
-        ['Carrega até o fim, mas descarrega rápido demais fora da tomada.', 'desgaste'],
+        ['Não há teto fixo, ou a autonomia cai rápido fora da tomada.', 'desgaste'],
         {
           command: 'powercfg /batteryreport',
           visual: 'win-touchpad-power',
@@ -95,10 +95,10 @@ export const hardwareMediaFlows: Flow[] = [
           'Rode powercfg /batteryreport no Prompt de Comando (Win + R › cmd), abra o arquivo battery-report.html indicado no caminho e compare DESIGN CAPACITY com FULL CHARGE CAPACITY.',
           'Abra Configurações (Win + I) › Sistema › Energia e bateria › Uso da bateria (no Windows 10: Bateria › Ver quais aplicativos estão afetando) para localizar apps drenando carga em segundo plano.',
           'Reduza o brilho da tela para um nível confortável e selecione o modo de energia “Equilibrado” ou “Melhor eficiência de energia” enquanto estiver fora da tomada.',
-          'Se FULL CHARGE CAPACITY estiver abaixo de 60% da capacidade original de fábrica, a bateria atingiu fim de vida útil e precisa ser trocada.',
+          'Compare a capacidade medida e a autonomia observada com o critério de manutenção do fabricante. Se a carga não subir apesar de o carregador ser reconhecido, registre esse comportamento para o teste de Hardware.',
         ],
         'Use o notebook fora da tomada por 15 minutos em trabalho normal e confirme se a queda de percentual ficou estável e coerente.',
-        'Se a capacidade no relatório estiver abaixo de 60% ou o notebook desligar de repente com 20%–30% de carga, encaminhe à manutenção de hardware anexando o battery-report.html, patrimônio e modelo.',
+        'Se a autonomia estiver abaixo do necessário, a carga não subir ou houver desligamento repentino, encaminhe a Hardware com capacidade de projeto, capacidade atual, patrimônio e modelo.',
         { command: 'powercfg /batteryreport', visual: 'win-touchpad-power' },
       ),
       carregador: r(
@@ -656,8 +656,8 @@ export const hardwareMediaFlows: Flow[] = [
         'O computador se comunicou com o pendrive/HD, mas a partição ficou sem letra (D:/E:/F:), usa formato incompatível (ex.: Mac/Linux) ou corrompeu após remoção brusca.',
         [
           'Abra o PowerShell (Win + X › Terminal/PowerShell) e rode Get-Volume para ver se a mídia aparece, qual o formato (NTFS/exFAT/FAT32/RAW) e se está sem letra.',
-          'Se tiver acesso ao Gerenciamento de Disco (Win + R › diskmgmt.msc) e a mídia estiver “Íntegra” mas sem letra, clique com o botão direito › Alterar letra de unidade e caminho › Adicionar.',
-          'Se constar como RAW ou o Windows pedir para formatar, clique em Cancelar e não grave nada na mídia para preservar os arquivos.',
+          'Se constar como RAW, não alocado ou pedir formatação, clique em Cancelar, preserve a mídia e acione N2/Dados.',
+          'Se o Gerenciamento de Disco mostrar um volume suportado e íntegro sem letra, identifique a mídia pelo tamanho e modelo. Com autorização e acesso administrativo, use Alterar letra de unidade e caminho › Adicionar.',
           'Ao voltar a funcionar, oriente sempre usar “Remover Hardware com Segurança” na bandeja antes de puxar a mídia.',
         ],
         'Abra o Explorador de Arquivos (Win + E › Este Computador) e confirme que a unidade aparece com letra atribuída e leitura normal das pastas.',
@@ -715,7 +715,7 @@ export const hardwareMediaFlows: Flow[] = [
           'Escute atentamente sem abrir a carcaça: estalos rítmicos (“tec-tec”) acompanhados de travamentos indicam falha mecânica em HD; barulho de hélice raspando aponta desgaste do cooler.',
           'Se for apenas som de vento alto, abra o Gerenciador de Tarefas (Ctrl + Shift + Esc) para conferir se a CPU está em uso elevado.',
         ],
-        'Um HD mecânico estalando pode parar definitivamente a qualquer instante e exige backup imediato, enquanto ventoinha forte costuma ser carga de CPU ou ventilação obstruída.',
+        'Um HD com estalos repetidos pode exigir recuperação especializada. Ventoinha forte costuma indicar carga de CPU ou ventilação obstruída.',
         ['Estalo rítmico de disco ou ruído metálico raspando.', 'mecanico'],
         ['Apenas som constante de ar forte da ventoinha acelerada.', 'cooler'],
         {
@@ -744,10 +744,10 @@ export const hardwareMediaFlows: Flow[] = [
       ),
       mecanico: r(
         'Falha mecânica suspeita (HD estalando ou rolamento do cooler)',
-        'Estalos rítmicos metálicos sinalizam cabeça de leitura de HD em falha iminente; raspado contínuo indica rolamento de ventoinha travando ou peça solta.',
+        'Estalo rítmico e raspado contínuo podem vir do disco, da ventoinha ou de outra peça. A equipe de Hardware pode localizar a origem em bancada.',
         [
-          'Se houver estalos de disco e o Windows ainda responder, copie imediatamente os arquivos críticos do usuário para o OneDrive ou pasta de rede antes de desligar.',
-          'Terminada a cópia urgente, desligue o computador normalmente pelo menu Iniciar para evitar dano adicional ou superaquecimento se o cooler travar.',
+          'Verifique o backup ou a sincronização de arquivos críticos em outro equipamento. Se o disco estalar ou apresentar erros de leitura, suspenda o uso e acione Recuperação/Backup antes de tentar acessar ou copiar o conteúdo local.',
+          'Desligue o computador normalmente se ele responder e a operação for segura. Se o ruído vier da ventoinha e o equipamento estiver muito quente, retire-o de serviço.',
           'Registre exatamente o tipo de ruído (estalo ao abrir arquivos vs raspado contínuo na saída de ar) sem abrir o gabinete.',
           'Retire o equipamento de operação até avaliação em bancada técnica.',
         ],

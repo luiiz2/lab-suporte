@@ -1,4 +1,5 @@
-import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import {
   Activity,
   GraduationCap,
@@ -59,6 +60,7 @@ import {
   type Data,
 } from './storage'
 import { SearchBox } from './shared'
+import ErrorBoundary from './ErrorBoundary'
 import './App.css'
 
 const Session = lazy(() => import('./Session'))
@@ -358,13 +360,6 @@ function Home({
 }
 
 function App() {
-  const [db, setDb] = useState<Data>(empty),
-    [active, setActive] = useState(false)
-  const [failure, warn] = useState(''),
-    [saved, notice] = useState('')
-  const [page, pageTo] = useState(0),
-    [tab, change] = useState(0),
-    [initial, search] = useState('')
   const [dark, theme] = useState(() => {
     try {
       return (
@@ -378,29 +373,29 @@ function App() {
   const [online, connected] = useState(navigator.onLine),
     [ready, offline] = useState(location.protocol === 'file:')
   const [waitingSw, setWaitingSw] = useState<ServiceWorker | null>(null)
-  const [sessionId, setSessionId] = useState(0)
-  const [pickedAsset, setPickedAsset] = useState<Asset | undefined>(undefined)
-  const [shield, setShield] = useState(false)
-  const shieldBtn = useRef<HTMLButtonElement>(null)
+  const [session, setSession] = useState({ id: 0, message: '' })
 
-  useEffect(() => {
-    if (shield) shieldBtn.current?.focus()
-  }, [shield])
-
-  const end = useCallback((message: string) => {
+  const resetSession = useCallback((message = '') => {
     wipe()
-    setShield(false)
-    setPickedAsset(undefined)
-    setDb(empty)
-    setActive(false)
-    setSessionId((n) => n + 1)
-    pageTo(0)
-    change(0)
-    search('')
-    warn('')
-    notice(message)
+    // Remove os formulários e a tela de recuperação antes que a página seja congelada.
+    flushSync(() => setSession(({ id }) => ({ id: id + 1, message })))
     window.scrollTo(0, 0)
   }, [])
+
+  useLayoutEffect(() => {
+    function onPageHide() {
+      resetSession()
+    }
+    function onPageShow(event: PageTransitionEvent) {
+      if (event.persisted) resetSession()
+    }
+    window.addEventListener('pagehide', onPageHide)
+    window.addEventListener('pageshow', onPageShow)
+    return () => {
+      window.removeEventListener('pagehide', onPageHide)
+      window.removeEventListener('pageshow', onPageShow)
+    }
+  }, [resetSession])
 
   useEffect(() => {
     try {
@@ -411,10 +406,6 @@ function App() {
     function update() {
       connected(navigator.onLine)
     }
-    function gone() {
-      wipe()
-    }
-    window.addEventListener('pagehide', gone)
     window.addEventListener('online', update)
     window.addEventListener('offline', update)
     let reloading = false
@@ -448,7 +439,6 @@ function App() {
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange)
       }
-      window.removeEventListener('pagehide', gone)
       window.removeEventListener('online', update)
       window.removeEventListener('offline', update)
     }
@@ -467,6 +457,62 @@ function App() {
     }, 1200)
     return () => clearTimeout(t)
   }, [])
+
+  function toggleTheme() {
+    theme(!dark)
+    try {
+      localStorage.setItem('lab-tema', dark ? 'light' : 'dark')
+    } catch {
+      /* Tema só nesta sessão */
+    }
+  }
+
+  return (
+    <ErrorBoundary key={session.id}>
+      <Workspace
+        dark={dark}
+        toggleTheme={toggleTheme}
+        online={online}
+        ready={ready}
+        waitingSw={waitingSw}
+        message={session.message}
+        end={() => resetSession('Sessão encerrada. Os dados foram apagados.')}
+      />
+    </ErrorBoundary>
+  )
+}
+
+function Workspace({
+  dark,
+  toggleTheme,
+  online,
+  ready,
+  waitingSw,
+  message,
+  end,
+}: {
+  dark: boolean
+  toggleTheme: () => void
+  online: boolean
+  ready: boolean
+  waitingSw: ServiceWorker | null
+  message: string
+  end: () => void
+}) {
+  const [db, setDb] = useState<Data>(empty),
+    [active, setActive] = useState(false)
+  const [failure, warn] = useState(''),
+    [saved, notice] = useState(message)
+  const [page, pageTo] = useState(0),
+    [tab, change] = useState(0),
+    [initial, search] = useState('')
+  const [pickedAsset, setPickedAsset] = useState<Asset | undefined>(undefined)
+  const [shield, setShield] = useState(false)
+  const shieldBtn = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    if (shield) shieldBtn.current?.focus()
+  }, [shield])
 
   useEffect(() => {
     if (shield) {
@@ -551,8 +597,8 @@ function App() {
   const dirty = hasData(db)
   const summaryParts = [
     db.draft ? '1 diagnóstico aberto' : '',
-    db.assets.length ? db.assets.length + ' equipamento(s)' : '',
-    db.checks.length ? db.checks.length + ' item(ns) de checklist' : '',
+    db.assets.length ? db.assets.length + (db.assets.length === 1 ? ' equipamento' : ' equipamentos') : '',
+    db.checks.length ? db.checks.length + (db.checks.length === 1 ? ' item de checklist' : ' itens de checklist') : '',
   ].filter(Boolean)
 
   function confirmEnd() {
@@ -561,7 +607,7 @@ function App() {
         'Encerrar a sessão? O diagnóstico em andamento, o inventário e as listas desta sessão serão apagados.',
       )
     )
-      end('Sessão encerrada. Os dados foram apagados.')
+      end()
   }
 
   const inventoryProps = {
@@ -612,14 +658,7 @@ function App() {
               <button
                 className="icon"
                 aria-label={dark ? 'Tema claro' : 'Tema escuro'}
-                onClick={() => {
-                  theme(!dark)
-                  try {
-                    localStorage.setItem('lab-tema', dark ? 'light' : 'dark')
-                  } catch {
-                    /* Tema só nesta sessão */
-                  }
-                }}
+                onClick={toggleTheme}
               >
                 {dark ? <Sun /> : <Moon />}
               </button>
@@ -640,7 +679,7 @@ function App() {
               <span>
                 <ShieldCheck aria-hidden="true" />
                 <span>
-                  <b>Em memória:</b> {summaryParts.join(' · ')} · apaga ao recarregar ou encerrar
+                  <b>Em memória:</b> {summaryParts.join(' · ')} · apaga ao sair da página ou encerrar
                 </span>
               </span>
               <span className="session-actions">
@@ -660,7 +699,7 @@ function App() {
             </div>
           </div>
         )}
-        <main id="conteudo" key={sessionId} className={'wrap ' + (!active && page ? 'compact' : '')}>
+        <main id="conteudo" className={'wrap ' + (!active && page ? 'compact' : '')}>
           {waitingSw && (
             <div className="hint row" role="status" aria-live="polite">
               <span>
@@ -739,7 +778,7 @@ function App() {
         <footer className="wrap row">
           <span>
             <ShieldCheck />
-            Sessão em memória · v3.1
+            Sessão em memória · v3.2
           </span>
           <button className="link" onClick={() => navigate(3)}>
             Como usar
@@ -753,8 +792,8 @@ function App() {
             <ShieldCheck />
             <h2>Tela oculta</h2>
             <p>
-              Os dados continuam apenas na memória desta página e só são apagados ao recarregar,
-              fechar ou tocar em Encerrar sessão.
+              Os dados continuam apenas na memória desta página e são apagados ao sair dela ou
+              tocar em Encerrar sessão.
             </p>
             <div className="actions">
               <button ref={shieldBtn} className="primary" onClick={() => setShield(false)}>

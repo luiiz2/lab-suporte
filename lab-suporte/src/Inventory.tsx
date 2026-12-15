@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Plus, Pencil } from 'lucide-react'
 import { type Data } from './storage'
 import { match, uid, type Asset } from './tickets'
@@ -16,6 +16,10 @@ export default function Inventory({ db, commit, initial, attend }: InventoryProp
   const [draft, fill] = useState<Asset | null>(null)
   const [term, find] = useState(initial)
   const [url, photo] = useState('')
+  const heading = useRef<HTMLHeadingElement>(null)
+  const formHeading = useRef<HTMLHeadingElement>(null)
+  const editing = draft !== null
+  const assetHeadingId = useId()
   const list = db.assets.filter((a) =>
     match([a.tag, a.area, a.device, a.serial, a.note].join(' '), term),
   )
@@ -25,9 +29,14 @@ export default function Inventory({ db, commit, initial, attend }: InventoryProp
     },
     [url],
   )
+  useEffect(() => {
+    if (editing) formHeading.current?.focus()
+  }, [editing])
+
   function reset() {
     photo('')
     fill(null)
+    heading.current?.focus()
   }
   function write(a: Asset) {
     const row = { ...a, id: a.id || uid(), tag: a.tag.trim(), device: a.device.trim() }
@@ -43,7 +52,7 @@ export default function Inventory({ db, commit, initial, attend }: InventoryProp
   return (
     <>
       <div className="row">
-        <h1>Inventário</h1>
+        <h2 ref={heading} className="inventory-heading" tabIndex={-1}>Inventário</h2>
         <button className="primary" disabled={!!draft} onClick={() => fill(blank)}>
           <Plus />
           Cadastrar
@@ -55,7 +64,9 @@ export default function Inventory({ db, commit, initial, attend }: InventoryProp
       </p>
       {draft ? (
         <div className="panel">
-          <h2>{draft.id ? 'Editar equipamento' : 'Novo equipamento'}</h2>
+          <h3 ref={formHeading} className="inventory-form-heading" tabIndex={-1}>
+            {draft.id ? 'Editar equipamento' : 'Novo equipamento'}
+          </h3>
           <label>
             Foto da etiqueta para consulta
             <input
@@ -107,11 +118,11 @@ export default function Inventory({ db, commit, initial, attend }: InventoryProp
             placeholder="Buscar patrimônio, equipamento ou setor"
           />
           <div className="row">
-            <span>{list.length} equipamento(s)</span>
+            <span>{list.length} {list.length === 1 ? 'equipamento' : 'equipamentos'}</span>
           </div>
           {list.map((a) => (
             <article className="panel record" key={a.id}>
-              <h3>
+              <h3 id={`${assetHeadingId}-${a.id}`}>
                 {a.tag} · {a.device}
               </h3>
               <p>{[a.area, a.serial, a.note].filter(Boolean).join(' · ')}</p>
@@ -123,6 +134,7 @@ export default function Inventory({ db, commit, initial, attend }: InventoryProp
                 )}
                 <button
                   className="link"
+                  aria-describedby={`${assetHeadingId}-${a.id}`}
                   onClick={() => {
                     fill(a)
                     window.scrollTo(0, 0)
@@ -133,9 +145,12 @@ export default function Inventory({ db, commit, initial, attend }: InventoryProp
                 </button>
                 <button
                   className="link danger"
+                  aria-describedby={`${assetHeadingId}-${a.id}`}
                   onClick={() => {
-                    if (confirm('Remover este equipamento do inventário desta sessão?'))
-                      commit({ ...db, assets: db.assets.filter((x) => x.id !== a.id) })
+                    if (confirm('Remover este equipamento do inventário desta sessão?') &&
+                        commit({ ...db, assets: db.assets.filter((x) => x.id !== a.id) })) {
+                      heading.current?.focus()
+                    }
                   }}
                 >
                   Remover

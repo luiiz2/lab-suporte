@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronDown, ArrowRight } from 'lucide-react'
 import { subnetDetails, sameSubnet, cidr } from './subnet'
 import {
@@ -53,6 +53,8 @@ export default function Tools({
   inventory: InventoryProps
   startFlow?: (f: FlowSummary) => void
 }) {
+  const tabsId = useId()
+  const tabButtons = useRef<Array<HTMLButtonElement | null>>([])
   const [ip, set] = useState(''),
     [peer, setPeer] = useState(''),
     [mask, convert] = useState(''),
@@ -98,25 +100,60 @@ export default function Tools({
     [area, words],
   )
 
-  return (
-    <>
-      <h1>Ferramentas</h1>
+  function selectTab(index: number) {
+    if (index === tab) return
+    find('')
+    change(index)
+  }
+
+  function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
+    let next: number
+    switch (event.key) {
+      case 'ArrowLeft':
+        next = (index - 1 + tools.length) % tools.length
+        break
+      case 'ArrowRight':
+        next = (index + 1) % tools.length
+        break
+      case 'Home':
+        next = 0
+        break
+      case 'End':
+        next = tools.length - 1
+        break
+      default:
+        return
+    }
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    event.preventDefault()
+    selectTab(next)
+    tabButtons.current[next]?.focus()
+  }
+
+  const categories = (
       <div className="tooltabs" role="tablist" aria-label="Categorias de ferramentas">
         {tools.map((s, i) => (
           <button
             key={s}
             type="button"
-            aria-pressed={i === tab}
-            onClick={() => {
-              find('')
-              change(i)
+            ref={(button) => {
+              tabButtons.current[i] = button
             }}
+            id={`${tabsId}-tab-${i}`}
+            role="tab"
+            aria-selected={i === tab}
+            aria-controls={`${tabsId}-panel-${i}`}
+            tabIndex={i === tab ? 0 : -1}
+            onClick={() => selectTab(i)}
+            onKeyDown={(event) => moveTab(event, i)}
           >
             {s}
           </button>
         ))}
       </div>
-      {tab === 2 ? (
+  )
+
+  const content = tab === 2 ? (
         <Inventory {...inventory} />
       ) : (
         <div className="panel">
@@ -621,7 +658,24 @@ export default function Tools({
             </>
           )}
         </div>
-      )}
+  )
+
+  return (
+    <>
+      <h1>Ferramentas</h1>
+      {categories}
+      {tools.map((name, index) => (
+        <div
+          key={name}
+          id={`${tabsId}-panel-${index}`}
+          role="tabpanel"
+          aria-labelledby={`${tabsId}-tab-${index}`}
+          hidden={index !== tab}
+          tabIndex={index === tab ? 0 : undefined}
+        >
+          {index === tab && content}
+        </div>
+      ))}
     </>
   )
 }
