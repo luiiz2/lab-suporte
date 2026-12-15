@@ -46,7 +46,7 @@ export const hardwareMediaFlows: Flow[] = [
         'A carga para sempre em um teto fixo (como 80%) com aviso “conectada, sem carregar”?',
         [
           'Observe o percentual no ícone da bateria: quando trava sempre em 75%–85% com “conectada, sem carregar”, costuma ser o limite de conservação de bateria do fabricante.',
-          'Para checar a saúde real da bateria, pressione Win + R, digite cmd, tecle Enter e rode powercfg /batteryreport; abra o relatório HTML gerado e compare DESIGN CAPACITY (fábrica) com FULL CHARGE CAPACITY (atual).',
+          'Para checar a saúde real da bateria, pressione Windows + R, digite cmd, tecle Enter e rode powercfg /batteryreport; abra o relatório HTML gerado e compare DESIGN CAPACITY (fábrica) com FULL CHARGE CAPACITY (atual).',
         ],
         'Separar limite intencional de conservação (que protege a bateria na tomada) de desgaste real evita trocar peça boa ou ignorar bateria no fim da vida útil.',
         ['Trava em percentual fixo (ex.: 80%) na tomada.', 'conservacao'],
@@ -92,8 +92,8 @@ export const hardwareMediaFlows: Flow[] = [
         'Desgaste natural da bateria ou alto consumo em segundo plano',
         'A capacidade máxima da bateria caiu com o tempo (Full Charge muito menor que Design Capacity) ou o brilho e aplicativos abertos estão drenando a carga.',
         [
-          'Rode powercfg /batteryreport no Prompt de Comando (Win + R › cmd), abra o arquivo battery-report.html indicado no caminho e compare DESIGN CAPACITY com FULL CHARGE CAPACITY.',
-          'Abra Configurações (Win + I) › Sistema › Energia e bateria › Uso da bateria (no Windows 10: Bateria › Ver quais aplicativos estão afetando) para localizar apps drenando carga em segundo plano.',
+          'Rode powercfg /batteryreport no Prompt de Comando (Windows + R › cmd), abra o arquivo battery-report.html indicado no caminho e compare DESIGN CAPACITY com FULL CHARGE CAPACITY.',
+          'Abra Configurações (Windows + I) › Sistema › Energia e bateria › Uso da bateria (no Windows 10: Bateria › Ver quais aplicativos estão afetando) para localizar apps drenando carga em segundo plano.',
           'Reduza o brilho da tela para um nível confortável e selecione o modo de energia “Equilibrado” ou “Melhor eficiência de energia” enquanto estiver fora da tomada.',
           'Compare a capacidade medida e a autonomia observada com o critério de manutenção do fabricante. Se a carga não subir apesar de o carregador ser reconhecido, registre esse comportamento para o teste de Hardware.',
         ],
@@ -128,7 +128,7 @@ export const hardwareMediaFlows: Flow[] = [
         'Usar o atalho do touchpad (Fn + tecla do touchpad) ou ativá-lo nas Configurações restaurou o cursor?',
         [
           'Procure nas teclas F1–F12 um ícone de touchpad riscado e pressione Fn + essa tecla (em alguns modelos HP/ThinkPad, dê um toque duplo rápido no pontinho do canto superior esquerdo do próprio touchpad).',
-          'Com um mouse USB ou usando o teclado (Win + I, depois Tab e setas), abra Configurações › Bluetooth e dispositivos › Touchpad (no Windows 10: Dispositivos › Touchpad).',
+          'Com um mouse USB ou usando o teclado (Windows + I, depois Tab e setas), abra Configurações › Bluetooth e dispositivos › Touchpad (no Windows 10: Dispositivos › Touchpad).',
           'Confirme se a chave principal do Touchpad está Ativada e marque “Deixar o touchpad ligado quando um mouse estiver conectado”.',
         ],
         'Quase metade dos chamados de touchpad parado é apenas bloqueio acidental pela tecla Fn ou desativação automática ao plugar um mouse USB.',
@@ -143,7 +143,7 @@ export const hardwareMediaFlows: Flow[] = [
       driver: q(
         'No Gerenciador de Dispositivos, o touchpad aparece desabilitado ou com triângulo amarelo?',
         [
-          'Pressione Win + R, digite devmgmt.msc e tecle Enter para abrir o Gerenciador de Dispositivos.',
+          'Pressione Windows + R, digite devmgmt.msc e tecle Enter para abrir o Gerenciador de Dispositivos.',
           'Expanda “Dispositivos de Interface Humana” (procure Touchpad compatível com HID ou Dispositivo I2C HID — o barramento interno que liga o touchpad à placa-mãe) e “Mouses e outros dispositivos apontadores”.',
           'Veja se há seta apontando para baixo (desabilitado), triângulo amarelo (erro de driver) ou se o touchpad sumiu completamente da lista.',
         ],
@@ -208,7 +208,7 @@ export const hardwareMediaFlows: Flow[] = [
       start: q(
         'As teclas do lado direito (como U, I, O, J, K e L) estão digitando números no lugar de letras?',
         [
-          'Abra o Bloco de Notas (Win + R › notepad) e peça para digitar palavras comuns como “julio” ou “olho”.',
+          'Abra o Bloco de Notas (Windows + R › notepad) e peça para digitar palavras comuns como “julio” ou “olho”.',
           'Observe se U/I/O/J/K/L/M saem como 4/5/6/1/2/3/0 — sinal clássico de NumLock embutido ativado em notebooks compactos.',
         ],
         'Quando o NumLock fica ligado em teclados sem bloco numérico lateral, essas letras viram números e dão a falsa impressão de teclado quebrado.',
@@ -240,7 +240,7 @@ export const hardwareMediaFlows: Flow[] = [
         'O NumLock estava ligado, convertendo as teclas U, I, O, J, K, L e M do teclado compacto em teclado numérico.',
         [
           'Localize a tecla NumLock / NumLk (geralmente na fileira superior, perto de F11/F12/Insert) e pressione NumLock ou Fn + NumLock uma vez.',
-          'Se o notebook não tiver tecla física de NumLock, abra o Teclado Virtual (Win + R › osk), clique em Opções › Ativar teclado numérico e clique em NumLock para desligar.',
+          'Se o notebook não tiver tecla física de NumLock, abra o Teclado Virtual (Windows + R › osk), clique em Opções › Ativar teclado numérico e clique em NumLock para desligar.',
           'Teste digitar “julio” no Bloco de Notas para confirmar que voltaram a sair letras.',
           'Mostre o atalho ao usuário para que ele saiba desligar se apertar de novo sem querer.',
         ],
@@ -265,8 +265,8 @@ export const hardwareMediaFlows: Flow[] = [
         'Layout de idioma ou recurso de acessibilidade do teclado no Windows',
         'Como o erro se repete em um teclado USB externo saudável, a causa está nas configurações de idioma/layout ou de acessibilidade do Windows.',
         [
-          'Pressione Win + Espaço e selecione “Português (Brasil) — Português (Brasil ABNT2)” para corrigir acentos, ç e pontuação fora do lugar.',
-          'Abra Configurações (Win + I) › Acessibilidade › Teclado (no Windows 10: Facilidade de Acesso › Teclado) e desative Teclas de Filtro (atrasa/ignora teclas) e Teclas de Aderência (trava Shift/Ctrl/Alt).',
+          'Pressione Windows + Espaço e selecione “Português (Brasil) — Português (Brasil ABNT2)” para corrigir acentos, ç e pontuação fora do lugar.',
+          'Abra Configurações (Windows + I) › Acessibilidade › Teclado (no Windows 10: Facilidade de Acesso › Teclado) e desative Teclas de Filtro (atrasa/ignora teclas) e Teclas de Aderência (trava Shift/Ctrl/Alt).',
           'Salve o trabalho aberto e faça um reinício completo do Windows para descartar travamento do serviço de entrada.',
           'Teste novamente digitar letras, acentos e números no Bloco de Notas.',
         ],
@@ -412,14 +412,14 @@ export const hardwareMediaFlows: Flow[] = [
         'Driver de vídeo travado ou taxa de atualização (Hz) incompatível',
         'O driver gráfico travou, caiu para o driver genérico básico da Microsoft (o que bloqueia o brilho) ou a taxa de atualização (Refresh Rate) está incompatível com a tela.',
         [
-          'Pressione Win + Ctrl + Shift + B para reiniciar o driver de vídeo sem fechar seus arquivos (a tela pisca uma vez rapidamente e emite um bipe curto).',
-          'Abra Configurações (Win + I) › Sistema › Tela › Tela avançada e ajuste a Taxa de atualização (Refresh Rate — quantas vezes por segundo a imagem é redesenhada, em Hz) para o padrão do painel, geralmente 60 Hz.',
+          'Pressione Windows + Ctrl + Shift + B para reiniciar o driver de vídeo sem fechar seus arquivos (a tela pisca uma vez rapidamente e emite um bipe curto).',
+          'Abra Configurações (Windows + I) › Sistema › Tela › Tela avançada e ajuste a Taxa de atualização (Refresh Rate — quantas vezes por segundo a imagem é redesenhada, em Hz) para o padrão do painel, geralmente 60 Hz.',
           'Se o brilho estiver travado, abra devmgmt.msc › Adaptadores de vídeo: se constar “Adaptador de Vídeo Básico da Microsoft” ou triângulo amarelo na placa Intel/AMD/NVIDIA, o driver gráfico precisa ser ativado ou atualizado.',
           'Em notebooks onde o brilho muda sozinho conforme a cor da página, abra Configurações › Sistema › Tela › Brilho e desative “Alterar o brilho com base no conteúdo”.',
           'Verifique no Windows Update se há driver de vídeo pendente e reinicie o equipamento após a instalação.',
         ],
-        'Observe a tela firme por 2 minutos sem cintilação e movimente o controle de brilho (Win + A) confirmando resposta imediata.',
-        'Se o brilho continuar travado, exigir senha admin para instalar o driver ou a cintilação voltar após Win + Ctrl + Shift + B, encaminhe ao N2 informando o adaptador exibido em devmgmt.msc.',
+        'Observe a tela firme por 2 minutos sem cintilação e movimente o controle de brilho (Windows + A) confirmando resposta imediata.',
+        'Se o brilho continuar travado, exigir senha admin para instalar o driver ou a cintilação voltar após Windows + Ctrl + Shift + B, encaminhe ao N2 informando o adaptador exibido em devmgmt.msc.',
         { command: 'devmgmt.msc', visual: 'win-display-settings' },
       ),
       fisico: r(
@@ -448,7 +448,7 @@ export const hardwareMediaFlows: Flow[] = [
       start: q(
         'O notebook está congelado agora em tela preta sem acordar, ou está suspendendo/hibernando sozinho durante o uso?',
         [
-          'Se estiver em tela preta agora, dê um toque curto no Power, pressione Win + Ctrl + Shift + B e observe os LEDs externos.',
+          'Se estiver em tela preta agora, dê um toque curto no Power, pressione Windows + Ctrl + Shift + B e observe os LEDs externos.',
           'Se o equipamento liga normal mas dorme ao fechar a tampa ou após poucos minutos parado, escolha a segunda opção.',
         ],
         'Separar congelamento imediato de ajuste de plano de energia leva direto à ação correta sem passos redundantes.',
@@ -461,10 +461,10 @@ export const hardwareMediaFlows: Flow[] = [
         },
       ),
       acordar: q(
-        'Dar um toque curto no botão ligar ou pressionar Win + Ctrl + Shift + B trouxe a imagem de volta?',
+        'Dar um toque curto no botão ligar ou pressionar Windows + Ctrl + Shift + B trouxe a imagem de volta?',
         [
           'Pressione uma tecla ou dê apenas um toque curto (sem segurar) no botão liga/desliga e aguarde 10 segundos.',
-          'Se continuar sem imagem, pressione Win + Ctrl + Shift + B para reiniciar o driver de vídeo sem desligar o computador.',
+          'Se continuar sem imagem, pressione Windows + Ctrl + Shift + B para reiniciar o driver de vídeo sem desligar o computador.',
           'Se houver dock station ou monitor externo ligado, desconecte o cabo de vídeo por 5 segundos e observe se a tela do próprio notebook acende.',
         ],
         'Muitas vezes o Windows já acordou, mas só o driver gráfico ou a saída para a dock/monitor externo não retomou o sinal de vídeo.',
@@ -480,8 +480,8 @@ export const hardwareMediaFlows: Flow[] = [
         'Plano de energia, ação da tampa ou sensor magnético',
         'Os tempos de suspensão/hibernação estão curtos, a ação ao fechar a tampa suspende o notebook ou um ímã próximo ao teclado está acionando o sensor da tampa.',
         [
-          'Pressione Win + R, digite powercfg.cpl e tecle Enter; clique em “Escolher a função do fechamento da tampa” e ajuste o comportamento na bateria e na tomada conforme a necessidade.',
-          'Abra Configurações (Win + I) › Sistema › Energia e bateria › Tela e suspensão e revise os minutos para desligar a tela e suspender.',
+          'Pressione Windows + R, digite powercfg.cpl e tecle Enter; clique em “Escolher a função do fechamento da tampa” e ajuste o comportamento na bateria e na tomada conforme a necessidade.',
+          'Abra Configurações (Windows + I) › Sistema › Energia e bateria › Tela e suspensão e revise os minutos para desligar a tela e suspender.',
           'Confira se não há celular, pulseira magnética, crachá com ímã ou outro notebook apoiado embaixo/ao lado do teclado — isso dispara o sensor magnético da tampa e suspende o PC do nada.',
           'Observe se a bateria não está com queda brusca de percentual ou com saídas de ar tampadas provocando hibernação de proteção térmica.',
         ],
@@ -493,13 +493,13 @@ export const hardwareMediaFlows: Flow[] = [
         'Falha no retorno do sinal de vídeo após suspensão',
         'O Windows acordou normalmente, mas o driver gráfico ou a comunicação com a dock station/monitor externo travou ao retomar o sinal.',
         [
-          'Sempre que ocorrer, pressione Win + Ctrl + Shift + B para reiniciar o driver de vídeo sem perder arquivos abertos, ou use Win + P duas vezes para reforçar a detecção de tela.',
+          'Sempre que ocorrer, pressione Windows + Ctrl + Shift + B para reiniciar o driver de vídeo sem perder arquivos abertos, ou use Windows + P duas vezes para reforçar a detecção de tela.',
           'Salve o trabalho e verifique em Configurações › Windows Update › Opções avançadas › Atualizações opcionais se há driver de vídeo, chipset ou firmware da dock pendente.',
           'Em powercfg.cpl › Escolher a função dos botões de energia, teste desmarcar “Ligar inicialização rápida” caso o problema também apareça ao ligar pela manhã (pode exigir admin).',
           'Oriente o usuário a salvar documentos importantes antes de desconectar ou plugar a dock com o notebook suspenso.',
         ],
         'Com tudo salvo, suspenda o notebook pelo menu Iniciar, aguarde 30 segundos e acorde-o confirmando retorno limpo à tela de bloqueio.',
-        'Se exigir Win + Ctrl + Shift + B em toda suspensão (especialmente na dock), encaminhe ao suporte N2 informando modelo do notebook, da dock e versão do driver de vídeo.',
+        'Se exigir Windows + Ctrl + Shift + B em toda suspensão (especialmente na dock), encaminhe ao suporte N2 informando modelo do notebook, da dock e versão do driver de vídeo.',
         { visual: 'hw-safety-dock' },
       ),
       trava: r(
@@ -508,7 +508,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Aguarde 15 segundos verificando se não há atividade de atualização e desconecte dock station, monitor externo e pendrives.',
           'Sem nenhuma resposta, segure o botão liga/desliga por 10 segundos até desligar totalmente, aguarde 5 segundos e ligue novamente.',
-          'Quando o Windows abrir, pressione Win + R, digite eventvwr.msc e tecle Enter; em Logs do Windows › Sistema, anote eventos críticos ou erros (Kernel-Power, BugCheck ou driver gráfico) no horário da falha.',
+          'Quando o Windows abrir, pressione Windows + R, digite eventvwr.msc e tecle Enter; em Logs do Windows › Sistema, anote eventos críticos ou erros (Kernel-Power, BugCheck ou driver gráfico) no horário da falha.',
           'Registre se o travamento acontece apenas na bateria, na tomada ou quando ligado à dock station.',
         ],
         'Com os arquivos salvos, realize um teste controlado de suspender e acordar para confirmar se o sistema volta normalmente.',
@@ -528,7 +528,7 @@ export const hardwareMediaFlows: Flow[] = [
       start: q(
         'O leitor de digital ou a câmera infravermelho aparece sem erro no Gerenciador de Dispositivos?',
         [
-          'Pressione Win + R, digite devmgmt.msc e tecle Enter para abrir o Gerenciador de Dispositivos.',
+          'Pressione Windows + R, digite devmgmt.msc e tecle Enter para abrir o Gerenciador de Dispositivos.',
           'Expanda “Dispositivos biométricos” (para digital) ou “Câmeras” (para câmera IR facial) e confira se o sensor aparece sem triângulo amarelo nem seta de desabilitado.',
           'Aproveite para checar o físico: dedo e sensor limpos/secos ou trava deslizante da webcam aberta para reconhecimento facial.',
         ],
@@ -545,7 +545,7 @@ export const hardwareMediaFlows: Flow[] = [
       politica: q(
         'Em Configurações › Contas › Opções de entrada, o Windows Hello está liberado para cadastrar ou remover biometria?',
         [
-          'Abra Configurações (Win + I) › Contas › Opções de entrada e expanda “Reconhecimento facial (Windows Hello)” ou “Reconhecimento de impressão digital”.',
+          'Abra Configurações (Windows + I) › Contas › Opções de entrada e expanda “Reconhecimento facial (Windows Hello)” ou “Reconhecimento de impressão digital”.',
           'Verifique se os botões Configurar/Remover estão disponíveis ou se aparece “Esta opção não está disponível no momento” / “Algumas configurações são gerenciadas pela sua organização”.',
           'Nunca peça nem anote a senha ou o PIN do titular — deixe o próprio usuário digitar quando o Windows solicitar.',
         ],
@@ -563,11 +563,11 @@ export const hardwareMediaFlows: Flow[] = [
         'O sensor funciona no Windows, mas o registro biométrico perdeu precisão por sujeira, umidade, mudança de iluminação (facial) ou ângulo do dedo.',
         [
           'Limpe suavemente o leitor de digital ou a lente da câmera infravermelho com um pano macio e seco.',
-          'Em Configurações (Win + I) › Contas › Opções de entrada, peça ao próprio titular para remover a digital/rosto antigo e cadastrar novamente.',
+          'Em Configurações (Windows + I) › Contas › Opções de entrada, peça ao próprio titular para remover a digital/rosto antigo e cadastrar novamente.',
           'No leitor de digital, oriente registrar o dedo principal em leves variações de posição (e cadastrar um segundo dedo reserva); no facial, use boa iluminação e a opção “Melhorar reconhecimento” se usar óculos.',
           'Não peça nem anote o PIN/senha do titular durante a confirmação do cadastro.',
         ],
-        'Peça ao titular para bloquear a tela com Win + L e testar o desbloqueio biométrico duas vezes seguidas.',
+        'Peça ao titular para bloquear a tela com Windows + L e testar o desbloqueio biométrico duas vezes seguidas.',
         'Se falhar logo após o recadastro mesmo com sensor limpo, encaminhe ao suporte N2 para verificar o serviço de biometria do Windows (WbioSrvc) e atualizar o driver homologado.',
         { visual: 'win-hello-pin' },
       ),
@@ -579,7 +579,7 @@ export const hardwareMediaFlows: Flow[] = [
           'Confira se o “PIN (Windows Hello)” está ativo — sem PIN configurado, o Windows não libera digital nem reconhecimento facial.',
           'Se aparecer “Algumas configurações são gerenciadas pela sua organização”, respeite a diretiva e não tente contorná-la.',
         ],
-        'Confirme que o usuário consegue bloquear (Win + L) e acessar a estação normalmente com o método corporativo autorizado (senha ou PIN).',
+        'Confirme que o usuário consegue bloquear (Windows + L) e acessar a estação normalmente com o método corporativo autorizado (senha ou PIN).',
         'Se a biometria deveria estar liberada para o setor, encaminhe ao N2/Identidade informando a mensagem exata de Opções de entrada, nome do computador e setor.',
         { visual: 'win-hello-pin' },
       ),
@@ -592,7 +592,7 @@ export const hardwareMediaFlows: Flow[] = [
           'Salve o trabalho aberto, faça um reinício completo do Windows e verifique se há atualização de driver biométrico em Windows Update › Atualizações opcionais.',
           'Se o sensor sumiu totalmente da lista (mesmo marcando Exibir › Mostrar dispositivos ocultos), pode estar desativado na BIOS ou com defeito físico.',
         ],
-        'Reabra devmgmt.msc confirmando o dispositivo sem triângulo amarelo e peça ao titular para testar o desbloqueio em Win + L.',
+        'Reabra devmgmt.msc confirmando o dispositivo sem triângulo amarelo e peça ao titular para testar o desbloqueio em Windows + L.',
         'Encaminhe ao suporte N2 ou manutenção de hardware com modelo, patrimônio, nome do sensor e código de erro encontrado em devmgmt.msc.',
         { command: 'devmgmt.msc', visual: 'win-devmgmt' },
       ),
@@ -655,12 +655,12 @@ export const hardwareMediaFlows: Flow[] = [
         'Mídia detectada sem letra de unidade ou com erro no sistema de arquivos',
         'O computador se comunicou com o pendrive/HD, mas a partição ficou sem letra (D:/E:/F:), usa formato incompatível (ex.: Mac/Linux) ou corrompeu após remoção brusca.',
         [
-          'Abra o PowerShell (Win + X › Terminal/PowerShell) e rode Get-Volume para ver se a mídia aparece, qual o formato (NTFS/exFAT/FAT32/RAW) e se está sem letra.',
+          'Abra o PowerShell (Windows + X › Terminal/PowerShell) e rode Get-Volume para ver se a mídia aparece, qual o formato (NTFS/exFAT/FAT32/RAW) e se está sem letra.',
           'Se constar como RAW, não alocado ou pedir formatação, clique em Cancelar, preserve a mídia e acione N2/Dados.',
           'Se o Gerenciamento de Disco mostrar um volume suportado e íntegro sem letra, identifique a mídia pelo tamanho e modelo. Com autorização e acesso administrativo, use Alterar letra de unidade e caminho › Adicionar.',
           'Ao voltar a funcionar, oriente sempre usar “Remover Hardware com Segurança” na bandeja antes de puxar a mídia.',
         ],
-        'Abra o Explorador de Arquivos (Win + E › Este Computador) e confirme que a unidade aparece com letra atribuída e leitura normal das pastas.',
+        'Abra o Explorador de Arquivos (Windows + E › Este Computador) e confirme que a unidade aparece com letra atribuída e leitura normal das pastas.',
         'Se aparecer como RAW, pedir formatação ou exigir permissão admin no diskmgmt.msc, encaminhe ao suporte N2/Dados informando o resultado de Get-Volume e se há arquivos críticos.',
         {
           command: 'Get-Volume',
@@ -766,7 +766,7 @@ export const hardwareMediaFlows: Flow[] = [
           'Confira se o notebook está sobre mesa rígida e plana (nunca em tecido ou obstruindo as grades inferiores/traseiras) e se o desktop tem espaço livre para saída de ar.',
           'Abra o Gerenciador de Tarefas (Ctrl + Shift + Esc) › Processos, ordene pela coluna CPU e veja se algum aplicativo ou aba travada está consumindo processamento alto.',
           'Salve o trabalho e feche aplicativos do usuário desnecessários ou travados (nunca encerre processos do sistema Windows ou do antivírus).',
-          'Em Configurações (Win + I) › Sistema › Energia e bateria, mude o modo de energia de “Melhor desempenho” para Equilibrado e aguarde 2 minutos.',
+          'Em Configurações (Windows + I) › Sistema › Energia e bateria, mude o modo de energia de “Melhor desempenho” para Equilibrado e aguarde 2 minutos.',
         ],
         'Com o computador em repouso (CPU abaixo de 20% no Gerenciador de Tarefas), confirme se a ventoinha desacelera e fica silenciosa em até 2 minutos.',
         'Se continuar fazendo ruído alto ou vibrando mesmo em repouso e com saídas livres, encaminhe à manutenção de hardware para limpeza interna e troca do cooler/pasta térmica.',
@@ -800,7 +800,7 @@ export const hardwareMediaFlows: Flow[] = [
       privacidade: q(
         'As permissões em Configurações › Privacidade e segurança › Câmera estão todas ativadas?',
         [
-          'Pressione Win + I e abra Privacidade e segurança › Câmera (no Windows 10: Privacidade › Câmera).',
+          'Pressione Windows + I e abra Privacidade e segurança › Câmera (no Windows 10: Privacidade › Câmera).',
           'Verifique se “Acesso à câmera”, “Permitir que aplicativos acessem sua câmera” e “Permitir que aplicativos da área de trabalho acessem sua câmera” estão ligados.',
         ],
         'Quando a permissão de privacidade do Windows está desligada, nenhum programa consegue acessar a lente.',
@@ -815,7 +815,7 @@ export const hardwareMediaFlows: Flow[] = [
       dispositivo: q(
         'A webcam aparece listada sem ícone de erro em Gerenciador de Dispositivos › Câmeras?',
         [
-          'Pressione Win + R, digite devmgmt.msc e tecle Enter.',
+          'Pressione Windows + R, digite devmgmt.msc e tecle Enter.',
           'Expanda “Câmeras” (ou “Dispositivos de imagem”) e confirme se a webcam integrada ou USB está listada sem triângulo amarelo nem seta de desabilitado.',
         ],
         'Conferir devmgmt.msc separa falta de driver ou falha física de um conflito de software ou bloqueio de antivírus/EDR.',
@@ -845,7 +845,7 @@ export const hardwareMediaFlows: Flow[] = [
         'Permissão de privacidade da câmera desativada no Windows',
         'O próprio Windows estava impedindo os aplicativos de acessarem a webcam nas configurações de privacidade.',
         [
-          'Em Configurações (Win + I) › Privacidade e segurança › Câmera, ative “Acesso à câmera”, “Permitir que aplicativos acessem sua câmera” e “Permitir que aplicativos da área de trabalho acessem”.',
+          'Em Configurações (Windows + I) › Privacidade e segurança › Câmera, ative “Acesso à câmera”, “Permitir que aplicativos acessem sua câmera” e “Permitir que aplicativos da área de trabalho acessem”.',
           'Role a mesma página e confirme que o app Câmera e o navegador/app de reunião estão liberados na lista individual.',
           'Feche e reabra o app Câmera e o Teams/Zoom para aplicar a alteração.',
           'Se as chaves estiverem acinzentadas com aviso “gerenciado pela sua organização”, trata-se de bloqueio corporativo por GPO/Intune.',
@@ -908,7 +908,7 @@ export const hardwareMediaFlows: Flow[] = [
       altofalante: q(
         'O eco acontece usando alto-falante (e desaparece ao testar com fone de ouvido)?',
         [
-          'Confira em Configurações (Win + I) › Sistema › Som se a saída está nos alto-falantes do notebook/monitor em volume alto (o microfone interno acaba captando o próprio som).',
+          'Confira em Configurações (Windows + I) › Sistema › Som se a saída está nos alto-falantes do notebook/monitor em volume alto (o microfone interno acaba captando o próprio som).',
           'Se houver um fone de ouvido ou headset disponível, conecte e faça um teste rápido de voz para ver se o eco some.',
         ],
         'Testar com fone separa retorno acústico do ambiente de chiado elétrico no cabo, mau contato ou ganho excessivo do microfone.',
@@ -940,7 +940,7 @@ export const hardwareMediaFlows: Flow[] = [
           'Oriente o uso de um fone de ouvido ou headset homologado — é a solução definitiva contra retorno acústico.',
           'Se precisar continuar no alto-falante, reduza o volume de saída para cerca de 50%–65% em Configurações › Sistema › Som.',
           'Nas configurações de áudio do Teams/Zoom/Meet, ative a Supressão de ruído (Automático ou Alto) e o Cancelamento de eco.',
-          'Abra Win + R › mmsys.cpl › guia Gravação › clique duas vezes no microfone › guia Escutar e confirme que “Escutar o dispositivo” está desmarcado.',
+          'Abra Windows + R › mmsys.cpl › guia Gravação › clique duas vezes no microfone › guia Escutar e confirme que “Escutar o dispositivo” está desmarcado.',
         ],
         'Realize uma chamada de teste (ex.: Chamada de teste do Teams) e confirme voz limpa sem eco.',
         'Se o áudio continuar distorcido mesmo em volume baixo e com supressão ativada, encaminhe ao suporte N2 para revisão do driver de áudio.',
@@ -951,7 +951,7 @@ export const hardwareMediaFlows: Flow[] = [
         'O ruído ou eco persiste mesmo no headset, apontando para plugue mal encaixado, cabo desgastado, sensibilidade (Boost) excessiva ou interferência elétrica.',
         [
           'Desconecte e reconecte o plugue P2 com firmeza até o fim, ou teste o headset USB em outra porta USB nativa direta do computador (evitando hubs).',
-          'Abra Win + I › Sistema › Som › Entrada, ajuste o volume do microfone para 70%–80%, e em mmsys.cpl › Gravação › Propriedades › Níveis reduza “Aumento de sensibilidade do microfone” para +0 dB ou +10 dB.',
+          'Abra Windows + I › Sistema › Som › Entrada, ajuste o volume do microfone para 70%–80%, e em mmsys.cpl › Gravação › Propriedades › Níveis reduza “Aumento de sensibilidade do microfone” para +0 dB ou +10 dB.',
           'Ative a Supressão de ruído nas configurações do Teams/Zoom e, em notebooks, teste brevemente fora da tomada para descartar zumbido elétrico da fonte/aterramento.',
           'Compare gravando um áudio curto no app Gravador de Som usando o microfone interno versus o headset para saber se o chiado acompanha só o acessório.',
         ],
@@ -988,7 +988,7 @@ export const hardwareMediaFlows: Flow[] = [
         'Em Configurações › Sistema › Som, o headset funciona tanto na Saída quanto na barra de teste do microfone?',
         [
           'Confira antes se não há botão físico de mudo no fio ou na concha do headset (muitos acendem LED vermelho quando mutados) e se a haste do microfone está abaixada.',
-          'Pressione Win + I › Sistema › Som: selecione o headset em Saída (clique em Testar) e em Entrada (fale observando se a barra de volume oscila).',
+          'Pressione Windows + I › Sistema › Som: selecione o headset em Saída (clique em Testar) e em Entrada (fale observando se a barra de volume oscila).',
         ],
         'Validar fone e microfone primeiro no Windows separa escolha errada de dispositivo dentro do Teams/Zoom de mudo físico, driver ou defeito do acessório.',
         ['Fone e microfone respondem no Windows, mas falham no app de chamada.', 'app_audio'],
@@ -1005,7 +1005,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Utilize um adaptador divisor Y P2 (1 fêmea TRRS para 2 machos TRS: verde no fone e rosa no microfone) conectado às portas do desktop.',
           'Se disponível no setor, prefira substituir por um headset USB homologado — ele dispensa adaptadores e entrega áudio e microfone no mesmo cabo.',
-          'Após conectar o adaptador ou headset USB, confirme a seleção em Configurações (Win + I) › Sistema › Som (Saída e Entrada).',
+          'Após conectar o adaptador ou headset USB, confirme a seleção em Configurações (Windows + I) › Sistema › Som (Saída e Entrada).',
         ],
         'Reproduza um áudio de teste e fale acompanhando a barra de nível do microfone em Configurações › Sistema › Som confirmando ambos ativos.',
         'Anote o modelo da estação e solicite o adaptador divisor P2 (TRRS → 2× P2) ou a troca por um headset USB homologado.',
@@ -1030,7 +1030,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Desative qualquer botão mudo no cabo/concha, desconecte e reconecte o headset com firmeza (se for USB, teste em outra porta USB direta do computador).',
           'Em notebooks com entrada P2 única, abra o Realtek Audio Console (ou pop-up ao plugar) e selecione “Fone de ouvido com microfone (Headset)” — escolher apenas “Fones de ouvido” desativa o microfone.',
-          'Confira em Win + I › Privacidade e segurança › Microfone se o acesso está ativado e em mmsys.cpl (guias Reprodução e Gravação) se o headset não está desabilitado ou silenciado.',
+          'Confira em Windows + I › Privacidade e segurança › Microfone se o acesso está ativado e em mmsys.cpl (guias Reprodução e Gravação) se o headset não está desabilitado ou silenciado.',
           'Em headset Bluetooth, remova e emparelhe novamente e use o perfil Hands-Free quando precisar do microfone em reuniões.',
           'Se continuar faltando som ou microfone, teste o headset em outro PC autorizado para confirmar defeito no acessório.',
         ],
@@ -1043,21 +1043,21 @@ export const hardwareMediaFlows: Flow[] = [
   {
     id: 'projetor',
     title: 'Projetor ou TV da sala de reunião sem imagem',
-    description: 'HDMI da mesa sem sinal, resolução incompatível ou projeção Win + P.',
+    description: 'HDMI da mesa sem sinal, resolução incompatível ou projeção Windows + P.',
     keywords: 'projetor tv sala reuniao hdmi sem sinal projecao apresentacao tela win p',
     category: 6,
     icon: 'monitor',
     nodes: {
       start: q(
-        'Selecionar a entrada HDMI correta na TV/projetor e escolher Duplicar ou Estender em Win + P fez a imagem aparecer?',
+        'Selecionar a entrada HDMI correta na TV/projetor e escolher Duplicar ou Estender em Windows + P fez a imagem aparecer?',
         [
           'Veja em qual porta o cabo entra na TV/projetor (ex.: HDMI 1 ou HDMI 2) e aperte Source/Input no controle remoto ou painel até escolher exatamente essa entrada.',
           'Confira o encaixe do cabo no notebook — se usar adaptador USB-C/HDMI, ligue na porta USB-C com símbolo de raio ou D (DisplayPort Alt Mode — saída de vídeo pela USB-C).',
-          'No notebook, pressione Win + P e selecione “Duplicar” ou “Estender”.',
+          'No notebook, pressione Windows + P e selecione “Duplicar” ou “Estender”.',
         ],
         'Em salas de reunião compartilhadas, a causa mais frequente de “sem sinal” é a TV deixada em outro HDMI ou o Windows em “Somente tela do computador”.',
-        ['A imagem apareceu normalmente após ajustar entrada ou Win + P.', 'ok'],
-        ['Entrada correta e Win + P ajustado, mas continua sem imagem.', 'outro_pc'],
+        ['A imagem apareceu normalmente após ajustar entrada ou Windows + P.', 'ok'],
+        ['Entrada correta e Windows + P ajustado, mas continua sem imagem.', 'outro_pc'],
         {
           visual: 'hw-monitor-back',
           yesLabel: 'Sim, a imagem apareceu',
@@ -1067,7 +1067,7 @@ export const hardwareMediaFlows: Flow[] = [
       outro_pc: q(
         'Em Configurações › Sistema › Tela, o Windows detecta a TV ou projetor como tela 2?',
         [
-          'Pressione Win + I › Sistema › Tela e observe no topo se aparecem duas telas numeradas (1 e 2) ou clique em “Vários monitores › Detectar”.',
+          'Pressione Windows + I › Sistema › Tela e observe no topo se aparecem duas telas numeradas (1 e 2) ou clique em “Vários monitores › Detectar”.',
           'Quando o Windows enxerga a tela 2 mas o projetor exibe “Sem sinal” ou “Fora de faixa”, geralmente é resolução ou taxa de atualização (Hz) incompatível.',
         ],
         'Saber se o Windows detecta a tela 2 separa incompatibilidade de resolução/Hz de cabo HDMI rompido, adaptador sem vídeo ou porta da sala com defeito.',
@@ -1080,12 +1080,12 @@ export const hardwareMediaFlows: Flow[] = [
         },
       ),
       ok: r(
-        'Projeção restaurada após ajuste de entrada e Win + P',
-        'A TV ou projetor estava selecionada em outra fonte HDMI ou o Windows estava em “Somente tela do computador”.',
+        'Projeção restaurada após ajuste de entrada e Windows + P',
+        'A TV ou o projetor estava em outra entrada HDMI, ou o Windows estava configurado em “Somente tela do computador”.',
         [
-          'Confirme se o modo selecionado em Win + P (Duplicar para ver igual ou Estender para modo apresentador) atende à reunião.',
-          'Se a apresentação precisar de som na TV, pressione Win + A, clique no ícone de saída de som ao lado do volume e escolha a TV/HDMI.',
-          'Mostre o atalho Win + P ao usuário para alternar com facilidade durante a apresentação.',
+          'Confirme se o modo selecionado em Windows + P (Duplicar para ver igual ou Estender para modo apresentador) atende à reunião.',
+          'Se a apresentação precisar de som na TV, pressione Windows + A, clique no ícone de saída de som ao lado do volume e escolha a TV/HDMI.',
+          'Mostre o atalho Windows + P ao usuário para alternar com facilidade durante a apresentação.',
         ],
         'Projete um slide ou tela simples confirmando imagem estável, enquadrada e com som (se necessário) na TV/projetor.',
         'Sem necessidade de encaminhamento. Se a imagem piscar durante o uso, registre o número da sala para troca do cabo HDMI.',
@@ -1095,10 +1095,10 @@ export const hardwareMediaFlows: Flow[] = [
         'Resolução ou taxa de atualização (Hz) fora do suportado',
         'O Windows detectou a tela externa, mas envia resolução (ex.: 4K) ou taxa de atualização (Refresh Rate) incompatível com o projetor/TV ou com um cabo HDMI longo.',
         [
-          'Em Configurações (Win + I) › Sistema › Tela, selecione o retângulo 2 (TV/projetor) e reduza a Resolução de tela para 1920 × 1080 (ou 1280 × 720 em projetores antigos).',
+          'Em Configurações (Windows + I) › Sistema › Tela, selecione o retângulo 2 (TV/projetor) e reduza a Resolução de tela para 1920 × 1080 (ou 1280 × 720 em projetores antigos).',
           'Na mesma tela, abra Tela avançada, escolha a tela 2 e ajuste a Taxa de atualização para 60 Hz (ou 50 Hz se necessário).',
-          'Pressione Win + Ctrl + Shift + B para reiniciar o driver de vídeo e forçar um novo reconhecimento HDMI.',
-          'Teste alternar para Duplicar em Win + P para validar o sinal antes de voltar para Estender.',
+          'Pressione Windows + Ctrl + Shift + B para reiniciar o driver de vídeo e forçar um novo reconhecimento HDMI.',
+          'Teste alternar para Duplicar em Windows + P para validar o sinal antes de voltar para Estender.',
         ],
         'Confirme imagem estável e legível na TV/projetor sem cortes nem aviso “Fora de faixa”.',
         'Se a tela 2 continuar preta mesmo em 1280×720 a 60 Hz, encaminhe ao suporte audiovisual/N2 informando número da sala, modelo do notebook e adaptador usado.',
@@ -1110,7 +1110,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Se usar adaptador USB-C/HDMI, teste em outra porta USB-C do notebook (com símbolo de raio ou D — DisplayPort Alt Mode) ou use a saída HDMI nativa do notebook, se houver.',
           'Verifique se há um seletor/hub HDMI embaixo da mesa da sala, se está ligado na tomada e se está selecionado para o cabo usado.',
-          'Pressione Win + Ctrl + Shift + B no notebook e reconecte o cabo HDMI com firmeza nas duas pontas.',
+          'Pressione Windows + Ctrl + Shift + B no notebook e reconecte o cabo HDMI com firmeza nas duas pontas.',
           'Se houver outro notebook na sala, teste no mesmo cabo da mesa para confirmar se a falha é na infraestrutura da sala ou no equipamento do apresentador.',
         ],
         'Confirme imagem estável na TV/projetor em modo Duplicar ou Estender após trocar a porta, adaptador ou cabo.',
@@ -1188,7 +1188,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Teste compartilhar apenas a janela do aplicativo desejado (sem estar minimizada) em vez da tela inteira.',
           'Se usar dois monitores com escalas diferentes (ex.: notebook em 150% e monitor em 100%), mova a janela para o monitor principal e compartilhe de lá.',
-          'Pressione Win + Ctrl + Shift + B para reiniciar o driver de vídeo rapidamente (a tela pisca 1 segundo sem derrubar a chamada).',
+          'Pressione Windows + Ctrl + Shift + B para reiniciar o driver de vídeo rapidamente (a tela pisca 1 segundo sem derrubar a chamada).',
           'Nas configurações do Teams/Zoom, desative a Aceleração de hardware (quando disponível) ou feche completamente o app pela bandeja do sistema e reabra.',
           'Observe que vídeos com proteção DRM ou programas executados como Administrador podem aparecer pretos por segurança ao compartilhar.',
         ],
@@ -1209,7 +1209,7 @@ export const hardwareMediaFlows: Flow[] = [
       start: q(
         'O som está baixo apenas em um aplicativo específico, enquanto o teste de som do Windows toca normal?',
         [
-          'Clique com o botão direito no ícone de alto-falante na barra de tarefas e abra “Abrir mixer de volume” (ou Win + I › Sistema › Som › Mixer de volume).',
+          'Clique com o botão direito no ícone de alto-falante na barra de tarefas e abra “Abrir mixer de volume” (ou Windows + I › Sistema › Som › Mixer de volume).',
           'Compare a barra individual do programa afetado com o volume principal do Windows e confira também a rodinha/botões físicos de volume no fio do fone ou na caixa de som.',
         ],
         'O Mixer de Volume permite que um único aplicativo fique em 5% enquanto o volume geral marca 100%.',
@@ -1224,7 +1224,7 @@ export const hardwareMediaFlows: Flow[] = [
       lado: q(
         'Após igualar o Balanço (Esquerdo/Direito) no Windows e confirmar o plugue encaixado, o som voltou ao normal?',
         [
-          'Abra Configurações (Win + I) › Sistema › Som, clique no dispositivo de saída ativo e ajuste os controles Canal Esquerdo e Canal Direito para o mesmo valor (ex.: ambos em 100%).',
+          'Abra Configurações (Windows + I) › Sistema › Som, clique no dispositivo de saída ativo e ajuste os controles Canal Esquerdo e Canal Direito para o mesmo valor (ex.: ambos em 100%).',
           'Confira o controle físico de volume no cabo/concha do fone e, se for conector P2 (3,5 mm), empurre o plugue até o final — plugue meio encaixado faz o som sair só de um lado.',
         ],
         'Desalinhamento do balanço L/R no Windows ou plugue P2 mal encaixado resolve boa parte dos casos de som unilateral sem trocar equipamento.',
@@ -1242,7 +1242,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'No Mixer de Volume (clique direito no alto-falante › Abrir mixer de volume), suba a barra do aplicativo afetado ou clique em Redefinir (Windows 11).',
           'Se for no navegador, verifique se a aba não está silenciada (ícone de alto-falante cortado) e ajuste o controle de volume do próprio player.',
-          'Se o som cai sempre que entra em chamadas, pressione Win + R › mmsys.cpl › guia Comunicações e selecione “Não fazer nada”.',
+          'Se o som cai sempre que entra em chamadas, pressione Windows + R › mmsys.cpl › guia Comunicações e selecione “Não fazer nada”.',
           'Teste um áudio no aplicativo afetado ajustando o volume geral em nível confortável.',
         ],
         'Reproduza áudio no programa afetado e compare com o teste do Windows confirmando volume equilibrado.',
@@ -1265,7 +1265,7 @@ export const hardwareMediaFlows: Flow[] = [
         'Aprimoramento de áudio, perfil Bluetooth ou defeito físico no fone/caixa',
         'Com balanço centralizado e conector firme, o som abafado ou unilateral aponta filtro de áudio com erro, perfil Hands-Free preso ou fio rompido internamente.',
         [
-          'Em Configurações (Win + I) › Sistema › Som › dispositivo de saída, mude “Aprimoramentos de áudio” para Desativado (alguns filtros reduzem muito o volume).',
+          'Em Configurações (Windows + I) › Sistema › Som › dispositivo de saída, mude “Aprimoramentos de áudio” para Desativado (alguns filtros reduzem muito o volume).',
           'Em fone Bluetooth fora de chamadas, verifique se a saída está no modo Estéreo (Headphones) e não presa no modo Hands-Free (áudio mono e abafado).',
           'Teste outro fone de ouvido ou compare com o alto-falante interno do notebook para isolar defeito do acessório versus defeito da saída P2/placa de som.',
           'Em fone com fio, movimente levemente próximo ao plugue para confirmar se o lado mudo falha por rompimento interno do cabo.',
@@ -1303,7 +1303,7 @@ export const hardwareMediaFlows: Flow[] = [
       rede_teste: q(
         'O sinal Wi-Fi está abaixo de 70% ou o áudio estabiliza ao desligar a própria câmera?',
         [
-          'Abra o Prompt de Comando (Win + R › cmd), rode netsh wlan show interfaces e veja a linha Sinal (abaixo de 70% gera perda de pacotes) e a banda/rádio (2,4 GHz sofre mais interferência que 5 GHz).',
+          'Abra o Prompt de Comando (Windows + R › cmd), rode netsh wlan show interfaces e veja a linha Sinal (abaixo de 70% gera perda de pacotes) e a banda/rádio (2,4 GHz sofre mais interferência que 5 GHz).',
           'Na chamada, desligue sua câmera por 30 segundos e confirme com os participantes se a voz parou de cortar (desligar vídeo libera banda na hora).',
         ],
         'Separar sinal Wi-Fi fraco ou falta de banda de um congelamento gráfico do próprio aplicativo evita mexer na rede quando o problema é a aceleração de hardware.',
@@ -1347,7 +1347,7 @@ export const hardwareMediaFlows: Flow[] = [
         'Com CPU/RAM folgadas e rede saudável, o congelamento de imagem costuma vir de conflito de aceleração de hardware (GPU), cache do app ou driver de vídeo/webcam desatualizado.',
         [
           'Desabilite a Aceleração de hardware/GPU nas configurações do Teams/Zoom ou do navegador (Chrome/Edge › Sistema) e reinicie completamente o aplicativo.',
-          'Pressione Win + Ctrl + Shift + B para reiniciar o driver de vídeo sem precisar reiniciar o Windows.',
+          'Pressione Windows + Ctrl + Shift + B para reiniciar o driver de vídeo sem precisar reiniciar o Windows.',
           'Teste entrar na mesma reunião pela versão web (navegador) ou pelo aplicativo desktop oficial para comparar se o travamento ocorre só em um deles.',
           'Se congelar apenas a sua câmera, teste no app nativo Câmera do Windows e confira se há driver de vídeo/webcam pendente em Windows Update › Atualizações opcionais.',
         ],
@@ -1369,7 +1369,7 @@ export const hardwareMediaExamples: Record<string, [string, string]> = {
     'Se trava sempre perto de 80% na tomada, marque “Sim, trava em limite fixo”. Se descarrega muito rápido fora da tomada (Full Charge abaixo de 60% da Design), marque “Não, descarrega rápido”.',
   ],
   'touchpad.start': [
-    'Tecla F6/F7 com ícone de touchpad cortado ativada sem querer\nou Win + I › Bluetooth e dispositivos › Touchpad: [Desativado]',
+    'Tecla F6/F7 com ícone de touchpad cortado ativada sem querer\nou Windows + I › Bluetooth e dispositivos › Touchpad: [Desativado]',
     'Marque “Sim, voltou a funcionar” se destravar pelo atalho Fn ou pelas Configurações restaurou o cursor.',
   ],
   'touchpad.driver': [
@@ -1425,11 +1425,11 @@ export const hardwareMediaExamples: Record<string, [string, string]> = {
     'Marque “Sim, 1 pino P2 em desktop” quando um único conector redondo está ligado em desktop de duas entradas.',
   ],
   'projetor.start': [
-    'TV da sala em HDMI 2 com cabo ligado em HDMI 1 → mudar para HDMI 1 e apertar Win + P › Duplicar traz a imagem',
-    'Marque “Sim, a imagem apareceu” se ajustar a entrada HDMI e o Win + P resolveu; se continuar “Sem sinal”, marque “Não, segue sem imagem”.',
+    'TV da sala em HDMI 2 com cabo ligado em HDMI 1 → mudar para HDMI 1 e apertar Windows + P › Duplicar traz a imagem',
+    'Marque “Sim, a imagem apareceu” se ajustar a entrada HDMI e o Windows + P resolveu; se continuar “Sem sinal”, marque “Não, segue sem imagem”.',
   ],
   'projetor.outro_pc': [
-    'Win + I › Sistema › Tela exibe [ 1 ] [ 2 ], mas o projetor mostra “Fora de faixa” ou tela preta',
+    'Windows + I › Sistema › Tela exibe [ 1 ] [ 2 ], mas o projetor mostra “Fora de faixa” ou tela preta',
     'Marque “Sim, detecta a tela 2” quando o Windows enxerga a tela externa mas ela não mostra imagem.',
   ],
   'compartilha.start': [

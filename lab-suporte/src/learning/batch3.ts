@@ -24,7 +24,7 @@ export const learningBatch3: Record<string, QuestionLearningEntry> = {
         label: 'Sobreposição de sub-rede — pacote retido na rede doméstica',
         output:
           'Wi-Fi de casa (ipconfig): 192.168.1.24 / 255.255.255.0\nServidor interno (nslookup): 192.168.1.50\nroute print -4 → 192.168.1.0   255.255.255.0   No vínculo   192.168.1.24 (Wi-Fi)',
-        cue: 'Ambas as redes usam 192.168.1.0/24; a rota local "No vínculo" na placa Wi-Fi tem prioridade sobre o túnel VPN, fazendo o Windows procurar o servidor dentro da casa.',
+        cue: 'Ambas as redes usam 192.168.1.0/24; a rota local “No vínculo” na placa Wi-Fi tem prioridade sobre o túnel VPN, fazendo o Windows procurar o servidor dentro da casa.',
       },
       tip: 'Roteadores residenciais costumam vir de fábrica em 192.168.0.x ou 192.168.1.x. Confirmar a tabela com route print -4 evita confundir erro de roteamento com queda do servidor.',
     },

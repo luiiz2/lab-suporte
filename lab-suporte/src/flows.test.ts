@@ -44,8 +44,12 @@ import {
 const validVisuals = new Set<string>(visualIds)
 
 describe('Diagnóstico guiado e soluções práticas', () => {
+  const rawMarkdownRe = /\*\*[^*]+\*\*|`[^`]+`/
   for (const flow of flows)
     it(flow.title, () => {
+      expect(flow.title).not.toMatch(rawMarkdownRe)
+      expect(flow.description).not.toMatch(rawMarkdownRe)
+      if (flow.danger) expect(flow.danger).not.toMatch(rawMarkdownRe)
       const seen = new Set<string>()
       function walk(id: string, steps: Step[]) {
         expect(steps.some((s) => s.id === id)).toBe(false)
@@ -55,9 +59,14 @@ describe('Diagnóstico guiado e soluções práticas', () => {
         seen.add(id)
         if (isQuestion(node)) {
           expect(node.question.endsWith('?')).toBe(true)
+          expect(node.question).not.toMatch(rawMarkdownRe)
           expect(node.steps.length).toBeGreaterThanOrEqual(2)
+          for (const st of node.steps) expect(st).not.toMatch(rawMarkdownRe)
           expect(node.why.length).toBeGreaterThan(15)
+          expect(node.why).not.toMatch(rawMarkdownRe)
           expect(node.yes[0]).not.toBe(node.no[0])
+          expect(node.yes[0]).not.toMatch(rawMarkdownRe)
+          expect(node.no[0]).not.toMatch(rawMarkdownRe)
           if (node.visual) expect(validVisuals.has(node.visual), 'Visual inválido: ' + node.visual).toBe(true)
           expect(current(flow, [...steps, { id, answer: 'Não consegui verificar' }])).toHaveProperty(
             'title',
@@ -71,10 +80,16 @@ describe('Diagnóstico guiado e soluções práticas', () => {
           walk(node.no[1], [...steps, { id, answer: 'Não' }])
         } else {
           expect(node.title.trim().length).toBeGreaterThan(4)
+          expect(node.title).not.toMatch(rawMarkdownRe)
           expect(node.cause.trim().length).toBeGreaterThan(15)
+          expect(node.cause).not.toMatch(rawMarkdownRe)
           expect(node.steps.length).toBeGreaterThanOrEqual(2)
+          for (const st of node.steps) expect(st).not.toMatch(rawMarkdownRe)
           expect(node.verify.trim().length).toBeGreaterThan(10)
+          expect(node.verify).not.toMatch(rawMarkdownRe)
           expect(node.escalate.trim().length).toBeGreaterThan(15)
+          expect(node.escalate).not.toMatch(rawMarkdownRe)
+          if (node.danger) expect(node.danger).not.toMatch(rawMarkdownRe)
           if (node.visual) expect(validVisuals.has(node.visual), 'Visual inválido: ' + node.visual).toBe(true)
           const text = buildTicket(flow, steps, node, blank, 'hoje')
           expect(text).toContain('ATENDIMENTO — ' + flow.title)

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ArrowRight, Briefcase, GraduationCap, RotateCcw } from 'lucide-react'
 import {
   trainingCases,
@@ -11,6 +11,24 @@ import Simulator from './training/Simulator'
 import { allCorporateSimulations } from './training/allSimulations'
 import VisualGuide from './VisualGuide'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
+
+function InlineText({ text }: { text: string }) {
+  if (!text.includes('`')) return <>{text}</>
+  const parts = text.split(/`([^`]+)`/g)
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <code className="inline-code" key={i}>
+            {part}
+          </code>
+        ) : (
+          <Fragment key={i}>{part}</Fragment>
+        ),
+      )}
+    </>
+  )
+}
 
 export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) => void }) {
   const [mode, setMode] = useState<'quiz' | 'sim'>('quiz')
@@ -169,7 +187,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                 <span className="badge">{item.category}</span>
               </div>
               <h2 ref={heading} tabIndex={-1}>
-                {item.prompt}
+                <InlineText text={item.prompt} />
               </h2>
               {item.snippet && <pre className="case-snippet">{item.snippet}</pre>}
               {item.visual && <VisualGuide id={item.visual} compact />}
@@ -191,7 +209,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                       aria-pressed={results[index] === i}
                       onClick={() => record([...results, i])}
                     >
-                      {answer}
+                      <InlineText text={answer} />
                     </button>
                     {answered && (
                       <p
@@ -207,7 +225,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                               : 'Incorreta'}{' '}
                           ·{' '}
                         </b>
-                        {reason}
+                        <InlineText text={reason} />
                       </p>
                     )}
                   </div>
@@ -241,9 +259,12 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                         {ok ? 'Correta' : 'Revisar'}
                       </span>
                     </div>
-                    <p className="error-summary">{c.prompt}</p>
+                    <p className="error-summary">
+                      <InlineText text={c.prompt} />
+                    </p>
                     <p className="small">
-                      <b>Conduta indicada:</b> {c.answers[c.correct][0]} — {c.answers[c.correct][1]}
+                      <b>Conduta indicada:</b> <InlineText text={c.answers[c.correct][0]} /> —{' '}
+                      <InlineText text={c.answers[c.correct][1]} />
                     </p>
                     {related && startFlow && (
                       <button type="button" className="link" onClick={() => startFlow(related)}>

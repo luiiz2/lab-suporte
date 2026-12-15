@@ -37,6 +37,14 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
         expect(example!.tip, key).not.toMatch(/Se você observar .+ escolha Sim/i)
         expect(example!.normal.cue, key).not.toMatch(/Se você observar .+ escolha Sim/i)
         expect(example!.abnormal.cue, key).not.toMatch(/Se você observar .+ escolha Sim/i)
+        const rawMd = /\*\*[^*]+\*\*|`[^`]+`/
+        expect(learn!.purpose, key).not.toMatch(rawMd)
+        expect(learn!.eliminates, key).not.toMatch(rawMd)
+        expect(learn!.riskIfSkipped, key).not.toMatch(rawMd)
+        expect(learn!.beginnerTip, key).not.toMatch(rawMd)
+        expect(example!.normal.cue, key).not.toMatch(rawMd)
+        expect(example!.abnormal.cue, key).not.toMatch(rawMd)
+        expect(example!.tip, key).not.toMatch(rawMd)
       }
     }
     expect(totalQuestions).toBeGreaterThanOrEqual(350)

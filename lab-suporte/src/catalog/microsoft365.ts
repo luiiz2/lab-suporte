@@ -159,7 +159,7 @@ export const microsoft365Flows: Flow[] = [
           'Compare letra por letra o endereço de destino no NDR com o cadastro oficial (lista global de endereços/GAL ou contato confirmado com o destinatário).',
           'No Outlook, ao digitar o endereço no campo “Para”, clique no “X” ao lado da sugestão antiga para apagar o cache de autocompletar e selecione o contato novamente na lista de endereços.',
           'Se for destinatário interno recém-migrado ou renomeado exibindo “IMCEAEX” no NDR, verifique no Exchange Admin Center se o alias SMTP e o endereço proxy X500 legado estão cadastrados na caixa.',
-          'Reenvie uma mensagem curta de teste confirmando o domínio correto após o `@`.',
+          'Reenvie uma mensagem curta de teste confirmando o domínio correto após o @.',
         ],
         'Envie um e-mail de teste para o endereço corrigido e confirme entrega sem retorno de NDR (ou status Delivered no Message Trace).',
         'Se o endereço externo estiver confirmado pelo destinatário e continuar retornando 5.1.1, encaminhe ao administrador de Mensageria levando o NDR completo e o cabeçalho da mensagem.',
@@ -183,12 +183,12 @@ export const microsoft365Flows: Flow[] = [
         'O servidor receptor ou o próprio Exchange Online barrou a mensagem por falha na autenticação do domínio remetente (SPF/DKIM/DMARC), política de encaminhamento automático, lista de bloqueio ou conta sinalizada por spam.',
         [
           'Leia o subcódigo e o texto do NDR: identifique se a recusa veio do Exchange Online (ex.: usuário bloqueado em Usuários Restritos do Defender) ou do domínio externo (falha de SPF/DKIM/DMARC ou IP bloqueado).',
-          'Consulte os registros TXT do domínio com `Resolve-DnsName` (SPF no domínio raiz e `_dmarc.<dominio>` para DMARC) verificando se há `include:spf.protection.outlook.com`, menos de 10 lookups DNS e se o DKIM está habilitado no portal do Microsoft Defender.',
+          'Consulte os registros TXT do domínio com Resolve-DnsName (SPF no domínio raiz e _dmarc.<dominio> para DMARC) verificando se há include:spf.protection.outlook.com, menos de 10 lookups DNS e se o DKIM está habilitado no portal do Microsoft Defender.',
           'Se o erro ocorrer em envio automático por regra de redirecionamento externo, confirme a política de encaminhamento de saída no Defender (Anti-spam outbound policy), pois o Microsoft 365 bloqueia auto-forward externo por padrão.',
           'Caso a conta interna tenha aparecido em “Usuários restritos” por suspeita de disparo em massa, trate primeiro como possível comprometimento de credencial (reset de senha, revogação de sessões e revisão de regras de entrada) antes de desbloquear.',
         ],
-        'Após corrigir SPF/DKIM/DMARC ou política, envie um e-mail de teste para um destino externo autorizado e valide nos cabeçalhos `Authentication-Results` status `spf=pass`, `dkim=pass` e `dmarc=pass`.',
-        'Encaminhe para Mensageria/Segurança com o NDR completo, o resultado do `Resolve-DnsName`, o ID da mensagem e o cabeçalho (`Authentication-Results`) para ajuste de DNS ou políticas no Defender.',
+        'Após corrigir SPF/DKIM/DMARC ou política, envie um e-mail de teste para um destino externo autorizado e valide nos cabeçalhos Authentication-Results status spf=pass, dkim=pass e dmarc=pass.',
+        'Encaminhe para Mensageria/Segurança com o NDR completo, o resultado do Resolve-DnsName, o ID da mensagem e o cabeçalho (Authentication-Results) para ajuste de DNS ou políticas no Defender.',
         {
           command: 'Resolve-DnsName -Name empresa.com.br -Type TXT',
           visual: 'cmd-nslookup',
@@ -200,12 +200,12 @@ export const microsoft365Flows: Flow[] = [
         'Retenção na Quarentena do Defender, regra de transporte ou atraso no fluxo',
         'A mensagem foi filtrada por antispam/antimalware para a Quarentena do Microsoft Defender, interceptada por regra de fluxo do Exchange ou sofreu atraso temporário (4.x.x) sem gerar devolução imediata.',
         [
-          'Execute um Rastreamento de Mensagens (Message Trace) no Exchange Admin Center informando remetente, destinatário e janela de horário para confirmar o status real (`Delivered`, `Quarantined`, `Failed` ou `Pending`).',
-          'Se o status for `Quarantined`, acesse o portal Microsoft Defender › Revisão › Quarentena, inspecione o motivo do bloqueio (spam, spoofing, anexo ou phishing) e visualize o cabeçalho antes de qualquer liberação.',
-          'Se constar `Delivered`, peça ao usuário para checar a pasta Lixo Eletrônico, Caixa de Entrada “Outros” e regras de caixa de entrada que possam ter movido ou arquivado o e-mail.',
-          'Se houver erro temporário `4.x.x` (greylisting ou servidor de destino indisponível), monitore o retentativa automática do Exchange Online e confirme conectividade do conector/relay se for ambiente híbrido.',
+          'Execute um Rastreamento de Mensagens (Message Trace) no Exchange Admin Center informando remetente, destinatário e janela de horário para confirmar o status real (Delivered, Quarantined, Failed ou Pending).',
+          'Se o status for Quarantined, acesse o portal Microsoft Defender › Revisão › Quarentena, inspecione o motivo do bloqueio (spam, spoofing, anexo ou phishing) e visualize o cabeçalho antes de qualquer liberação.',
+          'Se constar Delivered, peça ao usuário para checar a pasta Lixo Eletrônico, Caixa de Entrada “Outros” e regras de caixa de entrada que possam ter movido ou arquivado o e-mail.',
+          'Se houver erro temporário 4.x.x (greylisting ou servidor de destino indisponível), monitore o retentativa automática do Exchange Online e confirme conectividade do conector/relay se for ambiente híbrido.',
         ],
-        'Valide no Message Trace o status final `Delivered` e confirme com o destinatário o recebimento na Caixa de Entrada.',
+        'Valide no Message Trace o status final Delivered e confirme com o destinatário o recebimento na Caixa de Entrada.',
         'Escalone para Segurança/Mensageria levando o Message ID, horário UTC, remetente, destinatário e o motivo exibido no Message Trace ou na Quarentena.',
         {
           visual: 'win-defender',
@@ -364,9 +364,9 @@ export const microsoft365Flows: Flow[] = [
         'Cache de pastas compartilhadas saturado ou limite de OST no Outlook Clássico',
         'No Outlook Clássico, o recurso “Baixar pastas compartilhadas” grava todas as caixas delegadas dentro do mesmo arquivo .ost da conta principal; quando esse arquivo se aproxima de 50 GB ou o disco C: enche, a sincronização trava.',
         [
-          'Confira o espaço livre em `C:` com `Get-Volume` e verifique o tamanho atual do arquivo `.ost` em `%localappdata%\\Microsoft\\Outlook` (próximo de 45–50 GB já causa travamentos graves).',
+          'Confira o espaço livre em C: com Get-Volume e verifique o tamanho atual do arquivo .ost em %localappdata%\\Microsoft\\Outlook (próximo de 45–50 GB já causa travamentos graves).',
           'No Outlook Clássico, vá em Arquivo › Configurações de Conta › Configurações de Conta › dê dois cliques na conta corporativa › Mais Configurações › aba Avançado.',
-          'Desmarque a opção **Baixar pastas compartilhadas** (as caixas compartilhadas passam a ler online direto do servidor sem encher o OST) e mantenha **Ativar aprimoramentos de calendário compartilhado** marcado para agendas delegadas.',
+          'Desmarque a opção Baixar pastas compartilhadas (as caixas compartilhadas passam a ler online direto do servidor sem encher o OST) e mantenha Ativar aprimoramentos de calendário compartilhado marcado para agendas delegadas.',
           'Clique em OK, feche completamente o Outlook, aguarde 15 segundos e reabra o aplicativo para validar a sincronização.',
         ],
         'Abra a caixa compartilhada e o calendário delegado no Outlook Clássico e confirme que os itens de hoje coincidem com o Outlook Web.',
@@ -375,12 +375,12 @@ export const microsoft365Flows: Flow[] = [
       ),
       adicao_manual_perfil: r(
         'Automapping desabilitado ou caixa ausente no perfil — adição manual',
-        'Quando a permissão foi concedida via grupo de segurança ou com `-AutoMapping $false`, a caixa compartilhada funciona no Outlook Web mas não aparece automaticamente no desktop.',
+        'Quando a permissão foi concedida via grupo de segurança ou com -AutoMapping $false, a caixa compartilhada funciona no Outlook Web mas não aparece automaticamente no desktop.',
         [
-          'No **Outlook Clássico**, acesse Arquivo › Configurações de Conta › Configurações de Conta › selecione a conta corporativa › Alterar › Mais Configurações › aba **Avançado**.',
-          'Clique em **Adicionar**, digite o endereço completo da caixa compartilhada (ex.: `atendimento@empresa.com`), confirme em OK e reinicie o Outlook.',
-          'No **Novo Outlook**, clique com o botão direito sobre o nome da conta na barra lateral › **Adicionar pasta ou caixa de correio compartilhada**, informe o endereço e clique em Adicionar.',
-          'Para **calendário delegado**, vá à aba Calendário › **Adicionar calendário** › Do diretório, selecione o proprietário da agenda e marque a caixinha dela na barra lateral.',
+          'No Outlook Clássico, acesse Arquivo › Configurações de Conta › Configurações de Conta › selecione a conta corporativa › Alterar › Mais Configurações › aba Avançado.',
+          'Clique em Adicionar, digite o endereço completo da caixa compartilhada (ex.: atendimento@empresa.com), confirme em OK e reinicie o Outlook.',
+          'No Novo Outlook, clique com o botão direito sobre o nome da conta na barra lateral › Adicionar pasta ou caixa de correio compartilhada, informe o endereço e clique em Adicionar.',
+          'Para calendário delegado, vá à aba Calendário › Adicionar calendário › Do diretório, selecione o proprietário da agenda e marque a caixinha dela na barra lateral.',
         ],
         'Reabra o Outlook e confirme que a caixa compartilhada ou o calendário aparece listado, carrega mensagens/eventos recentes e permite enviar conforme a permissão.',
         'Se o Outlook acusar erro ao expandir as pastas após a adição manual, anote a mensagem exata e acione o N2 de Mensageria para validar o tipo de permissão (Full Access/Folder Visible) no Exchange Online.',
@@ -392,7 +392,7 @@ export const microsoft365Flows: Flow[] = [
         [
           'Informe ao usuário que a permissão ainda está dentro da janela normal de replicação do Exchange Online (até 60 minutos após a atribuição).',
           'Evite remover e reaplicar a permissão durante esse intervalo, pois isso reinicia o ciclo de propagação.',
-          'Após o prazo, peça ao titular para testar primeiro em uma janela anônima (`Ctrl + Shift + N`) no `outlook.office.com` para obter um token atualizado.',
+          'Após o prazo, peça ao titular para testar primeiro em uma janela anônima (Ctrl + Shift + N) no outlook.office.com para obter um token atualizado.',
           'Depois que abrir no Outlook Web, feche e reabra o Outlook desktop para disparar o Autodiscover e atualizar o perfil.',
         ],
         'Após 60 minutos, confirme acesso à caixa compartilhada no Outlook Web em janela anônima e depois no aplicativo desktop.',
@@ -403,13 +403,13 @@ export const microsoft365Flows: Flow[] = [
         'Permissão ausente, incompleta ou revogada na caixa compartilhada / calendário',
         'O usuário não possui delegação válida no Exchange Online, foi removido do grupo de acesso ou tem nível insuficiente (ex.: possui apenas leitura na caixa, mas tenta enviar como Send As ou editar reuniões).',
         [
-          'Confirme com o usuário qual ação falha exatamente: abrir a caixa (`Full Access`), enviar em nome (`Send As` / `Send on Behalf`) ou editar eventos no calendário (nível `Editor` ou `Delegado`).',
+          'Confirme com o usuário qual ação falha exatamente: abrir a caixa (Full Access), enviar em nome (Send As / Send on Behalf) ou editar eventos no calendário (nível Editor ou Delegado).',
           'Valide se o titular está logado na conta corporativa correta no Outlook Web (evite contas antigas ou secundárias abertas no mesmo navegador).',
           'Para calendário pessoal de um colega/gestor, oriente que o próprio proprietário confira em Calendário › Compartilhar e permissões o nível concedido ao usuário.',
           'Para caixas compartilhadas corporativas, registre o e-mail exato da caixa, o e-mail do solicitante e o gestor aprovador para abertura/revisão do chamado de acessos.',
         ],
         'Após a concessão/correção da permissão e janela de replicação, valide o acesso primeiro no Outlook Web e depois no Outlook desktop.',
-        'Encaminhe à equipe de Acessos/Mensageria informando o endereço da caixa compartilhada ou agenda, o e-mail do usuário, o nível necessário (`Full Access`, `Send As`, `Editor`) e a aprovação do gestor.',
+        'Encaminhe à equipe de Acessos/Mensageria informando o endereço da caixa compartilhada ou agenda, o e-mail do usuário, o nível necessário (Full Access, Send As, Editor) e a aprovação do gestor.',
         { visual: 'win-outlook-office' },
       ),
     },
@@ -430,10 +430,10 @@ export const microsoft365Flows: Flow[] = [
       start: q(
         'O usuário está usando o Outlook Clássico (menu “Arquivo” no topo esquerdo e cache .ost local)?',
         [
-          'Observe o canto superior esquerdo e direito da janela: o **Outlook Clássico** possui a aba **Arquivo** no topo esquerdo e roda pelo executável `OUTLOOK.EXE` com perfil MAPI e arquivo `.ost`.',
-          'Já o **Novo Outlook** (ícone com selo “New” ou chave ligada no canto superior direito) não tem menu Arquivo tradicional, usa interface web baseada em WebView2 e não trabalha com `.ost` nem suplementos COM legados.',
+          'Observe o canto superior esquerdo e direito da janela: o Outlook Clássico possui a aba Arquivo no topo esquerdo e roda pelo executável OUTLOOK.EXE com perfil MAPI e arquivo .ost.',
+          'Já o Novo Outlook (ícone com selo “New” ou chave ligada no canto superior direito) não tem menu Arquivo tradicional, usa interface web baseada em WebView2 e não trabalha com .ost nem suplementos COM legados.',
         ],
-        'Os procedimentos de reparo mudam completamente conforme a versão: `/safe`, perfil MAPI e limite de 50 GB do `.ost` existem apenas no Outlook Clássico, enquanto o Novo Outlook segue o modelo de app web.',
+        'Os procedimentos de reparo mudam completamente conforme a versão: /safe, perfil MAPI e limite de 50 GB do .ost existem apenas no Outlook Clássico, enquanto o Novo Outlook segue o modelo de app web.',
         ['Sim, o problema ocorre no Outlook Clássico (desktop tradicional).', 'modo_safe'],
         [
           'Não, o usuário está no Novo Outlook (interface web sem menu Arquivo tradicional).',
@@ -447,7 +447,7 @@ export const microsoft365Flows: Flow[] = [
             purpose:
               'Confirmar exatamente qual aplicativo Outlook está aberto antes de aplicar testes de Modo de Segurança, OST ou suplementos COM.',
             eliminates:
-              'Evita tentar rodar `outlook /safe` ou procurar arquivo `.ost` quando o usuário na verdade migrou para o Novo Outlook.',
+              'Evita tentar rodar outlook /safe ou procurar arquivo .ost quando o usuário na verdade migrou para o Novo Outlook.',
             riskIfSkipped:
               'Perder tempo procurando menus que não existem no Novo Outlook ou tentar consertar suplemento COM incompatível com a versão nova.',
             beginnerTip:
@@ -467,17 +467,17 @@ export const microsoft365Flows: Flow[] = [
                 'Sem guia “Arquivo”; engrenagem de Configurações no canto superior direito\nGerenciador de Tarefas: olk.exe / msedgewebview2.exe',
               cue: 'O processo olk.exe confirma o Novo Outlook, que usa suplementos web, não carrega arquivos .ost locais e possui compatibilidade diferente para .pst.',
             },
-            tip: 'Muitos usuários ativam a chave “Experimentar o Novo Outlook” sem perceber e passam a relatar sumiço de assinaturas locais, suplementos ERP ou pastas `.pst`.',
+            tip: 'Muitos usuários ativam a chave “Experimentar o Novo Outlook” sem perceber e passam a relatar sumiço de assinaturas locais, suplementos ERP ou pastas .pst.',
           },
         },
       ),
       modo_safe: q(
-        'Ao abrir o Outlook Clássico em Modo de Segurança (`outlook /safe`), ele carrega rápido e funciona sem travar?',
+        'Ao abrir o Outlook Clássico em Modo de Segurança (outlook /safe), ele carrega rápido e funciona sem travar?',
         [
-          'Feche todas as janelas do Outlook Clássico (confirme no Gerenciador de Tarefas se `OUTLOOK.EXE` encerrou completamente).',
-          'Pressione `Windows + R`, digite `outlook /safe` e tecle Enter; confirme o perfil padrão quando solicitado e observe se a abertura, leitura e troca de pastas fluem sem travamento.',
+          'Feche todas as janelas do Outlook Clássico (confirme no Gerenciador de Tarefas se OUTLOOK.EXE encerrou completamente).',
+          'Pressione Windows + R, digite outlook /safe e tecle Enter; confirme o perfil padrão quando solicitado e observe se a abertura, leitura e troca de pastas fluem sem travamento.',
         ],
-        'O Modo de Segurança desativa suplementos COM de terceiros e customizações de exibição sem alterar e-mails; se destrava em `/safe`, o problema é suplemento e não perfil nem OST.',
+        'O Modo de Segurança desativa suplementos COM de terceiros e customizações de exibição sem alterar e-mails; se destrava em /safe, o problema é suplemento e não perfil nem OST.',
         [
           'Sim, em Modo de Segurança o Outlook abre rápido e responde normalmente.',
           'suplemento_com',
@@ -493,11 +493,11 @@ export const microsoft365Flows: Flow[] = [
             purpose:
               'Isolar se travamentos, tela congelada em “Carregando perfil” ou fechamentos do Outlook Clássico vêm de suplementos COM de terceiros.',
             eliminates:
-              'Quando `/safe` funciona bem, elimina corrupção do arquivo `.ost`, falha de rede e problema de autenticação OAuth2.',
+              'Quando /safe funciona bem, elimina corrupção do arquivo .ost, falha de rede e problema de autenticação OAuth2.',
             riskIfSkipped:
               'Recriar o perfil inteiro do usuário e baixar dezenas de gigabytes novamente quando bastava desativar um suplemento de PDF, antivírus ou CRM.',
             beginnerTip:
-              'O comando `outlook /safe` é 100% seguro e temporário: ele não apaga e-mails, regras nem assinaturas.',
+              'O comando outlook /safe é 100% seguro e temporário: ele não apaga e-mails, regras nem assinaturas.',
             beginnerTerms: ['RAM (Memória)'],
           },
           example: {
@@ -513,14 +513,14 @@ export const microsoft365Flows: Flow[] = [
                 'Permanece congelado em “Processando...”, exibe erro no arquivo .ost ou abre pop-up repetido de senha',
               cue: 'Persistir sem suplementos descarta add-ins e direciona a checagem para limite do arquivo OST, perfil MAPI ou Autenticação Moderna (OAuth2).',
             },
-            tip: 'Se o Outlook nem abrir a tela de seleção de perfil em `/safe`, verifique no Gerenciador de Tarefas se um processo `OUTLOOK.EXE` anterior ficou preso em segundo plano.',
+            tip: 'Se o Outlook nem abrir a tela de seleção de perfil em /safe, verifique no Gerenciador de Tarefas se um processo OUTLOOK.EXE anterior ficou preso em segundo plano.',
           },
         },
       ),
       ost_ou_oauth: q(
         'O arquivo .ost está perto de 50 GB (ou disco C: sem espaço) em vez de erro/loop de login OAuth2?',
         [
-          'Abra `%localappdata%\\Microsoft\\Outlook` no Explorador e verifique o tamanho do arquivo `.ost` da conta — o limite padrão suportado pelo Outlook Clássico é 50 GB (acima de 45 GB já surgem travamentos e corrupção).',
+          'Abra %localappdata%\\Microsoft\\Outlook no Explorador e verifique o tamanho do arquivo .ost da conta — o limite padrão suportado pelo Outlook Clássico é 50 GB (acima de 45 GB já surgem travamentos e corrupção).',
           'Observe também o rodapé do Outlook: se aparecer “Precisa de senha”, “Desconectado” ou janela branca de login fechando sozinha, trata-se de Autenticação Moderna (OAuth2/WAM), e não de tamanho do OST.',
         ],
         'Separar estouro de OST/perfil MAPI de falha de Autenticação Moderna evita recriar perfil quando o token do Entra ID está quebrado ou limpar credenciais quando o OST bateu 50 GB.',
@@ -538,13 +538,13 @@ export const microsoft365Flows: Flow[] = [
           noLabel: 'Loop de senha / OAuth2',
           learn: {
             purpose:
-              'Diferenciar gargalo de armazenamento/corrupção local do arquivo `.ost` de falhas na Autenticação Moderna (OAuth2) com o Entra ID.',
+              'Diferenciar gargalo de armazenamento/corrupção local do arquivo .ost de falhas na Autenticação Moderna (OAuth2) com o Entra ID.',
             eliminates:
-              'Evita mexer no Gerenciador de Credenciais para um `.ost` de 49 GB e evita apagar o `.ost` quando o bloqueio vem de token expirado.',
+              'Evita mexer no Gerenciador de Credenciais para um .ost de 49 GB e evita apagar o .ost quando o bloqueio vem de token expirado.',
             riskIfSkipped:
               'Recriar o perfil com OAuth2 quebrado falha na criação do novo perfil e deixa o usuário completamente sem Outlook desktop.',
             beginnerTip:
-              'Mesmo com caixa de 100 GB na nuvem, o arquivo `.ost` local padrão do Outlook Clássico tem teto de 50 GB — reduzir o controle deslizante de cache para 6 ou 12 meses resolve a maioria dos casos.',
+              'Mesmo com caixa de 100 GB na nuvem, o arquivo .ost local padrão do Outlook Clássico tem teto de 50 GB — reduzir o controle deslizante de cache para 6 ou 12 meses resolve a maioria dos casos.',
             beginnerTerms: ['SSD', 'Entra ID'],
           },
           example: {
@@ -560,18 +560,18 @@ export const microsoft365Flows: Flow[] = [
                 'Arquivo .ost: 4,2 GB (saudável) · C: com 120 GB livres\nRodapé do Outlook: “Precisa de senha” / tela de login pisca e fecha',
               cue: 'Com OST e disco saudáveis, o travamento na autenticação indica credencial obsoleta ou falha no token OAuth2/WAM do Windows.',
             },
-            tip: 'Antes de remover qualquer perfil do Outlook Clássico, anote se existem arquivos `.pst` locais conectados e faça cópia de eventuais assinaturas locais.',
+            tip: 'Antes de remover qualquer perfil do Outlook Clássico, anote se existem arquivos .pst locais conectados e faça cópia de eventuais assinaturas locais.',
           },
         },
       ),
       novo_outlook_compat: r(
         'Diferenças e recuperação no Novo Outlook (app baseado em nuvem/WebView2)',
-        'O Novo Outlook usa arquitetura moderna sem arquivo `.ost` local e sem suporte a suplementos COM legados; travamentos decorrem de cache do app/WebView2 ou incompatibilidade com fluxos legados.',
+        'O Novo Outlook usa arquitetura moderna sem arquivo .ost local e sem suporte a suplementos COM legados; travamentos decorrem de cache do app/WebView2 ou incompatibilidade com fluxos legados.',
         [
-          'Confirme se o usuário precisa de algum recurso exclusivo do **Outlook Clássico** (suplemento COM de ERP/CRM, uso intensivo de `.pst` offline ou política da área); se sim e a TI autorizar, desligue a chave **Novo Outlook** ou abra “Outlook (classic)”.',
-          'Se a empresa padronizou o **Novo Outlook**, feche o app completamente e acesse Configurações › Aplicativos › Aplicativos instalados › **Outlook (new)** › Opções avançadas › clique primeiro em **Reparar** (sem apagar dados).',
-          'Se o travamento persistir, confirme se o usuário pode autenticar novamente com MFA e execute **Redefinir** nas mesmas Opções avançadas (os e-mails ficam na nuvem; apenas preferências locais do app são recriadas).',
-          'Confira se o **Microsoft Edge WebView2 Runtime** está atualizado e teste a mesma conta em `outlook.office.com` para validar a integridade da nuvem.',
+          'Confirme se o usuário precisa de algum recurso exclusivo do Outlook Clássico (suplemento COM de ERP/CRM, uso intensivo de .pst offline ou política da área); se sim e a TI autorizar, desligue a chave Novo Outlook ou abra “Outlook (classic)”.',
+          'Se a empresa padronizou o Novo Outlook, feche o app completamente e acesse Configurações › Aplicativos › Aplicativos instalados › Outlook (new) › Opções avançadas › clique primeiro em Reparar (sem apagar dados).',
+          'Se o travamento persistir, confirme se o usuário pode autenticar novamente com MFA e execute Redefinir nas mesmas Opções avançadas (os e-mails ficam na nuvem; apenas preferências locais do app são recriadas).',
+          'Confira se o Microsoft Edge WebView2 Runtime está atualizado e teste a mesma conta em outlook.office.com para validar a integridade da nuvem.',
         ],
         'Reabra o Novo Outlook (ou o Outlook Clássico, conforme padrão da TI), confirme carregamento da caixa de entrada e envio de um e-mail de teste.',
         'Se o Novo Outlook não abrir após Reparar/Redefinir ou a alternância para o Clássico estiver bloqueada por política, encaminhe ao N2 de Estações/Mensageria com o patrimônio e a versão do app.',
@@ -579,12 +579,12 @@ export const microsoft365Flows: Flow[] = [
       ),
       suplemento_com: r(
         'Suplemento COM causando travamento no Outlook Clássico',
-        'Como o Outlook Clássico funciona estável em `/safe`, um suplemento COM instalado (conector de PDF, CRM, antivírus ou plugin de reunião antigo) está travando a interface ou o envio.',
+        'Como o Outlook Clássico funciona estável em /safe, um suplemento COM instalado (conector de PDF, CRM, antivírus ou plugin de reunião antigo) está travando a interface ou o envio.',
         [
-          'Com o Outlook aberto via `outlook /safe`, acesse Arquivo › Opções › **Suplementos**.',
-          'No rodapé, em Gerenciar, selecione **Suplementos de COM** e clique em **Ir**; anote todos os suplementos atualmente marcados.',
+          'Com o Outlook aberto via outlook /safe, acesse Arquivo › Opções › Suplementos.',
+          'No rodapé, em Gerenciar, selecione Suplementos de COM e clique em Ir; anote todos os suplementos atualmente marcados.',
           'Desmarque suplementos de terceiros não essenciais (mantenha o conector oficial do Microsoft Teams se usado na empresa) e clique em OK.',
-          'Feche o Outlook e abra normalmente (sem `/safe`); reative os suplementos necessários um por vez para identificar exatamente qual causa o congelamento.',
+          'Feche o Outlook e abra normalmente (sem /safe); reative os suplementos necessários um por vez para identificar exatamente qual causa o congelamento.',
         ],
         'Use o Outlook Clássico em modo normal por alguns minutos alternando pastas e abrindo anexos sem congelar.',
         'Se o culpado for um suplemento corporativo obrigatório (ex.: ERP ou assinador), registre o nome e a versão do suplemento e encaminhe ao suporte de aplicativos para atualização.',
@@ -592,33 +592,33 @@ export const microsoft365Flows: Flow[] = [
       ),
       ost_perfil: r(
         'Arquivo OST no limite de 50 GB ou perfil MAPI corrompido',
-        'O arquivo de cache local `.ost` atingiu o teto operacional, corrompeu índices de busca/pasta ou ficou sem espaço livre no disco `C:` para expandir.',
+        'O arquivo de cache local .ost atingiu o teto operacional, corrompeu índices de busca/pasta ou ficou sem espaço livre no disco C: para expandir.',
         [
-          'Verifique o espaço livre em `C:` com `Get-Volume` (libere espaço aprovado se estiver abaixo de 10–15 GB livres).',
-          'Em Arquivo › Configurações de Conta › Configurações de Conta › Alterar, reduza o controle deslizante **Manter email offline por** (ex.: de “Todos” para **1 ano** ou **6 meses**) e desmarque **Baixar pastas compartilhadas** em Mais Configurações › Avançado.',
-          'Se o OST já estiver corrompido, feche o Outlook Clássico, confira se não há itens exclusivos em pastas “(Somente neste computador)” (faça backup/exportação antes, se houver) e abra o Painel de Controle › **Mail (Microsoft Outlook)** › Mostrar Perfis para criar um novo perfil limpo.',
-          'Configure a conta corporativa no novo perfil, defina-o como padrão e aguarde a reconstrução do novo `.ost` em rede estável.',
+          'Verifique o espaço livre em C: com Get-Volume (libere espaço aprovado se estiver abaixo de 10–15 GB livres).',
+          'Em Arquivo › Configurações de Conta › Configurações de Conta › Alterar, reduza o controle deslizante Manter e-mail offline por (ex.: de “Todos” para 1 ano ou 6 meses) e desmarque Baixar pastas compartilhadas em Mais Configurações › Avançado.',
+          'Se o OST já estiver corrompido, feche o Outlook Clássico, confira se não há itens exclusivos em pastas “(Somente neste computador)” (faça backup/exportação antes, se houver) e abra o Painel de Controle › Mail (Microsoft Outlook) › Mostrar Perfis para criar um novo perfil limpo.',
+          'Configure a conta corporativa no novo perfil, defina-o como padrão e aguarde a reconstrução do novo .ost em rede estável.',
         ],
-        'Confirme no rodapé do Outlook Clássico o status “Todas as pastas estão atualizadas” e verifique o tamanho enxuto do novo arquivo `.ost`.',
+        'Confirme no rodapé do Outlook Clássico o status “Todas as pastas estão atualizadas” e verifique o tamanho enxuto do novo arquivo .ost.',
         'Se o novo perfil voltar a estourar rapidamente o limite de 50 GB, encaminhe ao N2 de Mensageria para habilitar Arquivo Morto Online (In-Place Archive) e políticas de retenção na caixa.',
         {
           command: 'Get-Volume',
           visual: 'win-outlook-office',
           danger:
-            'Nunca exclua manualmente arquivos `.pst` locais nem remova perfis sem antes confirmar se existem pastas marcadas como “(Somente neste computador)”.',
+            'Nunca exclua manualmente arquivos .pst locais nem remova perfis sem antes confirmar se existem pastas marcadas como “(Somente neste computador)”.',
         },
       ),
       oauth_credencial: r(
         'Falha de Autenticação Moderna (OAuth2), WAM ou credencial obsoleta',
         'O Exchange Online exige Autenticação Moderna (OAuth2); tokens expirados do Entra ID, falhas no broker WAM do Windows ou entradas antigas no Gerenciador de Credenciais prendem o Outlook em loop de senha.',
         [
-          'Rode `dsregcmd /status` na sessão do próprio usuário e confira se `AzureAdPrt` aparece como `YES` e se não há erro recente em `Diagnostic Data`.',
-          'Abra Configurações › Contas › **Acessar trabalho ou escola** e clique em “Corrigir agora” caso haja alerta na conta corporativa.',
-          'Feche o Outlook e demais apps do Office, abra o **Gerenciador de Credenciais** › Credenciais do Windows e remova somente entradas antigas de `MicrosoftOffice16_Data` ou `ADAL` associadas à conta afetada.',
+          'Rode dsregcmd /status na sessão do próprio usuário e confira se AzureAdPrt aparece como YES e se não há erro recente em Diagnostic Data.',
+          'Abra Configurações › Contas › Acessar trabalho ou escola e clique em “Corrigir agora” caso haja alerta na conta corporativa.',
+          'Feche o Outlook e demais apps do Office, abra o Gerenciador de Credenciais › Credenciais do Windows e remova somente entradas antigas de MicrosoftOffice16_Data ou ADAL associadas à conta afetada.',
           'Reabra o Outlook Clássico, deixe o titular autenticar com e-mail corporativo e MFA e confirme no rodapé a mudança para “Conectado a: Microsoft Exchange”.',
         ],
         'Reinicie o Outlook Clássico uma vez e confirme que ele abre direto em “Conectado” sem pedir senha novamente.',
-        'Se `AzureAdPrt` continuar `NO` ou a janela de login fechar em branco (erro WAM/CAA2000B), encaminhe ao N2 de Identidades levando a saída de `dsregcmd /status` e o código exato do erro.',
+        'Se AzureAdPrt continuar NO ou a janela de login fechar em branco (erro WAM/CAA2000B), encaminhe ao N2 de Identidades levando a saída de dsregcmd /status e o código exato do erro.',
         { command: 'dsregcmd /status', visual: 'cmd-net-dsreg' },
       ),
     },
@@ -639,7 +639,7 @@ export const microsoft365Flows: Flow[] = [
       start: q(
         'No Teams Web (teams.microsoft.com), logado na conta e organização (tenant) certas, presença, chats e chamadas funcionam normalmente?',
         [
-          'Abra `teams.microsoft.com` no Edge ou Chrome (preferencialmente em janela anônima para sessão limpa) com a conta corporativa do titular.',
+          'Abra teams.microsoft.com no Edge ou Chrome (preferencialmente em janela anônima para sessão limpa) com a conta corporativa do titular.',
           'Compare presença (Disponível/Ocupado), carregamento de canais/equipes e faça uma chamada de teste para verificar se o sintoma desaparece na web.',
         ],
         'O Teams Web separa em segundos um problema local do cliente desktop (cache do Novo Teams ou tenant selecionado errado) de bloqueios de rede/firewall ou políticas do Teams Admin Center.',
@@ -730,7 +730,7 @@ export const microsoft365Flows: Flow[] = [
         'A falha está em chamadas/vídeo (mídia e rede) ou em um recurso bloqueado por política?',
         [
           'Verifique se a falha acontece em chamadas de áudio, vídeo ou compartilhamento de tela (ex.: erro ao conectar mídia, reconectando, latência alta ou queda ao ativar VPN).',
-          'Teste a conectividade TCP 443 com o endpoint do Teams usando `Test-NetConnection` e observe se o usuário está atrás de VPN full-tunnel, proxy com inspeção SSL ou firewall restritivo.',
+          'Teste a conectividade TCP 443 com o endpoint do Teams usando Test-NetConnection e observe se o usuário está atrás de VPN full-tunnel, proxy com inspeção SSL ou firewall restritivo.',
         ],
         'Chamadas em tempo real do Teams dependem de tráfego UDP de baixa latência (portas 3478–3481) saindo direto para a nuvem; já bloqueio de funcionalidades (botão ausente ou chat externo negado) vem de política do tenant.',
         [
@@ -780,7 +780,7 @@ export const microsoft365Flows: Flow[] = [
         [
           'Clique na foto/avatar no canto superior direito do Teams e selecione a organização principal da empresa (sem o sufixo “Convidado”).',
           'Se houver conta pessoal logada junto, clique em Sair na conta pessoal e mantenha apenas a conta corporativa ativa no perfil de trabalho.',
-          'Abra Configurações do Windows › Contas › **Acessar trabalho ou escola** e valide se a conta corporativa aparece conectada sem alerta de reconexão.',
+          'Abra Configurações do Windows › Contas › Acessar trabalho ou escola e valide se a conta corporativa aparece conectada sem alerta de reconexão.',
           'Se o usuário precisa acessar um tenant parceiro mas recebe erro B2B, confirme com o administrador se o acesso entre tenants (Cross-tenant access) está liberado para aquele domínio.',
         ],
         'Confirme que o cabeçalho do Teams exibe a organização corporativa correta, as equipes internas voltaram e a presença alterna normalmente.',
@@ -789,11 +789,11 @@ export const microsoft365Flows: Flow[] = [
       ),
       cache_teams: r(
         'Limpeza controlada do cache local do Novo Teams',
-        'O cache local do aplicativo Novo Teams (`ms-teams.exe`) corrompeu índices de sessão, travando presença em Ausente/Desconhecido, atrasando mensagens ou congelando canais.',
+        'O cache local do aplicativo Novo Teams (ms-teams.exe) corrompeu índices de sessão, travando presença em Ausente/Desconhecido, atrasando mensagens ou congelando canais.',
         [
           'Confirme com o usuário que rascunhos importantes foram salvos e que ele possui o celular/MFA disponível caso o Teams peça novo login.',
-          'Clique com o botão direito no ícone do Teams na bandeja do relógio › **Sair** (confirme no Gerenciador de Tarefas que `ms-teams.exe` foi encerrado).',
-          'Abra Configurações › Aplicativos › Aplicativos instalados › **Microsoft Teams** › Opções avançadas › execute primeiro **Reparar**; se o sintoma persistir após testar, use **Redefinir** (método oficial da Microsoft para limpar o cache do Novo Teams em `%LocalAppData%\\Packages\\MSTeams_8wekyb3d8bbwe`).',
+          'Clique com o botão direito no ícone do Teams na bandeja do relógio › Sair (confirme no Gerenciador de Tarefas que ms-teams.exe foi encerrado).',
+          'Abra Configurações › Aplicativos › Aplicativos instalados › Microsoft Teams › Opções avançadas › execute primeiro Reparar; se o sintoma persistir após testar, use Redefinir (método oficial da Microsoft para limpar o cache do Novo Teams em %LocalAppData%\\Packages\\MSTeams_8wekyb3d8bbwe).',
           'Reabra o Teams, peça ao titular para autenticar com a conta corporativa e valide também o status de presença no Outlook (integração de presença).',
         ],
         'Envie uma mensagem de teste, altere o status manualmente (Disponível › Ocupado › Disponível) e confirme reflexo imediato no Teams desktop e para um colega.',
@@ -804,13 +804,13 @@ export const microsoft365Flows: Flow[] = [
         'Bloqueio de portas UDP de mídia (3478–3481), proxy ou roteamento VPN',
         'Tráfego de voz, vídeo e compartilhamento do Teams precisa de saída direta pelas portas UDP 3478–3481 (e TCP 443 sem inspeção SSL); quando barrado pelo firewall ou desviado por VPN full-tunnel, as chamadas degradam ou caem.',
         [
-          'Confirme o teste TCP 443 (`Test-NetConnection`) e verifique se o problema ocorre apenas com a VPN corporativa ligada ou também na rede local/outra rede autorizada.',
-          'Durante uma chamada de teste, abra Mais (`...`) › Configurações › **Integridade da chamada** e anote protocolo de mídia, perda de pacotes (> 1% já degrada) e tempo de ida e volta (RTT/latência).',
-          'Evite inspecionar ou desviar tráfego dos blocos oficiais de otimização do Microsoft 365 (Optimize category: `52.112.0.0/14` e `52.122.0.0/15`, UDP 3478–3481) por proxy/VPN — confirme com Redes se o split-tunnel para mídia do Teams está aplicado.',
+          'Confirme o teste TCP 443 (Test-NetConnection) e verifique se o problema ocorre apenas com a VPN corporativa ligada ou também na rede local/outra rede autorizada.',
+          'Durante uma chamada de teste, abra Mais (...) › Configurações › Integridade da chamada e anote protocolo de mídia, perda de pacotes (> 1% já degrada) e tempo de ida e volta (RTT/latência).',
+          'Evite inspecionar ou desviar tráfego dos blocos oficiais de otimização do Microsoft 365 (Optimize category: 52.112.0.0/14 e 52.122.0.0/15, UDP 3478–3481) por proxy/VPN — confirme com Redes se o split-tunnel para mídia do Teams está aplicado.',
           'Como contorno imediato em rede com restrição temporária, teste rede cabeada ou desative a câmera HD mantendo apenas áudio até a correção na rede.',
         ],
         'Realize nova chamada de teste verificando em Integridade da chamada transporte UDP ativo, perda próxima de 0% e áudio/vídeo contínuos.',
-        'Encaminhe para Redes/Firewall/Segurança com a saída do `Test-NetConnection`, print de Integridade da chamada, IP da estação, status da VPN e confirmação das regras UDP 3478–3481.',
+        'Encaminhe para Redes/Firewall/Segurança com a saída do Test-NetConnection, print de Integridade da chamada, IP da estação, status da VPN e confirmação das regras UDP 3478–3481.',
         { command: 'Test-NetConnection -ComputerName teams.microsoft.com -Port 443', visual: 'cmd-tnc' },
       ),
       politica_teams: r(
@@ -866,9 +866,9 @@ export const microsoft365Flows: Flow[] = [
             purpose:
               'Consultar a lista de erros reportados pelo próprio cliente OneDrive antes de mexer no vínculo da biblioteca ou executar reset.',
             eliminates:
-              'Quando o alerta cita um arquivo específico, evita rodar `/reset` sem necessidade — pois o reset não conserta nomes proibidos nem caminhos acima de 400 caracteres.',
+              'Quando o alerta cita um arquivo específico, evita rodar /reset sem necessidade — pois o reset não conserta nomes proibidos nem caminhos acima de 400 caracteres.',
             riskIfSkipped:
-              'Executar `onedrive.exe /reset` repetidamente sem corrigir o nome ou o caminho do arquivo, gerando horas de reindexação e voltando ao mesmo erro.',
+              'Executar onedrive.exe /reset repetidamente sem corrigir o nome ou o caminho do arquivo, gerando horas de reindexação e voltando ao mesmo erro.',
             beginnerTip:
               'Um único arquivo com espaço extra no final do nome ou caminho gigante pode manter o ícone vermelho na bandeja mesmo com o restante da pasta funcionando.',
             beginnerTerms: ['Entra ID'],
@@ -893,8 +893,8 @@ export const microsoft365Flows: Flow[] = [
       tipo_erro_arquivo: q(
         'O aviso do arquivo fala em caminho longo/caractere proibido ou em conflito de edição?',
         [
-          'Confira se o aviso cita “caminho muito longo”, “nome inválido”, “caracteres não suportados” (`* : < > ? / \\ |`) ou nomes reservados do Windows (`CON`, `PRN`, `AUX`, `NUL`, `COM1`–`COM9`, `LPT1`–`LPT9`).',
-          'Caso o aviso mostre “Não é possível mesclar alterações” ou tenha criado arquivos duplicados com o nome do computador no final (`Relatorio-NB0142.xlsx`), trata-se de conflito de sincronização.',
+          'Confira se o aviso cita “caminho muito longo”, “nome inválido”, “caracteres não suportados” (* : < > ? / \\ |) ou nomes reservados do Windows (CON, PRN, AUX, NUL, COM1–COM9, LPT1–LPT9).',
+          'Caso o aviso mostre “Não é possível mesclar alterações” ou tenha criado arquivos duplicados com o nome do computador no final (Relatorio-NB0142.xlsx), trata-se de conflito de sincronização.',
         ],
         'Caminho longo e caracteres inválidos violam limites estruturais do SharePoint/Windows; já conflitos de cópia exigem mesclagem controlada pelo histórico de versões para não perder trabalho de colegas.',
         [
@@ -917,7 +917,7 @@ export const microsoft365Flows: Flow[] = [
             riskIfSkipped:
               'Apagar a cópia de conflito errada e destruir horas de trabalho de um colega, ou quebrar links internos ao renomear pastas sem alinhamento.',
             beginnerTip:
-              'No OneDrive/SharePoint, o limite de 400 caracteres conta a URL inteira codificada (espaços viram `%20` e consomem 3 caracteres cada!).',
+              'No OneDrive/SharePoint, o limite de 400 caracteres conta a URL inteira codificada (espaços viram %20 e consomem 3 caracteres cada!).',
             beginnerTerms: ['SMB'],
           },
           example: {
@@ -940,10 +940,10 @@ export const microsoft365Flows: Flow[] = [
       volume_biblioteca: q(
         'O total sincronizado (OneDrive + SharePoint) chega perto ou passa de 300 mil itens?',
         [
-          'Clique na nuvem do OneDrive › Engrenagem (Configurações) › aba **Conta** e observe quantas bibliotecas do SharePoint estão sincronizadas nesta estação.',
+          'Clique na nuvem do OneDrive › Engrenagem (Configurações) › aba Conta e observe quantas bibliotecas do SharePoint estão sincronizadas nesta estação.',
           'Confira o volume aproximado (no SharePoint Web › Conteúdo do site, veja o número de itens de cada biblioteca): acima de 100.000 itens já há lentidão perceptível e acima de 300.000 itens o cliente OneDrive perde estabilidade.',
         ],
-        'O limite recomendado pela Microsoft para o sincronizador OneDrive é de 300.000 arquivos no total; tentar dar `/reset` em uma máquina com 500.000 arquivos sincronizados nunca estabiliza o cliente.',
+        'O limite recomendado pela Microsoft para o sincronizador OneDrive é de 300.000 arquivos no total; tentar dar /reset em uma máquina com 500.000 arquivos sincronizados nunca estabiliza o cliente.',
         [
           'Sim, há bibliotecas gigantes ou soma próxima/acima de 300.000 itens sincronizados.',
           'limite_300k',
@@ -958,7 +958,7 @@ export const microsoft365Flows: Flow[] = [
             purpose:
               'Verificar se a lentidão e o travamento em “Processando alterações” resultam de estouro do limite de 300.000 itens do cliente OneDrive.',
             eliminates:
-              'Quando o limite foi estourado, elimina perda de tempo com `/reset` e direciona para redução do escopo sincronizado e uso de SharePoint Web.',
+              'Quando o limite foi estourado, elimina perda de tempo com /reset e direciona para redução do escopo sincronizado e uso de SharePoint Web.',
             riskIfSkipped:
               'Resetar o OneDrive com mais de 300 mil itens faz a CPU e o SSD trabalharem no limite por horas e o travamento retorna imediatamente.',
             beginnerTip:
@@ -984,11 +984,11 @@ export const microsoft365Flows: Flow[] = [
       ),
       caminho_caracteres: r(
         'Limite de 400 caracteres ou caractere/nome proibido no OneDrive/SharePoint',
-        'O SharePoint/OneDrive impõe teto de 400 caracteres para o caminho codificado inteiro (incluindo site, biblioteca e subpastas) e bloqueia caracteres reservados (`* : < > ? / \\ |`) ou espaços no início/fim do nome.',
+        'O SharePoint/OneDrive impõe teto de 400 caracteres para o caminho codificado inteiro (incluindo site, biblioteca e subpastas) e bloqueia caracteres reservados (* : < > ? / \\ |) ou espaços no início/fim do nome.',
         [
           'Localize o item apontado na janela de problemas do OneDrive e confirme com o proprietário da pasta antes de renomear para preservar vínculos da equipe.',
-          'Remova caracteres proibidos (`* : < > ? / \\ |`), pontos ou espaços no final do nome e substitua nomes reservados (`CON`, `PRN`, `AUX`, `NUL`, `~lock`, `desktop.ini`).',
-          'Para caminhos longos, reduza níveis de subpastas aninhadas e abrevie nomes muito extensos — lembre que cada espaço em branco ocupa 3 caracteres (`%20`) no limite de 400 do SharePoint e que apps desktop no Windows respeitam ~255 caracteres.',
+          'Remova caracteres proibidos (* : < > ? / \\ |), pontos ou espaços no final do nome e substitua nomes reservados (CON, PRN, AUX, NUL, ~lock, desktop.ini).',
+          'Para caminhos longos, reduza níveis de subpastas aninhadas e abrevie nomes muito extensos — lembre que cada espaço em branco ocupa 3 caracteres (%20) no limite de 400 do SharePoint e que apps desktop no Windows respeitam ~255 caracteres.',
           'Se a pasta da equipe tiver estrutura profunda que não pode mudar agora, oriente sincronizar apenas a subpasta necessária (ou trabalhar direto pelo SharePoint Web, que não sofre o limite local do Windows).',
         ],
         'Aguarde alguns segundos após renomear/encurtar e confirme que o alerta some do painel do OneDrive e o arquivo exibe o ícone verde sincronizado.',
@@ -997,12 +997,12 @@ export const microsoft365Flows: Flow[] = [
       ),
       conflito_versoes: r(
         'Conflito de sincronização e preservação de alterações em edição concorrente',
-        'Dois usuários editaram o mesmo arquivo offline ou em formato antigo (`.xls`/`.doc`) sem coautoria em tempo real, levando o OneDrive a criar cópias separadas para não sobrescrever dados.',
+        'Dois usuários editaram o mesmo arquivo offline ou em formato antigo (.xls/.doc) sem coautoria em tempo real, levando o OneDrive a criar cópias separadas para não sobrescrever dados.',
         [
-          'Não exclua imediatamente nenhuma das cópias: abra o arquivo original e a cópia com o nome do computador lado a lado (ou compare pelo **Histórico de Versões** no SharePoint Web).',
+          'Não exclua imediatamente nenhuma das cópias: abra o arquivo original e a cópia com o nome do computador lado a lado (ou compare pelo Histórico de Versões no SharePoint Web).',
           'Consolide as alterações válidas no arquivo principal oficial e confirme com os autores envolvidos antes de arquivar ou remover a cópia de conflito.',
-          'Converta arquivos legados (`.xls`, `.doc`, `.ppt`) para formatos modernos (`.xlsx`, `.docx`, `.pptx`) para habilitar Coautoria simultânea na nuvem.',
-          'Confira nas configurações do OneDrive › Sincronização e backup › Configurações avançadas › **Colaboração de arquivos** se a opção de usar aplicativos do Office para sincronizar arquivos abertos está ativada.',
+          'Converta arquivos legados (.xls, .doc, .ppt) para formatos modernos (.xlsx, .docx, .pptx) para habilitar Coautoria simultânea na nuvem.',
+          'Confira nas configurações do OneDrive › Sincronização e backup › Configurações avançadas › Colaboração de arquivos se a opção de usar aplicativos do Office para sincronizar arquivos abertos está ativada.',
         ],
         'Salve uma edição simples no arquivo oficial e confirme no SharePoint Web que a nova versão subiu sem gerar duplicidade.',
         'Se houver perda de versão recente ou arquivo travado em check-out por usuário desligado, acione o N2 de SharePoint levando a URL exata do arquivo e o horário do conflito.',
@@ -1012,9 +1012,9 @@ export const microsoft365Flows: Flow[] = [
         'Biblioteca acima do limite de 300.000 itens sincronizados',
         'Sincronizar mais de 300.000 arquivos no cliente OneDrive esgota o motor de indexação local, causando lentidão extrema, alto uso de disco/CPU e fila presa indefinidamente.',
         [
-          'Confira o espaço livre em `C:` com `Get-Volume` e verifique se **Arquivos sob Demanda** está habilitado em OneDrive › Configurações › Sincronização e backup › Configurações avançadas.',
+          'Confira o espaço livre em C: com Get-Volume e verifique se Arquivos sob Demanda está habilitado em OneDrive › Configurações › Sincronização e backup › Configurações avançadas.',
           'Antes de desconectar qualquer biblioteca, verifique se existem arquivos com ícone de setas azuis (pendentes de envio) e aguarde o upload ou copie-os com segurança para a web.',
-          'Em OneDrive › Configurações › aba **Conta**, clique em **Parar sincronização** nas bibliotecas grandes ou pouco usadas (isso apenas desfaz o vínculo local sem apagar nada da nuvem — nunca delete a pasta enquanto ela ainda estiver sincronizada!).',
+          'Em OneDrive › Configurações › aba Conta, clique em Parar sincronização nas bibliotecas grandes ou pouco usadas (isso apenas desfaz o vínculo local sem apagar nada da nuvem — nunca delete a pasta enquanto ela ainda estiver sincronizada!).',
           'Oriente o usuário a sincronizar somente subpastas específicas de trabalho diário e acessar arquivos históricos diretamente pelo navegador no SharePoint Web.',
         ],
         'Confirme queda do número de bibliotecas em Configurações › Conta e valide que o ícone do OneDrive retorna para “Seus arquivos estão sincronizados”.',
@@ -1032,16 +1032,16 @@ export const microsoft365Flows: Flow[] = [
         [
           'Antes de qualquer ação, preserve as alterações locais pendentes copiando arquivos modificados que ainda não subiram para a nuvem para uma pasta corporativa autorizada fora do OneDrive.',
           'Anote quais bibliotecas do SharePoint aparecem em OneDrive › Configurações › Conta para conferir se todas reconectam após a reinicialização.',
-          'Pressione `Windows + R` e execute `%localappdata%\\Microsoft\\OneDrive\\onedrive.exe /reset`; o ícone da nuvem sumirá por 1 a 2 minutos e voltará reindexando (se não voltar após 2 minutos, abra o OneDrive pelo Menu Iniciar).',
+          'Pressione Windows + R e execute %localappdata%\\Microsoft\\OneDrive\\onedrive.exe /reset; o ícone da nuvem sumirá por 1 a 2 minutos e voltará reindexando (se não voltar após 2 minutos, abra o OneDrive pelo Menu Iniciar).',
           'Aguarde a comparação local vs. nuvem concluir sem desligar o PC e, só depois que voltar a “Atualizado”, compare e devolva eventuais alterações preservadas.',
         ],
         'Crie ou edite um arquivo de teste pequeno na pasta sincronizada e confirme que o status muda para verde e aparece atualizado no portal web.',
-        'Se o OneDrive continuar travado após o `/reset` ou acusar erro de conta/autenticação, encaminhe ao N2 levando os logs em `%localappdata%\\Microsoft\\OneDrive\\logs` e o print de Configurações › Conta.',
+        'Se o OneDrive continuar travado após o /reset ou acusar erro de conta/autenticação, encaminhe ao N2 levando os logs em %localappdata%\\Microsoft\\OneDrive\\logs e o print de Configurações › Conta.',
         {
           command: '%localappdata%\\Microsoft\\OneDrive\\onedrive.exe /reset',
           visual: 'win-onedrive-web',
           danger:
-            'Jamais execute `/reset` ou desvincule a conta sem antes confirmar e preservar arquivos locais pendentes de upload.',
+            'Jamais execute /reset ou desvincule a conta sem antes confirmar e preservar arquivos locais pendentes de upload.',
         },
       ),
     },
@@ -1064,7 +1064,7 @@ export const microsoft365Flows: Flow[] = [
       start: q(
         'Em uma janela anônima/InPrivate (Ctrl + Shift + N), autenticado apenas na conta corporativa certa, o “Acesso Negado” continua?',
         [
-          'Peça ao titular para abrir uma janela anônima/InPrivate (`Ctrl + Shift + N`) no Edge ou Chrome e colar a URL exata do site ou link do SharePoint.',
+          'Peça ao titular para abrir uma janela anônima/InPrivate (Ctrl + Shift + N) no Edge ou Chrome e colar a URL exata do site ou link do SharePoint.',
           'Faça login exclusivamente com a conta corporativa esperada (sem perfis misturados de conta pessoal ou de outro cliente) e confirme se a mensagem de bloqueio se repete.',
         ],
         'É muito frequente o navegador tentar abrir um link do SharePoint usando o cookie de uma conta pessoal Microsoft ou de outro tenant, gerando falso “Acesso Negado”.',
@@ -1156,7 +1156,7 @@ export const microsoft365Flows: Flow[] = [
       heranca_grupo: q(
         'O usuário abre o site principal, mas leva “Acesso Negado” só em uma pasta/arquivo?',
         [
-          'Peça ao usuário para abrir a página inicial do site do SharePoint (ex.: `https://empresa.sharepoint.com/sites/Projetos`) e comparar com o link da pasta específica que falha.',
+          'Peça ao usuário para abrir a página inicial do site do SharePoint (ex.: https://empresa.sharepoint.com/sites/Projetos) e comparar com o link da pasta específica que falha.',
           'Se tiver perfil de proprietário/admin, abra Configurações da biblioteca › Permissões desta biblioteca (ou Gerenciar Acesso na pasta) e veja se aparece “Esta pasta tem permissões exclusivas”.',
         ],
         'Quando o site inteiro abre e só uma pasta falha, houve quebra de herança (permissão exclusiva) naquela biblioteca/subpasta; quando o site inteiro recusa entrada, o usuário não faz parte do Grupo M365 ou grupo do SharePoint.',
@@ -1202,9 +1202,9 @@ export const microsoft365Flows: Flow[] = [
         'Conflito de conta ou cookies antigos no navegador',
         'O usuário já tem a permissão correta no SharePoint, mas o navegador está reutilizando a sessão de outra conta Microsoft (pessoal ou de outro tenant) salva no perfil.',
         [
-          'Clique na foto/avatar no canto superior direito da tela do Microsoft 365 no navegador normal e clique em **Sair** de todas as contas pessoais ou antigas.',
+          'Clique na foto/avatar no canto superior direito da tela do Microsoft 365 no navegador normal e clique em Sair de todas as contas pessoais ou antigas.',
           'Crie um perfil dedicado de trabalho no Edge ou Chrome exclusivamente para a conta corporativa, separando sessões pessoais.',
-          'Se preferir manter o perfil atual, limpe cookies e cache apenas dos sites `sharepoint.com`, `microsoftonline.com` e `office.com` (evitando apagar senhas salvas de outros sistemas).',
+          'Se preferir manter o perfil atual, limpe cookies e cache apenas dos sites sharepoint.com, microsoftonline.com e office.com (evitando apagar senhas salvas de outros sistemas).',
           'Feche todas as janelas do navegador, reabra o link oficial do SharePoint e faça login somente com a conta corporativa.',
         ],
         'Abra a URL do SharePoint na janela normal do navegador e confirme que a barra superior mostra o e-mail corporativo correto e o conteúdo carrega sem erro.',
@@ -1218,7 +1218,7 @@ export const microsoft365Flows: Flow[] = [
           'Anote a URL exata do site do SharePoint, o domínio de e-mail do usuário externo e o texto exato do aviso de bloqueio.',
           'Verifique se existe um site dedicado/homologado para troca de arquivos com terceiros (muitas empresas bloqueiam externos em sites internos e liberam apenas em sites de “Extranet” ou “Projetos Externos”).',
           'Para administradores: compare o nível de compartilhamento global do SharePoint com o nível do site específico (o mais restritivo sempre prevalece) e confira se há lista de domínios permitidos/bloqueados ou bloqueio B2B no Entra ID.',
-          'Caso o compartilhamento externo seja aprovado formalmente, utilize links de **Pessoas específicas** com MFA/código único e prazo de expiração.',
+          'Caso o compartilhamento externo seja aprovado formalmente, utilize links de Pessoas específicas com MFA/código único e prazo de expiração.',
         ],
         'Após ajuste aprovado (ou uso do site homologado para externos), valide que o convidado externo consegue abrir apenas o recurso autorizado.',
         'Encaminhe para Colaboração/Segurança da Informação com a URL do site, o e-mail/domínio do convidado, a justificativa de negócio e a aprovação do gestor proprietário.',
@@ -1232,10 +1232,10 @@ export const microsoft365Flows: Flow[] = [
         'Permissão exclusiva (quebra de herança) em biblioteca, subpasta ou arquivo',
         'A biblioteca ou subpasta deixou de herdar permissões do site principal e possui uma lista própria que não inclui o usuário ou o concede apenas em modo “Acesso Limitado” / Leitura.',
         [
-          'Identifique o proprietário do site/biblioteca e confira em Configurações avançadas da pasta › **Verificar Permissões** exatamente qual nível o usuário possui hoje.',
+          'Identifique o proprietário do site/biblioteca e confira em Configurações avançadas da pasta › Verificar Permissões exatamente qual nível o usuário possui hoje.',
           'Conceda acesso apenas ao nível necessário (Leitura ou Colaboração/Edição) preferencialmente via grupo de segurança ou grupo do SharePoint, evitando permissões diretas avulsas difíceis de auditar.',
           'Não restaure a herança (“Excluir permissões exclusivas”) sem confirmar com o gestor que não há documentos confidenciais naquela pasta.',
-          'Peça ao usuário para atualizar a página (`Ctrl + F5`) ou reabrir o link após o ajuste.',
+          'Peça ao usuário para atualizar a página (Ctrl + F5) ou reabrir o link após o ajuste.',
         ],
         'Confirme com o usuário a abertura (e edição, se autorizada) de um arquivo na pasta específica sem exibir Acesso Negado.',
         'Se o usuário aparece com permissão correta em “Verificar Permissões” mas continua bloqueado (ex.: bloqueio de rótulo de confidencialidade/Purview ou check-out), escale ao N2 de Colaboração/Segurança.',
@@ -1246,7 +1246,7 @@ export const microsoft365Flows: Flow[] = [
         'O usuário não pertence ao Grupo Microsoft 365 vinculado ao site (equipe do Teams / site de equipe) ou está alocado apenas no grupo Visitantes (somente leitura) em vez de Membros.',
         [
           'Confirme se o site está conectado a uma Equipe do Microsoft Teams (nesse caso, gerenciar membros pela própria equipe do Teams mantém SharePoint, Teams e calendário do grupo sincronizados).',
-          'Verifique com o proprietário do site qual papel deve ser atribuído: **Visitantes** (leitura), **Membros** (edição/colaboração) ou **Proprietários** (gestão de permissões — apenas para responsáveis).',
+          'Verifique com o proprietário do site qual papel deve ser atribuído: Visitantes (leitura), Membros (edição/colaboração) ou Proprietários (gestão de permissões — apenas para responsáveis).',
           'Caso o acesso seja controlado por grupo dinâmico ou grupo do Active Directory/Entra ID, valide se o atributo do usuário ou a inclusão no grupo já foi replicada.',
           'Aguarde alguns minutos após a inclusão no grupo e peça ao titular para reabrir o site (ou recarregar em janela anônima para renovar o token).',
         ],
@@ -1274,8 +1274,8 @@ export const microsoft365Flows: Flow[] = [
       start: q(
         'No portal da conta (portal.office.com), há licença ativa para apps desktop M365?',
         [
-          'Peça ao titular para abrir `portal.office.com` (ou `myaccount.microsoft.com`), clicar no avatar › **Exibir conta** › **Assinaturas**.',
-          'Confirme se a lista exibe explicitamente **“A versão mais recente da área de trabalho do Office”** (presente em planos como Business Standard/Premium, M365 Apps, E3 ou E5 — ausente em planos somente Web como E1/F1).',
+          'Peça ao titular para abrir portal.office.com (ou myaccount.microsoft.com), clicar no avatar › Exibir conta › Assinaturas.',
+          'Confirme se a lista exibe explicitamente “A versão mais recente da área de trabalho do Office” (presente em planos como Business Standard/Premium, M365 Apps, E3 ou E5 — ausente em planos somente Web como E1/F1).',
         ],
         'Sem a atribuição da licença desktop na nuvem, nenhum reparo local no Windows ou no Office conseguirá ativar os aplicativos instalados.',
         [
@@ -1319,8 +1319,8 @@ export const microsoft365Flows: Flow[] = [
       rds_ou_dispositivos: q(
         'O Office está rodando em servidor compartilhado (RDS / VDI) ou a conta já atingiu o limite de 5 dispositivos ativados?',
         [
-          'Em `myaccount.microsoft.com` › **Aplicativos e dispositivos** › **Dispositivos**, conte quantos PCs/Macs aparecem ativos (cada licença Microsoft 365 permite ativar até 5 computadores simultaneamente).',
-          'Verifique também se o usuário está conectado em um servidor compartilhado (Remote Desktop Services / Citrix / VDI não persistente), onde o Office exige **Shared Computer Activation (SCA)** habilitado na instalação.',
+          'Em myaccount.microsoft.com › Aplicativos e dispositivos › Dispositivos, conte quantos PCs/Macs aparecem ativos (cada licença Microsoft 365 permite ativar até 5 computadores simultaneamente).',
+          'Verifique também se o usuário está conectado em um servidor compartilhado (Remote Desktop Services / Citrix / VDI não persistente), onde o Office exige Shared Computer Activation (SCA) habilitado na instalação.',
         ],
         'Estourar os 5 dispositivos ou usar instalação padrão em servidor RDS/VDI dispara “Produto Não Licenciado” mesmo quando a conta e o Entra ID estão saudáveis.',
         [
@@ -1362,18 +1362,18 @@ export const microsoft365Flows: Flow[] = [
         },
       ),
       dsreg_status: q(
-        'Na execução de `dsregcmd /status` na sessão do usuário, o dispositivo exibe `AzureAdPrt : YES` sem erros de registro/SSO?',
+        'Na execução de dsregcmd /status na sessão do usuário, o dispositivo exibe AzureAdPrt : YES sem erros de registro/SSO?',
         [
-          'Abra um Prompt de Comando comum (na sessão do próprio usuário afetado, sem “Executar como Administrador” de outra conta) e execute `dsregcmd /status`.',
-          'Verifique no bloco **Device State** se o registro (`AzureAdJoined` ou `WorkplaceJoined`) está coerente com o padrão da empresa e no bloco **SSO State** se `AzureAdPrt` aparece como `YES`.',
+          'Abra um Prompt de Comando comum (na sessão do próprio usuário afetado, sem “Executar como Administrador” de outra conta) e execute dsregcmd /status.',
+          'Verifique no bloco Device State se o registro (AzureAdJoined ou WorkplaceJoined) está coerente com o padrão da empresa e no bloco SSO State se AzureAdPrt aparece como YES.',
         ],
-        'O Primary Refresh Token (PRT) do Entra ID sustenta a ativação silenciosa do Microsoft 365; quando o PRT está `YES`, a falha fica restrita ao cache de licença do Office; quando está `NO`, o problema é na confiança do dispositivo com o Entra ID.',
+        'O Primary Refresh Token (PRT) do Entra ID sustenta a ativação silenciosa do Microsoft 365; quando o PRT está YES, a falha fica restrita ao cache de licença do Office; quando está NO, o problema é na confiança do dispositivo com o Entra ID.',
         [
-          'Sim, `AzureAdPrt : YES` e o estado do dispositivo no Entra ID está saudável.',
+          'Sim, AzureAdPrt : YES e o estado do dispositivo no Entra ID está saudável.',
           'cache_licenca_office',
         ],
         [
-          'Não, `AzureAdPrt : NO`, dispositivo desconectado ou há erro em Diagnostic Data.',
+          'Não, AzureAdPrt : NO, dispositivo desconectado ou há erro em Diagnostic Data.',
           'entra_prt_quebrado',
         ],
         {
@@ -1387,7 +1387,7 @@ export const microsoft365Flows: Flow[] = [
             riskIfSkipped:
               'Limpar credenciais do Office repetidamente enquanto o dispositivo perdeu o PRT ou teve a chave do TPM invalidada.',
             beginnerTip:
-              'Sempre rode `dsregcmd /status` na sessão do próprio usuário: se rodar como conta de administrador, o `AzureAdPrt` mostrado será o do admin, não o do usuário.',
+              'Sempre rode dsregcmd /status na sessão do próprio usuário: se rodar como conta de administrador, o AzureAdPrt mostrado será o do admin, não o do usuário.',
             beginnerTerms: ['Entra ID', 'TPM'],
           },
           example: {
@@ -1403,7 +1403,7 @@ export const microsoft365Flows: Flow[] = [
                 'SSO State:\n   AzureAdPrt    : NO\nDiagnostic Data:\n   Error Message : 0x80090016 (Keyset does not exist / TPM)',
               cue: 'PRT ausente ou erro 80090016/CAA2000B aponta quebra de confiança do dispositivo ou token do Entra ID, exigindo reparo antes de ativar o Office.',
             },
-            tip: 'Confira também no bloco `SSO State` a linha `AzureAdPrtUpdateTime`: se estiver desatualizada há dias ou vazia, o Windows não está renovando o token na nuvem.',
+            tip: 'Confira também no bloco SSO State a linha AzureAdPrtUpdateTime: se estiver desatualizada há dias ou vazia, o Windows não está renovando o token na nuvem.',
           },
         },
       ),
@@ -1411,10 +1411,10 @@ export const microsoft365Flows: Flow[] = [
         'Conta sem licença de aplicativos desktop ou assinatura expirada',
         'A conta corporativa não possui plano com direito ao Microsoft 365 instalado (ex.: plano somente Web F1/E1) ou a atribuição de licença foi removida/expirada no tenant.',
         [
-          'Anote o e-mail corporativo (UPN), o plano exibido em `myaccount.microsoft.com` › Assinaturas e o produto listado em Word/Excel › Arquivo › Conta.',
-          'Confirme se a atribuição na empresa é feita por **Licenciamento Baseado em Grupo** no Entra ID (nesse caso, conferir se há erro de licença esgotada no grupo).',
-          'Enquanto o time de Acessos/Licenciamento regulariza o plano, oriente o usuário a editar documentos pelo **Word/Excel/PowerPoint Web** em `portal.office.com`.',
-          'Assim que a licença desktop for atribuída, clique em Arquivo › Conta › **Atualizar Licença** e reinicie os aplicativos do Office.',
+          'Anote o e-mail corporativo (UPN), o plano exibido em myaccount.microsoft.com › Assinaturas e o produto listado em Word/Excel › Arquivo › Conta.',
+          'Confirme se a atribuição na empresa é feita por Licenciamento Baseado em Grupo no Entra ID (nesse caso, conferir se há erro de licença esgotada no grupo).',
+          'Enquanto o time de Acessos/Licenciamento regulariza o plano, oriente o usuário a editar documentos pelo Word/Excel/PowerPoint Web em portal.office.com.',
+          'Assim que a licença desktop for atribuída, clique em Arquivo › Conta › Atualizar Licença e reinicie os aplicativos do Office.',
         ],
         'Confirme em Assinaturas a entrada “A versão mais recente da área de trabalho do Office” e valide a edição local sem barra vermelha no Word/Excel.',
         'Encaminhe à equipe de Licenciamento/Acessos Microsoft 365 com o UPN, matrícula/centro de custo e print da tela de Assinaturas.',
@@ -1428,10 +1428,10 @@ export const microsoft365Flows: Flow[] = [
         'Limite de 5 dispositivos atingido ou Shared Computer Activation (SCA) em RDS/VDI',
         'O usuário esgotou as 5 ativações simultâneas permitidas pela licença ou está usando o Office em servidor RDS/VDI sem o modo Shared Computer Activation habilitado corretamente.',
         [
-          'Se for **limite de 5 dispositivos**, peça ao titular para abrir `myaccount.microsoft.com` › Aplicativos e dispositivos › **Dispositivos** e clicar em **Sair** nos computadores antigos ou que não utiliza mais.',
-          'Em seguida, no computador atual, feche todos os apps do Office, reabra o Word › Arquivo › Conta › **Atualizar Licença** e valide a ativação.',
-          'Se for ambiente **RDS / Terminal Server / VDI**, confirme primeiro que a licença do usuário suporta SCA (ex.: Microsoft 365 Apps for Enterprise, E3, E5 ou Business Premium).',
-          'Valide com o N2/Infra de Servidores se a instalação do Office no host compartilhado está configurada com `SharedComputerLicensing=1` (via ODT/GPO/Intune) e se o token de licença grava em pasta persistente ou renovável.',
+          'Se for limite de 5 dispositivos, peça ao titular para abrir myaccount.microsoft.com › Aplicativos e dispositivos › Dispositivos e clicar em Sair nos computadores antigos ou que não utiliza mais.',
+          'Em seguida, no computador atual, feche todos os apps do Office, reabra o Word › Arquivo › Conta › Atualizar Licença e valide a ativação.',
+          'Se for ambiente RDS / Terminal Server / VDI, confirme primeiro que a licença do usuário suporta SCA (ex.: Microsoft 365 Apps for Enterprise, E3, E5 ou Business Premium).',
+          'Valide com o N2/Infra de Servidores se a instalação do Office no host compartilhado está configurada com SharedComputerLicensing=1 (via ODT/GPO/Intune) e se o token de licença grava em pasta persistente ou renovável.',
         ],
         'Abra Word ou Excel no equipamento/sessão RDS, confira Arquivo › Conta › Sobre o Word (em RDS deve constar “Ativação de Computador Compartilhado”) e valide a edição.',
         'Em servidores RDS/VDI sem SCA habilitado ou com erro de pasta de token, escale ao N2 de Infraestrutura/M365 informando o nome do servidor, o plano do usuário e o erro exibido.',
@@ -1441,26 +1441,26 @@ export const microsoft365Flows: Flow[] = [
         'Cache local de licenciamento ou credencial do Office corrompida',
         'A licença e o PRT do Entra ID estão saudáveis, mas credenciais antigas no cofre do Windows ou tokens locais de licenciamento do Office estão travando a renovação da ativação.',
         [
-          'Em qualquer app do Office (Arquivo › Conta), clique em **Sair** de todas as contas listadas e feche completamente Word, Excel, PowerPoint, Outlook e Teams.',
-          'Execute `cmdkey /list` (ou abra Painel de Controle › **Gerenciador de Credenciais** › Credenciais do Windows) e remova somente entradas antigas de `MicrosoftOffice16_Data` associadas à conta afetada.',
+          'Em qualquer app do Office (Arquivo › Conta), clique em Sair de todas as contas listadas e feche completamente Word, Excel, PowerPoint, Outlook e Teams.',
+          'Execute cmdkey /list (ou abra Painel de Controle › Gerenciador de Credenciais › Credenciais do Windows) e remova somente entradas antigas de MicrosoftOffice16_Data associadas à conta afetada.',
           'Confirme a data/hora correta do Windows e reabra o Word, pedindo ao titular para fazer login com a conta corporativa e concluir o MFA.',
-          'Clique em Arquivo › Conta › **Atualizar Licença** e reinicie o aplicativo para gravar o novo token de ativação.',
+          'Clique em Arquivo › Conta › Atualizar Licença e reinicie o aplicativo para gravar o novo token de ativação.',
         ],
         'Abra um documento novo no Word/Excel, confirme ausência de barra vermelha/amarela em Arquivo › Conta e valide edição e salvamento.',
-        'Se o aviso “Produto Não Licenciado” persistir após limpar credenciais do Office, encaminhe ao N2 para limpeza controlada do cache de licenciamento (`%localappdata%\\Microsoft\\Office\\16.0\\Licensing`) ou Reparo Online.',
+        'Se o aviso “Produto Não Licenciado” persistir após limpar credenciais do Office, encaminhe ao N2 para limpeza controlada do cache de licenciamento (%localappdata%\\Microsoft\\Office\\16.0\\Licensing) ou Reparo Online.',
         { command: 'cmdkey /list', visual: 'win-credman' },
       ),
       entra_prt_quebrado: r(
         'Token SSO (PRT) ou registro do dispositivo no Entra ID comprometido',
-        'Sem um Primary Refresh Token válido (`AzureAdPrt : NO`) ou com erro de TPM/dispositivo desabilitado no Entra ID, o Microsoft 365 não consegue renovar o token de ativação em segundo plano.',
+        'Sem um Primary Refresh Token válido (AzureAdPrt : NO) ou com erro de TPM/dispositivo desabilitado no Entra ID, o Microsoft 365 não consegue renovar o token de ativação em segundo plano.',
         [
-          'Salve a saída de `dsregcmd /status` (anote `DeviceId`, `AzureAdJoined`, `DomainJoined`, `AzureAdPrt` e qualquer código em `Diagnostic Data`, como `0x80090016` ou `CAA2000B`).',
-          'Abra Configurações › Contas › **Acessar trabalho ou escola**, verifique se há botão “Corrigir agora” para reautenticar a conta corporativa e confira se o relógio do Windows está sincronizado.',
+          'Salve a saída de dsregcmd /status (anote DeviceId, AzureAdJoined, DomainJoined, AzureAdPrt e qualquer código em Diagnostic Data, como 0x80090016 ou CAA2000B).',
+          'Abra Configurações › Contas › Acessar trabalho ou escola, verifique se há botão “Corrigir agora” para reautenticar a conta corporativa e confira se o relógio do Windows está sincronizado.',
           'Confirme se não existe bloqueio de Acesso Condicional (ex.: dispositivo marcado como não conforme no Intune ou desabilitado no Entra ID) impedindo a emissão de token para o Office.',
           'Evite desconectar manualmente um computador ingressado no Entra ID/Híbrido sem orientação do N2 — se necessário, o N2 validará o objeto do dispositivo no portal Entra ID e reparará o registro de forma controlada.',
         ],
-        'Após correção da conta/registro, rode `dsregcmd /status` confirmando `AzureAdPrt : YES` e reabra o Office validando a ativação em Arquivo › Conta.',
-        'Encaminhe ao N2 de Identidades/Entra ID anexando a saída completa de `dsregcmd /status`, o nome da estação e o código exato exibido na janela de ativação.',
+        'Após correção da conta/registro, rode dsregcmd /status confirmando AzureAdPrt : YES e reabra o Office validando a ativação em Arquivo › Conta.',
+        'Encaminhe ao N2 de Identidades/Entra ID anexando a saída completa de dsregcmd /status, o nome da estação e o código exato exibido na janela de ativação.',
         { command: 'dsregcmd /status', visual: 'cmd-net-dsreg' },
       ),
     },
@@ -1483,7 +1483,7 @@ export const microsoft365Flows: Flow[] = [
       start: q(
         'O Portal da Empresa já informa qual requisito deixou o PC “Não conforme”?',
         [
-          'Abra o aplicativo **Portal da Empresa** (Company Portal) › **Dispositivos** › clique no computador atual e leia o motivo em destaque (ex.: criptografia BitLocker, antivírus/Defender, versão mínima do Windows ou firewall).',
+          'Abra o aplicativo Portal da Empresa (Company Portal) › Dispositivos › clique no computador atual e leia o motivo em destaque (ex.: criptografia BitLocker, antivírus/Defender, versão mínima do Windows ou firewall).',
           'Se o usuário só viu erro ao abrir Outlook/Teams (“Seu dispositivo não atende às políticas de conformidade”), clique em “Verificar acesso” no Portal da Empresa para exibir a lista de pendências.',
         ],
         'Quando o Portal da Empresa já lista a causa da não conformidade, atacar diretamente o requisito pendente destrava o acesso ao M365 muito mais rápido do que investigar o canal MDM.',
@@ -1573,8 +1573,8 @@ export const microsoft365Flows: Flow[] = [
       sync_mdm_manual: q(
         'Ao forçar “Sincronizar” na conta de trabalho do Windows, a data atualiza sem erro?',
         [
-          'Abra Configurações (`ms-settings:workplace`) › **Acessar trabalho ou escola** › clique na conta corporativa gerenciada › clique em **Informações**.',
-          'Role até “Status da sincronização do dispositivo” e clique em **Sincronizar**; aguarde até 2 minutos e observe se a data/hora atualiza com sucesso ou retorna mensagem de falha.',
+          'Abra Configurações (ms-settings:workplace) › Acessar trabalho ou escola › clique na conta corporativa gerenciada › clique em Informações.',
+          'Role até “Status da sincronização do dispositivo” e clique em Sincronizar; aguarde até 2 minutos e observe se a data/hora atualiza com sucesso ou retorna mensagem de falha.',
         ],
         'A sincronização nativa em “Acessar trabalho ou escola” testa diretamente o canal MDM do Windows sem depender da interface do app Portal da Empresa.',
         [
@@ -1612,7 +1612,7 @@ export const microsoft365Flows: Flow[] = [
                 '“A sincronização não pôde ser iniciada (0x801800xx / 0x80072ee7)”\n(ou botão “Informações” inexistente na conta corporativa)',
               cue: 'Erro direto na sincronização MDM exige revisar conectividade/relógio e coletar logs do DeviceManagement no Visualizador de Eventos.',
             },
-            tip: 'Na mesma tela de “Informações”, existe a opção “Criar relatório” que gera o pacote oficial `MDMDiagReport` pronto para envio ao N2.',
+            tip: 'Na mesma tela de “Informações”, existe a opção “Criar relatório” que gera o pacote oficial MDMDiagReport pronto para envio ao N2.',
           },
         },
       ),
@@ -1620,10 +1620,10 @@ export const microsoft365Flows: Flow[] = [
         'Regularizar BitLocker, Antivírus/Defender ou Windows Update para restaurar conformidade',
         'O Intune marcou o computador como não conforme porque um controle essencial de segurança (criptografia BitLocker, proteção antivírus atualizada ou patch de segurança do Windows) está pendente ou pausado.',
         [
-          'Para **Windows Update**: abra `ms-settings:windowsupdate`, instale atualizações pendentes (especialmente cumulativas de segurança) e reinicie o equipamento se houver reinício pendente.',
-          'Para **Antivírus/Defender**: abra Segurança do Windows › Proteção contra vírus e ameaças, confirme que a proteção em tempo real está ativa e clique em **Verificar se há atualizações** de definições.',
-          'Para **BitLocker**: verifique em Painel de Controle › Criptografia de Unidade de Disco BitLocker se a unidade `C:` está protegida e ativa (se estiver suspensa, clique em **Retomar proteção**; nunca desligue o BitLocker sem orientação).',
-          'Após regularizar os itens, reinicie a estação se necessário, abra o Portal da Empresa › Dispositivos › clique em **Verificar acesso** e aguarde a reavaliação.',
+          'Para Windows Update: abra ms-settings:windowsupdate, instale atualizações pendentes (especialmente cumulativas de segurança) e reinicie o equipamento se houver reinício pendente.',
+          'Para Antivírus/Defender: abra Segurança do Windows › Proteção contra vírus e ameaças, confirme que a proteção em tempo real está ativa e clique em Verificar se há atualizações de definições.',
+          'Para BitLocker: verifique em Painel de Controle › Criptografia de Unidade de Disco BitLocker se a unidade C: está protegida e ativa (se estiver suspensa, clique em Retomar proteção; nunca desligue o BitLocker sem orientação).',
+          'Após regularizar os itens, reinicie a estação se necessário, abra o Portal da Empresa › Dispositivos › clique em Verificar acesso e aguarde a reavaliação.',
         ],
         'Confirme no Portal da Empresa que o dispositivo mudou para o selo verde “Conforme” e valide a abertura do Outlook/Teams sem bloqueio de Acesso Condicional.',
         'Se o controle exigir privilégio administrativo bloqueado (ex.: ativar BitLocker ou corrigir TPM/Windows Update com erro), encaminhe ao N2 levando o nome da estação e o requisito listado no Portal da Empresa.',
@@ -1638,26 +1638,26 @@ export const microsoft365Flows: Flow[] = [
         'Não conformidade por política específica ou divergência no console Intune',
         'Os requisitos básicos locais aparentam conformes, mas o dispositivo continua marcado como não conforme por regra corporativa específica, registro duplicado, sistema fora do ciclo de suporte ou período de carência vencido.',
         [
-          'Execute `dsregcmd /status` e anote o `DeviceId` e o estado de ingresso (`AzureAdJoined` / `DomainJoined`) para cruzamento exato no console do Intune e do Entra ID.',
+          'Execute dsregcmd /status e anote o DeviceId e o estado de ingresso (AzureAdJoined / DomainJoined) para cruzamento exato no console do Intune e do Entra ID.',
           'No Portal da Empresa › Dispositivos, verifique se o usuário possui mais de um registro para o mesmo equipamento ou se a política cita exigência específica (ex.: Firewall do Windows, Secure Boot, TPM 2.0 ou script de conformidade customizado).',
           'Acione uma sincronização manual em Configurações › Contas › Acessar trabalho ou escola › Informações › Sincronizar e registre o horário exato.',
-          'Documente o print da tela do bloqueio de Acesso Condicional (incluindo `Correlation ID` e `Timestamp` em “Mais detalhes”, se disponíveis).',
+          'Documente o print da tela do bloqueio de Acesso Condicional (incluindo Correlation ID e Timestamp em “Mais detalhes”, se disponíveis).',
         ],
         'Após o N2 validar ou ajustar o objeto/política no Intune, clique em “Verificar acesso” no Portal da Empresa e confirme o retorno ao estado Conforme.',
-        'Encaminhe ao N2 de Endpoint/Intune anexando o `DeviceId` do `dsregcmd /status`, o patrimônio, o UPN do usuário e o print da pendência exibida no Portal da Empresa.',
+        'Encaminhe ao N2 de Endpoint/Intune anexando o DeviceId do dsregcmd /status, o patrimônio, o UPN do usuário e o print da pendência exibida no Portal da Empresa.',
         { command: 'dsregcmd /status', visual: 'cmd-net-dsreg' },
       ),
       propagacao_intune: r(
         'Sincronização MDM concluída — reavaliar conformidade e renovar token M365',
         'O canal MDM respondeu com sucesso, mas a atualização de status entre o Intune, o Entra ID e os tokens locais dos aplicativos Microsoft 365 ainda não refletiu na sessão.',
         [
-          'Abra o **Portal da Empresa** › Configurações › clique em **Sincronizar** e depois acesse Dispositivos › clique em **Verificar acesso**.',
-          'Aguarde cerca de 5 a 15 minutos para o serviço de conformidade atualizar o atributo `IsCompliant` do dispositivo no Entra ID.',
-          'Rode `dsregcmd /status` para confirmar `AzureAdPrt : YES` e reinicie os aplicativos afetados (ou faça logoff e novo logon no Windows) para que obtenham um novo token refletindo o status Conforme.',
-          'Teste abrir o Outlook Web ou Teams Web em uma janela anônima (`Ctrl + Shift + N`) para confirmar imediatamente que o bloqueio de Acesso Condicional foi removido.',
+          'Abra o Portal da Empresa › Configurações › clique em Sincronizar e depois acesse Dispositivos › clique em Verificar acesso.',
+          'Aguarde cerca de 5 a 15 minutos para o serviço de conformidade atualizar o atributo IsCompliant do dispositivo no Entra ID.',
+          'Rode dsregcmd /status para confirmar AzureAdPrt : YES e reinicie os aplicativos afetados (ou faça logoff e novo logon no Windows) para que obtenham um novo token refletindo o status Conforme.',
+          'Teste abrir o Outlook Web ou Teams Web em uma janela anônima (Ctrl + Shift + N) para confirmar imediatamente que o bloqueio de Acesso Condicional foi removido.',
         ],
         'Confirme status “Conforme” no Portal da Empresa e abertura normal do Outlook, Teams e OneDrive sem tela de bloqueio.',
-        'Se após 30 minutos com sincronização bem-sucedida o Acesso Condicional continuar bloqueando, escale ao N2 de Identidades/Intune com a saída de `dsregcmd /status` e o `Correlation ID` do erro.',
+        'Se após 30 minutos com sincronização bem-sucedida o Acesso Condicional continuar bloqueando, escale ao N2 de Identidades/Intune com a saída de dsregcmd /status e o Correlation ID do erro.',
         { command: 'dsregcmd /status', visual: 'cmd-net-dsreg' },
       ),
       falha_mdm_logs: r(
@@ -1665,12 +1665,12 @@ export const microsoft365Flows: Flow[] = [
         'O serviço de gerenciamento MDM do Windows não consegue falar com o Microsoft Intune devido a certificado de gerenciamento expirado, bloqueio de proxy/firewall, horário incorreto ou perda de inscrição.',
         [
           'Confira se a data/hora do Windows está sincronizada e se o acesso à internet (e proxy/VPN corporativo) está funcionando sem bloqueio para endpoints do Microsoft Intune.',
-          'Em Configurações › Contas › Acessar trabalho ou escola › Informações, clique em **Criar relatório** para gerar o pacote de diagnóstico em `C:\\Users\\Public\\Documents\\MDMDiagnostics\\MDMDiagReport.html` (se “Informações” não existir, o PC perdeu a inscrição MDM).',
-          'Abra o Visualizador de Eventos (`eventvwr.msc`) › Logs de Aplicativos e Serviços › Microsoft › Windows › **DeviceManagement-Enterprise-Diagnostics-Provider** › **Admin** e anote os eventos de Erro mais recentes (Event ID e código hexadecimal `0x8018xxxx`).',
-          'Registre também a saída de `dsregcmd /status` sem desconectar a conta corporativa por conta própria antes da orientação do N2.',
+          'Em Configurações › Contas › Acessar trabalho ou escola › Informações, clique em Criar relatório para gerar o pacote de diagnóstico em C:\\Users\\Public\\Documents\\MDMDiagnostics\\MDMDiagReport.html (se “Informações” não existir, o PC perdeu a inscrição MDM).',
+          'Abra o Visualizador de Eventos (eventvwr.msc) › Logs de Aplicativos e Serviços › Microsoft › Windows › DeviceManagement-Enterprise-Diagnostics-Provider › Admin e anote os eventos de Erro mais recentes (Event ID e código hexadecimal 0x8018xxxx).',
+          'Registre também a saída de dsregcmd /status sem desconectar a conta corporativa por conta própria antes da orientação do N2.',
         ],
         'Após a correção pelo N2 (ou normalização de rede/certificado), execute nova sincronização manual em “Acessar trabalho ou escola” confirmando data atualizada sem erros.',
-        'Encaminhe ao N2 de Endpoint/Intune anexando o `MDMDiagReport.html`, os eventos de erro do log `DeviceManagement-Enterprise-Diagnostics-Provider/Admin`, a saída de `dsregcmd /status` e o patrimônio do equipamento.',
+        'Encaminhe ao N2 de Endpoint/Intune anexando o MDMDiagReport.html, os eventos de erro do log DeviceManagement-Enterprise-Diagnostics-Provider/Admin, a saída de dsregcmd /status e o patrimônio do equipamento.',
         { command: 'eventvwr.msc', visual: 'win-eventvwr' },
       ),
     },

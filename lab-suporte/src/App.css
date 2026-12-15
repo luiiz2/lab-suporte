@@ -2015,6 +2015,16 @@ header .icon.beginner-active {
   color: var(--ink);
 }
 
+.inline-code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+  padding: 1px 5px;
+  border-radius: 3px;
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  word-break: break-word;
+}
+
 @media (max-width: 850px) {
   nav button {
     font-size: clamp(9.5px, 2.5vw, 11px);

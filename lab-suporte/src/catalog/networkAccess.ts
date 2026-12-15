@@ -564,7 +564,7 @@ export const networkAccessFlows: Flow[] = [
           'Rode Get-NetConnectionProfile no PowerShell para confirmar o perfil atual (Public) e o nome do adaptador ativo.',
           'Pressione Windows + R, digite sysdm.cpl e confira na aba Nome do Computador se a estação ingressa em Domínio corporativo ou Workgroup.',
         ],
-        'Ir direto ao tipo de ingresso (Domínio vs. Workgroup) elimina a etapa redundante e define se devemos recuperar a detecção de domínio (NLA/DNS) ou ajustar o perfil local para Privada.',
+        'Confirmar primeiro se a máquina pertence ao Domínio ou a um Workgroup define se devemos recuperar a detecção do Active Directory (NLA/DNS) ou ajustar o perfil local para Privada.',
         ['Pertence ao domínio corporativo (deveria reconhecer DomainAuthenticated).', 'ad'],
         ['Está em Workgroup em rede local confiável (ou já mostra perfil Privada/Domínio).', 'privada'],
         {
@@ -592,7 +592,7 @@ export const networkAccessFlows: Flow[] = [
         [
           'Confirme com a TI que aquela rede é confiável e que o perfil Privada faz parte do padrão. Preserve o perfil Público em redes de visitantes ou abertas.',
           'Em Windows + I › Rede e Internet › Ethernet (ou Wi-Fi › Propriedades da rede), troque “Tipo de perfil de rede” de Pública para Privada.',
-          'Se a tela não permitir trocar, rode no PowerShell como administrador: Set-NetConnectionProfile -InterfaceAlias "Ethernet" -NetworkCategory Private (usando o nome exato mostrado em Get-NetConnectionProfile).',
+          'Se a tela não permitir trocar, rode no PowerShell como administrador: Set-NetConnectionProfile -InterfaceAlias “Ethernet” -NetworkCategory Private (usando o nome exato mostrado em Get-NetConnectionProfile).',
         ],
         'Confirme “Rede privada” nas Configurações e valide o acesso à pasta ou impressora local.',
         'Se o perfil reverter sozinho para Pública ou estiver travado por política (ou se já estiver em Privada/Domínio e a porta continuar fechada), acione o N2 com a saída do Get-NetConnectionProfile.',
@@ -1255,7 +1255,7 @@ export const networkAccessFlows: Flow[] = [
       ),
       ti: r(
         'Regularização de licença pela gestão de ativos',
-        'O computador acessa a rede normalmente mas não ativa — comum após instalação de edição incorreta (Pro vs Enterprise), troca de placa-mãe ou licença de assinatura não atribuída.',
+        'O computador acessa a rede normalmente mas não ativa — comum após instalação de edição incorreta (Pro vs. Enterprise), troca de placa-mãe ou licença de assinatura não atribuída.',
         [
           'Em Windows + I › Sistema › Ativação, clique em “Solucionar problemas” caso esteja disponível (resolve ativações digitais vinculadas ao Entra ID/Microsoft 365).',
           'Execute slmgr /dlv no Prompt de Comando para conferir o canal de licença (OEM, Retail, VOLUME_KMSCLIENT ou MAK) e os últimos caracteres da chave.',

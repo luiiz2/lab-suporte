@@ -105,7 +105,7 @@ const internet: Flow = {
         'No cmd, rode ping 8.8.8.8 (ou outro IP externo autorizado). Se a rede bloquear ping ICMP, teste abrir dois sites comuns em uma aba anônima (Ctrl + Shift + N).',
         'Se nem o ping externo responde nem qualquer site abre na aba anônima, a saída externa está bloqueada; se o IP responde (ou sites abrem), o próximo passo checa DNS.',
       ],
-      'Combinar o teste de IP externo com a aba anônima evita perguntas repetidas quando o firewall corporativo filtra ICMP mas permite navegação web.',
+      'Combinar o teste de IP externo com a aba anônima confirma a saída de internet mesmo quando o firewall corporativo filtra ICMP (ping) mas libera navegação web.',
       ['Responde ao ping 8.8.8.8 ou abre sites em aba anônima.', 'dns'],
       ['Nenhum IP externo responde e nenhum site abre na aba anônima.', 'saida'],
       { command: 'ping 8.8.8.8', visual: 'cmd-ping' },
@@ -185,7 +185,7 @@ const internet: Flow = {
       { command: 'ipconfig /all', visual: 'cmd-ipconfig' },
     ),
     saida: result(
-      'Rede local ok, mas sem saída para a internet',
+      'Rede local OK, mas sem saída para a internet',
       'O computador conversa com o roteador local, mas o tráfego externo está barrado por proxy incorreto, VPN ativa travada, firewall ou queda do link externo da empresa.',
       [
         'Pressione Windows + I › Rede e Internet › Proxy e confira se há um servidor proxy manual ativado indevidamente (só altere se souber o padrão da empresa).',
@@ -801,7 +801,7 @@ const system: Flow = {
         'Copie o link oficial do sistema e abra em janela anônima (Ctrl + Shift + N) ou em outro navegador (ex.: testar no Edge se falhou no Chrome).',
         'Se aparecer aviso vermelho de certificado HTTPS inseguro, pare e não clique em ignorar.',
       ],
-      'Se o site abre limpo na aba anônima ou no segundo navegador, você provou que o servidor e a rede estão ok — o culpado é cache, cookie expirado ou extensão no primeiro navegador.',
+      'Se o site abre limpo na aba anônima ou no segundo navegador, você provou que o servidor e a rede estão normais — o culpado é cache, cookie expirado ou extensão no primeiro navegador.',
       ['A tela carrega normalmente na aba anônima ou no outro navegador.', 'browser'],
       ['Dá o mesmo erro na aba anônima e no outro navegador deste PC.', 'local'],
       { visual: 'win-browser-cache' },
@@ -926,7 +926,7 @@ const folder: Flow = {
     ),
     mapa: result(
       'Remapear a unidade de rede ou corrigir o atalho',
-      'O servidor e a permissão estão ok, mas o atalho da área de trabalho aponta para um caminho velho ou a letra da unidade mapeada travou/desmapeou.',
+      'O servidor e a permissão estão corretos, mas o atalho da área de trabalho aponta para um caminho velho ou a letra da unidade mapeada travou/desmapeou.',
       [
         'Rode net use no Prompt de Comando (Windows + R › cmd) para conferir qual letra e qual caminho estão mapeados atualmente.',
         'Se o atalho da Área de Trabalho estiver quebrado, clique com o botão direito nele › Propriedades e compare o campo Destino com o caminho \\\\servidor\\pasta que funcionou; corrija ou crie um novo atalho.',
@@ -1241,7 +1241,7 @@ const audio: Flow = {
     ),
     app: result(
       'Ajustar o áudio dentro do aplicativo ou Mixer de Volume',
-      'O som do Windows está ok, mas o aplicativo específico (Teams, Meet, Zoom ou navegador) está silenciado no Mixer ou apontando para outra saída de áudio.',
+      'O som do Windows está normal, mas o aplicativo específico (Teams, Meet, Zoom ou navegador) está silenciado no Mixer ou apontando para outra saída de áudio.',
       [
         'Abra o Mixer de Volume (Windows + I › Sistema › Som › Mixer de volume no 11; ou rode sndvol no Windows + R) e confirme se o volume do aplicativo em uso não está zerado ou no mudo.',
         'No Teams/Zoom/Meet, abra as Configurações de Dispositivos dentro do próprio app e selecione manualmente o mesmo Alto-falante que funcionou no teste do Windows.',

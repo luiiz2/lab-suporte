@@ -10,7 +10,7 @@ export const learningBatch4: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Reinstalar drivers, reiniciar a máquina ou abrir chamado de hardware para um touchpad que estava apenas bloqueado pela tecla Fn ou desativado automaticamente ao plugar um mouse USB.',
       beginnerTip:
-        'Sem o cursor funcionando, navegue pelo teclado usando Win + I, Tab, setas e Barra de Espaço — ou plugue um mouse USB para conferir se a opção de manter o touchpad ligado com mouse está marcada.',
+        'Sem o cursor funcionando, navegue pelo teclado usando Windows + I, Tab, setas e Barra de Espaço — ou plugue um mouse USB para conferir se a opção de manter o touchpad ligado com mouse está marcada.',
       beginnerTerms: ['Driver'],
     },
     example: {
@@ -107,7 +107,7 @@ export const learningBatch4: Record<string, QuestionLearningEntry> = {
         label: 'Teclado USB repete exatamente o mesmo erro',
         output:
           'Bloco de Notas com teclado USB em porta nativa:\nTecla “ç” digita “;” ou é preciso segurar cada tecla 1s para sair na tela\nSintoma idêntico nos dois teclados',
-        cue: 'Reproduzir a mesma falha em um periférico saudável comprova origem no Windows — normalmente layout fora de ABNT2 (Win + Espaço) ou Teclas de Filtro/Aderência ligadas.',
+        cue: 'Reproduzir a mesma falha em um periférico saudável comprova origem no Windows — normalmente layout fora de ABNT2 (Windows + Espaço) ou Teclas de Filtro/Aderência ligadas.',
       },
       tip: 'Se uma tecla do teclado interno estiver fisicamente travada pressionada, ela pode interferir até na digitação do teclado USB; observe se o cursor dispara caracteres sozinho no Bloco de Notas.',
     },
@@ -212,7 +212,7 @@ export const learningBatch4: Record<string, QuestionLearningEntry> = {
         label: 'Sintoma ocorre mesmo com tampa e cabos parados',
         output:
           'Tampa aberta/fechada levemente e cabo HDMI conferido nas duas pontas:\nCintilação permanece igual (ou brilho continua travado)\nNenhuma linha colorida ou apagão disparado pelo movimento',
-        cue: 'Sem reação ao movimento físico, o foco fica no software gráfico: reiniciar o driver com Win + Ctrl + Shift + B, checar a taxa de atualização (60 Hz) e conferir o adaptador em devmgmt.msc.',
+        cue: 'Sem reação ao movimento físico, o foco fica no software gráfico: reiniciar o driver com Windows + Ctrl + Shift + B, checar a taxa de atualização (60 Hz) e conferir o adaptador em devmgmt.msc.',
       },
       abnormal: {
         label: 'Imagem risca, cintila ou apaga ao mexer',
@@ -253,13 +253,13 @@ export const learningBatch4: Record<string, QuestionLearningEntry> = {
   'suspensao.acordar': {
     learn: {
       purpose:
-        'Testar se um toque curto no botão Power, o reinício do driver de vídeo (Win + Ctrl + Shift + B) ou desconectar a dock/monitor externo recupera a imagem sem desligar o notebook à força.',
+        'Testar se um toque curto no botão Power, o reinício do driver de vídeo (Windows + Ctrl + Shift + B) ou desconectar a dock/monitor externo recupera a imagem sem desligar o notebook à força.',
       eliminates:
         'Quando a imagem volta, elimina travamento completo do sistema operacional e isola falha no retorno de vídeo/dock; quando segue sem resposta, confirma congelamento real na transição de suspensão (Modern Standby).',
       riskIfSkipped:
         'Segurar o botão ligar por 10 segundos sem necessidade, fazendo o usuário perder documentos abertos não salvos quando o Windows já estava acordado e só o sinal de vídeo havia travado.',
       beginnerTip:
-        'Dê apenas um toque rápido no botão ligar (sem segurar) e aguarde 10 segundos completos; depois teste Win + Ctrl + Shift + B e solte o cabo da dock antes de pensar em forçar desligamento.',
+        'Dê apenas um toque rápido no botão ligar (sem segurar) e aguarde 10 segundos completos; depois teste Windows + Ctrl + Shift + B e solte o cabo da dock antes de pensar em forçar desligamento.',
       beginnerTerms: ['Driver'],
     },
     example: {
@@ -642,23 +642,23 @@ export const learningBatch4: Record<string, QuestionLearningEntry> = {
   'projetor.start': {
     learn: {
       purpose:
-        'Confirmar primeiro as duas causas mais comuns em salas compartilhadas: a entrada HDMI selecionada na TV/projetor e o modo de projeção do Windows em Win + P.',
+        'Confirmar primeiro as duas causas mais comuns em salas compartilhadas: a entrada HDMI selecionada na TV/projetor e o modo de projeção do Windows em Windows + P.',
       eliminates:
         'Quando a imagem surge ao alinhar a fonte HDMI e escolher Duplicar/Estender, elimina falha de cabo, adaptador e placa de vídeo; quando continua sem sinal, descarta erro básico de seleção.',
       riskIfSkipped:
         'Atrasar uma reunião trocando cabos, reiniciando o notebook ou acionando a infraestrutura audiovisual enquanto a TV estava apenas na entrada HDMI 2 com o cabo plugado na HDMI 1.',
       beginnerTip:
-        'Siga o cabo fisicamente até a etiqueta atrás da TV ou no painel da mesa para ter certeza do número da porta (HDMI 1, HDMI 2) e aperte Win + P aguardando 3 segundos após clicar em Duplicar ou Estender.',
+        'Siga o cabo fisicamente até a etiqueta atrás da TV ou no painel da mesa para ter certeza do número da porta (HDMI 1, HDMI 2) e aperte Windows + P aguardando 3 segundos após clicar em Duplicar ou Estender.',
     },
     example: {
       normal: {
-        label: 'Imagem exibida após ajustar fonte HDMI e Win + P',
+        label: 'Imagem exibida após ajustar fonte HDMI e Windows + P',
         output:
           'TV da sala trocada de HDMI 2 para HDMI 1 (Source/Input)\nNotebook: Win + P › [Duplicar] ou [Estender]\nSlides aparecem nítidos na TV/projetor',
-        cue: 'A projeção restabelecida comprova que cabo, porta e vídeo estão íntegros; basta conferir se o áudio também precisa ser direcionado para a saída HDMI em Win + A.',
+        cue: 'A projeção restabelecida comprova que cabo, porta e vídeo estão íntegros; basta conferir se o áudio também precisa ser direcionado para a saída HDMI em Windows + A.',
       },
       abnormal: {
-        label: 'Entrada e Win + P corretos, mas segue sem imagem',
+        label: 'Entrada e Windows + P corretos, mas segue sem imagem',
         output:
           'TV/Projetor confirmado em HDMI 1 + Win + P em [Duplicar]\nTela da sala continua exibindo “Sem sinal / No Signal”',
         cue: 'Descartado o ajuste simples de entrada e projeção, o passo seguinte é verificar em Configurações › Sistema › Tela se o Windows enxerga a tela 2.',
@@ -738,7 +738,7 @@ export const learningBatch4: Record<string, QuestionLearningEntry> = {
         label: 'Reunião aberta no aplicativo desktop oficial',
         output:
           'Aplicativo instalado: Microsoft Teams ou Zoom Workplace\nBotão Compartilhar abre a lista, mas imagem compartilhada fica preta ou congela',
-        cue: 'Já estando no cliente desktop, o diagnóstico foca em compartilhar janela específica, alinhar escala entre monitores, desativar aceleração de hardware ou reiniciar o driver de vídeo (Win + Ctrl + Shift + B).',
+        cue: 'Já estando no cliente desktop, o diagnóstico foca em compartilhar janela específica, alinhar escala entre monitores, desativar aceleração de hardware ou reiniciar o driver de vídeo (Windows + Ctrl + Shift + B).',
       },
       abnormal: {
         label: 'Reunião aberta em aba do Chrome ou Edge',
@@ -925,7 +925,7 @@ export const learningBatch4: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Reinstalar o Microsoft 365 inteiro por causa de um suplemento de ERP/PDF incompatível, ou perder tempo desativando suplementos um por um quando o Office falha até em Modo de Segurança.',
       beginnerTip:
-        'Feche todas as janelas abertas do Excel antes de rodar Win + R › excel /safe e confirme se a barra de título realmente exibe “Excel (Modo de Segurança)” — caso contrário, o comando abriu no modo normal.',
+        'Feche todas as janelas abertas do Excel antes de rodar Windows + R › excel /safe e confirme se a barra de título realmente exibe “Excel (Modo de Segurança)” — caso contrário, o comando abriu no modo normal.',
     },
     example: {
       normal: {
@@ -1323,7 +1323,7 @@ export const learningBatch4: Record<string, QuestionLearningEntry> = {
         label: 'Computador inteiro congelado ou sem resposta',
         output:
           'Menu Iniciar e Alt + Tab não respondem · mouse travado\ntaskmgr não abre ou exibe CPU/Memória/Disco cravados em 100%',
-        cue: 'A paralisação é global do Windows, exigindo aguardar atividade de disco, testar Win + Ctrl + Shift + B se a imagem congelou e investigar sobrecarga geral do sistema.',
+        cue: 'A paralisação é global do Windows, exigindo aguardar atividade de disco, testar Windows + Ctrl + Shift + B se a imagem congelou e investigar sobrecarga geral do sistema.',
       },
       tip: 'Ao encerrar um programa travado, peça sempre o aval do usuário (pois dados não salvos naquele app podem se perder) e nunca finalize processos críticos do Windows como System, lsass ou csrss.',
     },

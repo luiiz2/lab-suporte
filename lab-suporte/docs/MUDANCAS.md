@@ -2,7 +2,7 @@
 
 **Data:** 15 de dezembro de 2026  
 **Projeto:** Lab de Suporte (PWA 100% offline + HTML portátil `Lab-de-Suporte.html`)  
-**Commits locais de referência:** `1b6da24` (v3.2.0) → `779b2a4` (v3.3.0) → `43b6632` (v4.0.0)
+**Commits locais de referência:** `1b6da24` (v3.2.0) → `779b2a4` (v3.3.0) → `43b6632` (v4.0.0) → `5ae96df` (v4.0.1) → revisão textual final (v4.0.2)
 
 ---
 
@@ -213,13 +213,29 @@ Atendendo ao pedido de aumentar a quantidade e o nível de desafio das situaçõ
 
 ---
 
-## 6. Segurança, privacidade e validação técnica
+## 6. Revisão editorial e textual completa dos 100 casos base (v4.0.2)
+
+Revisão linha a linha de todos os textos dos 100 casos base (`#1 rede` a `#100 zip`), além dos roteiros Microsoft 365 e explicações didáticas (`src/learning/`), eliminando inconsistências visuais e tipográficas:
+
+- **Fim do Markdown bruto na interface e nos chamados copiados (225 ocorrências removidas):**
+  - Removidos todos os `**negrito**` e `` `código` `` literais que vazavam como texto cru em 13 casos base de `src/catalog/appsCloud.ts` (86 textos), nos 8 roteiros de `src/catalog/microsoft365.ts` (143 textos) e em `src/learning/batch2..4.ts` (16 textos).
+- **Padronização tipográfica, ortográfica e de atalhos:**
+  - Substituídas aspas retas (`"..."`) por aspas tipográficas (`“...”`) em 102 strings de `src/additional.ts` e 51 de `src/learning/batch2.ts`.
+  - Uniformizados atalhos (`Windows + ` em 100% dos 262 casos, eliminando `Win + `; `Ctrl + C / Ctrl + V` espaçado), grafias (`e-mail`, `Rede e Internet`, `> 260`, `HDMI vs. DisplayPort`, `172.16–31.x`) e concordância/clareza em textos de justificativa e causa (`rede.externo`, `rede.saida`, `redepublica.start`, `c_cheio.start`, `projetor.ok`, `sistema.outro`, `pasta.mapa`, `som.app`).
+- **Renderização segura de trechos de código no Treinamento (`InlineText`):**
+  - Adicionado o componente seguro `InlineText` em `src/Training.tsx` (com estilo `.inline-code` em `src/App.css`, sem injeção de HTML) para que os 223 destaques `` `código` `` das 75 situações práticas renderizem como pílulas tipográficas limpas em vez de crases literais.
+- **Proteção permanente em testes automatizados:**
+  - `src/flows.test.ts` e `src/learning.test.ts` agora falham automaticamente caso qualquer texto dos 150 roteiros ou das 358 entradas didáticas reintroduza `**` ou crases brutas.
+
+---
+
+## 7. Segurança, privacidade e validação técnica
 
 - **Privacidade em memória preservada:** nenhuma informação de atendimento, inventário, busca ou progresso de procedimentos é gravada em `localStorage`/`sessionStorage`/`IndexedDB`; tudo é limpo em `pagehide`, `pageshow (persisted)` e `Encerrar sessão`.
 - **Segurança operacional garantida por testes:** comandos destrutivos (`ipconfig /release`, `netsh winsock/int ip reset`, limpeza de `spool/printers`, `rm -rf`, `chmod 777`) são proibidos por teste automatizado em roteiros e procedimentos.
-- **Resultado da suíte completa de validação (v4.0.0):**
+- **Resultado da suíte completa de validação (v4.0.2):**
   - `npm run lint` (Oxlint): **0 warnings, 0 errors** em 69 arquivos.
-  - `npm test` (Vitest): **187/187 testes passando** em 7 arquivos.
+  - `npm test` (Vitest): **187/187 testes passando** em 7 arquivos (incluindo proteção contra Markdown bruto em roteiros e camada didática).
   - `npm run audit:catalog -- --check`: **150 roteiros, 504 soluções, 86 guias** sem divergências (`docs/COBERTURA.md`).
-  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (`6,55 MB`, `86/86 webp`).
+  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (`86/86 webp`).
   - `npm run test:e2e` (Playwright): **150 roteiros percorridos** (`514` caminhos, `728` saídas parciais), 86/86 imagens decodificadas no portátil e no cache PWA offline, 10 larguras (320–1366 px) sem overflow, 0 erros de console ou página.

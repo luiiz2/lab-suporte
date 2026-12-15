@@ -495,7 +495,7 @@ export const flowSummaries: FlowSummary[] = [
   },
   {
     "id": "area_transf",
-    "title": "Copiar e colar (Ctrl+C / Ctrl+V) parou",
+    "title": "Copiar e colar (Ctrl + C / Ctrl + V) parou",
     "description": "Área de transferência não cola no Windows, em sessões remotas (RDP) ou programas específicos.",
     "keywords": "copiar colar ctrl c ctrl v area transferencia clipboard nao cola rdp rdpclip dlp",
     "category": 4,
@@ -624,7 +624,7 @@ export const flowSummaries: FlowSummary[] = [
   {
     "id": "projetor",
     "title": "Projetor ou TV da sala de reunião sem imagem",
-    "description": "HDMI da mesa sem sinal, resolução incompatível ou projeção Win + P.",
+    "description": "HDMI da mesa sem sinal, resolução incompatível ou projeção Windows + P.",
     "keywords": "projetor tv sala reuniao hdmi sem sinal projecao apresentacao tela win p",
     "category": 6,
     "icon": "monitor"
@@ -696,7 +696,7 @@ export const flowSummaries: FlowSummary[] = [
   {
     "id": "sharepoint",
     "title": "Pasta do SharePoint não sincroniza ou não salva",
-    "description": "Caminho longo (>255 caracteres), caractere inválido, pausa ou só leitura.",
+    "description": "Caminho longo (> 255 caracteres), caractere inválido, pausa ou só leitura.",
     "keywords": "sharepoint onedrive biblioteca pasta sincronizada caminho longo 255 erro salvar permissao reset",
     "category": 7,
     "icon": "cloud"
@@ -752,7 +752,7 @@ export const flowSummaries: FlowSummary[] = [
   {
     "id": "zip",
     "title": "Arquivo compactado (ZIP / RAR) não abre",
-    "description": "Pasta compactada inválida, caminho longo (>260 caracteres) ou formato 7z/RAR.",
+    "description": "Pasta compactada inválida, caminho longo (> 260 caracteres) ou formato 7z/RAR.",
     "keywords": "zip rar 7z compactado descompactar extrair invalido corrompido caminho longo 260 utf-8 erro",
     "category": 7,
     "icon": "folderopen"

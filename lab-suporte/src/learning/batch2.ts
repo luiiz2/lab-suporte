@@ -26,7 +26,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
           'C:\\> netsh wlan show interfaces\nSSID                   : Rede-Corporativa\nTipo de rádio          : 802.11n (2,4 GHz)\nSinal                  : 38%\nTaxa de recep. (Mbps)  : 54',
         cue: 'Sinal abaixo de 50% derruba a velocidade efetiva, eleva a latência e causa travamentos em chamadas.',
       },
-      tip: 'Se o comando mostrar "Estado: desconectado" ou não listar interface sem fio, o tráfego ativo está passando pelo cabo de rede (Ethernet).',
+      tip: 'Se o comando mostrar “Estado: desconectado” ou não listar interface sem fio, o tráfego ativo está passando pelo cabo de rede (Ethernet).',
     },
   },
 
@@ -68,7 +68,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Acionar a equipe de redes por suspeita de pane no servidor DHCP quando a placa está com IP manual gravado localmente gera escalonamento desnecessário.',
       beginnerTip:
-        'O ipconfig /all exibe vários adaptadores virtuais e de VPN; ignore todos os blocos com "Mídia desconectada" e leia apenas a placa Ethernet ou Wi-Fi em uso.',
+        'O ipconfig /all exibe vários adaptadores virtuais e de VPN; ignore todos os blocos com “Mídia desconectada” e leia apenas a placa Ethernet ou Wi-Fi em uso.',
       beginnerTerms: ['DHCP', 'IP (Endereço IP)', 'VLAN'],
     },
     example: {
@@ -155,7 +155,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Reinstalar drivers ou mexer no Windows do usuário quando a impressora está travada para todo o andar desperdiça esforço e acumula trabalhos na fila.',
       beginnerTip:
-        'Peça ao colega apenas para olhar se a impressora aparece como "Pronta" ou "Offline" no PC dele — evite disparar várias páginas de teste ao mesmo tempo.',
+        'Peça ao colega apenas para olhar se a impressora aparece como “Pronta” ou “Offline” no PC dele — evite disparar várias páginas de teste ao mesmo tempo.',
       beginnerTerms: ['Spooler', 'LAN', 'SMB'],
     },
     example: {
@@ -211,7 +211,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       eliminates:
         'Separa travamento do kernel do Windows com código rastreável (driver, memória ou atualização) de apagão súbito sem tela azul (energia, fonte ou calor, gerando apenas Kernel-Power ID 41).',
       riskIfSkipped:
-        'Encaminhar o chamado dizendo apenas "o PC reiniciou" sem Stop Code, arquivo .sys e horário exato impede identificar o driver ou componente causador.',
+        'Encaminhar o chamado dizendo apenas “o PC reiniciou” sem Stop Code, arquivo .sys e horário exato impede identificar o driver ou componente causador.',
       beginnerTip:
         'Mesmo quando a tela azul fecha em poucos segundos, o Windows costuma registrar o código em Logs do Windows › Sistema com origem BugCheck (ID 1001) junto ao horário do Kernel-Power (ID 41).',
       beginnerTerms: ['Driver', 'RAM (Memória)'],
@@ -300,7 +300,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Ignorar o percentual de RAM ocupado leva a culpar defeito físico ou rede quando o Windows está travando simplesmente por despejar memória no disco (paginação).',
       beginnerTip:
-        'Na aba Processos, clique no título da coluna "Memória" para ordenar do maior para o menor e observe também na aba Desempenho quanto de RAM total o computador possui.',
+        'Na aba Processos, clique no título da coluna “Memória” para ordenar do maior para o menor e observe também na aba Desempenho quanto de RAM total o computador possui.',
       beginnerTerms: ['RAM (Memória)', 'SSD'],
     },
     example: {
@@ -323,7 +323,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
   'disco.start': {
     learn: {
       purpose:
-        'Detectar sinais críticos de falha física iminente no SSD ou HD — alertas SMART, arquivos corrompidos, estalos mecânicos e eventos de erro "disk" ou "ntfs" no log Sistema.',
+        'Detectar sinais críticos de falha física iminente no SSD ou HD — alertas SMART, arquivos corrompidos, estalos mecânicos e eventos de erro “disk” ou “ntfs” no log Sistema.',
       eliminates:
         'Separa degradação física do disco (emergência de backup) de lentidão comum causada por disco cheio ou aplicativo pesado.',
       riskIfSkipped:
@@ -443,7 +443,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Baixar e reinstalar drivers para um periférico que nem aparece detectado no Gerenciador de Dispositivos não corrige falha física de conexão.',
       beginnerTip:
-        'Além da categoria esperada (Adaptadores de rede, Câmeras, Controladores de som), sempre confira "Outros dispositivos" — itens sem driver costumam surgir lá como "Dispositivo desconhecido".',
+        'Além da categoria esperada (Adaptadores de rede, Câmeras, Controladores de som), sempre confira “Outros dispositivos” — itens sem driver costumam surgir lá como “Dispositivo desconhecido”.',
       beginnerTerms: ['Driver'],
     },
     example: {
@@ -451,7 +451,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
         label: 'Dispositivo listado no Gerenciador',
         output:
           'Gerenciador de Dispositivos (devmgmt.msc)\n▾ Adaptadores de rede\n    Intel(R) Wi-Fi 6E AX211 160MHz\n▾ Outros dispositivos\n    ⚠ Controlador de Rede',
-        cue: 'Aparecer na lista — mesmo com alerta amarelo ou em "Outros dispositivos" — comprova detecção física pelo sistema.',
+        cue: 'Aparecer na lista — mesmo com alerta amarelo ou em “Outros dispositivos” — comprova detecção física pelo sistema.',
       },
       abnormal: {
         label: 'Dispositivo ausente em todas as categorias',
@@ -466,7 +466,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
   'driver.aviso': {
     learn: {
       purpose:
-        'Ler o ícone do dispositivo e o texto exato do quadro "Status do dispositivo" nas Propriedades para identificar códigos de erro do Windows (ex.: 10, 22, 28 ou 43).',
+        'Ler o ícone do dispositivo e o texto exato do quadro “Status do dispositivo” nas Propriedades para identificar códigos de erro do Windows (ex.: 10, 22, 28 ou 43).',
       eliminates:
         'Distingue dispositivo desabilitado (seta para baixo / Código 22), ausência de driver (Código 28), travamento/falha de hardware (Códigos 10 e 43) e driver saudável.',
       riskIfSkipped:
@@ -501,7 +501,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Trocar ou desbloquear a senha do usuário quando o erro é relação de confiança não destrava o login e ainda desalinha e-mail, VPN e aplicativos no celular.',
       beginnerTip:
-        'Leia a frase completa exibida pelo Windows: quando menciona "estação de trabalho" e "domínio primário", o problema é o vínculo da máquina no AD, não a senha da pessoa.',
+        'Leia a frase completa exibida pelo Windows: quando menciona “estação de trabalho” e “domínio primário”, o problema é o vínculo da máquina no AD, não a senha da pessoa.',
       beginnerTerms: ['Active Directory (AD)'],
     },
     example: {
@@ -559,7 +559,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Reinstalar o cliente VPN ou revisar MFA quando o computador nem carrega sites comuns fora da VPN consome tempo sem atacar a causa real.',
       beginnerTip:
-        'Faça o teste com a VPN desligada. Se a empresa usa VPN obrigatória (Always-On) que bloqueia intencionalmente toda a internet quando desconectada, selecione "Não se aplica".',
+        'Faça o teste com a VPN desligada. Se a empresa usa VPN obrigatória (Always-On) que bloqueia intencionalmente toda a internet quando desconectada, selecione “Não se aplica”.',
       beginnerTerms: ['VPN', 'Gateway', 'DNS'],
     },
     example: {
@@ -582,13 +582,13 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
   'vpn.estado': {
     learn: {
       purpose:
-        'Verificar na janela oficial do cliente VPN se o túnel realmente atingiu o estado "Conectado" (com IP do túnel) ou se falha antes de fechar a sessão.',
+        'Verificar na janela oficial do cliente VPN se o túnel realmente atingiu o estado “Conectado” (com IP do túnel) ou se falha antes de fechar a sessão.',
       eliminates:
         'Separa problemas de autenticação/estabelecimento do túnel (MFA expirado, relógio errado, bloqueio na rede local) de falhas pós-conexão (DNS interno, rota ou permissão).',
       riskIfSkipped:
-        'Testar rotas internas e DNS da VPN quando o aplicativo ainda está preso em "Conectando..." (ou reinstalar o cliente quando o túnel já subiu) direciona para a solução errada.',
+        'Testar rotas internas e DNS da VPN quando o aplicativo ainda está preso em “Conectando...” (ou reinstalar o cliente quando o túnel já subiu) direciona para a solução errada.',
       beginnerTip:
-        'Abra sempre a interface completa do cliente VPN em vez de olhar só o ícone na barra de tarefas; confirme se aparece "Conectado" e, quando exibido, o IP interno do túnel.',
+        'Abra sempre a interface completa do cliente VPN em vez de olhar só o ícone na barra de tarefas; confirme se aparece “Conectado” e, quando exibido, o IP interno do túnel.',
       beginnerTerms: ['VPN', 'DNS', 'IP (Endereço IP)'],
     },
     example: {
@@ -596,13 +596,13 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
         label: 'VPN conectada com túnel ativo',
         output:
           'Cliente VPN Corporativo:\nStatus: Conectado · Tempo: 00:06:40\nIP do túnel: 10.200.14.8',
-        cue: 'Status "Conectado" com IP de túnel ativo confirma que a VPN fechou; falhas em sistemas passam a apontar DNS interno ou rota.',
+        cue: 'Status “Conectado” com IP de túnel ativo confirma que a VPN fechou; falhas em sistemas passam a apontar DNS interno ou rota.',
       },
       abnormal: {
         label: 'Travado em Conectando ou erro de autenticação',
         output:
           'Cliente VPN Corporativo:\nStatus: Conectando... → Erro de tempo limite\nou\n"Falha na autenticação / solicitação MFA expirada"',
-        cue: 'Sem chegar a "Conectado", o bloqueio está no MFA, no relógio do PC, no cliente VPN ou em firewall/operadora local.',
+        cue: 'Sem chegar a “Conectado”, o bloqueio está no MFA, no relógio do PC, no cliente VPN ou em firewall/operadora local.',
       },
       tip: 'Anote a mensagem exata do cliente VPN e confirme se há aprovação MFA pendente no celular do usuário — nunca solicite senha ou código MFA do usuário.',
     },
@@ -617,7 +617,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Investigar erros ou resetar componentes do Windows Update quando basta concluir uma reinicialização pendente complica desnecessariamente um caso simples.',
       beginnerTip:
-        'No Windows 10/11, usar "Desligar" nem sempre conclui atualizações por causa da Inicialização Rápida; use sempre "Reiniciar agora" após o usuário salvar os arquivos.',
+        'No Windows 10/11, usar “Desligar” nem sempre conclui atualizações por causa da Inicialização Rápida; use sempre “Reiniciar agora” após o usuário salvar os arquivos.',
       beginnerTerms: ['Driver'],
     },
     example: {
@@ -633,7 +633,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
           'Configurações › Windows Update:\n"Foram encontrados alguns problemas ao instalar atualizações"\nBotão exibido: [Tentar novamente] (sem aviso de reinício)',
         cue: 'Ausência de reinicialização pendente direciona a consulta para o Histórico de atualizações e códigos de erro.',
       },
-      tip: 'Antes de clicar em "Reiniciar agora", peça ao usuário para salvar documentos abertos e confirme se não há chamada ou processo crítico em andamento.',
+      tip: 'Antes de clicar em “Reiniciar agora”, peça ao usuário para salvar documentos abertos e confirme se não há chamada ou processo crítico em andamento.',
     },
   },
 
@@ -646,7 +646,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Escalonar falha do Windows Update sem informar o número do KB e o código hexadecimal (ex.: 0x80070070 ou 0x800f0922) atrasa a identificação da causa.',
       beginnerTip:
-        'Observe a data mais recente para o mesmo número KB: o Windows costuma retentar automaticamente e muitas vezes já exibirá "Instalada com êxito" logo acima de uma falha anterior.',
+        'Observe a data mais recente para o mesmo número KB: o Windows costuma retentar automaticamente e muitas vezes já exibirá “Instalada com êxito” logo acima de uma falha anterior.',
     },
     example: {
       normal: {
@@ -726,7 +726,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
   'bitlocker.id': {
     learn: {
       purpose:
-        'Confirmar que a tela de recuperação reconhece o volume criptografado e exibe o "ID da chave de recuperação" necessário para localizar a chave correta.',
+        'Confirmar que a tela de recuperação reconhece o volume criptografado e exibe o “ID da chave de recuperação” necessário para localizar a chave correta.',
       eliminates:
         'Separa solicitação padrão de chave BitLocker (localizável pelo ID no AD ou Entra ID) de falha de leitura do disco ou corrupção grave de inicialização.',
       riskIfSkipped:
@@ -788,9 +788,9 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       eliminates:
         'Separa aplicativo fechado ou não iniciado (ícone desaparecido) de travamentos específicos informados pelo próprio painel (pausa, login expirado, arquivo inválido ou cota).',
       riskIfSkipped:
-        'Partir direto para reinstalação ou reset sem olhar o painel da nuvem ignora causas imediatas como "Sincronização pausada" ou um único nome de arquivo bloqueado.',
+        'Partir direto para reinstalação ou reset sem olhar o painel da nuvem ignora causas imediatas como “Sincronização pausada” ou um único nome de arquivo bloqueado.',
       beginnerTip:
-        'Clique na setinha "^" (Mostrar ícones ocultos) perto do relógio — o ícone azul da nuvem do OneDrive frequentemente fica recolhido ali com um pequeno símbolo de pausa ou alerta.',
+        'Clique na setinha “^” (Mostrar ícones ocultos) perto do relógio — o ícone azul da nuvem do OneDrive frequentemente fica recolhido ali com um pequeno símbolo de pausa ou alerta.',
       beginnerTerms: ['Entra ID'],
     },
     example: {
@@ -864,7 +864,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
           'PS C:\\> Get-Date\nquarta-feira, 1 de janeiro de 2020 00:04:11\n(ou diferença de vários minutos / fuso incorreto)',
         cue: 'Relógio dessincronizado faz o navegador rejeitar certificados válidos como expirados ou ainda não vigentes.',
       },
-      tip: 'Nunca clique nem instrua o usuário a clicar em "Avançar mesmo assim" em alertas de certificado HTTPS; resolva primeiro o relógio ou a causa raiz do alerta.',
+      tip: 'Nunca clique nem instrua o usuário a clicar em “Avançar mesmo assim” em alertas de certificado HTTPS; resolva primeiro o relógio ou a causa raiz do alerta.',
     },
   },
 
@@ -877,7 +877,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Misturar aviso de site HTTPS com falha de certificado pessoal leva o técnico a ferramentas, drivers e equipes de atendimento erradas.',
       beginnerTip:
-        'Tela vermelha "Sua conexão não é particular" ao abrir um endereço é certificado de site HTTPS; falha ao entrar em portais de assinatura ou governo com pendrive/cartão é certificado A1/A3.',
+        'Tela vermelha “Sua conexão não é particular” ao abrir um endereço é certificado de site HTTPS; falha ao entrar em portais de assinatura ou governo com pendrive/cartão é certificado A1/A3.',
       beginnerTerms: ['Proxy', 'Driver'],
     },
     example: {
@@ -906,7 +906,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Reinstalar navegadores, extensões ou assinadores quando o certificado A1/A3 já expirou ou o token nem aparece no Windows gera retrabalho sem efeito.',
       beginnerTip:
-        'Plugue o token A3 diretamente em uma porta USB do computador (sem hub) antes de abrir certmgr.msc › Pessoal › Certificados e confira a coluna "Data de Validade".',
+        'Plugue o token A3 diretamente em uma porta USB do computador (sem hub) antes de abrir certmgr.msc › Pessoal › Certificados e confira a coluna “Data de Validade”.',
       beginnerTerms: ['Driver'],
     },
     example: {
@@ -964,7 +964,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Reinstalar drivers de webcam/áudio ou o cliente do Teams quando a lente está fisicamente tampada ou a privacidade está desligada desperdiça tempo.',
       beginnerTip:
-        'Na tela Privacidade e segurança › Câmera (e Microfone), confira tanto o botão principal quanto "Permitir que aplicativos da área de trabalho acessem" logo abaixo.',
+        'Na tela Privacidade e segurança › Câmera (e Microfone), confira tanto o botão principal quanto “Permitir que aplicativos da área de trabalho acessem” logo abaixo.',
       beginnerTerms: ['Driver'],
     },
     example: {
@@ -1045,13 +1045,13 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
   'bluetooth.pareado': {
     learn: {
       purpose:
-        'Diferenciar na lista do Windows se o acessório está ativamente "Conectado" ou apenas "Emparelhado" (memorizado, porém desconectado).',
+        'Diferenciar na lista do Windows se o acessório está ativamente “Conectado” ou apenas “Emparelhado” (memorizado, porém desconectado).',
       eliminates:
-        'Separa erro de saída/perfil de áudio no Windows (quando já aparece "Conectado") de vínculo travado, bateria vazia ou conexão tomada pelo celular do usuário (quando fica em "Emparelhado").',
+        'Separa erro de saída/perfil de áudio no Windows (quando já aparece “Conectado”) de vínculo travado, bateria vazia ou conexão tomada pelo celular do usuário (quando fica em “Emparelhado”).',
       riskIfSkipped:
-        'Remover e parear o headset repetidas vezes quando ele já estava "Conectado", mas o som saía no alto-falante do notebook, não corrige a seleção de áudio.',
+        'Remover e parear o headset repetidas vezes quando ele já estava “Conectado”, mas o som saía no alto-falante do notebook, não corrige a seleção de áudio.',
       beginnerTip:
-        '"Emparelhado" significa apenas que o Windows lembra daquele dispositivo, não que há comunicação ativa agora; só "Conectado" (ou "Conectado voz, música") confirma enlace ativo.',
+        '“Emparelhado” significa apenas que o Windows lembra daquele dispositivo, não que há comunicação ativa agora; só “Conectado” (ou “Conectado voz, música”) confirma enlace ativo.',
       beginnerTerms: ['Driver'],
     },
     example: {
@@ -1059,13 +1059,13 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
         label: 'Conectado (ajuste de saída/perfil)',
         output:
           'Bluetooth e dispositivos:\n• Headset Corp — Conectado (voz, música)\n(Enlace Bluetooth ativo, porém som ou mic não sai no fone)',
-        cue: 'Status "Conectado" sem som costuma apontar dispositivo padrão errado em Configurações › Som ou conflito entre perfil Estéreo e Hands-Free.',
+        cue: 'Status “Conectado” sem som costuma apontar dispositivo padrão errado em Configurações › Som ou conflito entre perfil Estéreo e Hands-Free.',
       },
       abnormal: {
         label: 'Apenas Emparelhado ou desconectado',
         output:
           'Bluetooth e dispositivos:\n• Headset Corp — Emparelhado\n• Mouse Sem Fio — Emparelhado (desconectado)',
-        cue: 'Status parado em "Emparelhado" mostra que o acessório está desligado, sem carga, fora de modo de conexão ou preso ao celular próximo.',
+        cue: 'Status parado em “Emparelhado” mostra que o acessório está desligado, sem carga, fora de modo de conexão ou preso ao celular próximo.',
       },
       tip: 'Em fones multiponto ou que também usam celular, peça ao usuário para desligar momentaneamente o Bluetooth do telefone próximo para evitar reconexão automática nele.',
     },
@@ -1076,11 +1076,11 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       purpose:
         'Verificar em Configurações › Sistema › Tela se o Windows detecta o segundo monitor (quadrados numerados 1 e 2) e qual modo de projeção está ativo em Windows + P.',
       eliminates:
-        'Separa ajuste simples de projeção/resolução no Windows (ex.: "Somente tela do computador") de ausência real de sinal físico vindo do cabo, monitor ou dock.',
+        'Separa ajuste simples de projeção/resolução no Windows (ex.: “Somente tela do computador”) de ausência real de sinal físico vindo do cabo, monitor ou dock.',
       riskIfSkipped:
-        'Trocar cabos HDMI ou resetar a dock quando o monitor já aparece como tela [ 2 ] e só precisava alternar para "Estender" em Windows + P desperdiça tempo.',
+        'Trocar cabos HDMI ou resetar a dock quando o monitor já aparece como tela [ 2 ] e só precisava alternar para “Estender” em Windows + P desperdiça tempo.',
       beginnerTip:
-        'Sempre combine a leitura de Sistema › Tela com o atalho Windows + P: se os dois retângulos [ 1 ] e [ 2 ] aparecem mas a tela fica preta, confira se não está em "Somente tela do computador".',
+        'Sempre combine a leitura de Sistema › Tela com o atalho Windows + P: se os dois retângulos [ 1 ] e [ 2 ] aparecem mas a tela fica preta, confira se não está em “Somente tela do computador”.',
       beginnerTerms: ['Driver'],
     },
     example: {
@@ -1138,7 +1138,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Limpar cache do navegador ou reinstalar aplicativos quando o DNS nem consegue traduzir o nome do servidor não restabelecerá o acesso.',
       beginnerTip:
-        'As duas primeiras linhas do nslookup apenas informam qual servidor DNS respondeu; o endereço do site consultado aparece abaixo da linha em branco, em "Nome:" e "Address:".',
+        'As duas primeiras linhas do nslookup apenas informam qual servidor DNS respondeu; o endereço do site consultado aparece abaixo da linha em branco, em “Nome:” e “Address:”.',
       beginnerTerms: ['DNS', 'IP (Endereço IP)', 'FQDN'],
     },
     example: {
@@ -1154,7 +1154,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
           'C:\\> nslookup intranet.empresa.local\nServidor:  dc01.empresa.local\nAddress:   10.10.0.10\n\n*** dc01.empresa.local não encontrou intranet.empresa.local: Non-existent domain',
         cue: 'Sem endereço IP retornado abaixo do nome (Non-existent domain ou DNS request timed out) confirma falha na resolução DNS.',
       },
-      tip: 'Troque example.com pelo nome exato do sistema afetado e confira a grafia letra por letra — um único erro de digitação também gera "Non-existent domain".',
+      tip: 'Troque example.com pelo nome exato do sistema afetado e confira a grafia letra por letra — um único erro de digitação também gera “Non-existent domain”.',
     },
   },
 
@@ -1165,9 +1165,9 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       eliminates:
         'Separa ausência do DNS corporativo (muito comum em home office sem VPN ou com DNS manual doméstico) de falha total de resolução de nomes na estação ou no servidor DNS.',
       riskIfSkipped:
-        'Acionar emergência de "DNS da empresa fora do ar" quando o notebook está em casa consultando o roteador doméstico (192.168.1.1) gera diagnóstico equivocado.',
+        'Acionar emergência de “DNS da empresa fora do ar” quando o notebook está em casa consultando o roteador doméstico (192.168.1.1) gera diagnóstico equivocado.',
       beginnerTip:
-        'Leia a linha "Servidores DNS" no adaptador ativo do ipconfig /all: se aparecer o roteador de casa ou um DNS público, nomes internos (como .local) não resolverão sem o DNS corporativo.',
+        'Leia a linha “Servidores DNS” no adaptador ativo do ipconfig /all: se aparecer o roteador de casa ou um DNS público, nomes internos (como .local) não resolverão sem o DNS corporativo.',
       beginnerTerms: ['DNS', 'VPN', 'FQDN', 'IP (Endereço IP)'],
     },
     example: {
@@ -1312,7 +1312,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Fazer login no portal cativo de Visitantes em um PC que deveria estar na rede interna mantém a estação numa VLAN isolada, sem pastas nem impressoras.',
       beginnerTip:
-        'Dentro da empresa, confira sempre o nome completo da rede em Windows + A: redes como "Visitantes-Empresa" parecem familiares, mas isolam o notebook da LAN corporativa.',
+        'Dentro da empresa, confira sempre o nome completo da rede em Windows + A: redes como “Visitantes-Empresa” parecem familiares, mas isolam o notebook da LAN corporativa.',
       beginnerTerms: ['VLAN', 'LAN'],
     },
     example: {
@@ -1328,7 +1328,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
           'Menu rápido (Windows + A):\nWi-Fi conectado: Visitantes-Empresa (Ação necessária)\nContexto: notebook corporativo dentro do escritório',
         cue: 'A máquina entrou na VLAN de visitantes por engano; basta retornar ao Wi-Fi corporativo interno.',
       },
-      tip: 'Depois de voltar o notebook ao Wi-Fi corporativo, desmarque "Conectar automaticamente" (ou esqueça a rede de visitantes) para evitar que ele pule de volta sozinho.',
+      tip: 'Depois de voltar o notebook ao Wi-Fi corporativo, desmarque “Conectar automaticamente” (ou esqueça a rede de visitantes) para evitar que ele pule de volta sozinho.',
     },
   },
 
@@ -1341,7 +1341,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Tentar abrir sites com HTTPS estrito (como buscadores ou bancos) em vez da notificação do portal faz parecer que a rede não funciona quando apenas faltava o redirecionamento.',
       beginnerTip:
-        'Sites HTTPS modernos recusam redirecionamento por segurança; use primeiro a notificação "Ação necessária" do Windows ou o endereço de teste autorizado, checando no ipconfig se houve IP e Gateway.',
+        'Sites HTTPS modernos recusam redirecionamento por segurança; use primeiro a notificação “Ação necessária” do Windows ou o endereço de teste autorizado, checando no ipconfig se houve IP e Gateway.',
       beginnerTerms: ['VPN', 'Gateway', 'DNS'],
     },
     example: {
@@ -1364,13 +1364,13 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
   'macnac.start': {
     learn: {
       purpose:
-        'Verificar nas propriedades da rede Wi-Fi corporativa se a opção "Endereços de hardware aleatórios" está ativada, ocultando o endereço MAC real da placa.',
+        'Verificar nas propriedades da rede Wi-Fi corporativa se a opção “Endereços de hardware aleatórios” está ativada, ocultando o endereço MAC real da placa.',
       eliminates:
         'Identifica imediatamente recusas em redes com filtro de MAC ou NAC (controle de acesso) causadas pela troca automática de endereço físico do Windows.',
       riskIfSkipped:
-        'Pedir cadastro de um endereço MAC aleatório para a equipe de Redes enquanto "Alterar diariamente" segue ativo fará a máquina ser bloqueada de novo no dia seguinte.',
+        'Pedir cadastro de um endereço MAC aleatório para a equipe de Redes enquanto “Alterar diariamente” segue ativo fará a máquina ser bloqueada de novo no dia seguinte.',
       beginnerTip:
-        'A configuração pode existir especificamente dentro das propriedades da rede corporativa; confira se está "Ativado" ou "Alterar diariamente" (em conexões por cabo Ethernet essa opção não se aplica).',
+        'A configuração pode existir especificamente dentro das propriedades da rede corporativa; confira se está “Ativado” ou “Alterar diariamente” (em conexões por cabo Ethernet essa opção não se aplica).',
       beginnerTerms: ['MAC (Endereço físico)', 'LAN'],
     },
     example: {
@@ -1386,7 +1386,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
           'Configurações › Rede e Internet › Wi-Fi › Corp-WiFi:\nEndereços de hardware aleatórios: [ Ativado ] (ou Alterar diariamente)',
         cue: 'O Windows mascara o MAC de fábrica com um endereço aleatório desconhecido pelo filtro/NAC corporativo.',
       },
-      tip: 'Você pode colar o endereço físico obtido no ipconfig /all na ferramenta "Analisar MAC" deste app para verificar se o bit de administração local (LAA) denuncia um MAC aleatório.',
+      tip: 'Você pode colar o endereço físico obtido no ipconfig /all na ferramenta “Analisar MAC” deste app para verificar se o bit de administração local (LAA) denuncia um MAC aleatório.',
     },
   },
 
@@ -1444,7 +1444,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
           'PS C:\\> Get-NetAdapter\nName       InterfaceDescription       Status   LinkSpeed\nEthernet   Intel(R) Ethernet I219-LM  Up       100 Mbps   (esperado: 1 Gbps)',
         cue: 'Negociação em 100 Mbps ou 10 Mbps em rede Gigabit aponta patch cord danificado, tomada oxidada ou porta limitada.',
       },
-      tip: 'Leia apenas a linha com Status "Up" correspondente à placa realmente utilizada; adaptadores virtuais ou desconectados não representam o enlace ativo.',
+      tip: 'Leia apenas a linha com Status “Up” correspondente à placa realmente utilizada; adaptadores virtuais ou desconectados não representam o enlace ativo.',
     },
   },
 
@@ -1455,9 +1455,9 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       eliminates:
         'Separa lentidão coletiva do setor (link, switch ou servidor congestionado) de saturação local causada por sincronização pesada do OneDrive ou download do Windows Update.',
       riskIfSkipped:
-        'Acionar Redes relatando "internet do prédio lenta" quando apenas este computador está usando toda a banda com um download em segundo plano gera escalonamento incorreto.',
+        'Acionar Redes relatando “internet do prédio lenta” quando apenas este computador está usando toda a banda com um download em segundo plano gera escalonamento incorreto.',
       beginnerTip:
-        'Pressione Ctrl + Shift + Esc › aba Desempenho › Ethernet/Wi-Fi para olhar o gráfico de tráfego em tempo real, e ordene a aba Processos pela coluna "Rede" para achar quem consome banda.',
+        'Pressione Ctrl + Shift + Esc › aba Desempenho › Ethernet/Wi-Fi para olhar o gráfico de tráfego em tempo real, e ordene a aba Processos pela coluna “Rede” para achar quem consome banda.',
       beginnerTerms: ['LAN', 'Latência'],
     },
     example: {
@@ -1486,7 +1486,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Concluir que a rede está íntegra só porque um site grande carrega via IPv6 oculta que a concessão DHCP IPv4 falhou completamente na estação.',
       beginnerTip:
-        'Endereços iniciados por fe80:: são apenas IPv6 automáticos de vínculo local; olhe o bloco inteiro da placa ativa para confirmar se existe ou não uma linha "Endereço IPv4".',
+        'Endereços iniciados por fe80:: são apenas IPv6 automáticos de vínculo local; olhe o bloco inteiro da placa ativa para confirmar se existe ou não uma linha “Endereço IPv4”.',
       beginnerTerms: ['IP (Endereço IP)', 'DHCP', 'Gateway'],
     },
     example: {
@@ -1515,7 +1515,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Abrir chamado de permissão na intranet ou pasta compartilhada quando o PC nem traduz o nome do servidor pelo túnel VPN aciona a equipe errada.',
       beginnerTip:
-        'No retorno do nslookup, olhe primeiro a linha "Servidor:": se ela apontar para o roteador doméstico (ex.: 192.168.1.1) em vez do DNS corporativo, a consulta não está usando a VPN.',
+        'No retorno do nslookup, olhe primeiro a linha “Servidor:”: se ela apontar para o roteador doméstico (ex.: 192.168.1.1) em vez do DNS corporativo, a consulta não está usando a VPN.',
       beginnerTerms: ['VPN', 'DNS', 'FQDN', 'IP (Endereço IP)'],
     },
     example: {

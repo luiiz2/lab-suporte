@@ -896,7 +896,7 @@ export const printSystemFlows: Flow[] = [
           'Abra Windows + I › Sistema › Armazenamento (ou execute Get-Volume no PowerShell para confirmar o espaço real em C:).',
           'Veja em segundos se o maior peso está em “Arquivos temporários / Lixeira / Downloads / OneDrive local” ou em “Sistema / Perfis antigos / Outra unidade”.',
         ],
-        'Ir direto ao que está ocupando espaço evita confirmar o óbvio (já sabemos que o disco está sem espaço) e permite escolher entre limpeza segura local ou ação administrativa.',
+        'Mapear onde está o maior volume ocupado em C: direciona direto para limpeza segura de temporários/OneDrive ou para análise administrativa de perfis e arquivos de sistema.',
         ['Maior consumo está em temporários, Lixeira, Downloads ou OneDrive local.', 'limpeza'],
         ['Temporários ocupam pouco — consumo está em Sistema, perfis antigos ou outra unidade.', 'admin'],
         {
@@ -975,7 +975,7 @@ export const printSystemFlows: Flow[] = [
         'O Windows permite os alertas normalmente, mas o aplicativo (Teams, Outlook ou site no navegador) está com status “Não incomodar” ou alertas internos desligados.',
         [
           'No Microsoft Teams, clique na foto do perfil e mude o status caso esteja em “Não incomodar” (círculo vermelho com traço branco); confira também Configurações › Notificações e atividades.',
-          'No Outlook desktop, abra Arquivo › Opções › Email › seção Chegada da mensagem e confirme que “Reproduzir um som” e “Exibir um Alerta na Área de Trabalho” estão marcados.',
+          'No Outlook desktop, abra Arquivo › Opções › E-mail › seção Chegada da mensagem e confirme que “Reproduzir um som” e “Exibir um Alerta na Área de Trabalho” estão marcados.',
           'Se o alerta for de um sistema aberto no navegador (Chrome/Edge), clique no ícone ao lado do endereço do site e mude “Notificações” para Permitir.',
           'Feche completamente o aplicativo (inclusive clicando com o botão direito no ícone perto do relógio › Sair) e reabra para reiniciar o serviço de alertas.',
         ],
@@ -987,7 +987,7 @@ export const printSystemFlows: Flow[] = [
   },
   {
     id: 'area_transf',
-    title: 'Copiar e colar (Ctrl+C / Ctrl+V) parou',
+    title: 'Copiar e colar (Ctrl + C / Ctrl + V) parou',
     description: 'Área de transferência não cola no Windows, em sessões remotas (RDP) ou programas específicos.',
     keywords: 'copiar colar ctrl c ctrl v area transferencia clipboard nao cola rdp rdpclip dlp',
     category: 4,
