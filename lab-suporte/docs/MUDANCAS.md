@@ -1,0 +1,223 @@
+# Histórico de Mudanças — Lab de Suporte (v3.2 → v3.3 → v4.0)
+
+**Data:** 15 de dezembro de 2026  
+**Projeto:** Lab de Suporte (PWA 100% offline + HTML portátil `Lab-de-Suporte.html`)  
+**Commits locais de referência:** `1b6da24` (v3.2.0) → `779b2a4` (v3.3.0) → `43b6632` (v4.0.0)
+
+---
+
+## 1. Visão geral da evolução
+
+O aplicativo evoluiu de um guia de atendimento N1 focado em Windows para uma **plataforma completa de diagnóstico, aprendizado técnico e operação N1/N2**, mantendo execução **100% offline**, **privacidade estritamente em memória** e **zero dependência externa**.
+
+| Indicador | v3.2.0 | v3.3.0 | v4.0.0 | Evolução (v3.2 → v4.0) |
+| --- | ---: | ---: | ---: | --- |
+| Roteiros de diagnóstico | 100 | 100 | **150** | +50 roteiros (106 N1 + 44 N2) |
+| Categorias de problemas | 7 | 7 | **12** | +5 categorias + filtros N1/N2 e Plataforma |
+| Perguntas de diagnóstico | 212 | 212 | **358** | +146 perguntas (com eliminação de redundâncias) |
+| Soluções práticas | 307 | 307 | **504** | +197 soluções (284 com comando copiável) |
+| Caminhos completos / Saídas parciais | 319 / 438 | 319 / 438 | **514 / 728** | +195 caminhos / +290 saídas parciais |
+| Explicações estruturadas + Normal vs. Anormal | 149 exemplos | 212 / 212 | **358 / 358** | 100% de cobertura em todas as perguntas |
+| Guias visuais offline (`.webp` com zoom) | 64 | 74 | **86** | +22 novos diagramas/telas (100% em uso) |
+| Biblioteca de procedimentos (SOPs) | — | — | **35** | Nova aba com 7 especialidades |
+| Ferramentas na aba Ferramentas | 11 | 11 | **12** | Nova aba Multi-fabricante + tabelas Infra |
+| Comandos na biblioteca (CMD / PS / Bash) | 38 | 38 | **60** | +22 comandos (incluindo Linux Bash e N2) |
+| Guias de interpretação de comandos | — | 38+ | **71** | 100% da biblioteca e dos 131 comandos dos fluxos |
+| Códigos de erro / Glossário | 22 / 27 | 22 / 27 | **36 / 37** | +14 códigos (AD/M365/Linux/802.1X) / +10 termos |
+| Perfis de fabricantes (PCs + Impressoras) | — | — | **10** | Dell, Lenovo, HP, Acer, Apple, Brother, Epson, Ricoh, Kyocera |
+| Situações práticas no Treinamento | 18 | 48 | **75** | 25 Iniciante / 25 Intermediário / 25 Avançado |
+| Simulações corporativas multi-etapa | — | 12 | **18** | 12 N1 + 6 N2 com debriefing por competência |
+| Testes automatizados (Vitest) | 128 | 133 | **187** | 7 arquivos de teste · 0 avisos no Oxlint |
+| Arquivo portátil `Lab-de-Suporte.html` | ~4,8 MB | 5,24 MB | **6,53 MB** | 86/86 WebPs embutidos e decodificados |
+
+---
+
+## 2. Versão 3.3.0 — Aprendizado técnico (`779b2a4`)
+
+Foco em transformar cada atendimento em um momento de aprendizagem prática para técnicos em formação e N1:
+
+1. **Explicação detalhada do motivo de cada verificação**
+   - Criada a camada didática estruturada em `src/learning/` (`types.ts`, `batch1.ts` a `batch4.ts`, `index.ts`) cobrindo **100% das perguntas**.
+   - Cada etapa explica explicitamente: **Objetivo da verificação**, **O que confirma ou elimina** e **Risco de pular esta etapa**.
+
+2. **Exemplos de resultados normais e anormais**
+   - Reformulado `src/Examples.tsx` para apresentar sempre o comparativo lado a lado de **Saída / sinal normal** versus **Saída / sinal anormal**, com leitura objetiva e dica de campo — sem induzir respostas mecânicas.
+
+3. **Orientação sobre como interpretar comandos**
+   - Criados `src/commandGuides.ts` e `src/CommandInterpreter.tsx`, integrados inline tanto durante o diagnóstico (`Session.tsx`) quanto na aba **Ferramentas › Comandos** (`Tools.tsx`) e nos **Procedimentos** (`Procedures.tsx`).
+   - Cada comando exibe privilégio necessário, anatomia de flags, o que observar na saída, exemplo normal vs. erro e pegadinhas comuns.
+
+4. **Modo Iniciante e explicações dedicadas**
+   - Adicionado o botão de **Modo iniciante** no cabeçalho (`App.tsx`) e na aba **Guia** (`Guide.tsx`), salvo apenas como preferência neutra (`lab-iniciante`).
+   - Exibe dicas diretas na própria pergunta, chips clicáveis do glossário inline (sem perder o progresso do atendimento) e a trilha **Primeiros passos para técnicos iniciantes**.
+
+5. **Identificação visual de componentes físicos (Atlas Visual de Hardware)**
+   - Criado `src/hardwareVisuals.ts` com **11 fichas interativas** na aba **Ferramentas › Hardware**, incluindo como identificar cada componente, com o que não confundir, cuidados de segurança e link direto para os roteiros relacionados.
+   - Adicionados **10 novos diagramas físicos `.webp`** (303,6 KB no total):
+     - `hw-video-connectors` (HDMI, DisplayPort, VGA, DVI, USB-C DP)
+     - `hw-usb-power-ports` (USB-A, USB-C dados vs. PD/Thunderbolt)
+     - `hw-ram-modules` (DIMM vs. SO-DIMM, chanfros DDR4/DDR5)
+     - `hw-storage-drives` (HDD 3,5", SSD 2,5" SATA, M.2 SATA B+M vs. NVMe M)
+     - `hw-motherboard-map` (slots RAM, M.2, PCIe, pilha CMOS CR2032, conectores)
+     - `hw-power-supply-cables` (etiqueta `V × A = W`, fontes e cabos)
+     - `hw-status-leds` (LED Power fixo/piscando, Caps Lock, disco, RJ-45)
+     - `hw-network-physical` (RJ-45, patch cord, keystone/tomada etiquetada, patch panel)
+     - `hw-laptop-bottom-ports` (entradas de ar, Service Tag/Serial, pinhole de bateria)
+     - `hw-printer-sensors-rollers` (bandeja, guias, roletes, unidade fusora quente)
+
+6. **Simulador de atendimentos corporativos**
+   - Criados `src/training/Simulator.tsx` e `src/training/simulations.ts` com simulações multi-etapa (4+ decisões encadeadas por chamado), consequências imediatas por escolha (*Conduta recomendada*, *Aceitável com ressalvas*, *Arriscada*) e debriefing final em **Triagem**, **Segurança** e **Resolução**.
+
+---
+
+## 3. Versão 4.0.0 — Expansão profissional (`43b6632`)
+
+Foco em elevar o aplicativo para suporte corporativo **N1/N2**, infraestrutura, identidade, nuvem, Linux e padronização operacional:
+
+### 3.1. Navegação, filtros e modelo de dados
+- Navegação expandida para **5 abas**: **Diagnóstico · Procedimentos · Ferramentas · Treino · Guia** (layout responsivo validado em 10 larguras de `320 px` a `1366 px`).
+- Tela inicial com **12 categorias** + novos filtros por **Nível (`N1 + N2`, `N1`, `N2`)** e por **Plataforma (`Windows`, `Linux`, `Rede/Infra`, `Nuvem/M365`, `Multiplataforma`)**.
+- Gerador automático `sync-catalog.mjs` (`npm run sync:catalog`) para sincronizar `src/catalogIndex.ts` com todos os metadados dos 150 roteiros.
+- Seletor de sistema no gerador opcional de chamado (`Session.tsx`) ampliado para Linux (Ubuntu/Debian/RHEL/Fedora), macOS, Microsoft 365 e Rede/Infra.
+
+### 3.2. 50 novos roteiros profissionais em 7 novos módulos
+
+1. **Redes corporativas avançadas (`src/catalog/corpNetwork.ts` — 8 roteiros N2)**
+   - Autenticação 802.1X / NAC bloqueada
+   - VLAN incorreta ou sem acesso entre segmentos
+   - DNS corporativo (split-horizon, sufixos e SRV)
+   - Proxy corporativo, PAC e inspeção SSL/TLS
+   - VPN avançada (split-tunnel, conflito de faixa e DNS)
+   - Alta latência, jitter e perda de pacotes (ERP/Voz)
+   - Conflito de IP, escopo DHCP esgotado e Relay
+   - Sistemas travam só em anexos ou telas grandes (MTU)
+
+2. **Infraestrutura de redes (`src/catalog/networkInfra.ts` — 6 roteiros N2)**
+   - Ponto de rede morto, patch panel e cabeamento
+   - Switch de acesso, porta err-disable e PoE
+   - Wi-Fi corporativo, Access Points e roaming
+   - Bloqueio de firewall corporativo, NAT e portas
+   - Nobreak (UPS), energia de rack e contingência de link
+   - Telefone IP / VoIP sem registro ou voz picotada
+
+3. **Active Directory e identidade corporativa (`src/catalog/identityAd.ts` — 8 roteiros N2)**
+   - Relação de confiança quebrada com o domínio
+   - Falha de autenticação Kerberos / NTLM
+   - Bloqueio recorrente de conta no Active Directory
+   - GPO não aplicada ou conflito de políticas
+   - Entra ID, Hybrid Join e Primary Refresh Token (SSO)
+   - Bloqueio por Acesso Condicional ou MFA corporativo
+   - Alteração de grupo ou senha não reflete na estação
+   - Certificado corporativo (AD CS / autoenrollment) ausente ou expirado
+
+4. **Microsoft 365 e colaboração (`src/catalog/microsoft365.ts` — 8 roteiros N1/N2)**
+   - E-mail devolvido (NDR) e fluxo Exchange Online
+   - Caixa compartilhada ou calendário delegado não sincroniza
+   - Novo Outlook vs. Outlook Clássico: perfil, OST e suplementos
+   - Teams corporativo: tenant, presença, políticas e chamadas
+   - OneDrive/SharePoint: caminho longo, limites e conflitos
+   - Acesso negado ou compartilhamento no SharePoint Online
+   - Produto não licenciado e ativação Microsoft 365
+   - Microsoft Intune / Portal da Empresa não sincroniza
+
+5. **Equipamentos multi-fabricante (`src/catalog/multiVendor.ts` + `src/vendorMatrix.ts` — 4 roteiros N2 + 10 perfis)**
+   - Diagnóstico embarcado e códigos de LED/bipe (Dell/Lenovo/HP)
+   - Dock USB-C / Thunderbolt corporativa (Dell, Lenovo, HP)
+   - Suporte básico a Mac (macOS) em rede corporativa
+   - Triagem avançada em impressoras (HP, Brother, Epson, Ricoh, Kyocera)
+   - Nova aba **Ferramentas › Multi-fabricante** com teclas de BIOS/Boot, diagnósticos embarcados (ePSA, Lenovo Diagnostics, HP UEFI, Apple Diagnostics), utilitários oficiais e códigos de LED/erro de 5 marcas de computadores e 5 marcas de impressoras.
+
+6. **Introdução ao suporte Linux (`src/catalog/linuxSupport.ts` — 8 roteiros N1/N2)**
+   - Sem rede, Wi-Fi ou DNS no Linux
+   - Estação Linux lenta (CPU, RAM ou disco)
+   - Serviço parado ou falha no boot (systemd)
+   - Permissão negada em arquivos, pastas ou sudo no Linux
+   - Erro ao instalar ou atualizar pacotes (apt / dnf)
+   - Disco cheio, pendrive ou pasta de rede SMB/NFS no Linux
+   - Impressora não imprime no Linux (CUPS)
+   - Acesso SSH, áudio (PipeWire) e vídeo (Wayland/X11) no Linux
+
+7. **Cenários avançados de atendimento N2 (`src/catalog/advancedN2.ts` — 8 roteiros N2)**
+   - Análise estruturada de causa raiz no Visualizador de Eventos
+   - Investigação N2 de Tela Azul (BSOD) e coleta de Minidump
+   - Perfil corrompido e migração segura de estação
+   - Conflito de EDR/Antivírus ou controle de aplicativos
+   - Gargalo intermitente de I/O, disco e vazamento de memória
+   - Recuperação avançada de inicialização (WinRE) sem perder dados
+   - Gestão de problema: falha recorrente em múltiplos usuários
+   - Pacote de escalonamento técnico N2 → N3 / Fornecedor
+
+### 3.3. Nova Biblioteca de Procedimentos — 35 SOPs em 7 especialidades
+Implementada em `src/Procedures.tsx` e `src/procedures/data.ts`, com busca, filtro por especialidade e nível, pré-requisitos, privilégios, risco, comandos com interpretador, marcação de progresso somente em memória, critérios de validação, plano de reversão (rollback) e link direto para os diagnósticos relacionados:
+
+- **Redes e Infraestrutura (5):** Diagnóstico em camadas (L1→L7); Renovação controlada de IP/DNS; Triagem de ponto/patch/PoE; Coleta de evidências para firewall/proxy; Diagnóstico de VPN split-tunnel e rotas.
+- **Active Directory e Identidade (5):** Investigação de bloqueio recorrente de conta AD; Auditoria de GPOs (`gpresult`/SYSVOL); Validação de relação de confiança; Diagnóstico de Entra ID híbrido e SSO (`dsregcmd /status`); Sincronização NTP/Kerberos.
+- **Microsoft 365 e Colaboração (5):** Recriação controlada de perfil Outlook; Limpeza segura de cache/dispositivos do Teams; Recuperação de sincronização OneDrive/SharePoint; Triagem de NDR e quarentena Exchange Online; Validação de conformidade Intune.
+- **Windows Avançado N2 (5):** Coleta correlacionada no Event Viewer por timestamp; Integridade com DISM e SFC; Triagem N2 de BSOD e Minidump; Migração segura de estação (backup + BitLocker); Recuperação controlada no WinRE.
+- **Hardware e Multi-fabricante (5):** Diagnóstico embarcado e Service Tag; Inspeção física de portas, dock e potência de fonte; Triagem segura de RAM e SSD M.2/SATA; Manutenção e desatolamento seguro em impressora laser; Integração básica de Mac corporativo.
+- **Linux Corporativo (5):** Triagem de rede, rota e DNS (`nmcli`/`ip`/`resolvectl`); Diagnóstico `systemd`/`journalctl`; Análise de lentidão e disco (`df`/`du`/`free`); Revisão segura de permissões e grupos (`ls -la`/`id`); Diagnóstico de impressão CUPS (`lpstat`).
+- **Segurança e Operações (5):** Triagem de phishing/malware sem apagar evidências; Protocolo de privacidade em atendimento presencial; Tratamento seguro de alerta BitLocker/TPM; Coleta de evidências em conflito legítimo com EDR; Protocolo de escalonamento N1 → N2 → N3.
+
+### 3.4. Ferramentas ampliadas (12 abas)
+- **Comandos:** ampliado para **60 comandos** com novo filtro **Bash (Linux)** ao lado de CMD e PowerShell, todos com guia de interpretação.
+- **Cabeamento e Infra:** ganhou tabelas de referência para categorias de cabo (Cat5e, Cat6, Cat6A), padrões PoE (`802.3af/at/bt`), canais Wi-Fi (2,4 / 5 / 6 GHz) e modelo OSI aplicado ao suporte.
+- **Multi-fabricante:** nova aba com os 10 perfis de PCs e impressoras + guias visuais dedicados.
+- **Códigos de erro e Glossário:** ampliados para 36 códigos de erro (AD, M365, Linux, 802.1X) e 37 termos técnicos.
+
+---
+
+## 4. Otimização de perguntas e +12 novos guias visuais
+
+A partir do feedback de uso direto no aplicativo, todos os 150 roteiros passaram por revisão semântica e visual:
+
+- **Eliminação de perguntas repetitivas ou óbvias:**
+  - `Sem internet`: unificada a checagem de saída externa por IP e navegação limpa, removendo etapa redundante (`rede.web`).
+  - `Impressora não imprime`: unificada verificação de instalação + status Online/Offline (`impressora.online` removida), separada claramente a conexão (USB vs. Rede) e eliminada a repetição entre verificação da fila e página de teste.
+  - `Computador lento`: eliminada a dupla pergunta sobre boot vs. programa específico e a dupla leitura de Disco vs. RAM no Gerenciador de Tarefas; cada pergunta agora valida um sinal objetivo único.
+  - `Unidade C: sem espaço livre` (`c_cheio`): removida etapa óbvia perguntando se o disco está cheio dentro do próprio roteiro de disco cheio — já inicia mapeando onde está o consumo.
+  - `Rede classificada como Pública` (`redepublica`): removida etapa redundante confirmando se é Pública — já inicia separando Domínio AD vs. Workgroup.
+  - `Acessibilidade`, `Suspensão`, `Atolamento`, `Portal cativo`, `Ponto de rede`, `USB-C`, `E-mail devolvido (NDR)` e `OneDrive/SharePoint (limites)`: perguntas reescritas para evitar reformular a mesma escolha em duas etapas seguidas.
+  - Auditoria automatizada confirmou **0 perguntas duplicadas**, **0 chaves órfãs** no conteúdo didático e **0 etapas sem guia visual** em todos os 150 roteiros.
+
+- **12 novos guias visuais `.webp` dedicados (285,2 KB no total, elevando o acervo para 86 imagens):**
+  - `win-onedrive-web` — Comparativo OneDrive Web vs. cliente sincronizado
+  - `n2-network-osi-vlan` — Segmentação de VLANs, 802.1X e camadas OSI
+  - `n2-infra-rack-switch` — Rack corporativo, patch panel, switch PoE e UPS
+  - `n2-ad-kerberos` — Diagnóstico AD (`klist`, `nltest`, `whoami /groups`, canal seguro)
+  - `n2-m365-ndr` — Anatomia de NDR Exchange Online (5.1.1 / 5.2.2 / 5.7.1)
+  - `n2-intune-compliance` — Portal da Empresa, conformidade Intune e Acesso Condicional
+  - `n2-vendor-bios-epsa` — Diagnóstico embarcado multi-fabricante (ePSA / Lenovo / HP)
+  - `n2-macos-network` — Suporte de rede, SMB e impressão em macOS corporativo
+  - `n2-resmon-minidump` — Monitor de Recursos (I/O e RAM) e coleta de Minidump BSOD
+  - `n2-linux-network` — Terminal Linux de rede (`ip`, `nmcli`, `resolvectl`, `ping`)
+  - `n2-linux-systemd` — Terminal Linux de serviços e logs (`systemctl`, `journalctl`)
+  - `n2-linux-cups-perm` — Terminal Linux de permissões e impressão (`ls -la`, `lpstat`, `df`)
+
+---
+
+## 5. Reformulação do Treinamento (mais volume e maior dificuldade)
+
+Atendendo ao pedido de aumentar a quantidade e o nível de desafio das situações de treino — inclusive no nível Iniciante — sempre priorizando ocorrências reais mais frequentes:
+
+- **75 situações práticas** (25 Iniciante, 25 Intermediário e 25 Avançado), modularizadas em `src/training/casesIniciante.ts`, `casesIntermediario.ts` e `casesAvancado.ts`.
+- **Fim das alternativas “entregues”:** respostas absurdas foram substituídas por erros comuns que técnicos realmente cometem em produção (ex.: rodar `ipconfig /flushdns` com mídia desconectada/APIPA, resetar senha quando o problema é cache offline fora da VPN ou desvio de relógio Kerberos, recriar perfil do Outlook antes de checar “Trabalhar Offline” ou chave “Novo Outlook”, reinstalar driver quando só um PC vê a fila como Offline/WSD, rodar `chkdsk /r` em SSD com `Predictive Failure`).
+- **6 novas simulações corporativas N2** adicionadas às 12 de N1 (**18 simulações no total**):
+  1. Relação de confiança AD / Kerberos
+  2. E-mail devolvido (NDR) no Exchange Online
+  3. Switch PoE, VLAN e telefonia VoIP
+  4. Estação Linux sem espaço por inodes / CUPS
+  5. Dock USB-C/Thunderbolt multi-fabricante
+  6. Tela azul recorrente (BSOD) e coleta de Minidump
+
+---
+
+## 6. Segurança, privacidade e validação técnica
+
+- **Privacidade em memória preservada:** nenhuma informação de atendimento, inventário, busca ou progresso de procedimentos é gravada em `localStorage`/`sessionStorage`/`IndexedDB`; tudo é limpo em `pagehide`, `pageshow (persisted)` e `Encerrar sessão`.
+- **Segurança operacional garantida por testes:** comandos destrutivos (`ipconfig /release`, `netsh winsock/int ip reset`, limpeza de `spool/printers`, `rm -rf`, `chmod 777`) são proibidos por teste automatizado em roteiros e procedimentos.
+- **Resultado da suíte completa de validação (v4.0.0):**
+  - `npm run lint` (Oxlint): **0 warnings, 0 errors** em 69 arquivos.
+  - `npm test` (Vitest): **187/187 testes passando** em 7 arquivos.
+  - `npm run audit:catalog -- --check`: **150 roteiros, 504 soluções, 86 guias** sem divergências (`docs/COBERTURA.md`).
+  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (`6,53 MB`, `86/86 webp`).
+  - `npm run test:e2e` (Playwright): **150 roteiros percorridos** (`514` caminhos, `728` saídas parciais), 86/86 imagens decodificadas no portátil e no cache PWA offline, 10 larguras (320–1366 px) sem overflow, 0 erros de console ou página.

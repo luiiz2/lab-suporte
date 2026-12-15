@@ -61,6 +61,7 @@ npm run test:e2e
 Use `npm run dev` para desenvolver, `npm run sync:catalog` após alterar metadados dos roteiros e `npm run audit:catalog` para regenerar o relatório de cobertura. O build produz a PWA em `dist/` e o arquivo portátil `Lab-de-Suporte.html`. Os testes de navegador usam a porta 4389 e gravam capturas em `test-results/telas/`.
 
 - [Guia técnico, arquitetura e instalação](lab-suporte/README.md)
+- [Histórico de mudanças (v3.2 → v3.3 → v4.0)](lab-suporte/docs/MUDANCAS.md)
 - [Resultados e roteiro de homologação em aparelhos físicos](lab-suporte/docs/RELATORIO.md)
 - [Referências técnicas](lab-suporte/docs/REFERENCIAS.md)
 - [Fluxo de testes e publicação](.github/workflows/deploy.yml)
