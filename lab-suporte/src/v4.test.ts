@@ -20,8 +20,8 @@ describe('v4.0 — Expansão profissional', () => {
     expect(flows.filter((f) => f.tier === 'N2').length).toBeGreaterThanOrEqual(40)
   })
 
-  it('valida Biblioteca de Procedimentos com 35 SOPs distribuídos em 7 especialidades', () => {
-    expect(procedures.length).toBeGreaterThanOrEqual(35)
+  it('valida Biblioteca de Procedimentos com 42 SOPs distribuídos em 7 especialidades', () => {
+    expect(procedures.length).toBeGreaterThanOrEqual(42)
     const ids = new Set<string>()
     const bySpecialty = new Map<string, number>()
     for (const p of procedures) {
@@ -29,7 +29,7 @@ describe('v4.0 — Expansão profissional', () => {
       ids.add(p.id)
       bySpecialty.set(p.specialty, (bySpecialty.get(p.specialty) ?? 0) + 1)
       expect(p.prerequisites.length, p.id).toBeGreaterThanOrEqual(2)
-      expect(p.steps.length, p.id).toBeGreaterThanOrEqual(4)
+      expect(p.steps.length, p.id).toBeGreaterThanOrEqual(5)
       expect(p.validation.length, p.id).toBeGreaterThanOrEqual(2)
       expect(p.rollback.length, p.id).toBeGreaterThanOrEqual(2)
       expect(p.relatedFlows.length, p.id).toBeGreaterThanOrEqual(1)
@@ -47,7 +47,7 @@ describe('v4.0 — Expansão profissional', () => {
       }
     }
     for (const spec of procedureSpecialties.filter((s) => s !== 'Todas')) {
-      expect(bySpecialty.get(spec) ?? 0, spec).toBeGreaterThanOrEqual(5)
+      expect(bySpecialty.get(spec) ?? 0, spec).toBeGreaterThanOrEqual(6)
     }
   })
 

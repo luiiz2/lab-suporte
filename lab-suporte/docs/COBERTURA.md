@@ -32,13 +32,13 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 | Certificado digital ou aviso HTTPS | 3 | 4 | 2 | 3 | 4 | 6 |
 | Reuniões (Teams, Zoom ou Meet) | 3 | 4 | 2 | 3 | 4 | 6 |
 | Bluetooth e periféricos sem fio | 2 | 3 | 1 | 2 | 3 | 4 |
-| Dock Station e múltiplos monitores | 2 | 3 | 0 | 2 | 3 | 4 |
+| Dock Station e múltiplos monitores | 2 | 3 | 1 | 2 | 3 | 4 |
 | Sites não abrem por nome (DNS) | 2 | 3 | 3 | 2 | 3 | 4 |
 | Erro de proxy ou acesso web bloqueado | 2 | 3 | 3 | 2 | 3 | 4 |
 | Wi-Fi cai ao mudar de sala ou sinal fraco | 2 | 3 | 3 | 2 | 3 | 4 |
 | Wi-Fi sem tela de login (portal cativo) | 2 | 3 | 1 | 2 | 3 | 4 |
 | Rede recusa conexão (MAC / 802.1X) | 2 | 3 | 3 | 2 | 3 | 4 |
-| Velocidade de rede muito baixa | 2 | 3 | 2 | 2 | 3 | 4 |
+| Velocidade de rede muito baixa | 2 | 3 | 3 | 2 | 3 | 4 |
 | Falha em rede com IPv6 ou DNS misto | 1 | 2 | 2 | 1 | 2 | 2 |
 | VPN conectada mas intranet ou pasta falha | 2 | 3 | 3 | 2 | 3 | 4 |
 | Rede classificada como Pública no Windows | 1 | 2 | 2 | 1 | 2 | 2 |
@@ -46,7 +46,7 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 | Código MFA / autenticador não funciona | 2 | 3 | 0 | 2 | 3 | 4 |
 | PIN ou Windows Hello não funciona | 1 | 2 | 1 | 1 | 2 | 2 |
 | Senha expirada ou troca fora do escritório | 1 | 2 | 0 | 1 | 2 | 2 |
-| Perfil temporário (arquivos sumiram da tela) | 2 | 3 | 2 | 2 | 3 | 4 |
+| Perfil temporário (arquivos sumiram da tela) | 2 | 3 | 3 | 2 | 3 | 4 |
 | Pedido de senha de administrador (UAC) | 2 | 3 | 0 | 2 | 3 | 4 |
 | Conta corporativa Microsoft (Entra ID) com erro | 2 | 3 | 3 | 2 | 3 | 4 |
 | Área de Trabalho Remota (RDP) não conecta | 1 | 2 | 2 | 1 | 2 | 2 |
@@ -55,16 +55,16 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 | Aviso “Ativar o Windows” na tela | 1 | 2 | 2 | 1 | 2 | 2 |
 | Computador bloqueado por outro usuário | 1 | 2 | 0 | 1 | 2 | 2 |
 | Falha em SFTP / FTPS ou portal de transferência | 1 | 2 | 1 | 1 | 2 | 2 |
-| Scanner ou digitalização não funciona | 3 | 4 | 1 | 3 | 4 | 6 |
+| Scanner ou digitalização não funciona | 3 | 4 | 2 | 3 | 4 | 6 |
 | Papel atolado ou puxando várias folhas | 2 | 2 | 0 | 2 | 3 | 4 |
 | Impressão manchada, clara ou com listras | 1 | 2 | 0 | 1 | 2 | 2 |
-| Serviço de impressão (Spooler) para sozinho | 2 | 3 | 1 | 2 | 3 | 4 |
+| Serviço de impressão (Spooler) para sozinho | 2 | 3 | 2 | 2 | 3 | 4 |
 | Impressora térmica ou de etiquetas desalinhada | 1 | 2 | 0 | 1 | 2 | 2 |
 | Impressão segura com crachá ou PIN falha | 2 | 3 | 0 | 2 | 3 | 4 |
 | Imprimir ou salvar em PDF falha | 1 | 2 | 1 | 1 | 2 | 2 |
 | Impressão sai frente e verso, cor ou bandeja errada | 1 | 2 | 0 | 1 | 2 | 2 |
 | Windows trava em “Preparando Reparo Automático” | 2 | 3 | 0 | 2 | 3 | 4 |
-| Computador demora muito para ligar e entrar | 2 | 3 | 1 | 2 | 3 | 4 |
+| Computador demora muito para ligar e entrar | 2 | 3 | 2 | 2 | 3 | 4 |
 | Barra de tarefas ou Explorador travado | 1 | 2 | 1 | 1 | 2 | 2 |
 | Menu Iniciar ou busca do Windows não responde | 2 | 3 | 2 | 2 | 3 | 4 |
 | Antivírus bloqueou arquivo ou alerta de ameaça | 1 | 2 | 0 | 1 | 2 | 2 |
@@ -79,7 +79,7 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 | Touchpad do notebook parou de funcionar | 2 | 3 | 1 | 2 | 3 | 4 |
 | Teclas do notebook falham ou digitam números | 2 | 3 | 0 | 2 | 3 | 4 |
 | Porta USB-C não carrega ou não reconhece | 2 | 3 | 1 | 2 | 3 | 4 |
-| Tela piscando, cintilando ou brilho travado | 2 | 3 | 1 | 2 | 3 | 4 |
+| Tela piscando, cintilando ou brilho travado | 2 | 3 | 2 | 2 | 3 | 4 |
 | Notebook não acorda da suspensão ou hiberna só | 2 | 3 | 2 | 2 | 3 | 4 |
 | Leitor de digital ou reconhecimento facial falha | 2 | 3 | 1 | 2 | 3 | 4 |
 | Pendrive ou HD externo não aparece | 2 | 3 | 1 | 2 | 3 | 4 |
@@ -115,12 +115,12 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 | Ponto de rede morto, patch panel e cabeamento | 3 | 4 | 2 | 3 | 4 | 6 |
 | Switch de acesso, porta err-disable e PoE | 3 | 4 | 2 | 3 | 4 | 6 |
 | Wi-Fi corporativo, Access Points e roaming | 3 | 4 | 3 | 3 | 4 | 6 |
-| Bloqueio de firewall corporativo, NAT e portas | 3 | 4 | 3 | 3 | 4 | 6 |
-| Nobreak (UPS), energia de rack e contingência de link | 3 | 4 | 1 | 3 | 4 | 6 |
+| Bloqueio de firewall corporativo, NAT e portas | 3 | 4 | 4 | 3 | 4 | 6 |
+| Nobreak (UPS), energia de rack e contingência de link | 3 | 4 | 2 | 3 | 4 | 6 |
 | Telefone IP / VoIP sem registro ou voz picotada | 3 | 4 | 3 | 3 | 4 | 6 |
-| Relação de confiança quebrada com o domínio | 3 | 4 | 3 | 3 | 4 | 6 |
-| Falha de autenticação Kerberos / NTLM | 3 | 4 | 2 | 3 | 4 | 6 |
-| Bloqueio recorrente de conta no Active Directory | 3 | 4 | 1 | 3 | 4 | 6 |
+| Relação de confiança quebrada com o domínio | 3 | 4 | 4 | 3 | 4 | 6 |
+| Falha de autenticação Kerberos / NTLM | 3 | 4 | 3 | 3 | 4 | 6 |
+| Bloqueio recorrente de conta no Active Directory | 3 | 4 | 2 | 3 | 4 | 6 |
 | GPO não aplicada ou conflito de políticas | 3 | 4 | 4 | 3 | 4 | 6 |
 | Entra ID, Hybrid Join e Primary Refresh Token (SSO) | 3 | 4 | 4 | 3 | 4 | 6 |
 | Bloqueio por Acesso Condicional ou MFA corporativo | 3 | 4 | 1 | 3 | 4 | 6 |
@@ -154,7 +154,7 @@ Gerado por `npm run audit:catalog`. Cada pergunta e solução conta uma vez por 
 | Recuperação avançada de inicialização (WinRE) sem perder dados | 3 | 4 | 3 | 3 | 4 | 6 |
 | Gestão de problema: falha recorrente em múltiplos usuários | 3 | 4 | 4 | 3 | 4 | 6 |
 | Pacote de escalonamento técnico N2 → N3 / Fornecedor | 3 | 4 | 4 | 3 | 4 | 6 |
-| **Total de 150 roteiros** | 358 | 504 | 284 | 358 | 514 | 728 |
+| **Total de 150 roteiros** | 358 | 504 | 296 | 358 | 514 | 728 |
 
 ## Guias visuais por roteiro
 
@@ -167,7 +167,7 @@ Os links abrem as imagens de referência. A tabela considera o diagnóstico e a 
 | [win-taskmgr](../src/assets/visuals/win-taskmgr.webp) | Computador lento, Teclado ou mouse, Suspeita de falha na memória RAM, Superaquecimento, Velocidade de rede muito baixa, Barra de tarefas ou Explorador travado, Copiar e colar (Ctrl+C / Ctrl+V) parou, Barulho incomum (ventoinha alta ou estalo), Vídeo congela ou áudio corta em reuniões, Navegador lento, travando ou com abas estranhas, PDF não abre, trava ou assinatura não valida, Aplicativo específico congelou ou fecha só, Alta latência, jitter e perda de pacotes (ERP/Voz) |
 | [win-printer-queue](../src/assets/visuals/win-printer-queue.webp) | Impressora não imprime, Impressora compartilhada, Scanner ou digitalização não funciona, Impressão manchada, clara ou com listras, Impressora térmica ou de etiquetas desalinhada, Impressão segura com crachá ou PIN falha, Suporte básico a Mac (macOS) em rede corporativa, Triagem avançada em impressoras (HP, Brother, Epson, Ricoh, Kyocera) |
 | [win-devmgmt](../src/assets/visuals/win-devmgmt.webp) | Teclado ou mouse, Tela azul ou reinício inesperado, Dispositivo ou driver com erro, Bluetooth e periféricos sem fio, Scanner ou digitalização não funciona, Porta USB-C não carrega ou não reconhece, Leitor de digital ou reconhecimento facial falha, Webcam não dá imagem ou fica preta, Vídeo congela ou áudio corta em reuniões, Dock USB-C / Thunderbolt corporativa (Dell, Lenovo, HP), Investigação N2 de Tela Azul (BSOD) e coleta de Minidump |
-| [win-eventvwr](../src/assets/visuals/win-eventvwr.webp) | Computador lento, Sistema não abre, Conflito de IP e DHCP, Tela azul ou reinício inesperado, Suspeita de falha na memória RAM, SSD ou HD com falhas, Perfil temporário (arquivos sumiram da tela), Notebook não acorda da suspensão ou hiberna só, Aplicativo específico congelou ou fecha só, Autenticação 802.1X / NAC bloqueada, Conflito de IP, escopo DHCP esgotado e Relay, Relação de confiança quebrada com o domínio, Falha de autenticação Kerberos / NTLM, Bloqueio recorrente de conta no Active Directory, Microsoft Intune / Portal da Empresa não sincroniza, Análise estruturada de causa raiz no Visualizador de Eventos, Conflito de EDR/Antivírus ou controle de aplicativos, Gargalo intermitente de I/O, disco e vazamento de memória, Gestão de problema: falha recorrente em múltiplos usuários, Pacote de escalonamento técnico N2 → N3 / Fornecedor |
+| [win-eventvwr](../src/assets/visuals/win-eventvwr.webp) | Computador lento, Sistema não abre, Conflito de IP e DHCP, Tela azul ou reinício inesperado, Suspeita de falha na memória RAM, SSD ou HD com falhas, Perfil temporário (arquivos sumiram da tela), Computador demora muito para ligar e entrar, Notebook não acorda da suspensão ou hiberna só, Aplicativo específico congelou ou fecha só, Autenticação 802.1X / NAC bloqueada, Conflito de IP, escopo DHCP esgotado e Relay, Relação de confiança quebrada com o domínio, Falha de autenticação Kerberos / NTLM, Bloqueio recorrente de conta no Active Directory, Microsoft Intune / Portal da Empresa não sincroniza, Análise estruturada de causa raiz no Visualizador de Eventos, Conflito de EDR/Antivírus ou controle de aplicativos, Gargalo intermitente de I/O, disco e vazamento de memória, Gestão de problema: falha recorrente em múltiplos usuários, Pacote de escalonamento técnico N2 → N3 / Fornecedor |
 | [win-sound](../src/assets/visuals/win-sound.webp) | Sem som, Microfone não funciona, Bluetooth e periféricos sem fio, Eco, microfonia ou chiado em chamadas, Headset só funciona fone ou só microfone, Som muito baixo ou saindo só de um lado |
 | [win-project](../src/assets/visuals/win-project.webp) | Monitor sem imagem, Projetor ou TV da sala de reunião sem imagem, Não consegue compartilhar tela em reunião |
 | [win-explorer](../src/assets/visuals/win-explorer.webp) | Sistema não abre, Pasta de rede, Teclado ou mouse, Impressora compartilhada, OneDrive ou nuvem não sincroniza, Copiar e colar (Ctrl+C / Ctrl+V) parou, Pendrive ou HD externo não aparece, Excel travando, lento ou não abre planilha, PDF não abre, trava ou assinatura não valida, E-mail não envia anexo (grande ou bloqueado), Aviso “Arquivo em uso por outro usuário”, Arquivo compactado (ZIP / RAR) não abre |
@@ -180,7 +180,7 @@ Os links abrem as imagens de referência. A tabela considera o diagnóstico e a 
 | [cmd-netreset](../src/assets/visuals/cmd-netreset.webp) | Sem internet |
 | [cmd-ping](../src/assets/visuals/cmd-ping.webp) | Sem internet, Internet lenta ou instável, Impressora compartilhada, Velocidade de rede muito baixa, Falha em SFTP / FTPS ou portal de transferência, Scanner ou digitalização não funciona, VLAN incorreta ou sem acesso entre segmentos, Alta latência, jitter e perda de pacotes (ERP/Voz), Sistemas travam só em anexos ou telas grandes (MTU), Wi-Fi corporativo, Access Points e roaming, Bloqueio de firewall corporativo, NAT e portas, Nobreak (UPS), energia de rack e contingência de link, Telefone IP / VoIP sem registro ou voz picotada, Triagem avançada em impressoras (HP, Brother, Epson, Ricoh, Kyocera), Sem rede, Wi-Fi ou DNS no Linux, Impressora não imprime no Linux (CUPS), Gestão de problema: falha recorrente em múltiplos usuários |
 | [cmd-nslookup](../src/assets/visuals/cmd-nslookup.webp) | Sem internet, Sites não abrem por nome (DNS), Erro de proxy ou acesso web bloqueado, Falha em rede com IPv6 ou DNS misto, VPN conectada mas intranet ou pasta falha, DNS corporativo (split-horizon, sufixos e SRV), VPN avançada (split-tunnel, conflito de faixa e DNS), Bloqueio de firewall corporativo, NAT e portas, Relação de confiança quebrada com o domínio, Falha de autenticação Kerberos / NTLM, E-mail devolvido (NDR) e fluxo Exchange Online, Suporte básico a Mac (macOS) em rede corporativa, Gestão de problema: falha recorrente em múltiplos usuários |
-| [cmd-wlan](../src/assets/visuals/cmd-wlan.webp) | Sem internet, Internet lenta ou instável, Reuniões (Teams, Zoom ou Meet), Wi-Fi cai ao mudar de sala ou sinal fraco, Vídeo congela ou áudio corta em reuniões, Wi-Fi corporativo, Access Points e roaming |
+| [cmd-wlan](../src/assets/visuals/cmd-wlan.webp) | Sem internet, Internet lenta ou instável, Reuniões (Teams, Zoom ou Meet), Wi-Fi cai ao mudar de sala ou sinal fraco, Velocidade de rede muito baixa, Vídeo congela ou áudio corta em reuniões, Wi-Fi corporativo, Access Points e roaming |
 | [cmd-net-dsreg](../src/assets/visuals/cmd-net-dsreg.webp) | Não consigo entrar, Rede classificada como Pública no Windows, PIN ou Windows Hello não funciona, Conta corporativa Microsoft (Entra ID) com erro, Office (Word/Excel) sem licença ou só leitura, Entra ID, Hybrid Join e Primary Refresh Token (SSO), Bloqueio por Acesso Condicional ou MFA corporativo, Alteração de grupo ou senha não reflete na estação, Novo Outlook vs. Outlook Clássico: perfil, OST e suplementos, Produto não licenciado e ativação Microsoft 365, Microsoft Intune / Portal da Empresa não sincroniza, Perfil corrompido e migração segura de estação |
 | [cmd-tnc](../src/assets/visuals/cmd-tnc.webp) | Sem internet, Pasta de rede, VPN conectada mas intranet ou pasta falha, Área de Trabalho Remota (RDP) não conecta, Falha em SFTP / FTPS ou portal de transferência, VLAN incorreta ou sem acesso entre segmentos, Proxy corporativo, PAC e inspeção SSL/TLS, VPN avançada (split-tunnel, conflito de faixa e DNS), Alta latência, jitter e perda de pacotes (ERP/Voz), Sistemas travam só em anexos ou telas grandes (MTU), Wi-Fi corporativo, Access Points e roaming, Bloqueio de firewall corporativo, NAT e portas, Telefone IP / VoIP sem registro ou voz picotada, Falha de autenticação Kerberos / NTLM, GPO não aplicada ou conflito de políticas, Entra ID, Hybrid Join e Primary Refresh Token (SSO), Teams corporativo: tenant, presença, políticas e chamadas, Triagem avançada em impressoras (HP, Brother, Epson, Ricoh, Kyocera), Gestão de problema: falha recorrente em múltiplos usuários |
 | [cmd-services](../src/assets/visuals/cmd-services.webp) | Impressora não imprime, Sem som, Microfone não funciona, Scanner ou digitalização não funciona, Serviço de impressão (Spooler) para sozinho, Imprimir ou salvar em PDF falha, Menu Iniciar ou busca do Windows não responde, Autenticação 802.1X / NAC bloqueada, Conflito de IP, escopo DHCP esgotado e Relay |
@@ -206,7 +206,7 @@ Os links abrem as imagens de referência. A tabela considera o diagnóstico e a 
 | [hw-motherboard-map](../src/assets/visuals/hw-motherboard-map.webp) | Atlas de Hardware |
 | [hw-power-supply-cables](../src/assets/visuals/hw-power-supply-cables.webp) | Atlas de Hardware, Computador não liga, Notebook não carrega ou bateria acaba rápido, Porta USB-C não carrega ou não reconhece, Pendrive ou HD externo não aparece, Projetor ou TV da sala de reunião sem imagem, Som muito baixo ou saindo só de um lado, Diagnóstico embarcado e códigos de LED/bipe (Dell/Lenovo/HP) |
 | [hw-status-leds](../src/assets/visuals/hw-status-leds.webp) | Atlas de Hardware, Monitor sem imagem, Computador não liga, Notebook não acorda da suspensão ou hiberna só, Switch de acesso, porta err-disable e PoE, Wi-Fi corporativo, Access Points e roaming |
-| [hw-network-physical](../src/assets/visuals/hw-network-physical.webp) | Atlas de Hardware, Ponto de rede na parede sem sinal, Ponto de rede morto, patch panel e cabeamento, Wi-Fi corporativo, Access Points e roaming, Nobreak (UPS), energia de rack e contingência de link, Sem rede, Wi-Fi ou DNS no Linux |
+| [hw-network-physical](../src/assets/visuals/hw-network-physical.webp) | Atlas de Hardware, Ponto de rede na parede sem sinal, Ponto de rede morto, patch panel e cabeamento, Wi-Fi corporativo, Access Points e roaming, Sem rede, Wi-Fi ou DNS no Linux |
 | [hw-laptop-bottom-ports](../src/assets/visuals/hw-laptop-bottom-ports.webp) | Atlas de Hardware, Superaquecimento, Pacote de escalonamento técnico N2 → N3 / Fornecedor |
 | [hw-printer-sensors-rollers](../src/assets/visuals/hw-printer-sensors-rollers.webp) | Atlas de Hardware, Impressora não imprime, Papel atolado ou puxando várias folhas |
 | [win-vpn](../src/assets/visuals/win-vpn.webp) | VPN não conecta, VPN conectada mas intranet ou pasta falha, Bloqueio por Acesso Condicional ou MFA corporativo, Certificado corporativo (AD CS / autoenrollment) ausente ou expirado |
@@ -241,7 +241,7 @@ Os links abrem as imagens de referência. A tabela considera o diagnóstico e a 
 | [n2-infra-rack-switch](../src/assets/visuals/n2-infra-rack-switch.webp) | Switch de acesso, porta err-disable e PoE, Nobreak (UPS), energia de rack e contingência de link, Telefone IP / VoIP sem registro ou voz picotada |
 | [n2-ad-kerberos](../src/assets/visuals/n2-ad-kerberos.webp) | Conta de domínio e Active Directory, Relação de confiança quebrada com o domínio, Falha de autenticação Kerberos / NTLM |
 | [n2-m365-ndr](../src/assets/visuals/n2-m365-ndr.webp) | E-mail devolvido (NDR) e fluxo Exchange Online |
-| [n2-intune-compliance](../src/assets/visuals/n2-intune-compliance.webp) | Microsoft Intune / Portal da Empresa não sincroniza |
+| [n2-intune-compliance](../src/assets/visuals/n2-intune-compliance.webp) | Bloqueio por Acesso Condicional ou MFA corporativo, Microsoft Intune / Portal da Empresa não sincroniza |
 | [n2-vendor-bios-epsa](../src/assets/visuals/n2-vendor-bios-epsa.webp) | Diagnóstico embarcado e códigos de LED/bipe (Dell/Lenovo/HP) |
 | [n2-macos-network](../src/assets/visuals/n2-macos-network.webp) | Suporte básico a Mac (macOS) em rede corporativa |
 | [n2-resmon-minidump](../src/assets/visuals/n2-resmon-minidump.webp) | Investigação N2 de Tela Azul (BSOD) e coleta de Minidump, Gargalo intermitente de I/O, disco e vazamento de memória |

@@ -420,7 +420,7 @@ export const hardwareMediaFlows: Flow[] = [
         ],
         'Observe a tela firme por 2 minutos sem cintilação e movimente o controle de brilho (Win + A) confirmando resposta imediata.',
         'Se o brilho continuar travado, exigir senha admin para instalar o driver ou a cintilação voltar após Win + Ctrl + Shift + B, encaminhe ao N2 informando o adaptador exibido em devmgmt.msc.',
-        { visual: 'win-display-settings' },
+        { command: 'devmgmt.msc', visual: 'win-display-settings' },
       ),
       fisico: r(
         'Mau contato físico no cabo de vídeo ou no cabo flat da tela',

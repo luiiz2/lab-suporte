@@ -99,7 +99,7 @@ export const multiVendorFlows: Flow[] = [
         },
       ),
       led_post: q(
-        'Após drenagem elétrica segura (sem fonte) e teste apenas com o carregador original, o código de LED/bipe continua bloqueando a inicialização?',
+        'Após drenagem elétrica e teste com carregador original, o código de LED/bipe continua?',
         [
           'Desconecte dock, monitores externos, pendrives e cabo de rede; retire o carregador da tomada e faça o reset elétrico sem abrir a carcaça (Dell/HP: segure Power por 25–30s; Lenovo/Acer com pinhole na base: pressione 5–10s com clipe).',
           'Conecte apenas o carregador original compatível diretamente na tomada da parede e ligue o equipamento observando se o padrão de LED/bipe mudou ou se o logo apareceu.',
@@ -217,7 +217,7 @@ export const multiVendorFlows: Flow[] = [
     specialty: 'hardware-fabricantes',
     nodes: {
       start: q(
-        'O cabo da dock está conectado em uma porta USB-C compatível (ícone de raio Thunderbolt ou DisplayPort/PD) e a dock usa a fonte de potência correta?',
+        'A dock está na porta USB-C com vídeo/energia (raio/DP) e com a fonte original?',
         [
           'Observe os ícones ao lado das portas USB-C do notebook: a dock precisa estar na porta marcada com raio (Thunderbolt) ou símbolo DisplayPort/energia (PD) — portas só de dados não entregam vídeo nem carga.',
           'Confira a etiqueta da fonte ligada à própria dock: modelos corporativos (Dell WD19/WD22, Lenovo USB-C/TB, HP G5/G4) exigem fonte dedicada de alta potência (ex.: 90W, 130W ou 180W) e não operam corretamente com carregadores fracos.',
@@ -259,7 +259,7 @@ export const multiVendorFlows: Flow[] = [
         },
       ),
       drenagem: q(
-        'Após desconectar a dock e drenar a energia (dock fora da tomada por 30s + reinício completo do notebook), os monitores e periféricos voltam a funcionar?',
+        'Após drenar energia da dock (30s) e reiniciar o notebook, monitores e portas voltam?',
         [
           'Desconecte o cabo USB-C do notebook, retire a fonte da dock da tomada por 30 segundos e pressione o botão Power da dock (quando houver) por 10 segundos para resetar o controlador USB-C/PD.',
           'Desligue completamente o notebook (evite apenas suspender/fechar a tampa) e aguarde 15 segundos antes de religar.',
@@ -301,7 +301,7 @@ export const multiVendorFlows: Flow[] = [
         },
       ),
       firmware_driver: q(
-        'No Gerenciador de Dispositivos ou no utilitário do fabricante, há alerta de driver, bloqueio Thunderbolt/USB4 ou atualização de firmware pendente para a dock?',
+        'Há alerta de driver, bloqueio Thunderbolt ou firmware pendente para a dock?',
         [
           'Abra o Gerenciador de Dispositivos (devmgmt.msc) e confira Adaptadores de rede (Realtek/Intel USB GbE), Dispositivos do sistema (Thunderbolt/USB4) e Controladores USB em busca de triângulo amarelo ou Código 43.',
           'Consulte o utilitário corporativo homologado do fabricante (Dell Command Update, Lenovo Commercial Vantage / Dock Manager ou HP Image Assistant) para checar pendências de BIOS, vídeo, Thunderbolt e firmware da dock.',
@@ -502,7 +502,7 @@ export const multiVendorFlows: Flow[] = [
         },
       ),
       smb_impressao: q(
-        'O problema relatado no Mac é acesso a pastas compartilhadas na rede (SMB) em vez de configuração ou impressão em impressora corporativa (IPP/AirPrint)?',
+        'A falha no Mac está em pastas de rede (SMB) ou na impressora corporativa?',
         [
           'Para pasta compartilhada: no Finder, use Ir › Conectar ao Servidor (Command + K) e confirme se o endereço segue o padrão smb://servidor.empresa.local/pasta (sempre com barras / e nunca \\).',
           'Verifique se o Mac resolve o nome completo (FQDN) do servidor de arquivos e se não há credencial antiga presa no aplicativo Acesso às Chaves (Keychain Access).',
@@ -615,7 +615,7 @@ export const multiVendorFlows: Flow[] = [
     specialty: 'hardware-fabricantes',
     nodes: {
       start: q(
-        'A impressora consegue imprimir a própria Página de Configuração / Status de Rede pelo painel físico sem exibir erro crítico ou código de serviço (50.xx / SC / Cxxxx)?',
+        'A impressora imprime a Página de Configuração pelo painel sem erro crítico?',
         [
           'Verifique o visor e os LEDs no corpo da impressora em busca de alertas bloqueantes: HP 49.xx/50.xx, Ricoh SC 54x/3xx, Kyocera C6000/WT cheia, Epson Maintenance Box cheia ou Brother “Substituir Cilindro/Fusor”.',
           'Imprima o relatório interno pelo painel físico (HP: Relatórios › Configuração; Brother: Configuração de Rede ou 3× botão Go; Epson: Folha de Status de Rede; Ricoh: Página de Configuração; Kyocera: Menu Sistema › Página de Status).',
@@ -657,7 +657,7 @@ export const multiVendorFlows: Flow[] = [
         },
       ),
       rede_ews: q(
-        'O endereço IP mostrado na página de configuração abre o painel Web da impressora (EWS / Web Config / WIM / Command Center RX) e responde na porta de impressão?',
+        'O IP da página de status abre o painel Web (EWS) e responde na porta de impressão?',
         [
           'Confira na folha impressa se o IP é da faixa corporativa válida (se aparecer 169.254.x.x ou 0.0.0.0, a impressora perdeu o DHCP ou está sem enlace de rede).',
           'No navegador da estação afetada, acesse https://<IP-da-impressora> (HP EWS, Brother Web UI, Epson Web Config, Ricoh WIM ou Kyocera Command Center RX) para checar status online, fila interna e contadores.',
@@ -700,7 +700,7 @@ export const multiVendorFlows: Flow[] = [
         },
       ),
       porta_wsd: q(
-        'A fila instalada no computador está usando porta WSD, IP antigo diferente da página de status ou driver genérico sem código de usuário/bilhetagem?',
+        'A fila no PC usa porta WSD, IP antigo ou driver sem código de bilhetagem?',
         [
           'Execute Get-Printer | Select-Object Name, PrinterStatus, PortName no PowerShell (ou abra Propriedades da Impressora › Portas) e veja se PortName começa com “WSD-” ou aponta para um IP diferente do impresso na folha de configuração.',
           'Na aba Avançado das propriedades da fila, confirme se o driver é o pacote universal homologado (HP UPD PCL6, Brother Universal, Ricoh PCL6 Universal ou Kyocera KX) em vez de um Class Driver genérico.',

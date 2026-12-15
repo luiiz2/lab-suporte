@@ -429,7 +429,7 @@ export const networkAccessFlows: Flow[] = [
         ],
         'Observe o uso de rede normalizar no Gerenciador de Tarefas e confirme a abertura rápida do sistema.',
         'Se persistir, acione o N2 com aplicativos, horários, uso de rede e medições comparativas. Se houver alerta de segurança, siga o canal de Segurança.',
-        { visual: 'win-taskmgr' },
+        { command: 'netsh wlan show interfaces', visual: 'cmd-wlan' },
       ),
     },
   },
@@ -904,6 +904,7 @@ export const networkAccessFlows: Flow[] = [
         'Aguarde a validação dos dados pela equipe de infraestrutura/backup antes de qualquer manutenção no disco.',
         'Acione N2/Infraestrutura com prioridade alta informando patrimônio, login do usuário, ausência/erro em C:\\Users e erros de disco no Visualizador de Eventos.',
         {
+          command: 'eventvwr.msc',
           visual: 'win-eventvwr',
           danger:
             'Alto risco de perda definitiva de arquivos se houver gravações ou recriação manual da conta neste disco.',

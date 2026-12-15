@@ -1035,17 +1035,17 @@ export const commandGuides: CommandGuide[] = [
   {
     id: 'windows-consoles',
     shell: 'Atalho',
-    command: 'devmgmt.msc / eventvwr.msc / certmgr.msc',
+    command: 'devmgmt.msc / eventvwr.msc / services.msc / certmgr.msc',
     inLibrary: false,
     privilege: 'Depende da política',
     summary:
-      'Abre diretamente consoles nativos de diagnóstico do Windows (Gerenciador de Dispositivos, Visualizador de Eventos, Certificados, Som, Rede ou Impressoras) sem navegar por menus.',
+      'Abre diretamente consoles nativos de diagnóstico do Windows (Gerenciador de Dispositivos, Visualizador de Eventos, Serviços, Certificados, Som, Rede ou Impressoras) sem navegar por menus.',
     syntaxParts: [
-      ['.msc', 'Console de gerenciamento do Windows (ex.: devmgmt.msc, eventvwr.msc, certmgr.msc).'],
+      ['.msc', 'Console de gerenciamento do Windows (ex.: devmgmt.msc, eventvwr.msc, services.msc, certmgr.msc).'],
       ['.cpl / control', 'Painel clássico de configuração (ex.: ncpa.cpl rede, mmsys.cpl som, powercfg.cpl energia).'],
     ],
     lookFor: [
-      ['Alertas visuais', 'Procure triângulos amarelos (devmgmt.msc), ícones de erro vermelho (eventvwr.msc) ou certificados expirados (certmgr.msc).'],
+      ['Alertas visuais', 'Procure triângulos amarelos (devmgmt.msc), ícones de erro vermelho (eventvwr.msc), serviços parados (services.msc) ou certificados expirados (certmgr.msc).'],
     ],
     normalSample: 'Console abre exibindo dispositivos sem alerta, eventos informativos ou adaptadores ativos.',
     abnormalSample: 'Dispositivo com Código 10/28/43, certificado raiz ausente ou serviço de áudio/impressão parado.',
@@ -1054,7 +1054,7 @@ export const commandGuides: CommandGuide[] = [
     ],
     relatedFlows: ['driver', 'azul', 'certificado', 'som'],
     match:
-      /^(?:devmgmt\.msc|eventvwr\.msc|certmgr\.msc|mmsys\.cpl|ncpa\.cpl|powercfg\.cpl|control\b|cleanmgr\b|mdsched\.exe|mstsc\b|sndvol\b|ms-settings:)/i,
+      /^(?:devmgmt\.msc|eventvwr\.msc|services\.msc|certmgr\.msc|mmsys\.cpl|ncpa\.cpl|powercfg\.cpl|control\b|cleanmgr\b|mdsched\.exe|mstsc\b|sndvol\b|ms-settings:)/i,
   },
   {
     id: 'app-safe-mode',

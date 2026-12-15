@@ -274,7 +274,7 @@ export const microsoft365Flows: Flow[] = [
         },
       ),
       automap: q(
-        'A caixa compartilhada já aparece automaticamente na barra lateral do Outlook Clássico (automapping), mas não atualiza ou trava ao abrir pastas?',
+        'A caixa já aparece na barra do Outlook Clássico, mas não atualiza ou trava?',
         [
           'Olhe a lista de pastas à esquerda no Outlook Clássico: caixas trazidas por automapping aparecem logo abaixo da caixa principal do usuário.',
           'Verifique se a caixa já está visível ali (porém parada sem baixar e-mails novos ou exibindo erro de conjunto de pastas) ou se ela simplesmente não aparece na lista.',
@@ -727,7 +727,7 @@ export const microsoft365Flows: Flow[] = [
         },
       ),
       midia_rede: q(
-        'O sintoma envolve queda, atraso, voz robotizada ou falha ao conectar chamadas/vídeo (rede e portas de mídia)?',
+        'A falha está em chamadas/vídeo (mídia e rede) ou em um recurso bloqueado por política?',
         [
           'Verifique se a falha acontece em chamadas de áudio, vídeo ou compartilhamento de tela (ex.: erro ao conectar mídia, reconectando, latência alta ou queda ao ativar VPN).',
           'Teste a conectividade TCP 443 com o endpoint do Teams usando `Test-NetConnection` e observe se o usuário está atrás de VPN full-tunnel, proxy com inspeção SSL ou firewall restritivo.',
@@ -743,6 +743,8 @@ export const microsoft365Flows: Flow[] = [
         ],
         {
           command: 'Test-NetConnection -ComputerName teams.microsoft.com -Port 443',
+          yesLabel: 'Chamadas / mídia degradada',
+          noLabel: 'Recurso / política bloqueada',
           visual: 'cmd-tnc',
           learn: {
             purpose:
@@ -936,7 +938,7 @@ export const microsoft365Flows: Flow[] = [
         },
       ),
       volume_biblioteca: q(
-        'O total de arquivos sincronizados no cliente OneDrive (somando OneDrive + bibliotecas SharePoint) chega perto ou passa de 300.000 itens?',
+        'O total sincronizado (OneDrive + SharePoint) chega perto ou passa de 300 mil itens?',
         [
           'Clique na nuvem do OneDrive › Engrenagem (Configurações) › aba **Conta** e observe quantas bibliotecas do SharePoint estão sincronizadas nesta estação.',
           'Confira o volume aproximado (no SharePoint Web › Conteúdo do site, veja o número de itens de cada biblioteca): acima de 100.000 itens já há lentidão perceptível e acima de 300.000 itens o cliente OneDrive perde estabilidade.',
@@ -1105,7 +1107,7 @@ export const microsoft365Flows: Flow[] = [
         },
       ),
       interno_ou_externo: q(
-        'O bloqueio acontece ao compartilhar ou dar acesso a uma pessoa externa (fora do domínio da empresa)?',
+        'O bloqueio envolve compartilhamento com usuário externo ou acesso de usuário interno?',
         [
           'Confira se o destinatário pertence a outro domínio (cliente, fornecedor ou conta externa) e se o botão de compartilhar mostra opções acinzentadas ou aviso “A política da sua organização não permite compartilhar com esses usuários”.',
           'Verifique se o link exige cadastro de convidado B2B ou se apenas determinados domínios externos são autorizados no site.',
@@ -1121,6 +1123,8 @@ export const microsoft365Flows: Flow[] = [
         ],
         {
           visual: 'win-onedrive-tray',
+          yesLabel: 'Usuário externo',
+          noLabel: 'Usuário interno',
           learn: {
             purpose:
               'Separar restrições de governança para usuários externos (política do tenant/site e Entra B2B) de falhas de permissão para colaboradores internos.',
@@ -1150,7 +1154,7 @@ export const microsoft365Flows: Flow[] = [
         },
       ),
       heranca_grupo: q(
-        'O usuário interno abre o site principal normalmente, mas recebe “Acesso Negado” apenas em uma biblioteca, subpasta ou arquivo específico?',
+        'O usuário abre o site principal, mas leva “Acesso Negado” só em uma pasta/arquivo?',
         [
           'Peça ao usuário para abrir a página inicial do site do SharePoint (ex.: `https://empresa.sharepoint.com/sites/Projetos`) e comparar com o link da pasta específica que falha.',
           'Se tiver perfil de proprietário/admin, abra Configurações da biblioteca › Permissões desta biblioteca (ou Gerenciar Acesso na pasta) e veja se aparece “Esta pasta tem permissões exclusivas”.',
@@ -1268,7 +1272,7 @@ export const microsoft365Flows: Flow[] = [
       'Nunca utilize ativadores piratas, scripts KMS não oficiais ou chaves de terceiros — além de violar licenciamento, comprometem a segurança.',
     nodes: {
       start: q(
-        'No portal da conta (portal.office.com › Exibir conta › Assinaturas), o usuário possui licença ativa para aplicativos desktop do Microsoft 365?',
+        'No portal da conta (portal.office.com), há licença ativa para apps desktop M365?',
         [
           'Peça ao titular para abrir `portal.office.com` (ou `myaccount.microsoft.com`), clicar no avatar › **Exibir conta** › **Assinaturas**.',
           'Confirme se a lista exibe explicitamente **“A versão mais recente da área de trabalho do Office”** (presente em planos como Business Standard/Premium, M365 Apps, E3 ou E5 — ausente em planos somente Web como E1/F1).',
@@ -1477,7 +1481,7 @@ export const microsoft365Flows: Flow[] = [
       'Nunca desative BitLocker, TPM ou antivírus corporativo na tentativa de destravar o acesso — isso agrava a não conformidade e viola a segurança.',
     nodes: {
       start: q(
-        'O Portal da Empresa (ou o bloqueio de Acesso Condicional no M365) já informa explicitamente qual requisito deixou o dispositivo “Não conforme”?',
+        'O Portal da Empresa já informa qual requisito deixou o PC “Não conforme”?',
         [
           'Abra o aplicativo **Portal da Empresa** (Company Portal) › **Dispositivos** › clique no computador atual e leia o motivo em destaque (ex.: criptografia BitLocker, antivírus/Defender, versão mínima do Windows ou firewall).',
           'Se o usuário só viu erro ao abrir Outlook/Teams (“Seu dispositivo não atende às políticas de conformidade”), clique em “Verificar acesso” no Portal da Empresa para exibir a lista de pendências.',
@@ -1567,7 +1571,7 @@ export const microsoft365Flows: Flow[] = [
         },
       ),
       sync_mdm_manual: q(
-        'Ao forçar a sincronização manual em Configurações › Contas › Acessar trabalho ou escola › Informações › Sincronizar, a data de sincronização atualiza sem erro?',
+        'Ao forçar “Sincronizar” na conta de trabalho do Windows, a data atualiza sem erro?',
         [
           'Abra Configurações (`ms-settings:workplace`) › **Acessar trabalho ou escola** › clique na conta corporativa gerenciada › clique em **Informações**.',
           'Role até “Status da sincronização do dispositivo” e clique em **Sincronizar**; aguarde até 2 minutos e observe se a data/hora atualiza com sucesso ou retorna mensagem de falha.',

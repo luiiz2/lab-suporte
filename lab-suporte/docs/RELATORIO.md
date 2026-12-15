@@ -10,7 +10,7 @@ A versão 4.0.0 implementa a expansão profissional N2 sobre a base da versão 3
 | --- | --- |
 | Catálogo N1/N2 | 150 roteiros (106 N1 + 44 N2) em 12 categorias, 358 perguntas otimizadas (100% com motivo estruturado, Modo Iniciante e exemplo Normal vs. Anormal), 504 soluções práticas, 514 caminhos completos e 728 saídas parciais. [Ver contagens e referências por roteiro](COBERTURA.md). |
 | Novos domínios v4.0 | +50 roteiros cobrindo Redes corporativas avançadas (8), Infraestrutura de redes (6), Active Directory e Identidade (8), Microsoft 365 (8), Multi-fabricante (4), Suporte Linux (8) e Cenários avançados N2 (8), além de filtros por nível (N1/N2) e plataforma. |
-| Biblioteca de Procedimentos | Nova aba **Procedimentos** com 35 SOPs distribuídos em 7 especialidades (5 por especialidade), com pré-requisitos, privilégios, risco, comandos com guia de interpretação, progresso apenas em memória, validação e rollback. |
+| Biblioteca de Procedimentos | Nova aba **Procedimentos** com 42 SOPs distribuídos em 7 especialidades (6 por especialidade), todos com 5+ etapas, pré-requisitos, privilégios, risco, comandos com guia de interpretação, progresso apenas em memória, validação e rollback. |
 | Guias visuais offline | 86 imagens `.webp` anotadas (40 telas Windows/M365, 14 terminais, 21 hardware/Atlas e 11 novos diagramas/terminais N2, Redes, Infra, AD, M365, Intune, Multi-fabricante, macOS e Linux), 100% vinculadas a roteiros/ferramentas e decodificadas no portátil e no cache PWA. |
 | Comandos e Ferramentas | 12 abas de ferramentas, 60 comandos (CMD, PowerShell e Bash Linux) e 71 guias de interpretação em `src/commandGuides.ts` cobrindo 100% da biblioteca e dos 131 comandos distintos usados nos roteiros; novas tabelas de Infraestrutura (Cat/PoE/Wi-Fi/OSI) e Matriz Multi-fabricante (10 perfis). |
 | Treino e Simulador | 75 situações práticas exigentes (25 por nível, focadas em ocorrências cotidianas reais sem alternativas óbvias) + 18 simulações corporativas multi-etapa (12 N1 + 6 N2) com debriefing em Triagem, Segurança e Resolução. |
@@ -29,9 +29,9 @@ A versão 4.0.0 implementa a expansão profissional N2 sobre a base da versão 3
 | Verificação | Resultado |
 | --- | --- |
 | Oxlint e TypeScript | Lint sem diagnósticos (0 warnings, 0 errors em 69 arquivos) e compilação `tsc -b` concluída sem erros. |
-| Vitest | 187 testes em 7 arquivos. Valida 150 grafos de decisão, 358/358 conteúdos didáticos sem chaves órfãs, 100% dos comandos com guia, 35 SOPs, 10 perfis multi-fabricante, 75 situações de treino, 18 simulações, armazenamento, ciclo de vida da sessão, acessibilidade e vínculo 1:1 de 86 WebPs. |
+| Vitest | 187 testes em 7 arquivos. Valida 150 grafos de decisão, 358/358 conteúdos didáticos sem chaves órfãs, 100% dos comandos com guia, 42 SOPs, 10 perfis multi-fabricante, 75 situações de treino, 18 simulações, armazenamento, ciclo de vida da sessão, acessibilidade e vínculo 1:1 de 86 WebPs. |
 | Relatório do catálogo | `npm run audit:catalog -- --check` validou sem divergências (150 roteiros, 504 soluções, 86 guias). |
-| Build | PWA com 12 chunks JS e HTML portátil (`Lab-de-Suporte.html`, 6,53 MB) com 86/86 imagens WebP incorporadas. |
+| Build | PWA com 12 chunks JS e HTML portátil (`Lab-de-Suporte.html`, 6,55 MB) com 86/86 imagens WebP incorporadas. |
 | Playwright E2E | 150 roteiros percorridos integralmente (514 caminhos completos e 728 saídas parciais). Zero transbordamento horizontal em dez larguras de 320 a 1366 px. |
 | Conteúdo offline | Decodificação real das 86 imagens no HTML portátil (`file://`) e das 86 imagens no cache PWA com o contexto do navegador em modo offline. |
 | Privacidade | Retorno real pelo histórico do Chrome e simulação explícita de `pagehide`/`pageshow (persisted)`, limpeza de progresso de procedimentos, perda de foco, encerramento manual e ausência de expiração por tempo. |

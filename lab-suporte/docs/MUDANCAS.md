@@ -15,11 +15,11 @@ O aplicativo evoluiu de um guia de atendimento N1 focado em Windows para uma **p
 | Roteiros de diagnóstico | 100 | 100 | **150** | +50 roteiros (106 N1 + 44 N2) |
 | Categorias de problemas | 7 | 7 | **12** | +5 categorias + filtros N1/N2 e Plataforma |
 | Perguntas de diagnóstico | 212 | 212 | **358** | +146 perguntas (com eliminação de redundâncias) |
-| Soluções práticas | 307 | 307 | **504** | +197 soluções (284 com comando copiável) |
+| Soluções práticas | 307 | 307 | **504** | +197 soluções (296 com comando copiável) |
 | Caminhos completos / Saídas parciais | 319 / 438 | 319 / 438 | **514 / 728** | +195 caminhos / +290 saídas parciais |
 | Explicações estruturadas + Normal vs. Anormal | 149 exemplos | 212 / 212 | **358 / 358** | 100% de cobertura em todas as perguntas |
 | Guias visuais offline (`.webp` com zoom) | 64 | 74 | **86** | +22 novos diagramas/telas (100% em uso) |
-| Biblioteca de procedimentos (SOPs) | — | — | **35** | Nova aba com 7 especialidades |
+| Biblioteca de procedimentos (SOPs) | — | — | **42** | Nova aba com 7 especialidades (6 por área) |
 | Ferramentas na aba Ferramentas | 11 | 11 | **12** | Nova aba Multi-fabricante + tabelas Infra |
 | Comandos na biblioteca (CMD / PS / Bash) | 38 | 38 | **60** | +22 comandos (incluindo Linux Bash e N2) |
 | Guias de interpretação de comandos | — | 38+ | **71** | 100% da biblioteca e dos 131 comandos dos fluxos |
@@ -28,7 +28,7 @@ O aplicativo evoluiu de um guia de atendimento N1 focado em Windows para uma **p
 | Situações práticas no Treinamento | 18 | 48 | **75** | 25 Iniciante / 25 Intermediário / 25 Avançado |
 | Simulações corporativas multi-etapa | — | 12 | **18** | 12 N1 + 6 N2 com debriefing por competência |
 | Testes automatizados (Vitest) | 128 | 133 | **187** | 7 arquivos de teste · 0 avisos no Oxlint |
-| Arquivo portátil `Lab-de-Suporte.html` | ~4,8 MB | 5,24 MB | **6,53 MB** | 86/86 WebPs embutidos e decodificados |
+| Arquivo portátil `Lab-de-Suporte.html` | ~4,8 MB | 5,24 MB | **6,55 MB** | 86/86 WebPs embutidos e decodificados |
 
 ---
 
@@ -147,16 +147,16 @@ Foco em elevar o aplicativo para suporte corporativo **N1/N2**, infraestrutura, 
    - Gestão de problema: falha recorrente em múltiplos usuários
    - Pacote de escalonamento técnico N2 → N3 / Fornecedor
 
-### 3.3. Nova Biblioteca de Procedimentos — 35 SOPs em 7 especialidades
+### 3.3. Nova Biblioteca de Procedimentos — 42 SOPs em 7 especialidades
 Implementada em `src/Procedures.tsx` e `src/procedures/data.ts`, com busca, filtro por especialidade e nível, pré-requisitos, privilégios, risco, comandos com interpretador, marcação de progresso somente em memória, critérios de validação, plano de reversão (rollback) e link direto para os diagnósticos relacionados:
 
-- **Redes e Infraestrutura (5):** Diagnóstico em camadas (L1→L7); Renovação controlada de IP/DNS; Triagem de ponto/patch/PoE; Coleta de evidências para firewall/proxy; Diagnóstico de VPN split-tunnel e rotas.
-- **Active Directory e Identidade (5):** Investigação de bloqueio recorrente de conta AD; Auditoria de GPOs (`gpresult`/SYSVOL); Validação de relação de confiança; Diagnóstico de Entra ID híbrido e SSO (`dsregcmd /status`); Sincronização NTP/Kerberos.
-- **Microsoft 365 e Colaboração (5):** Recriação controlada de perfil Outlook; Limpeza segura de cache/dispositivos do Teams; Recuperação de sincronização OneDrive/SharePoint; Triagem de NDR e quarentena Exchange Online; Validação de conformidade Intune.
-- **Windows Avançado N2 (5):** Coleta correlacionada no Event Viewer por timestamp; Integridade com DISM e SFC; Triagem N2 de BSOD e Minidump; Migração segura de estação (backup + BitLocker); Recuperação controlada no WinRE.
-- **Hardware e Multi-fabricante (5):** Diagnóstico embarcado e Service Tag; Inspeção física de portas, dock e potência de fonte; Triagem segura de RAM e SSD M.2/SATA; Manutenção e desatolamento seguro em impressora laser; Integração básica de Mac corporativo.
-- **Linux Corporativo (5):** Triagem de rede, rota e DNS (`nmcli`/`ip`/`resolvectl`); Diagnóstico `systemd`/`journalctl`; Análise de lentidão e disco (`df`/`du`/`free`); Revisão segura de permissões e grupos (`ls -la`/`id`); Diagnóstico de impressão CUPS (`lpstat`).
-- **Segurança e Operações (5):** Triagem de phishing/malware sem apagar evidências; Protocolo de privacidade em atendimento presencial; Tratamento seguro de alerta BitLocker/TPM; Coleta de evidências em conflito legítimo com EDR; Protocolo de escalonamento N1 → N2 → N3.
+- **Redes e Infraestrutura (6):** Diagnóstico em camadas (L1→L7); Renovação controlada de IP/DNS; Triagem de ponto/patch/PoE; Coleta de evidências para firewall/proxy; Diagnóstico de VPN split-tunnel e rotas; **Diagnóstico de Wi-Fi corporativo instável, banda 5/6 GHz e roaming (`netsh wlan`)**.
+- **Active Directory e Identidade (6):** Investigação de bloqueio recorrente de conta AD; Auditoria de GPOs (`gpresult`/SYSVOL); Validação de relação de confiança; Diagnóstico de Entra ID híbrido e SSO (`dsregcmd /status`); Sincronização NTP/Kerberos; **Pós-troca de senha em home office/VPN e renovação de grupos (`whoami /groups`)**.
+- **Microsoft 365 e Colaboração (6):** Recriação controlada de perfil Outlook; Limpeza segura de cache/dispositivos do Teams; Recuperação de sincronização OneDrive/SharePoint; Triagem de NDR e quarentena Exchange Online; Validação de conformidade Intune; **Alternância e recuperação entre Outlook Clássico e Novo Outlook**.
+- **Windows Avançado N2 (6):** Coleta correlacionada no Event Viewer por timestamp; Integridade com DISM e SFC; Triagem N2 de BSOD e Minidump; Migração segura de estação (backup + BitLocker); Recuperação controlada no WinRE; **Recuperação segura de Perfil Temporário (`C:\Users\TEMP`) preservando dados**.
+- **Hardware e Multi-fabricante (6):** Diagnóstico embarcado e Service Tag; Inspeção física de portas, dock e potência de fonte; Triagem segura de RAM e SSD M.2/SATA; Manutenção e desatolamento seguro em impressora laser; Integração básica de Mac corporativo; **Correção de impressora Offline (porta WSD → TCP/IP) e Spooler**.
+- **Linux Corporativo (6):** Triagem de rede, rota e DNS (`nmcli`/`ip`/`resolvectl`); Diagnóstico `systemd`/`journalctl`; Análise de lentidão e disco (`df`/`du`/`free`); Revisão segura de permissões e grupos (`ls -la`/`id`); Diagnóstico de impressão CUPS (`lpstat`); **Diagnóstico e reparo seguro de pacotes Linux (`apt` / `dnf`)**.
+- **Segurança e Operações (6):** Triagem de phishing/malware sem apagar evidências; Protocolo de privacidade em atendimento presencial; Tratamento seguro de alerta BitLocker/TPM; Coleta de evidências em conflito legítimo com EDR; Protocolo de escalonamento N1 → N2 → N3; **Validação de identidade e prevenção de engenharia social em reset de senha/MFA**.
 
 ### 3.4. Ferramentas ampliadas (12 abas)
 - **Comandos:** ampliado para **60 comandos** com novo filtro **Bash (Linux)** ao lado de CMD e PowerShell, todos com guia de interpretação.
@@ -177,7 +177,9 @@ A partir do feedback de uso direto no aplicativo, todos os 150 roteiros passaram
   - `Unidade C: sem espaço livre` (`c_cheio`): removida etapa óbvia perguntando se o disco está cheio dentro do próprio roteiro de disco cheio — já inicia mapeando onde está o consumo.
   - `Rede classificada como Pública` (`redepublica`): removida etapa redundante confirmando se é Pública — já inicia separando Domínio AD vs. Workgroup.
   - `Acessibilidade`, `Suspensão`, `Atolamento`, `Portal cativo`, `Ponto de rede`, `USB-C`, `E-mail devolvido (NDR)` e `OneDrive/SharePoint (limites)`: perguntas reescritas para evitar reformular a mesma escolha em duas etapas seguidas.
-  - Auditoria automatizada confirmou **0 perguntas duplicadas**, **0 chaves órfãs** no conteúdo didático e **0 etapas sem guia visual** em todos os 150 roteiros.
+  - **Zero perguntas extensas (>135 caracteres) e botões de escolha claros:** todas as 22 perguntas muito longas foram reescritas para leitura rápida no celular, e perguntas de escolha A vs. B (`acesso_condicional`, `proxy_ssl`, `firewall_nat`, `nobreak_rack`, `teams_corporativo`, `sharepoint_permissoes`, `linux_pacotes`, `defender`) passaram a exibir botões descritivos diretos no lugar de `Sim` / `Não`.
+  - **Soluções mais acionáveis (+12 comandos copiáveis, total 296):** todas as 12 soluções que mencionavam comandos sem botão Copiar (`devmgmt.msc`, `eventvwr.msc`, `services.msc`, `Get-NetConnectionProfile`, `netsh wlan show interfaces`, `tracert`, `Test-ComputerSecureChannel`, `klist`) agora oferecem cópia em 1 toque + guia de interpretação inline, e `bitlocker.resolvido` foi expandida para 4 passos completos com prevenção.
+  - Auditoria automatizada confirmou **0 perguntas duplicadas**, **0 perguntas > 135 caracteres**, **0 soluções com 2 ou menos passos**, **0 soluções citando comando sem botão Copiar**, **0 chaves órfãs** no conteúdo didático e **0 etapas sem guia visual** em todos os 150 roteiros.
 
 - **12 novos guias visuais `.webp` dedicados (285,2 KB no total, elevando o acervo para 86 imagens):**
   - `win-onedrive-web` — Comparativo OneDrive Web vs. cliente sincronizado
@@ -219,5 +221,5 @@ Atendendo ao pedido de aumentar a quantidade e o nível de desafio das situaçõ
   - `npm run lint` (Oxlint): **0 warnings, 0 errors** em 69 arquivos.
   - `npm test` (Vitest): **187/187 testes passando** em 7 arquivos.
   - `npm run audit:catalog -- --check`: **150 roteiros, 504 soluções, 86 guias** sem divergências (`docs/COBERTURA.md`).
-  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (`6,53 MB`, `86/86 webp`).
+  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (`6,55 MB`, `86/86 webp`).
   - `npm run test:e2e` (Playwright): **150 roteiros percorridos** (`514` caminhos, `728` saídas parciais), 86/86 imagens decodificadas no portátil e no cache PWA offline, 10 larguras (320–1366 px) sem overflow, 0 erros de console ou página.

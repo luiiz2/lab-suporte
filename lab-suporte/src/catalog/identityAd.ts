@@ -191,6 +191,7 @@ export const identityAdFlows: Flow[] = [
         'Confirme Test-ComputerSecureChannel igual a True, entrada normal do titular no mesmo perfil de arquivos e reaplicação das GPOs corporativas.',
         'Acione Infraestrutura/AD com patrimônio, hostname atual, confirmação de backup/BitLocker, eventos Netlogon e janela combinada com o usuário para o reingresso autorizado.',
         {
+          command: 'Test-ComputerSecureChannel',
           visual: 'win-eventvwr',
           danger:
             'Não exclua perfis em C:\\Users nem saia do domínio sem confirmar antes o acesso administrativo local e a chave BitLocker.',
@@ -384,7 +385,7 @@ export const identityAdFlows: Flow[] = [
         ],
         'Após correção do SPN ou da criptografia no servidor/AD, rode klist purge na sessão do usuário, teste novamente pelo FQDN e confirme a emissão do ticket de serviço.',
         'Encaminhe para AD/Infraestrutura de Servidores levando FQDN do serviço, conta de usuário, saída de klist, evento KDC/4769 e se o problema ocorre para todos os usuários do serviço.',
-        { visual: 'win-eventvwr' },
+        { command: 'klist', visual: 'n2-ad-kerberos' },
       ),
     },
   },
@@ -546,7 +547,7 @@ export const identityAdFlows: Flow[] = [
         ],
         'Após corrigir o processo identificado no Evento 4625 e desbloquear a conta, confirme ausência de novas falhas 4625 no log Segurança.',
         'Se o Evento 4625 apontar processo corporativo gerenciado ou servidor fora do seu escopo, acione N2/AD com o XML do evento 4625, o nome do processo e o horário correlacionado ao 4740.',
-        { visual: 'win-eventvwr' },
+        { command: 'eventvwr.msc', visual: 'win-eventvwr' },
       ),
       celular_rdp: r(
         'Encerrar sessões RDP desconectadas e atualizar celular / ActiveSync / Wi-Fi',
@@ -865,7 +866,7 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       falha_join: q(
-        'As seções Tenant Details / Diagnostic Data ou os logs de registro mostram erro de SCP, rede/proxy ou falha na tarefa Automatic-Device-Join?',
+        'Os logs do Entra ID mostram erro de SCP, rede/proxy ou na tarefa Automatic-Device-Join?',
         [
           'Role a saída de dsregcmd /status até “Tenant Details” e “Diagnostic Data” para conferir se TenantName/TenantId estão preenchidos e se há Client ErrorCode ou Server ErrorCode.',
           'Abra o Visualizador de Eventos › Logs de Aplicativos e Serviços › Microsoft › Windows › User Device Registration › Admin procurando eventos 304, 305 ou 307.',
@@ -980,7 +981,7 @@ export const identityAdFlows: Flow[] = [
       'Nunca solicite redefinição de MFA, emissão de Temporary Access Pass (TAP) ou exceção de Acesso Condicional sem concluir a validação formal de identidade antifraude do titular.',
     nodes: {
       start: q(
-        'A tela de erro mostra bloqueio por política de Acesso Condicional (ex.: AADSTS53003 ou AADSTS53000) em vez de falha no desafio de MFA?',
+        'A tela de erro indica bloqueio de Acesso Condicional (53003/53000) ou falha no desafio de MFA?',
         [
           'Na tela de bloqueio da Microsoft, clique em “Mais detalhes” (ou “Detalhes da solução de problemas”) e anote exatamente o Error Code, Correlation ID, Timestamp e Device ID.',
           'Compare o código: AADSTS53003/53000/53002 indicam bloqueio por política de Acesso Condicional ou conformidade; AADSTS50076/50074/500121 indicam exigência ou falha na etapa de MFA.',
@@ -989,7 +990,9 @@ export const identityAdFlows: Flow[] = [
         ['Erro de Acesso Condicional ou dispositivo não conforme (53003 / 53000 / 53002).', 'dispositivo_rede'],
         ['Erro no desafio de MFA (50076 / 500121), código recusado ou troca de celular.', 'mfa_metodo'],
         {
-          visual: 'win-browser-cache',
+          visual: 'n2-intune-compliance',
+          yesLabel: 'Acesso Condicional',
+          noLabel: 'Falha no MFA',
           learn: {
             purpose:
               'Classificar corretamente o bloqueio no Entra ID usando os códigos AADSTS oficiais e o Correlation ID.',
@@ -1440,7 +1443,7 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       cadeia_aplicacao: q(
-        'Ao abrir o certificado válido, a aba “Caminho de Certificação” mostra “Este certificado está OK” e o aviso de chave privada está presente?',
+        'No certificado válido, o “Caminho de Certificação” está OK e há chave privada?',
         [
           'Dê duplo clique no certificado corporativo válido em certmgr.msc ou certlm.msc e confira na aba “Geral” a mensagem “Você tem uma chave privada correspondente a este certificado”.',
           'Clique na aba “Caminho de Certificação” e confirme se toda a cadeia (CA Raiz e CA Emissora) aparece sem alerta vermelho e com status “Este certificado está OK”.',

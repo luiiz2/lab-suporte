@@ -436,7 +436,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       sinal_banda: q(
-        'No comando netsh wlan show interfaces, o notebook está em 5/6 GHz com sinal acima de 65% e trocando de AP (BSSID) normalmente ao mudar de sala?',
+        'Em netsh wlan, o Wi-Fi está em 5/6 GHz, sinal > 65% e trocando de AP (roaming)?',
         [
           'Abra o Prompt de Comando e execute netsh wlan show interfaces; anote SSID, BSSID (MAC do rádio do AP), Tipo de rádio (802.11n/ac/ax), Canal e Sinal (%).',
           'Verifique se o canal está na faixa de 2,4 GHz (canais 1 a 13, sujeita a forte interferência) em vez de 5/6 GHz (canais 36+), e observe se a conexão cai ou fica presa ao mesmo BSSID fraco ao caminhar entre salas.',
@@ -664,7 +664,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       borda_nat: q(
-        'O tráfego atravessa firewall entre VLANs, saída externa com NAT ou acesso a parceiro remoto e o servidor de destino está confirmado online?',
+        'O tráfego cruza firewall/NAT/VLANs com o servidor de destino confirmado online?',
         [
           'Confirme com o responsável pela aplicação se o servidor de destino está ligado e escutando ativamente naquela porta (para descartar serviço parado).',
           'Execute tracert -d 192.168.1.1 (trocando pelo IP do destino) e confira com ipconfig se origem e destino estão em sub-redes/VLANs diferentes ou saem pela borda da empresa com tradução NAT para IP público.',
@@ -675,6 +675,8 @@ export const networkInfraFlows: Flow[] = [
         {
           command: 'tracert -d 192.168.1.1',
           visual: 'cmd-ping',
+          yesLabel: 'Cruza firewall / NAT / VLAN',
+          noLabel: 'Mesma rede / serviço parado',
           learn: {
             purpose:
               'Verifica o caminho roteado entre origem e destino e separa ausência de regra em firewall/NAT de um serviço simplesmente desligado no servidor.',
@@ -727,6 +729,7 @@ export const networkInfraFlows: Flow[] = [
         'Após o ajuste autorizado de perfil ou política, reteste Test-NetConnection e confirme TcpTestSucceeded : True com o firewall ativo.',
         'Encaminhe para Segurança/N2 Windows informando hostname, usuário, resultado de Get-NetConnectionProfile, executável/porta bloqueada e horário do teste.',
         {
+          command: 'Get-NetConnectionProfile',
           visual: 'win-defender',
           danger:
             'Não desative o Windows Defender Firewall nem o antivírus/EDR corporativo sem autorização formal de Segurança.',
@@ -855,7 +858,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       failover_link: q(
-        'Com a energia do rack normal, a unidade ainda tem saída externa (mesmo mais lenta ou por outra rota), indicando ativação do failover?',
+        'Com energia normal no rack, a unidade ainda tem saída externa por rota reserva (failover)?',
         [
           'Execute tracert -d 8.8.8.8 (ou outro IP externo autorizado) no Prompt de Comando e observe se o tráfego ultrapassa o firewall de borda seguindo por outra operadora ou com latência mais alta que o normal.',
           'Faça inspeção visual nos modems/ONTs do link principal e do link secundário (contingência/4G/5G): observe se o LED LOS está vermelho piscando (indício de rompimento de fibra) ou se a porta WAN apagou.',
@@ -866,6 +869,8 @@ export const networkInfraFlows: Flow[] = [
         {
           command: 'tracert -d 8.8.8.8',
           visual: 'cmd-ping',
+          yesLabel: 'Sai por link reserva',
+          noLabel: 'Sem saída externa total',
           learn: {
             purpose:
               'Confirma se o link secundário (contingência) assumiu o roteamento da unidade após queda do link principal ou oscilação elétrica.',
@@ -952,7 +957,7 @@ export const networkInfraFlows: Flow[] = [
         ],
         'Confirme restauração da rota externa em tracert -d 8.8.8.8 e normalização dos serviços corporativos da unidade.',
         'Escale imediatamente para Redes/Operações com unidade afetada, horário exato, leitura dos LEDs dos dois links e confirmação do alcance ao gateway local.',
-        { visual: 'hw-network-physical' },
+        { command: 'tracert -d 8.8.8.8', visual: 'cmd-ping' },
       ),
     },
   },
@@ -1050,7 +1055,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       alcance_pbx: q(
-        'A partir da rede do setor, o servidor PBX/SBC responde ao teste na porta de sinalização/provisionamento (e outros ramais do andar seguem registrados)?',
+        'O servidor PBX/SBC responde na porta de registro e outros ramais do andar funcionam?',
         [
           'Confirme com Redes/Telefonia o FQDN ou IP do servidor PBX/SBC e execute no PowerShell Test-NetConnection -ComputerName example.com -Port 5061 (substituindo pelo host e porta TCP reais, como 5061 SIP TLS ou 443 provisionamento).',
           'Verifique também se os telefones IP vizinhos no mesmo andar/switch continuam registrados normalmente ou se perderam registro ao mesmo tempo.',

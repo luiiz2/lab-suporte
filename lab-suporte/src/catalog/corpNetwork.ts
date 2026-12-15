@@ -639,6 +639,8 @@ export const corpNetworkFlows: Flow[] = [
         {
           command: 'cmdkey /list',
           visual: 'win-credman',
+          yesLabel: 'Erro 407 / pede senha',
+          noLabel: 'PAC / Intranet / Timeout',
           learn: {
             purpose:
               'Isola falhas de autenticação no servidor proxy (HTTP 407) de problemas de distribuição de configuração (script PAC/WPAD) e regras de bypass.',

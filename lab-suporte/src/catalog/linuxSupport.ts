@@ -827,6 +827,8 @@ export const linuxSupportFlows: Flow[] = [
         {
           command: 'dnf check-update',
           visual: 'n2-linux-cups-perm',
+          yesLabel: 'Erro de rede / proxy / repo',
+          noLabel: 'Dependência / pacote / espaço',
           learn: {
             purpose:
               'Valida a comunicação de somente leitura com os repositórios configurados no Ubuntu/Debian (apt) ou RHEL/Fedora (dnf).',

@@ -887,14 +887,16 @@ export const additional: Flow[] = [
         { visual: 'win-bitlocker' },
       ),
       resolvido: r(
-        'Disparo acidental por mídia USB — resolvido',
-        'O dispositivo USB/dock alterou o estado de inicialização medido pelo chip de segurança (TPM), fazendo o BitLocker pedir confirmação.',
+        'Disparo acidental por mídia USB ou dock — resolvido e prevenido',
+        'O dispositivo USB, HD externo ou dock alterou a sequência de boot ou medições PCR avaliadas pelo chip TPM, disparando o BitLocker por proteção.',
         [
-          'Oriente o usuário a remover pendrives antes de reiniciar o computador.',
-          'Se usar dock station USB-C e o aviso voltar toda vez que liga conectado nela, verifique posteriormente atualização oficial de BIOS/firmware da dock.',
+          'Oriente o usuário a remover pendrives e HDs externos antes de reiniciar ou ligar o computador.',
+          'Se o disparo ocorre toda vez que o notebook liga plugado em uma dock station USB-C/Thunderbolt, registre o modelo da dock para atualização homologada de BIOS/firmware pelo N2.',
+          'Confirme no Windows se a proteção do BitLocker segue ativa (sem estar pausada) e anote no atendimento se a chave de recuperação já consta custodiada no AD/Entra ID.',
+          'Caso a ordem de boot na BIOS tente inicializar por USB antes do SSD interno, encaminhe ao N2 para padronizar a política de boot corporativa.',
         ],
-        'Reinicie uma vez sem dispositivos USB e confirme que o Windows entra direto na tela de login.',
-        'Se o BitLocker voltar a pedir chave mesmo sem nada conectado nas portas USB, acione o N2 para verificar o TPM e atualizações de BIOS.',
+        'Reinicie uma vez sem dispositivos USB e confirme que o Windows entra direto na tela de login sem solicitar chave.',
+        'Se o BitLocker voltar a pedir chave mesmo sem nada conectado nas portas USB/dock, acione o N2 levando patrimônio e histórico de atualizações recentes para revisar TPM e BIOS.',
         { visual: 'win-bitlocker' },
       ),
       custodia: r(
@@ -1339,7 +1341,7 @@ export const additional: Flow[] = [
         ],
         'Aguarde 10 segundos após reconectar a dock e confirme se os monitores acendem e aparecem em Windows + P.',
         'Se continuar falhando após o reset elétrico na porta USB-C certa, acione Hardware/N2 levando o modelo do notebook e da dock para atualização de firmware ou troca.',
-        { visual: 'hw-safety-dock' },
+        { command: 'devmgmt.msc', visual: 'hw-safety-dock' },
       ),
       cabo: r(
         'Monitor sem sinal — checar entrada, cabo e energia',

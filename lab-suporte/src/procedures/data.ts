@@ -134,8 +134,14 @@ export const procedures: Procedure[] = [
       {
         title: 'Atualizar o cache local de resolução de nomes',
         detail:
-          'Limpe registros DNS antigos armazenados localmente na estação e, em seguida, valide a resolução de um servidor corporativo com nslookup.',
+          'Limpe registros DNS antigos armazenados localmente na estação para eliminar respostas negativas ou IPs desatualizados.',
         command: 'ipconfig /flushdns',
+      },
+      {
+        title: 'Revalidar IPv4, gateway e tradução DNS ponta a ponta',
+        detail:
+          'Confirme que a interface recebeu IP corporativo válido e teste a resolução de um FQDN interno ou externo autorizado antes de encerrar.',
+        command: 'nslookup example.com',
       },
     ],
     validation: [
@@ -537,7 +543,8 @@ export const procedures: Procedure[] = [
       {
         title: 'Revalidar status após bloqueio/desbloqueio da sessão',
         detail:
-          'Peça ao usuário para bloquear e desbloquear a tela (ou reiniciar a sessão) e execute novamente dsregcmd /status para confirmar AzureAdPrt : YES.',
+          'Peça ao usuário para bloquear e desbloquear a tela (ou reiniciar a sessão) e execute novamente dsregcmd /status na sessão dele para confirmar AzureAdPrt : YES.',
+        command: 'dsregcmd /status',
       },
     ],
     validation: [
@@ -1507,6 +1514,7 @@ export const procedures: Procedure[] = [
         title: 'Validar alcance ao gateway e registrar evidências',
         detail:
           'Teste a resposta do gateway com ping controlado (-c 4) e confirme portas de escuta locais (ss -tulpn) quando o host atuar como serviço, registrando o ponto exato da falha.',
+        command: 'ping -c 4 <gateway>',
       },
     ],
     validation: [
@@ -1561,9 +1569,10 @@ export const procedures: Procedure[] = [
         command: 'journalctl -p err -b --since "1 hour ago" --no-pager',
       },
       {
-        title: 'Executar reinício controlado apenas após validar a causa',
+        title: 'Executar reinício controlado e confirmar estabilidade',
         detail:
-          'Se aprovado e após confirmar que não há erro de sintaxe de configuração, reinicie o serviço (sudo systemctl restart <servico>) e confirme estabilidade nos logs seguintes.',
+          'Se aprovado e após confirmar que não há erro de sintaxe de configuração, reinicie o serviço (sudo systemctl restart <servico>) e revalide imediatamente o status e os novos logs.',
+        command: 'systemctl status <servico> --no-pager',
       },
     ],
     validation: [
@@ -1833,6 +1842,11 @@ export const procedures: Procedure[] = [
           'Ao autenticar com conta administrativa do suporte, digite de forma reservada, recuse qualquer oferta de salvar senha em navegador/cofre e nunca compartilhe a credencial técnica.',
       },
       {
+        title: 'Higienizar evidências e anotações do atendimento',
+        detail:
+          'Antes de registrar ou colar o resumo no sistema de chamados, revise o texto removendo senhas, tokens, chaves de recuperação de 48 dígitos, CPFs ou dados sensíveis desnecessários.',
+      },
+      {
         title: 'Encerrar sessões técnicas e limpar a área de transferência',
         detail:
           'Ao concluir o atendimento, feche portais administrativos e terminais elevados abertos, limpe a área de transferência caso algum dado sensível tenha sido copiado e oriente bloquear a tela (Win + L) se o usuário sair da mesa.',
@@ -2013,5 +2027,388 @@ export const procedures: Procedure[] = [
       'Se o sintoma mudar para incidente crítico/massivo após o encaminhamento, atualizar imediatamente a prioridade e notificar a coordenação de operações.',
     ],
     relatedFlows: ['n2_handoff_n3', 'n2_incidente_recorrente', 'n2_eventviewer'],
+  },
+  {
+    id: 'redes-wifi-sinal-roaming',
+    title: 'Diagnóstico de Wi-Fi corporativo instável, banda 5/6 GHz e roaming',
+    specialty: 'Redes e Infraestrutura',
+    tier: 'N1',
+    platform: 'Windows',
+    estimatedMin: 12,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Mede sinal real, banda (2,4 vs. 5/6 GHz), BSSID e perda de pacotes no Wi-Fi corporativo para separar interferência/roaming (sticky client) de defeito no notebook ou na internet.',
+    prerequisites: [
+      'Notebook conectado ao SSID corporativo no local exato onde o usuário relata quedas ou lentidão.',
+      'Conhecimento do gateway padrão da sub-rede ou autorização para testar em cabo Ethernet na mesma mesa.',
+    ],
+    steps: [
+      {
+        title: 'Ler BSSID, canal, tipo de rádio e percentual real de sinal',
+        detail:
+          'Execute o comando abaixo e anote SSID, BSSID (MAC do AP), Canal (1–13 = 2,4 GHz congestionado; 36+ = 5/6 GHz) e Sinal (%) — não confie apenas nos ícones visuais de barra do Windows.',
+        command: 'netsh wlan show interfaces',
+      },
+      {
+        title: 'Medir perda de pacotes e jitter até o gateway local',
+        detail:
+          'Dispare 10 pacotes até o gateway padrão: picos acima de 50 ms ou perda acima de 1% já no primeiro salto local provam degradação no enlace sem fio antes da internet.',
+        command: 'ping <gateway> -n 10',
+      },
+      {
+        title: 'Validar comportamento de roaming ao trocar de sala',
+        detail:
+          'Se a queda ocorre ao circular pelo escritório, rode netsh wlan show interfaces na sala A, caminhe até a sala B e rode novamente para ver se o BSSID trocou ou ficou preso a um AP distante (sticky client).',
+        command: 'netsh wlan show interfaces',
+      },
+      {
+        title: 'Comparar com outro equipamento ou cabo na mesma mesa',
+        detail:
+          'Compare o sinal e o ping com um segundo dispositivo autorizado no mesmo ponto (ou teste cabo Ethernet na estação) para isolar cobertura de AP de driver/placa Wi-Fi deste notebook.',
+        command: 'Get-NetAdapter',
+      },
+      {
+        title: 'Conferir MAC aleatório e montar evidência para Redes',
+        detail:
+          'Se houver recusa ou quedas na reconexão, verifique se “Endereços de hardware aleatórios” está conforme a política da empresa e registre sala, BSSID, canal, sinal (%) e perda no chamado.',
+      },
+    ],
+    validation: [
+      'Notebook operando em 5/6 GHz com sinal > 65%, 0% de perda até o gateway e áudio/vídeo estáveis em chamadas.',
+      'Caso seja falha de cobertura/AP, chamado entregue a Redes com BSSID, sala, canal, percentual de sinal e comparação entre dois aparelhos.',
+    ],
+    rollback: [
+      'Procedimento de medição somente leitura — não remove perfis Wi-Fi corporativos entregues por GPO/Intune.',
+      'Se precisar reconectar manualmente ao SSID corporativo, garanta acesso presencial ou canal alternativo.',
+    ],
+    relatedFlows: ['wifisinal', 'wifi_corporativo', 'instavel'],
+  },
+  {
+    id: 'ad-pos-troca-senha-renovacao-grupos',
+    title: 'Pós-troca de senha em home office/VPN e renovação de grupos (whoami)',
+    specialty: 'Active Directory e Identidade',
+    tier: 'N1',
+    platform: 'Windows',
+    estimatedMin: 10,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Sincroniza o cache local de senha do Windows após alteração remota e atualiza o token Kerberos para refletir novas permissões de grupos do Active Directory.',
+    prerequisites: [
+      'Confirmação de que o usuário consegue autenticar com a senha nova no portal web ou que o grupo já foi incluído no AD.',
+      'Acesso à rede interna corporativa ou cliente de VPN operacional.',
+    ],
+    steps: [
+      {
+        title: 'Entrar com a credencial em cache quando estiver fora da VPN',
+        detail:
+          'Em home office sem túnel pré-logon, o Windows ainda valida contra o hash da senha anterior: oriente o titular a destravar o PC com a senha antiga, conectar a VPN e aguardar alcance ao domínio.',
+      },
+      {
+        title: 'Confirmar alcance a um Controlador de Domínio pela VPN/LAN',
+        detail:
+          'Antes de tentar atualizar a senha em cache ou renovar grupos, valide que a estação alcança de fato um DC ativo.',
+        command: 'nltest /dsgetdc:empresa.local',
+      },
+      {
+        title: 'Atualizar o cache local via bloqueio/desbloqueio (Win + L)',
+        detail:
+          'Com a VPN conectada, oriente o titular a bloquear a estação (Win + L) e desbloquear digitando a senha NOVA — isso atualiza o cache local do Windows sem reiniciar.',
+      },
+      {
+        title: 'Auditar os grupos ativos no token da sessão atual',
+        detail:
+          'Para acessos recém-liberados em pastas ou sistemas, confira se o novo grupo já consta no token; se não aparecer, oriente salvar os arquivos e fazer logoff/logon completo conectado à rede/VPN.',
+        command: 'whoami /groups',
+      },
+      {
+        title: 'Revisar credenciais salvas antigas para evitar bloqueios',
+        detail:
+          'Liste entradas salvas no Cofre do Windows e remova com o titular qualquer credencial corporativa anterior à troca de senha (servidores SMB, RDP, proxy ou Office).',
+        command: 'cmdkey /list',
+      },
+    ],
+    validation: [
+      'Windows aceita a senha nova no desbloqueio local e o novo grupo de segurança aparece listado em whoami /groups.',
+      'Acesso às pastas SMB, VPN e aplicativos M365 funciona sem novos bloqueios de conta (Event ID 4740).',
+    ],
+    rollback: [
+      'Se a estação não alcançar o DC pela VPN, manter o usuário na sessão atual e resolver primeiro a conectividade/DNS da VPN antes de fazer logoff.',
+      'Se o grupo continuar ausente em whoami /groups após novo logon com DC acessível, escalonar a AD verificando replicação entre controladores de domínio.',
+    ],
+    relatedFlows: ['senhaexp', 'replicacao_dc', 'bloqueio_recorrente'],
+  },
+  {
+    id: 'm365-outlook-classico-vs-novo',
+    title: 'Alternância e recuperação entre Outlook Clássico e Novo Outlook',
+    specialty: 'Microsoft 365 e Colaboração',
+    tier: 'N1',
+    platform: 'Windows',
+    estimatedMin: 12,
+    privilege: 'Usuário padrão',
+    risk: 'Baixo',
+    summary:
+      'Isola sumiço de assinaturas/PSTs após troca acidental para o Novo Outlook e trata travamentos de suplementos COM ou estouro do arquivo .ost de 50 GB no Outlook Clássico.',
+    prerequisites: [
+      'Confirmar o padrão adotado pela TI (Outlook Clássico ou Novo Outlook) e se o usuário depende de suplementos COM ou arquivos .pst locais.',
+      'Validar acesso normal da conta no Outlook Web (outlook.office.com) antes de alterar o cliente local.',
+    ],
+    steps: [
+      {
+        title: 'Identificar qual cliente está aberto (Clássico vs. Novo)',
+        detail:
+          'Observe o canto superior esquerdo e direito: o Outlook Clássico possui a guia “Arquivo” e arquivos .ost/.pst locais; o Novo Outlook não tem guia “Arquivo” e exibe a chave “Novo Outlook” ativada.',
+      },
+      {
+        title: 'Confirmar se a troca ocorreu por engano e validar assinaturas/PST',
+        detail:
+          'Se assinaturas, regras locais ou arquivos .pst sumiram logo após o visual mudar e a TI ainda usa o Clássico, desligue a chave “Novo Outlook” (ou abra “Outlook (classic)”) para recuperar o ambiente imediatamente.',
+      },
+      {
+        title: 'Isolar suplementos COM no Outlook Clássico com Modo Seguro',
+        detail:
+          'Caso o Outlook Clássico esteja travando ou lento, feche o processo OUTLOOK.EXE e abra em Modo de Segurança para separar suplemento problemático de arquivo .ost corrompido.',
+        command: 'outlook /safe',
+      },
+      {
+        title: 'Checar espaço em C: e teto de 50 GB do arquivo .ost',
+        detail:
+          'Confira o espaço livre em C: e o tamanho do arquivo .ost em %localappdata%\\Microsoft\\Outlook: acima de 45 GB, reduza a janela do Modo Cache (ex.: 6–12 meses) e desmarque “Baixar pastas compartilhadas”.',
+        command: 'Get-Volume',
+      },
+      {
+        title: 'Validar SSO/OAuth2 em loops de senha persistentes',
+        detail:
+          'Se o problema for pedido contínuo de senha ou janela branca fechando, valide o estado do Primary Refresh Token na sessão do titular antes de recriar perfil.',
+        command: 'dsregcmd /status',
+      },
+    ],
+    validation: [
+      'Cliente padronizado pela TI abre em menos de 10 segundos com status “Conectado”, assinaturas e pastas esperadas disponíveis.',
+      'Envio e recebimento de e-mail de teste concluídos e sincronizados com o Outlook Web.',
+    ],
+    rollback: [
+      'Não excluir arquivos .pst nem remover o perfil MAPI antigo antes de confirmar que nenhum item local exclusivo (“Somente neste computador”) ficará órfão.',
+      'Se o Novo Outlook estiver imposto por política do tenant e faltar recurso de negócio, abrir solicitação formal para Mensageria/M365.',
+    ],
+    relatedFlows: ['outlook_novo_classico', 'assinatura', 'caixa_compartilhada'],
+  },
+  {
+    id: 'win-recuperacao-perfil-temporario',
+    title: 'Recuperação segura de Perfil Temporário (C:\\Users\\TEMP) preservando dados',
+    specialty: 'Windows Avançado (N2)',
+    tier: 'N1',
+    platform: 'Windows',
+    estimatedMin: 15,
+    privilege: 'Administrador local',
+    risk: 'Alto (requer aprovação)',
+    summary:
+      'Contém imediatamente a gravação em perfil temporário, protege arquivos criados durante a sessão TEMP, confirma integridade da pasta original e conduz a recuperação controlada.',
+    prerequisites: [
+      'Acesso à estação no momento em que o usuário relata “meus arquivos e ícones sumiram”.',
+      'Regra rigorosa: NUNCA reiniciar o PC antes de copiar para fora o que o usuário salvou durante a sessão temporária.',
+    ],
+    steps: [
+      {
+        title: 'Confirmar se a sessão atual está carregada em C:\\Users\\TEMP',
+        detail:
+          'Execute o comando abaixo na sessão do usuário: se retornar C:\\Users\\TEMP (ou TEMP.<DOMINIO>), o Windows falhou ao carregar o perfil original e qualquer arquivo salvo agora será apagado no logoff.',
+        command: 'echo %USERPROFILE%',
+      },
+      {
+        title: 'Interromper salvamentos locais e resgatar arquivos novos da sessão TEMP',
+        detail:
+          'Peça ao usuário para parar de trabalhar na Área de Trabalho atual e copie imediatamente qualquer documento recém-criado/baixado em C:\\Users\\TEMP para o OneDrive Web ou pasta de rede autorizada.',
+      },
+      {
+        title: 'Conferir integridade da pasta original em C:\\Users\\<usuario>',
+        detail:
+          'Abra C:\\Users no Explorador de Arquivos e verifique se a pasta original do usuário e seus documentos seguem íntegros (tranquilizando o usuário de que nada foi apagado).',
+      },
+      {
+        title: 'Coletar eventos do User Profile Service antes do reinício limpo',
+        detail:
+          'Abra o Visualizador de Eventos › Logs do Windows › Aplicativo e filtre por origem “User Profile Service” (IDs 1500, 1511, 1515) para registrar a causa exata do bloqueio do perfil.',
+        command: 'eventvwr.msc',
+      },
+      {
+        title: 'Executar um único reinício limpo ou acionar N2 para ProfileList (.bak)',
+        detail:
+          'Com todos os itens de TEMP salvos, execute um reinício completo (evite Desligar com Inicialização Rápida) e revalide echo %USERPROFILE%; se voltar em TEMP, pare de reiniciar e escale ao N2 com os logs para reparar ProfileList (.bak) ou migrar com backup.',
+      },
+    ],
+    validation: [
+      'Após reinício ou reparo N2, echo %USERPROFILE% aponta para C:\\Users\\<usuario> (sem TEMP).',
+      'Arquivos originais, atalhos e sincronização OneDrive do usuário restaurados sem perda de dados.',
+    ],
+    rollback: [
+      'Jamais excluir a pasta original C:\\Users\\<usuario> nem apagar chaves em ProfileList sem backup completo validado da pasta do usuário.',
+      'Se C:\\Users\\<usuario> exibir erro de leitura/E/S, interromper alterações imediatamente e tratar como risco de falha física de disco.',
+    ],
+    relatedFlows: ['perfiltemp', 'n2_migracao_perfil', 'disco'],
+  },
+  {
+    id: 'hw-impressora-porta-wsd-tcpip-spooler',
+    title: 'Correção de impressora Offline (porta WSD → TCP/IP) e Spooler',
+    specialty: 'Hardware e Multi-fabricante',
+    tier: 'N1',
+    platform: 'Windows',
+    estimatedMin: 12,
+    privilege: 'Administrador local',
+    risk: 'Baixo',
+    summary:
+      'Elimina quedas recorrentes de impressoras de rede presas em “Offline” substituindo descoberta WSD instável por porta Standard TCP/IP (ou fila oficial do servidor) e validando o Spooler local.',
+    prerequisites: [
+      'Confirmar que o painel físico da impressora está em “Pronta” (sem erro de papel/toner/fusor).',
+      'Página de Configuração / Status de Rede impressa no painel físico mostrando IPv4 e MAC atuais.',
+    ],
+    steps: [
+      {
+        title: 'Auditar fila, status e porta configurada no Windows',
+        detail:
+          'Liste as filas instaladas e verifique se PortName começa com “WSD-” ou aponta para um IP antigo diferente da Página de Configuração física.',
+        command: 'Get-Printer | Select-Object Name, PrinterStatus, PortName',
+      },
+      {
+        title: 'Confirmar alcance real da estação até o IP atual na porta 9100',
+        detail:
+          'Valide se o IP exibido na folha de status da impressora responde na porta TCP 9100 (RAW) ou 631 (IPP) e abre o painel Web (EWS) no navegador.',
+        command: 'Test-NetConnection -ComputerName <ip-impressora> -Port 9100',
+      },
+      {
+        title: 'Conferir serviço Spooler local e modo Offline na fila',
+        detail:
+          'Valide se o serviço Spooler está Running e desmarque “Usar impressora offline” e “Pausar impressão” no menu da fila (cancelando apenas jobs travados do próprio usuário).',
+        command: 'Get-Service Spooler',
+      },
+      {
+        title: 'Migrar de WSD para fila oficial do servidor ou porta Standard TCP/IP',
+        detail:
+          'Se a empresa usa servidor de impressão (\\\\servidor\\fila), remova a fila WSD e mapeie a fila oficial; em impressão direta autorizada, aponte para porta Standard TCP/IP no IP atual e use o driver universal do fabricante.',
+      },
+      {
+        title: 'Solicitar reserva DHCP quando o IP muda após queda de energia',
+        detail:
+          'Se o equipamento mudou de IP porque estava em DHCP dinâmico sem reserva, encaminhe o MAC físico (da Página de Configuração) e modelo à equipe de Redes para fixar reserva DHCP.',
+      },
+    ],
+    validation: [
+      'Get-Printer exibe fila em status Normal usando porta IP_/TCP-IP ou servidor oficial (sem WSD).',
+      'Página de teste do Windows e um documento do usuário saem limpos na bandeja.',
+    ],
+    rollback: [
+      'Nunca reiniciar o Spooler de um servidor compartilhado nem limpar jobs de terceiros.',
+      'Não trocar fila de servidor Pull Print/Follow-Me por IP direto sem autorização (burla bilhetagem e confidencialidade).',
+    ],
+    relatedFlows: ['impressora', 'impressora_fabricante', 'spooler'],
+  },
+  {
+    id: 'linux-reparo-pacotes-apt-dnf',
+    title: 'Diagnóstico e reparo seguro de pacotes Linux (apt / dnf)',
+    specialty: 'Linux Corporativo',
+    tier: 'N2',
+    platform: 'Linux',
+    estimatedMin: 15,
+    privilege: 'Administrador local',
+    risk: 'Moderado',
+    summary:
+      'Isola travas de lock em uso, erros de proxy/repositório e lotação de /boot ou /var antes de acionar qualquer comando de reparo em gerenciadores apt ou dnf.',
+    prerequisites: [
+      'Acesso ao terminal local ou SSH e mensagem literal de erro retornada pelo apt ou dnf.',
+      'Regra estrita: nunca apagar arquivos de lock manualmente nem remover arquivos de /boot na força.',
+    ],
+    steps: [
+      {
+        title: 'Verificar se há atualização automática em andamento (lock legítimo)',
+        detail:
+          'Se o erro citar lock em /var/lib/dpkg/ ou dnf, aguarde 3–5 minutos e verifique a carga do sistema e se o PID citado ainda está em execução antes de intervir.',
+        command: 'uptime',
+      },
+      {
+        title: 'Checar espaço livre nas partições /, /var e /boot',
+        detail:
+          'Confirme se há espaço disponível em todas as partições críticas (especialmente /boot cheia por kernels antigos ou /var cheia por cache de pacotes) antes de retentar instalações.',
+        command: 'df -h',
+      },
+      {
+        title: 'Validar DNS, VPN e conectividade de rede',
+        detail:
+          'Antes de culpar o repositório, confira se o resolvedor DNS está íntegro e se o proxy corporativo está configurado nos arquivos do apt (/etc/apt/apt.conf.d/) ou dnf (/etc/dnf/dnf.conf).',
+        command: 'resolvectl status',
+      },
+      {
+        title: 'Testar consulta de metadados sem instalar alterações',
+        detail:
+          'Rode a verificação de índices (dnf check-update em RHEL/Fedora ou sudo apt update em Ubuntu/Debian) anotando a URL exata de qualquer espelho/PPA com erro 403/404/407 ou GPG.',
+        command: 'dnf check-update',
+      },
+      {
+        title: 'Acionar correção controlada ou escalonar com evidência completa',
+        detail:
+          'Em dpkg interrompido ou dependência quebrada (com espaço livre confirmado), execute o reparo nativo autorizado pelo N2 (dpkg --configure -a / apt --fix-broken install / dnf distro-sync em manutenção); para repositórios corporativos/chaves GPG expiradas, escale com a saída literal.',
+      },
+    ],
+    validation: [
+      'Consulta de índices (apt update / dnf check-update) finaliza com código 0 sem avisos de lock, proxy ou assinatura.',
+      'Instalação ou atualização do pacote homologado concluída sem conflitos de dependência.',
+    ],
+    rollback: [
+      'Não remover manualmente arquivos dentro de /var/lib/dpkg/, /var/lib/rpm/ ou /boot.',
+      'Se a atualização afetar pacotes críticos ou kernel em máquina de produção, acionar N3 Linux antes de forçar remoção de dependências.',
+    ],
+    relatedFlows: ['linux_pacotes', 'linux_disco', 'linux_rede'],
+  },
+  {
+    id: 'seg-validacao-identidade-reset-mfa',
+    title: 'Validação de identidade e prevenção de engenharia social em reset de senha/MFA',
+    specialty: 'Segurança e Operações',
+    tier: 'N1',
+    platform: 'Multiplataforma',
+    estimatedMin: 8,
+    privilege: 'Usuário padrão',
+    risk: 'Alto (requer aprovação)',
+    summary:
+      'Garante verificação rigorosa de identidade antes de qualquer redefinição de senha, MFA ou chave de recuperação, bloqueando tentativas de engenharia social sob pressão de urgência.',
+    prerequisites: [
+      'Conhecimento da política interna de verificação de identidade (canais cadastrados no RH/diretório, vídeo com gestor ou token de aprovação).',
+      'Regra inegociável: nenhum cargo executivo nem urgência dispensa a validação formal.',
+    ],
+    steps: [
+      {
+        title: 'Reconhecer sinais clássicos de engenharia social',
+        detail:
+          'Desconfie imediatamente de contato via número pessoal não cadastrado, senso de urgência extrema (“em 2 minutos antes da reunião”), pressão hierárquica ou pedido para enviar credencial por WhatsApp/SMS pessoal.',
+      },
+      {
+        title: 'Não usar dados públicos como prova de identidade',
+        detail:
+          'Nome completo, cargo, departamento, nome do gestor ou de colegas são facilmente obtidos no LinkedIn/site e nunca validam o solicitante para reset de senha, MFA ou BitLocker.',
+      },
+      {
+        title: 'Executar o retorno ativo (callback) por canal corporativo pré-cadastrado',
+        detail:
+          'Valide a identidade ligando de volta para o telefone corporativo registrado no cadastro oficial (RH/AD), por chamada de vídeo com conferência visual ou mediante aprovação formal do gestor direto conforme a norma interna.',
+      },
+      {
+        title: 'Verificar se o titular possui método secundário antes de resetar MFA',
+        detail:
+          'Confirmada a identidade real, cheque antes se há aparelho antigo/método alternativo ativo; se o reset ou Temporary Access Pass (TAP) for necessário, entregue apenas pelo canal oficial e exija troca/cadastro imediato.',
+      },
+      {
+        title: 'Registrar o atendimento sem expor segredos e reportar tentativas suspeitas',
+        detail:
+          'Documente no chamado o método de validação aplicado (sem gravar senhas ou códigos) e, diante de qualquer tentativa fraudulenta ou recusada, acione imediatamente Segurança da Informação / SOC com número de origem, horário e conta visada.',
+      },
+    ],
+    validation: [
+      'Identidade confirmada por canal independente oficial antes de qualquer alteração em credenciais ou MFA.',
+      'Tentativas suspeitas reportadas ao SOC sem vazamento de informações sobre políticas internas ao chamador.',
+    ],
+    rollback: [
+      'Se houver qualquer suspeita de reset efetuado indevidamente, acionar imediatamente o SOC/Identidade para revogar todas as sessões ativas (Revoke Sign-In Sessions), redefinir credenciais e auditar logs de login no Entra ID/AD.',
+      'Caso o usuário legítimo não tenha acesso ao canal cadastrado, interromper o atendimento sem abrir exceção informal e acionar a validação presencial ou via gestor/RH prevista na política.',
+    ],
+    relatedFlows: ['mfa', 'acesso_condicional', 'bloqueio_recorrente'],
   },
 ]

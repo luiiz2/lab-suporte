@@ -96,7 +96,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Confirme que o scanner aparece sem alerta em Dispositivos de imagem e conclua uma digitalização de teste.',
         'Se exigir credencial administrativa para instalar o driver oficial ou se o equipamento não for detectado em nenhuma porta USB (inclusive em outro PC), encaminhe ao N2 ou manutenção de hardware.',
-        { visual: 'win-devmgmt' },
+        { command: 'devmgmt.msc', visual: 'win-devmgmt' },
       ),
     },
   },
@@ -278,7 +278,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Confirme que a impressora aparece como “Pronta” e imprima uma página de teste validando a saída do papel.',
         'Se a impressora continuar offline para outros colegas ou acusar erro de porta/servidor, acione o suporte de impressão informando o nome da fila e o IP do equipamento.',
-        { visual: 'win-services-spooler' },
+        { command: 'services.msc', visual: 'win-services-spooler' },
       ),
     },
   },
@@ -650,7 +650,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Após remover mapeamentos quebrados ou ajustar políticas com a TI, faça um reinício normal e confirme o tempo até abrir a área de trabalho.',
         'Encaminhe ao suporte N2/AD informando patrimônio, tempo aproximado na tela de login, se ocorre em rede local ou VPN e os eventos ID 100 encontrados.',
-        { visual: 'win-startup' },
+        { command: 'eventvwr.msc', visual: 'win-eventvwr' },
       ),
     },
   },
@@ -782,7 +782,7 @@ export const printSystemFlows: Flow[] = [
       'NUNCA desative o antivírus/EDR nem restaure arquivos da quarentena sem autorização expressa da equipe de Segurança da Informação.',
     nodes: {
       start: q(
-        'O alerta apareceu ao abrir e-mail, anexo, link desconhecido, download da internet ou pendrive externo (ou o PC mostrou comportamento estranho)?',
+        'O alerta veio de e-mail, download externo, pendrive ou comportamento suspeito?',
         [
           'Peça ao usuário para NÃO clicar em nada adicional e NÃO fechar o alerta antes de anotar o nome exato da ameaça e o caminho do arquivo.',
           'Pergunte o que acabou de ser aberto e observe sinais de risco: janelas pretas abrindo sozinhas, arquivos renomeados, lentidão repentina ou telas suspeitas.',
@@ -790,7 +790,11 @@ export const printSystemFlows: Flow[] = [
         'Separar imediatamente um possível incidente real de um falso positivo em sistema interno garante contenção rápida antes que algo se espalhe pela rede.',
         ['Origem externa/suspeita ou comportamento anormal no computador.', 'incidente'],
         ['Bloqueou um executável, macro ou planilha interna conhecida da empresa.', 'falso'],
-        { visual: 'win-defender' },
+        {
+          visual: 'win-defender',
+          yesLabel: 'Origem externa / suspeita',
+          noLabel: 'Arquivo interno conhecido',
+        },
       ),
       incidente: r(
         'Possível incidente de segurança — conter e acionar Segurança',
@@ -887,7 +891,7 @@ export const printSystemFlows: Flow[] = [
       'Nunca exclua arquivos pessoais, pastas de trabalho ou itens de Downloads/Documentos sem o consentimento explícito do usuário.',
     nodes: {
       start: q(
-        'Em Configurações › Armazenamento (ou Get-Volume), o maior consumo está em Temporários/Lixeira/Downloads/OneDrive ou em pastas do Sistema?',
+        'Em Armazenamento, o maior uso está em temporários/Lixeira/OneDrive ou no Sistema?',
         [
           'Abra Windows + I › Sistema › Armazenamento (ou execute Get-Volume no PowerShell para confirmar o espaço real em C:).',
           'Veja em segundos se o maior peso está em “Arquivos temporários / Lixeira / Downloads / OneDrive local” ou em “Sistema / Perfis antigos / Outra unidade”.',
@@ -1085,7 +1089,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'monitor',
     nodes: {
       start: q(
-        'Em Configurações › Acessibilidade, há algum recurso ligado (Lupa, Narrador, Contraste, Teclas de Aderência/Filtro) que deve ser desativado?',
+        'Há algum recurso em Acessibilidade (Lupa, Narrador, Contraste, Teclas) ligado?',
         [
           'Confirme com o usuário se ele usa o recurso (nunca desligue acessibilidade sem perguntar) e abra Windows + I › Acessibilidade.',
           'Verifique se Lupa, Narrador, Temas de contraste ou Teclas de Aderência/Filtro estão ativados; se estiverem todos desligados, o sintoma vem de vídeo ou teclado.',
