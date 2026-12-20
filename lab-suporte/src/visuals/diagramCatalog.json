@@ -1,0 +1,380 @@
+[
+  {
+    "flowId": "gpo",
+    "title": "Verificar a política aplicada",
+    "items": [
+      [
+        "Computer",
+        "Estação",
+        "Confirme a máquina e o usuário"
+      ],
+      [
+        "ListChecks",
+        "Política",
+        "Veja o resultado do gpresult"
+      ],
+      [
+        "Clock3",
+        "Falha",
+        "Compare o horário e o evento"
+      ]
+    ]
+  },
+  {
+    "flowId": "contaoutro",
+    "title": "Trocar de usuário com a sessão aberta",
+    "items": [
+      [
+        "LockKeyhole",
+        "Tela bloqueada",
+        "Identifique a sessão atual"
+      ],
+      [
+        "Users",
+        "Outro usuário",
+        "Procure a opção de troca"
+      ],
+      [
+        "FileCheck",
+        "Trabalho em aberto",
+        "Preserve a sessão anterior"
+      ]
+    ]
+  },
+  {
+    "flowId": "liberacao",
+    "title": "Liberar impressão segura",
+    "items": [
+      [
+        "Printer",
+        "Fila segura",
+        "Envie pela fila autorizada"
+      ],
+      [
+        "BadgeCheck",
+        "Identificação",
+        "Use o crachá ou PIN previsto"
+      ],
+      [
+        "FileCheck",
+        "Seu trabalho",
+        "Confira antes de liberar"
+      ]
+    ]
+  },
+  {
+    "flowId": "assinatura",
+    "title": "Localizar assinaturas no Outlook",
+    "items": [
+      [
+        "Mail",
+        "Identifique a versão",
+        "Clássico ou novo Outlook"
+      ],
+      [
+        "FolderOpen",
+        "Outlook clássico",
+        "Arquivo › Opções › Email"
+      ],
+      [
+        "Settings",
+        "Novo Outlook",
+        "Configurações › Contas"
+      ]
+    ]
+  },
+  {
+    "flowId": "vlan_segmento",
+    "title": "Conferir o segmento de rede",
+    "items": [
+      [
+        "Laptop",
+        "Estação",
+        "Anote a conexão em uso"
+      ],
+      [
+        "Network",
+        "Porta ou SSID",
+        "Confira o vínculo com a VLAN"
+      ],
+      [
+        "ListChecks",
+        "VLAN esperada",
+        "Compare com a rede do setor"
+      ]
+    ]
+  },
+  {
+    "flowId": "dns_corporativo",
+    "title": "Checar resolução de nomes internos",
+    "items": [
+      [
+        "FileText",
+        "Nome completo",
+        "Use o FQDN autorizado"
+      ],
+      [
+        "Server",
+        "DNS corporativo",
+        "Confira qual servidor respondeu"
+      ],
+      [
+        "CircleCheck",
+        "IP retornado",
+        "Compare com o endereço esperado"
+      ]
+    ]
+  },
+  {
+    "flowId": "dhcp_escopo",
+    "title": "Isolar falha de concessão DHCP",
+    "items": [
+      [
+        "Laptop",
+        "Estação afetada",
+        "Confira IP, DHCP e gateway"
+      ],
+      [
+        "Network",
+        "Mesmo segmento",
+        "Compare com outra estação"
+      ],
+      [
+        "Server",
+        "Escopo e relay",
+        "Envie as evidências a Redes"
+      ]
+    ]
+  },
+  {
+    "flowId": "mtu_fragmentacao",
+    "title": "Comparar transferências pequenas e grandes",
+    "items": [
+      [
+        "File",
+        "Teste pequeno",
+        "Confirme se a ação simples passa"
+      ],
+      [
+        "Files",
+        "Teste maior",
+        "Veja se a falha depende do tamanho"
+      ],
+      [
+        "ClipboardList",
+        "Evidências",
+        "Anote destino, erro e rede em uso"
+      ]
+    ]
+  },
+  {
+    "flowId": "kerberos_ntlm",
+    "title": "Verificar a autenticação do domínio",
+    "items": [
+      [
+        "Clock3",
+        "Hora",
+        "Confira a sincronização"
+      ],
+      [
+        "Server",
+        "Domínio",
+        "Confirme acesso ao controlador"
+      ],
+      [
+        "ShieldCheck",
+        "Serviço",
+        "Registre o nome e o erro exibido"
+      ]
+    ]
+  },
+  {
+    "flowId": "gpo_conflito",
+    "title": "Seguir o resultado da política",
+    "items": [
+      [
+        "Users",
+        "Escopo",
+        "Confira usuário, computador e OU"
+      ],
+      [
+        "ListChecks",
+        "Resultado",
+        "Veja quais GPOs foram aplicadas"
+      ],
+      [
+        "ClipboardList",
+        "Motivo",
+        "Registre filtro, precedência ou erro"
+      ]
+    ]
+  },
+  {
+    "flowId": "replicacao_dc",
+    "title": "Comparar controladores de domínio",
+    "items": [
+      [
+        "ClipboardList",
+        "Alteração",
+        "Anote o objeto e o horário"
+      ],
+      [
+        "Server",
+        "Controladores",
+        "Compare o resultado em cada DC"
+      ],
+      [
+        "Network",
+        "Replicação",
+        "Encaminhe a divergência a AD"
+      ]
+    ]
+  },
+  {
+    "flowId": "certificado_adcs",
+    "title": "Conferir o certificado corporativo",
+    "items": [
+      [
+        "FolderOpen",
+        "Repositório",
+        "Usuário ou computador"
+      ],
+      [
+        "Clock3",
+        "Certificado",
+        "Confira emissor e validade"
+      ],
+      [
+        "ShieldCheck",
+        "Confiança",
+        "Confira cadeia e chave privada"
+      ]
+    ]
+  },
+  {
+    "flowId": "mac_corporativo",
+    "title": "Verificar a conexão do Mac",
+    "items": [
+      [
+        "Laptop",
+        "Mac",
+        "Identifique a interface em uso"
+      ],
+      [
+        "Wifi",
+        "Rede",
+        "Confira Wi-Fi ou Ethernet"
+      ],
+      [
+        "ListChecks",
+        "Configuração",
+        "Compare IP, roteador e DNS"
+      ]
+    ]
+  },
+  {
+    "flowId": "linux_servicos",
+    "title": "Investigar um serviço no Linux",
+    "items": [
+      [
+        "Terminal",
+        "Estado",
+        "Consulte systemctl status"
+      ],
+      [
+        "FileSearch",
+        "Registros",
+        "Consulte journalctl -u"
+      ],
+      [
+        "CircleCheck",
+        "Validação",
+        "Confirme o serviço e o recurso"
+      ]
+    ]
+  },
+  {
+    "flowId": "linux_permissoes",
+    "title": "Conferir acesso a arquivos no Linux",
+    "items": [
+      [
+        "Users",
+        "Identidade",
+        "Confira usuário e grupos com id"
+      ],
+      [
+        "FolderOpen",
+        "Permissões",
+        "Veja dono e modo com ls -l"
+      ],
+      [
+        "ListChecks",
+        "Acesso efetivo",
+        "Considere ACLs e política local"
+      ]
+    ]
+  },
+  {
+    "flowId": "linux_pacotes",
+    "title": "Diagnosticar falha de pacote",
+    "items": [
+      [
+        "Terminal",
+        "Gerenciador",
+        "Anote a mensagem do apt ou dnf"
+      ],
+      [
+        "HardDrive",
+        "Espaço",
+        "Confira as partições afetadas"
+      ],
+      [
+        "Server",
+        "Repositório",
+        "Confirme o acesso autorizado"
+      ]
+    ]
+  },
+  {
+    "flowId": "linux_impressao",
+    "title": "Isolar falha de impressão no CUPS",
+    "items": [
+      [
+        "Server",
+        "Serviço",
+        "Confira se o CUPS está ativo"
+      ],
+      [
+        "Printer",
+        "Fila",
+        "Consulte a fila com lpstat"
+      ],
+      [
+        "FileCheck",
+        "Trabalho",
+        "Teste uma página autorizada"
+      ]
+    ]
+  },
+  {
+    "flowId": "n2_incidente_recorrente",
+    "title": "Investigar falhas recorrentes",
+    "items": [
+      [
+        "Files",
+        "Chamados",
+        "Compare sintomas e horários"
+      ],
+      [
+        "FileSearch",
+        "Padrão",
+        "Reproduza em ambiente autorizado"
+      ],
+      [
+        "ClipboardList",
+        "Encaminhamento",
+        "Registre impacto e evidências"
+      ]
+    ]
+  }
+]

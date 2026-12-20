@@ -1,3 +1,4 @@
+import { diagramReference, securePrintReaderReference } from './diagramReferences'
 import { windowsReferences } from './windowsScreens'
 import { referencesForStep, supportReference, visualReference, type OfficialGuide } from './official'
 import { stepImageIds, type StepImageProps } from './stepImages'
@@ -88,6 +89,12 @@ export function stepReferences(props: StepReferenceProps): OfficialGuide[] {
     if (topic && (!windows || !topic.test(text))) continue
     const guide = visualReference(id)
     if (guide && !guides.some((current) => current.src === guide.src)) guides.push(guide)
+  }
+
+  if (guides.length === 0) {
+    const diagram = diagramReference(props.flowId, props.nodeId)
+    if (diagram) guides.push(diagram)
+    if (props.flowId === 'liberacao' && props.nodeId === 'start') guides.push(securePrintReaderReference)
   }
 
   const unique = [...new Map(guides.map((guide) => [guide.src, guide])).values()]

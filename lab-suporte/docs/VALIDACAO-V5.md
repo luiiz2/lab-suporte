@@ -1,5 +1,7 @@
 # Revisão de imagens e instruções da v5
 
+A [ampliação das referências visuais](VALIDACAO-IMAGENS-V5.md) registra as capturas e os diagramas adicionados após esta revisão.
+
 A revisão parte do commit `d3f2b6c`, publicado na branch `main`. Windows 11 é a referência para estações Windows. Os roteiros de macOS, Linux, Active Directory, sistemas em nuvem e equipamentos mantêm suas plataformas.
 
 ## Imagens

@@ -28,7 +28,7 @@ it('oferece imagens rastreáveis e omite telas Windows fora do contexto', () => 
           expect(flow.id).not.toMatch(/^linux_|^mac_corporativo$/)
           sources.add(ref.src)
         } else {
-          expect(ref.caption).toContain('Referência de hardware')
+          expect(ref.caption).toMatch(/Referência de hardware|Ilustração didática|Ilustração gerada/)
         }
       }
     }
@@ -55,4 +55,17 @@ it('liga caminhos do Windows 11 à tela correspondente e identifica a origem', (
   expect(forStep('ftp', 'auth')).toContainEqual(expect.objectContaining({
     title: 'WinSCP · Login',
   }))
+})
+
+it('mantém uma referência visual pertinente em cada um dos 150 casos', () => {
+  for (const flow of flows) {
+    const references = Object.entries(flow.nodes).flatMap(([nodeId, node]) =>
+      stepReferences({ ...node, flowId: flow.id, nodeId }),
+    )
+    expect(references.length, flow.title).toBeGreaterThan(0)
+  }
+  const linux = flowById.get('linux_servicos')!
+  const references = stepReferences({ ...linux.nodes.start, flowId: linux.id, nodeId: 'start' })
+  expect(references[0]?.caption).toContain('Ilustração didática')
+  expect(references[0]?.source).toBeUndefined()
 })
