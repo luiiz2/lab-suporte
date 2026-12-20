@@ -109,8 +109,10 @@ export default function Simulator({ startFlow }: { startFlow?: (f: FlowSummary) 
     const related = flowSummaryById.get(sim.relatedFlowId)
     return (
       <div className="panel">
-        <div className="over">
-          Simulação concluída · {sim.level} · {sim.sector}
+        <div className="case-meta">
+          <span>
+            Simulação concluída · {sim.level} · {sim.sector}
+          </span>
         </div>
         <h2 ref={heading} tabIndex={-1}>
           {pct}% de desempenho em “{sim.title}”
@@ -209,8 +211,11 @@ export default function Simulator({ startFlow }: { startFlow?: (f: FlowSummary) 
           <span key={st.id} className={idx < picks.length ? 'reached' : ''} />
         ))}
       </div>
-      <div className="over">
-        {sim.level} · {sim.sector} · {sim.channel} · Etapa {stepIdx + 1} de {sim.steps.length}
+      <div className="case-meta">
+        <span>
+          Etapa {stepIdx + 1} de {sim.steps.length} · {currentStep.stage} · {sim.level} · {sim.sector}
+        </span>
+        <span className="badge">{sim.channel}</span>
       </div>
 
       {stepIdx === 0 && (
@@ -224,7 +229,6 @@ export default function Simulator({ startFlow }: { startFlow?: (f: FlowSummary) 
         </div>
       )}
 
-      <small>{currentStep.stage}</small>
       <h2 ref={heading} tabIndex={-1}>
         {currentStep.situation}
       </h2>

@@ -1,53 +1,57 @@
 :root {
-  font-family: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, system-ui, sans-serif;
+  color-scheme: light;
+  font-family: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --mono: 'Cascadia Mono', Consolas, 'SFMono-Regular', ui-monospace, monospace;
-  --bg: #eef0f3;
-  --paper: #ffffff;
-  --subtle: #f6f7f9;
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --bg: #f1f3f6;
+  --paper: #fcfcfd;
+  --subtle: #f4f6f9;
   --ink: #14171a;
   --muted: #4b5563;
-  --line: #cfd5de;
+  --line: #d3d9e2;
   --line-strong: #9aa4b2;
   --control-border: #6f7b8d;
-  --blue: #0067c0;
-  --focus: #0058a7;
-  --accent-bg: #0067c0;
-  --accent-bg-hover: #005299;
+  --blue: #0062b8;
+  --focus: #00529e;
+  --accent-bg: #0062b8;
+  --accent-bg-hover: #004f96;
   --soft: #edf4fc;
-  --bar-bg: #181c22;
+  --bar-bg: #161a20;
   --bar-ink: #f3f5f8;
   --bar-muted: #9aa4b2;
-  --bar-line: #2a303a;
+  --bar-line: #282e38;
   --code-bg: #0c0e12;
-  --code-line: #2a303a;
+  --code-line: #282e38;
   --code-ink: #e6edf3;
   --green: #146c43;
-  --green-soft: #f2f8f5;
+  --green-soft: #f1f8f4;
   --amber: #8f5600;
-  --amber-soft: #fdf8ee;
+  --amber-soft: #fcf7ec;
   --red: #b42318;
-  --red-soft: #fdf3f2;
+  --red-soft: #fdf2f2;
   --shadow: none;
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #101216;
-  --paper: #171a20;
-  --subtle: #1e222a;
+  --bg: #0f1216;
+  --paper: #161a20;
+  --subtle: #1c2129;
   --ink: #eceff4;
   --muted: #9aa3b2;
-  --line: #2c323c;
+  --line: #2b313b;
   --line-strong: #434c5a;
   --control-border: #68788d;
   --blue: #58a6ff;
   --focus: #a5d6ff;
   --accent-bg: #1b6ec2;
   --accent-bg-hover: #2273c6;
-  --soft: #162333;
-  --bar-bg: #0c0e12;
+  --soft: #152232;
+  --bar-bg: #0b0d11;
   --bar-ink: #eceff4;
   --bar-muted: #8b949e;
-  --bar-line: #222730;
+  --bar-line: #21262f;
   --code-bg: #090b0f;
   --code-line: #282e38;
   --code-ink: #e6edf3;
@@ -62,6 +66,10 @@
 * {
   box-sizing: border-box;
 }
+::selection {
+  background: color-mix(in srgb, var(--blue) 22%, transparent);
+  color: var(--ink);
+}
 body {
   margin: 0;
   background: var(--bg);
@@ -69,6 +77,10 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+}
+a {
+  color: var(--blue);
+  text-underline-offset: 2px;
 }
 h1,
 h2,
@@ -79,16 +91,25 @@ strong,
   letter-spacing: -0.01em;
 }
 h1,
+h2 {
+  text-wrap: balance;
+}
+h1,
 h2,
 h3,
 p {
   margin: 0;
 }
 h1 {
-  font-size: clamp(20px, 2vw, 24px);
+  font-size: 1.375rem;
   line-height: 1.25;
   font-weight: 600;
   letter-spacing: -0.015em;
+}
+@media (max-width: 640px) {
+  h1 {
+    font-size: 1.25rem;
+  }
 }
 h2 {
   font-size: 16.5px;
@@ -161,8 +182,8 @@ button.link:hover:not(:disabled) {
 }
 .primary,
 .secondary {
-  padding: 7px 13px;
-  border-radius: 3px;
+  padding: 7px 14px;
+  border-radius: var(--radius);
   min-height: 36px;
 }
 .primary {
@@ -188,7 +209,7 @@ button.link:hover:not(:disabled) {
   width: 32px;
   height: 32px;
   border: 1px solid var(--control-border);
-  border-radius: 3px;
+  border-radius: var(--radius);
   color: var(--muted);
   flex-shrink: 0;
 }
@@ -206,13 +227,14 @@ input,
 textarea,
 select {
   width: 100%;
-  border-radius: 3px;
+  border-radius: var(--radius);
   min-width: 0;
   font: inherit;
   font-size: 13.5px;
   font-weight: 400;
   background: var(--paper);
   color: var(--ink);
+  caret-color: var(--blue);
   border: 1px solid var(--control-border);
   padding: 7px 10px;
   margin-top: 4px;

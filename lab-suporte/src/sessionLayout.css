@@ -8,13 +8,18 @@
   border: 0;
 }
 .session .top > span { text-align: center }
-.session-work > .panel { padding: clamp(14px, 2.1vw, 26px); border-radius: 8px }
-.session .step-label { font-size: 13px; font-weight: 600; color: var(--blue) }
+.session-work > .panel { padding: clamp(14px, 2.1vw, 24px); border-radius: var(--radius-lg) }
+.session .step-label {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
 .session-work h1 {
   margin: 4px 0 16px;
   line-height: 1.25;
-  font-size: clamp(19px, 2vw, 24px);
-  text-wrap: pretty;
+  font-size: 1.375rem;
+  text-wrap: balance;
 }
 .step-copy ol { margin: 0 }
 .step-copy li {
@@ -67,15 +72,25 @@
 .step-answer .skips { margin: 3px 0 0; gap: 2px }
 .step-answer .skips button { min-height: 38px }
 .step-help { margin-top: 10px }
-.step-help > details, .session-log details {
+.step-help > details,
+.step-layout > .cmd-guide,
+.session-log details {
   margin: 0;
   border: none;
   border-top: 1px solid var(--line);
+  border-radius: 0;
   padding: 0;
   background: transparent;
 }
-.step-help > details[open] { padding-bottom: 12px }
-.step-help > details > summary, .session-log summary {
+.step-layout > .cmd-guide {
+  margin: 8px 0 4px;
+  border-bottom: 1px solid var(--line);
+}
+.step-help > details[open],
+.step-layout > .cmd-guide[open] { padding-bottom: 12px }
+.step-help > details > summary,
+.step-layout > .cmd-guide > summary,
+.session-log summary {
   font-size: 13px;
   color: var(--blue);
   min-height: 42px;
@@ -103,7 +118,7 @@
   .session-work { max-width: 640px; margin: auto }
   .step-answer .choices .kbd-hint { display: none }
   .step-copy li { font-size: 14px; margin-bottom: 7px }
-  .session-work h1 { margin-bottom: 12px }
+  .session-work h1 { font-size: 1.25rem; margin-bottom: 12px }
   .step-answer .skips button { font-size: 12px }
   .step-answer .choices button { font-size: 12.5px; padding: 8px }
   .step-answer .choices strong { font-size: 14px }

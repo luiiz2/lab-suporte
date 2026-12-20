@@ -165,17 +165,14 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
               <span key={c.id} className={j < results.length ? 'reached' : ''} />
             ))}
           </div>
-          <div className="over">
-            {trainingLevels[level]}
-            {category !== 'Todas' ? ' · ' + category : ''}
-            {retryIds ? ' · Revisão de erros' : ''} · {score} de {items.length} acertos
-          </div>
           {item ? (
             <>
-              <div className="error-head">
-                <small>
-                  Situação {index + 1} de {items.length}
-                </small>
+              <div className="case-meta">
+                <span>
+                  Situação {index + 1} de {items.length} · {trainingLevels[level]}
+                  {category !== 'Todas' ? ' · ' + category : ''}
+                  {retryIds ? ' · Revisão de erros' : ''} · {score} {score === 1 ? 'acerto' : 'acertos'}
+                </span>
                 <span className="badge">{item.category}</span>
               </div>
               <h2 ref={heading} tabIndex={-1}>
@@ -244,6 +241,12 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
             </>
           ) : (
             <>
+              <div className="case-meta">
+                <span>
+                  {trainingLevels[level]}
+                  {category !== 'Todas' ? ' · ' + category : ''} · {score} de {items.length} acertos
+                </span>
+              </div>
               <h2 ref={heading} tabIndex={-1}>
                 {Math.round((100 * score) / Math.max(1, items.length))}% de aproveitamento
               </h2>

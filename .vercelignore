@@ -8,3 +8,7 @@ lab-suporte/Lab-de-Suporte.html
 lab-suporte/docs
 *.zip
 .env*
+.gemini
+.agents
+.impeccable
+PRODUCT.md

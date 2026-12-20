@@ -3,3 +3,6 @@
 /arquivo/
 .vercel
 .env*
+.gemini/
+.agents/
+.impeccable/config.local.json

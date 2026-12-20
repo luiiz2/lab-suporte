@@ -124,7 +124,7 @@
 @media (max-width: 850px) {
   .main-tabs button {
     flex: auto;
-    font-size: clamp(10px, 2.9vw, 12px);
+    font-size: 11px;
   }
   .main-tabs button.active {
     background: var(--soft);
@@ -176,7 +176,8 @@
   padding: 10px 12px;
   color: var(--ink);
   background: var(--amber-soft);
-  border-left: 3px solid var(--amber);
+  border: 1px solid color-mix(in srgb, var(--amber) 34%, var(--line));
+  border-radius: var(--radius);
   margin-bottom: 16px;
 }
 .quick-guide details {
