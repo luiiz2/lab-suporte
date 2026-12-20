@@ -1,5 +1,5 @@
 import catalog from './diagramCatalog.json'
-import securePrintReader from '../assets/diagrams/securePrintReader.png'
+import securePrintReader from '../assets/diagrams/securePrintReader.webp'
 import type { OfficialGuide } from './official'
 
 const assets = import.meta.glob<string>('../assets/diagrams/*.png', {

@@ -123,7 +123,7 @@ export default function Guide({
             O sistema pode guardar um histórico das cópias.
           </p>
         </details>
-        <p className="small">Lab de Suporte 5.0 · Luiz Artur</p>
+        <p className="small">Lab de Suporte 5.0.1 · Luiz Artur</p>
       </div>
     </>
   )

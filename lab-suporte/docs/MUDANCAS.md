@@ -1,8 +1,8 @@
-# Histórico de Mudanças — Lab de Suporte (v3.2 → v3.3 → v4.0 → v5.0)
+# Histórico de Mudanças — Lab de Suporte (v3.2 → v3.3 → v4.0 → v5.0 → v5.0.1)
 
-**Data:** 19 de dezembro de 2026  
-**Projeto:** Lab de Suporte (PWA 100% offline + HTML portátil `Lab-de-Suporte.html`)  
-**Commits locais de referência:** `1b6da24` (v3.2.0) → `779b2a4` (v3.3.0) → `43b6632` (v4.0.0) → `5ae96df` (v4.0.1) → `04ee68e` (v4.0.2) → **v5.0.0**
+**Data:** 20 de dezembro de 2026  
+**Projeto:** Lab de Suporte (PWA 100% offline na [Vercel](https://lab-suporte.vercel.app/) + HTML portátil `Lab-de-Suporte.html`)  
+**Commits de referência:** `1b6da24` (v3.2.0) → `779b2a4` (v3.3.0) → `43b6632` (v4.0.0) → `5ae96df` (v4.0.1) → `04ee68e` (v4.0.2) → `d3f2b6c` (v5.0.0) → `ac5feb5` → `3ddf870` → `dfde2b7` → **v5.0.1**
 
 ---
 
@@ -10,25 +10,25 @@
 
 O aplicativo evoluiu de um guia de atendimento N1 focado em Windows para uma **plataforma completa de diagnóstico, aprendizado técnico e operação N1/N2**, mantendo execução **100% offline**, **privacidade estritamente em memória** e **zero dependência externa**.
 
-| Indicador | v3.2.0 | v3.3.0 | v4.0.2 | v5.0.0 | Evolução até v5.0 |
-| --- | ---: | ---: | ---: | ---: | --- |
-| Roteiros de diagnóstico | 100 | 100 | 150 | **150** | +50 roteiros (106 N1 + 44 N2) com perguntas revisadas |
-| Categorias de problemas | 7 | 7 | 12 | **12** | 12 categorias + seção Problemas comuns + filtros retráteis |
-| Perguntas de diagnóstico | 212 | 212 | 358 | **358** | +146 perguntas; textos enxugados e alinhados ao Windows 11 |
-| Soluções práticas | 307 | 307 | 504 | **504** | +197 soluções (296 com comando copiável) |
-| Caminhos completos / Saídas parciais | 319 / 438 | 319 / 438 | 514 / 728 | **514 / 728** | 100% cobertos sem repetição visual consecutiva |
-| Explicações estruturadas + Normal vs. Anormal | 149 exemplos | 212 / 212 | 358 / 358 | **358 / 358** | 100% de cobertura em todas as perguntas |
-| Guias visuais offline (`.webp` + SVG por etapa) | 64 | 74 | 86 | **129 WebP + 72 SVG** | 86 guias anotados + 43 capturas oficiais Microsoft (`.webp`) + 72 SVGs |
-| Biblioteca de procedimentos (SOPs) | — | — | 42 | **42 (com visuais)** | Acordeão por etapa + visuais dedicados em 100% dos SOPs |
-| Ferramentas na aba Ferramentas | 11 | 11 | 12 | **12** | Abas roláveis + seletor visual em Infra e Multi-fabricante |
-| Comandos na biblioteca (CMD / PS / Bash) | 38 | 38 | 60 | **60** | +22 comandos (incluindo Linux Bash e N2) |
-| Guias de interpretação de comandos | — | 38+ | 71 | **71** | 100% da biblioteca e dos 131 comandos dos fluxos |
-| Códigos de erro / Glossário | 22 / 27 | 22 / 27 | 36 / 37 | **36 / 37** | +14 códigos (AD/M365/Linux/802.1X) / +10 termos |
-| Perfis de fabricantes (PCs + Impressoras) | — | — | 10 | **10** | Dell, Lenovo, HP, Acer, Apple, Brother, Epson, Ricoh, Kyocera |
-| Situações práticas no Treinamento | 18 | 48 | 75 | **75** | Filtro `<select>` + explicações extras recolhíveis |
-| Simulações corporativas multi-etapa | — | 12 | 18 | **18** | 12 N1 + 6 N2 com debriefing por competência |
-| Testes automatizados (Vitest) | 128 | 133 | 187 | **193** | 9 arquivos de teste · 0 avisos no Oxlint (78 arquivos) |
-| Arquivo portátil `Lab-de-Suporte.html` | ~4,8 MB | 5,24 MB | 6,55 MB | **8,02 MB** | 129/129 WebPs embutidos e decodificados + 72 SVGs dinâmicos |
+| Indicador | v3.2.0 | v3.3.0 | v4.0.2 | v5.0.0 | v5.0.1 | Evolução até v5.0.1 |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| Roteiros de diagnóstico | 100 | 100 | 150 | 150 | **150** | +50 roteiros (106 N1 + 44 N2) com perguntas revisadas |
+| Categorias de problemas | 7 | 7 | 12 | 12 | **12** | 12 categorias + seção Problemas comuns + filtros retráteis |
+| Perguntas de diagnóstico | 212 | 212 | 358 | 358 | **358** | +146 perguntas; textos alinhados ao Windows 11 |
+| Soluções práticas | 307 | 307 | 504 | 504 | **504** | +197 soluções (296 com comando copiável) |
+| Caminhos completos / Saídas parciais | 319 / 438 | 319 / 438 | 514 / 728 | 514 / 728 | **514 / 728** | 100% dos 150 roteiros com referência visual rastreável |
+| Explicações estruturadas + Normal vs. Anormal | 149 exemplos | 212 / 212 | 358 / 358 | 358 / 358 | **358 / 358** | 100% de cobertura em todas as perguntas |
+| Imagens ativas no bundle offline | 64 | 74 | 86 | 129 WebP + 72 SVG | **111 (89 WebP + 22 PNG)** | 60 oficiais + 21 Windows 11 + 11 hardware + 19 didáticas (sem SVG simulado) |
+| Biblioteca de procedimentos (SOPs) | — | — | 42 | 42 | **42** | Acordeão por etapa + referências visuais contextuais |
+| Ferramentas na aba Ferramentas | 11 | 11 | 12 | 12 | **12** | Abas roláveis + seletor visual em Infra e links oficiais em Multi-fabricante |
+| Comandos na biblioteca (CMD / PS / Bash) | 38 | 38 | 60 | 60 | **60** | +22 comandos (incluindo Linux Bash e N2) |
+| Guias de interpretação de comandos | — | 38+ | 71 | 71 | **71** | 100% da biblioteca e dos 131 comandos dos fluxos |
+| Códigos de erro / Glossário | 22 / 27 | 22 / 27 | 36 / 37 | 36 / 37 | **36 / 37** | +14 códigos (AD/M365/Linux/802.1X) / +10 termos |
+| Perfis de fabricantes (PCs + Impressoras) | — | — | 10 | 10 | **10** | Dell, Lenovo, HP, Acer, Apple, Brother, Epson, Ricoh, Kyocera com links oficiais |
+| Situações práticas no Treinamento | 18 | 48 | 75 | 75 | **75** | Filtro `<select>` + explicações extras recolhíveis |
+| Simulações corporativas multi-etapa | — | 12 | 18 | 18 | **18** | 12 N1 + 6 N2 com debriefing por competência |
+| Testes automatizados (Vitest) | 128 | 133 | 187 | 193 | **192** | 9 arquivos de teste · 0 avisos no Oxlint (81 arquivos) |
+| Arquivo portátil `Lab-de-Suporte.html` | ~4,8 MB | 5,24 MB | 6,55 MB | 8,02 MB | **6,83 MB** | 111/111 imagens embutidas e otimizadas (89 WebP + 22 PNG) |
 
 ---
 
@@ -269,13 +269,30 @@ Evolução estrutural de interface, navegação visual e aderência documental s
 
 ---
 
-## 8. Segurança, privacidade e validação técnica
+## 8. Versão 5.0.1 — Imagens reais e rastreáveis, diagramas didáticos, WebP e publicação na Vercel
+
+Revisão consolidada sobre a `v5.0.0` (`ac5feb5`, `3ddf870`, `dfde2b7` e fechamento da `v5.0.1`):
+
+- **Substituição das telas simuladas por referências reais (`src/visuals/stepReferences.ts`, `src/visuals/hardware.ts`, `src/visuals/windowsScreens.ts`, `src/visuals/diagramReferences.ts`):**
+  - Removidas as 72 telas SVG simuladas (`src/visuals/illustrations.ts`, `src/ProcedureVisual.tsx` e os templates antigos em `src/VisualGuide.tsx`); o E2E falha caso qualquer `data:image/svg+xml` apareça.
+  - Incorporadas **21 capturas reais do Windows 11 em português** (`src/assets/windows11/`), **+24 novas capturas oficiais** Microsoft e WinSCP (`src/assets/support/`), **11 referências físicas de hardware** (`src/visuals/hardware.ts`) e **18 diagramas didáticos** gerados por `scripts/render-diagrams.cjs` a partir de `src/visuals/diagramCatalog.json`, mais a ilustração do leitor de crachá (`securePrintReader.webp`).
+  - Garantida ao menos uma referência visual pertinente em **100% dos 150 roteiros** (`src/stepImages.test.ts`), sem exibir telas Windows em roteiros Linux ou macOS.
+- **Revisão de instruções Windows 11 e fabricantes:**
+  - Removida a opção `Windows 10` em `Session.tsx`; refinados os caminhos de menu em `flows.ts`, `additional.ts`, módulos de `src/catalog/`, `procedures/data.ts`, `training/` e `vendorMatrix.ts` (agora com links oficiais **Suporte do fabricante** exibidos em `Tools.tsx`).
+  - Documentação das verificações registrada em [VALIDACAO-V5.md](VALIDACAO-V5.md) e [VALIDACAO-IMAGENS-V5.md](VALIDACAO-IMAGENS-V5.md).
+- **Otimização WebP, Vercel e CI no GitHub:**
+  - Convertidas 42 capturas/ilustrações PNG pesadas para WebP em alta nitidez (redução de 5,32 MB para 1,40 MB, −74%), mantendo o PNG original nos 4 casos em que já era menor e nos 18 diagramas vetoriais leves; `Lab-de-Suporte.html` reduziu para **6,83 MB** com **111/111 imagens** embutidas.
+  - Publicação principal migrada para a **Vercel** ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)) via `vercel.json` e `.vercelignore`; `.github/workflows/deploy.yml` atualizado para validação contínua (`Validar projeto`) com lint, testes unitários, auditoria do catálogo, build e Playwright E2E, e capturas de `docs/telas/` regeneradas.
+
+---
+
+## 9. Segurança, privacidade e validação técnica
 
 - **Privacidade em memória preservada:** nenhuma informação de atendimento, inventário, busca ou progresso de procedimentos é gravada em `localStorage`/`sessionStorage`/`IndexedDB`; tudo é limpo em `pagehide`, `pageshow (persisted)` e `Encerrar sessão`.
 - **Segurança operacional garantida por testes:** comandos destrutivos (`ipconfig /release`, `netsh winsock/int ip reset`, limpeza de `spool/printers`, `rm -rf`, `chmod 777`) são proibidos por teste automatizado em roteiros e procedimentos.
-- **Resultado da suíte completa de validação na v5.0.0:**
-  - `npm run lint` (Oxlint): **0 warnings, 0 errors** em 78 arquivos.
-  - `npm test` (Vitest): **193/193 testes passando** em 9 arquivos (incluindo alcance 100% dos 43 WebPs oficiais e timeout estabilizado em `src/sessionLifecycle.test.tsx`).
+- **Resultado da suíte completa de validação na v5.0.1:**
+  - `npm run lint` (Oxlint): **0 warnings, 0 errors** em 81 arquivos.
+  - `npm test` (Vitest): **192/192 testes passando** em 9 arquivos (incluindo cobertura visual dos 150 roteiros, rastreabilidade de fontes oficiais e bloqueio de telas Windows em Linux/macOS).
   - `npm run audit:catalog -- --check`: **150 roteiros, 504 soluções, 86 guias** sem divergências (`docs/COBERTURA.md`).
-  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (**8,02 MB**, **129/129 WebPs** embutidos).
-  - `npm run test:e2e` (Playwright, `CAPTURE_DIR=docs/telas`): **150 roteiros percorridos** (`514` caminhos, `728` saídas parciais, `72` exemplos SVG decodificados), **129/129 WebPs** decodificados no portátil (`file://`) e no cache PWA offline, alternância para captura **Oficial** validada, 10 larguras (320–1366 px) sem overflow, 0 erros de console ou página e 7 capturas de `docs/telas/` atualizadas.
+  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (**6,83 MB**, **111/111 imagens** embutidas — 89 WebP + 22 PNG).
+  - `npm run test:e2e` (Playwright, `CAPTURE_DIR=docs/telas`): **150 roteiros percorridos** (`514` caminhos, `728` saídas parciais, zero SVG simulado), **111/111 imagens** validadas no portátil (`file://`) e no cache PWA offline, 10 larguras (320–1366 px) sem overflow, 0 erros de console ou página e 7 capturas de `docs/telas/` atualizadas.

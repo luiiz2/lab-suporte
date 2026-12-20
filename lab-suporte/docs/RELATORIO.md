@@ -1,6 +1,20 @@
-# Validação do Lab de Suporte 5.0
+# Validação do Lab de Suporte 5.0 / 5.0.1
 
-A [revisão posterior da v5](VALIDACAO-V5.md) registra o acervo e as instruções atuais. Os números abaixo descrevem a publicação original.
+A [revisão da v5](VALIDACAO-V5.md) e a [ampliação das referências visuais](VALIDACAO-IMAGENS-V5.md) registram o acervo visual e as instruções atuais da `v5.0.1`. O quadro a seguir resume a última validação completa (`20 de dezembro de 2026`), preservando abaixo o registro original da publicação `5.0.0`.
+
+## Atualização v5.0.1 (20 de dezembro de 2026)
+
+| Verificação | Resultado |
+| --- | --- |
+| Publicação e CI | Hospedagem principal na **Vercel** ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)) via `vercel.json` + validação contínua no GitHub Actions (`.github/workflows/deploy.yml`). |
+| Oxlint e TypeScript | **0 warnings, 0 errors** em 81 arquivos e compilação `tsc -b` sem erros. |
+| Vitest | **192/192 testes passando** em 9 arquivos, garantindo referência visual pertinente nos 150 roteiros, fontes oficiais rastreáveis e bloqueio de telas Windows em Linux/macOS. |
+| Build e otimização | PWA (12 chunks JS) + `Lab-de-Suporte.html` (**6,83 MB**) com **111/111 imagens** embutidas (89 WebP + 22 PNG, após conversão WebP das 42 imagens pesadas). |
+| Playwright E2E | 150 roteiros percorridos integralmente (514 caminhos, 728 saídas parciais), zero SVG simulado, cache PWA offline validado e capturas de `docs/telas/` regeneradas. |
+
+---
+
+## Registro original da versão 5.0.0
 
 19 de dezembro de 2026 · Windows · Node.js 24 · Chrome em modo de teste
 

@@ -1,6 +1,6 @@
 # Lab de Suporte
 
-**Versão 5.0 · Desenvolvido por Luiz Artur**
+**Versão 5.0.1 · Desenvolvido por Luiz Artur** · [Abrir na Vercel](https://lab-suporte.vercel.app/)
 
 Guia offline de atendimento para técnicos de suporte **N1 e N2** em estações Windows, Linux, macOS, Redes corporativas, Active Directory e Microsoft 365. Reúne diagnóstico guiado, biblioteca de procedimentos (SOPs), ferramentas de campo, inventário em memória e treinamento intensivo. O objetivo é reduzir consultas dispersas, orientar decisões técnicas e evitar que uma sugestão seja registrada como procedimento executado.
 
@@ -18,13 +18,13 @@ Para experimentar a distribuição portátil, abra **Lab-de-Suporte.html** em um
 4. Na solução, siga os passos autorizados e confirme o resultado com o usuário. **Entender a causa** abre a explicação. Para registrar o atendimento, gere e copie o texto do chamado.
 5. Em **Procedimentos**, confira os pré-requisitos antes de começar. Marque cada etapa concluída para abrir a próxima. Toque no título para rever as instruções.
 
-O aplicativo prioriza imagens da documentação do fabricante. Na ampliação, use **Fonte oficial** para conferir a origem. Os guias físicos são identificados como referências de hardware. Veja os caminhos conferidos na [revisão da v5](docs/VALIDACAO-V5.md).
+O aplicativo prioriza imagens da documentação do fabricante e recortes reais do Windows 11 em português. Na ampliação, use **Fonte oficial** ou **Documentação oficial** para conferir a origem. Os guias físicos são identificados como referências de hardware e os diagramas conceituais como ilustrações didáticas. Veja os caminhos conferidos na [revisão da v5](docs/VALIDACAO-V5.md) e na [ampliação das referências visuais](docs/VALIDACAO-IMAGENS-V5.md).
 
 O aplicativo não inventa números de protocolo, não transmite dados externos e não mantém histórico salvo.
 
 ## Recursos
 
-- **150 roteiros práticos (106 N1 + 44 N2)** organizados em **12 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo*, *Aplicativos*, *AD e Identidade*, *Microsoft 365*, *Infra de Redes*, *Linux* e *Avançado N2*), com **358 perguntas otimizadas** (100% com motivo estruturado, dica para iniciantes e exemplos **Normal vs. Anormal**), **504 soluções passo a passo**, **514 caminhos completos** e **86 guias visuais anotados (`.webp`)** — 40 telas Windows/M365, 14 saídas de terminal, 21 diagramas de hardware/componentes físicos e 11 guias N2/Infra/AD/Linux/macOS/Multi-fabricante — com zoom (lightbox).
+- **150 roteiros práticos (106 N1 + 44 N2)** organizados em **12 categorias** (*Rede e VPN*, *Acesso e contas*, *Impressão*, *Sistema*, *Equipamentos*, *Áudio e vídeo*, *Aplicativos*, *AD e Identidade*, *Microsoft 365*, *Infra de Redes*, *Linux* e *Avançado N2*), com **358 perguntas otimizadas** (100% com motivo estruturado, dica para iniciantes e exemplos **Normal vs. Anormal**), **504 soluções passo a passo**, **514 caminhos completos** e **111 referências visuais offline com zoom (lightbox)** — 60 capturas oficiais (Microsoft/WinSCP), 21 recortes reais do Windows 11 em português, 11 referências físicas de hardware e 19 ilustrações didáticas cobrindo todos os 150 roteiros.
 - **Biblioteca de Procedimentos (42 SOPs em 7 especialidades):** runbooks completos (6 por especialidade) para *Redes e Infraestrutura*, *Active Directory e Identidade*, *Microsoft 365 e Colaboração*, *Windows Avançado (N2)*, *Hardware e Multi-fabricante*, *Linux Corporativo* e *Segurança e Operações*, com pré-requisitos, privilégios, risco, progresso em memória, validação e rollback.
 - **Modo iniciante (opcional):** ativável no cabeçalho ou em **Guia**, exibe explicações simplificadas, chips interativos do glossário na própria pergunta e uma trilha de primeiros passos para técnicos iniciantes.
 - **Chamado 100% opcional (sem protocolo inventado e sem histórico):** na tela de solução, o botão **Gerar texto para chamado (opcional)** abre campos livres (incluindo nº de chamado real e seleção de sistema Windows/Linux/macOS/M365/Infra) e formata em **Completo** ou **Compacto** com **Copiar texto** e **Limpar cópia**.
@@ -63,7 +63,7 @@ A aplicação não exige chave de API nem arquivo .env. A variável opcional BRO
 
 Para hospedagem estática, publique **o conteúdo de dist/** com index.html e sw.js na raiz do endereço HTTPS do app. Use uma origem exclusiva para dados reais. Não publique backups, CSV, arquivos pessoais ou a pasta node_modules. O aplicativo usa caminhos relativos.
 
-A hospedagem principal usa **Vercel** em origem exclusiva ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)), configurada via `vercel.json` na raiz do repositório (`installCommand`, `buildCommand`, `outputDirectory: lab-suporte/dist`, headers HTTP de segurança e `Cache-Control` dedicado para `/`, `/sw.js`, `/manifest.webmanifest` e `/assets/*`). A publicação ocorre automaticamente a cada atualização na branch `main` (ou via `npx vercel deploy --prod`). Como alternativa, o fluxo `.github/workflows/deploy.yml` também permite validar o projeto (lint, testes, [COBERTURA.md](docs/COBERTURA.md), build e Playwright E2E) e publicar no GitHub Pages.
+A hospedagem principal usa **Vercel** em origem exclusiva ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)), configurada via `vercel.json` na raiz do repositório (`installCommand`, `buildCommand`, `outputDirectory: lab-suporte/dist`, headers HTTP de segurança e `Cache-Control` dedicado para `/`, `/sw.js`, `/manifest.webmanifest` e `/assets/*`). A publicação ocorre automaticamente a cada atualização na branch `main` (ou via `npx vercel deploy --prod`). No GitHub, o workflow `.github/workflows/deploy.yml` executa a validação contínua completa (lint, testes unitários, build, conferência de [COBERTURA.md](docs/COBERTURA.md) e Playwright E2E).
 
 - **Android (Chrome ou Edge)** — abra o endereço HTTPS, toque no menu (**⋮**) e escolha **Instalar aplicativo** ou **Adicionar à tela inicial › Instalar**.
 - **iPhone / iPad (Safari)** — abra o endereço HTTPS no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**. Ative **Abrir como App da Web** se disponível e toque em **Adicionar**.
@@ -77,14 +77,14 @@ A hospedagem principal usa **Vercel** em origem exclusiva ([lab-suporte.vercel.a
 | src/App.tsx, ErrorBoundary.tsx, App.css, Home.css e index.css | Navegação de 5 abas, diretório em problemas comuns + categorias, filtros retráteis, recuperação segura de erros, temas e modo iniciante |
 | src/model.ts, flows.ts, additional.ts, catalog/ e catalogIndex.ts | 150 roteiros (N1/N2 Windows 11, Redes, Infra, AD, M365, Multi-fabricante e Linux) e índice sincronizado (`sync-catalog.mjs`) |
 | src/learning/, Examples.tsx, commandGuides.ts e CommandInterpreter.tsx | Explicações didáticas (358/358), exemplos Normal vs. Anormal, Modo Iniciante e 71 guias de interpretação de comandos |
-| src/Session.tsx, StepImages.tsx, StepText.tsx, VisualGuide.tsx, sessionLayout.css, stepImages.css, visuals/ e assets/ | Diagnóstico em 2 colunas, destaque de atalhos `<kbd>`, 504 soluções práticas, capturas oficiais e referências de hardware por etapa e chamado opcional |
-| src/procedures/data.ts, Procedures.tsx, ProcedureVisual.tsx e reference.css | Biblioteca com 42 procedimentos (SOPs) em 7 especialidades, etapas em acordeão com visuais e progresso apenas em memória |
+| src/Session.tsx, StepImages.tsx, StepText.tsx, VisualGuide.tsx, sessionLayout.css, stepImages.css, visuals/ e assets/ | Diagnóstico em 2 colunas, destaque de atalhos `<kbd>`, 504 soluções práticas, capturas oficiais, recortes Windows 11, referências de hardware, diagramas didáticos e chamado opcional |
+| src/procedures/data.ts, Procedures.tsx e reference.css | Biblioteca com 42 procedimentos (SOPs) em 7 especialidades, etapas em acordeão com referências visuais contextuais e progresso apenas em memória |
 | src/tickets.ts, storage.ts e Inventory.tsx | Busca tolerante a hifens Unicode, formatação do chamado (completo/compacto), inventário temporário e memória da sessão |
 | src/Training.tsx e src/training/ | 75 situações práticas (25/25/25) com filtro por tema e explicações recolhíveis + 18 simulações corporativas multi-etapa (12 N1 + 6 N2) |
-| src/Tools.tsx, Guide.tsx, library.ts, hardwareVisuals.ts, vendorMatrix.ts, subnet.ts e utils.ts | 12 ferramentas didáticas com seletor visual em Infra/Multi-fabricante, Atlas de Hardware, Matriz Multi-fabricante e guia rápido recolhível |
-| public/ e pack.mjs | Manifesto PWA, ícones, service worker versionado por hash e empacotamento portátil `Lab-de-Suporte.html` |
-| src/*.test.ts, src/*.test.tsx, verify.cjs e audit-catalog.mjs | 193 testes unitários/integração em 9 arquivos, auditoria do catálogo e suíte Playwright E2E |
-| docs/ | Capturas, cobertura, histórico de mudanças, validações documentais (Windows 11 e Apps/AD/Linux), referências técnicas e relatório |
+| src/Tools.tsx, Guide.tsx, library.ts, hardwareVisuals.ts, vendorMatrix.ts, subnet.ts e utils.ts | 12 ferramentas didáticas com seletor visual em Infra, Atlas de Hardware, Matriz Multi-fabricante com links oficiais e guia rápido recolhível |
+| public/, pack.mjs e scripts/render-diagrams.cjs | Manifesto PWA, ícones, service worker versionado por hash, empacotamento portátil `Lab-de-Suporte.html` e gerador de diagramas didáticos |
+| src/*.test.ts, src/*.test.tsx, verify.cjs e audit-catalog.mjs | 192 testes unitários/integração em 9 arquivos, auditoria do catálogo e suíte Playwright E2E |
+| docs/ | Capturas, cobertura, histórico de mudanças, validações documentais (Windows 11, Apps/AD/Linux, revisão v5 e imagens), referências técnicas e relatório |
 
 ## Privacidade, sessão temporária e limitações
 

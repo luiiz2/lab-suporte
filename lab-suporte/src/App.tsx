@@ -918,7 +918,7 @@ function Workspace({
         <footer className="wrap row">
           <span>
             <ShieldCheck />
-            Sessão em memória · v5.0
+            Sessão em memória · v5.0.1
           </span>
           <button className="link" onClick={() => navigate(4)}>
             Como usar
