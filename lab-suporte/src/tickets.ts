@@ -161,7 +161,7 @@ export const normalize = (s: string) =>
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/[-\s]/g, '')
+    .replace(/[-\s\u2010-\u2014]/g, '')
 export const queryWords = (query: string) =>
   query
     .trim()

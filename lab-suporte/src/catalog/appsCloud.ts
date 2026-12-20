@@ -13,7 +13,7 @@ export const appsCloudFlows: Flow[] = [
       'Nunca habilite macros nem clique em “Habilitar Edição” em planilhas recebidas de remetentes desconhecidos ou suspeitos.',
     nodes: {
       start: q(
-        'O travamento acontece só em uma planilha específica ou em qualquer arquivo do Excel?',
+        'O Excel trava em uma planilha ou em todas?',
         [
           'Abra o Excel pelo Menu Iniciar e crie uma Pasta de Trabalho em Branco para comparar com a planilha que está falhando.',
           'Observe se o arquivo com problema veio por e-mail/internet (faixa amarela no topo) ou se está salvo em uma pasta de rede.',
@@ -28,7 +28,7 @@ export const appsCloudFlows: Flow[] = [
         },
       ),
       protegido: q(
-        'A planilha mostra faixa amarela de “Modo de Exibição Protegido” ou aviso de macros bloqueadas ao abrir?',
+        'Ao abrir, a planilha mostra Exibição Protegida ou macros bloqueadas?',
         [
           'Olhe o topo da planilha logo abaixo do menu: o Modo de Exibição Protegido (trava de segurança do Office para arquivos vindos da internet ou e-mail) exibe uma faixa amarela ou vermelha.',
           'Confirme com o usuário quem enviou o arquivo antes de liberar qualquer edição ou macro.',
@@ -41,7 +41,7 @@ export const appsCloudFlows: Flow[] = [
       safe: q(
         'Ao abrir o Excel em Modo de Segurança (excel /safe), ele funciona sem travar?',
         [
-          'Feche todas as janelas do Excel, pressione Windows + R, digite excel /safe e tecle Enter.',
+          'Feche todas as janelas do Excel, pressione Windows + R, digite excel /safe › Enter.',
           'O Modo de Segurança (/safe) abre o Excel limpo, sem suplementos nem personalizações; teste criar e salvar uma planilha simples.',
         ],
         'Se o Excel destrava em /safe, a culpa é quase sempre de um suplemento de terceiros (ERP, PDF, BI) ou da aceleração gráfica.',
@@ -54,12 +54,12 @@ export const appsCloudFlows: Flow[] = [
         'O Windows marca arquivos baixados da internet e de anexos como potencialmente inseguros, bloqueando edição e macros no Office.',
         [
           'Confirme com o usuário que o remetente e a origem do arquivo são legítimos e esperados.',
-          'Feche o Excel, localize o arquivo no Explorador (Windows + E), clique com o botão direito › Propriedades › aba Geral e marque a caixa “Desbloquear” no rodapé (clique em Aplicar e OK).',
-          'Se a planilha estiver em uma pasta de rede corporativa confiável que bloqueia macros legítimas, teste copiar para uma pasta local autorizada ou abrir pelo caminho oficial mapeado pela TI.',
-          'Reabra o arquivo no Excel e clique em “Habilitar Edição” somente após validar a origem.',
+          'No Excel, leia o aviso. Diferencie Exibição Protegida de macros bloqueadas.',
+          'Confira se há uma cópia aprovada no repositório da empresa. Mantenha as proteções do Office.',
+          'Se precisar de macros ou edição, peça à TI a versão autorizada da planilha.',
         ],
         'Abra a planilha novamente e confirme que ela carrega sem a faixa de bloqueio e permite editar e salvar normalmente.',
-        'Se a opção “Desbloquear” não aparecer ou as macros corporativas continuarem barradas por política (GPO), acione o N2 informando o caminho do arquivo e o sistema que o gerou.',
+        'Se o aviso persistir, informe ao N2 o texto do bloqueio, a origem e o sistema que gerou o arquivo.',
         {
           visual: 'win-explorer',
           danger:
@@ -98,7 +98,7 @@ export const appsCloudFlows: Flow[] = [
         [
           'Verifique rapidamente se a impressora padrão do Windows está offline ou em rede inacessível — troque temporariamente para “Microsoft Print to PDF” e reabra o Excel (o Excel consulta a impressora ao montar a página).',
           'Confira se há atualizações pendentes em qualquer app do Office que abra (Arquivo › Conta › Opções de Atualização › Atualizar Agora).',
-          'Feche todos os aplicativos do Office, abra Configurações › Aplicativos › Aplicativos instalados › Microsoft 365 › Modificar e execute o Reparo Rápido (se o perfil tiver permissão).',
+          'Salve o trabalho e feche o Office. Com autorização, abra Aplicativos instalados (Windows 11) ou Aplicativos e recursos (10). Em Microsoft 365, escolha Modificar › Reparo Rápido, se disponível.',
           'Verifique também se o disco C: não está lotado (menos de 2 GB livres impede o Excel de criar arquivos temporários).',
         ],
         'Reabra o Excel em uma pasta de trabalho em branco, digite e salve um arquivo de teste para validar a recuperação.',
@@ -117,7 +117,7 @@ export const appsCloudFlows: Flow[] = [
     icon: 'keyround',
     nodes: {
       start: q(
-        'Em Arquivo › Conta no Word ou Excel, o e-mail corporativo correto já aparece conectado?',
+        'Em Arquivo › Conta, o Word ou Excel mostra a conta corporativa certa conectada?',
         [
           'Abra Word ou Excel, clique em Arquivo › Conta e confira o e-mail exibido em “Informações do Usuário” à esquerda.',
           'À direita, leia o status em “Informações do Produto” (ex.: Microsoft 365 Apps para Grandes Empresas, Produto Não Licenciado ou Assinatura Expirada).',
@@ -134,7 +134,7 @@ export const appsCloudFlows: Flow[] = [
         { visual: 'win-outlook-office' },
       ),
       aviso: q(
-        'Aparece um alerta amarelo “Entrar para corrigir”, erro de conta ou pedido repetido de senha em Arquivo › Conta?',
+        'Em Arquivo › Conta há “Entrar para corrigir”, erro de conta ou pedidos repetidos de senha?',
         [
           'Observe se abaixo do nome do usuário aparece um triângulo amarelo pedindo para entrar de novo ou corrigir a conta.',
           'Veja também se clicar em “Atualizar Licença” abre uma janela pedindo senha que fecha sem autenticar.',
@@ -164,10 +164,10 @@ export const appsCloudFlows: Flow[] = [
         'Token de autenticação expirado ou credencial presa no Windows',
         'Após troca de senha corporativa ou expiração de token do Entra ID, o Office fica preso em erro de conta mesmo exibindo o e-mail certo.',
         [
-          'Em Arquivo › Conta, clique em Sair de todas as contas exibidas e feche completamente todos os apps do Office.',
-          'Abra Configurações do Windows (Windows + I) › Contas › Acessar trabalho ou escola e verifique se a conta corporativa exibe algum botão “Corrigir agora” ou pedido de reconexão.',
-          'Abra o Painel de Controle › Gerenciador de Credenciais › Credenciais do Windows e remova entradas antigas começando com MicrosoftOffice16_Data (somente do Office, sem apagar outras senhas).',
-          'Reabra o Word/Excel, entre novamente com a conta corporativa do titular e clique em Arquivo › Conta › Atualizar Licença.',
+          'Salve os documentos. Com o titular, saia apenas da conta afetada em Arquivo › Conta e feche os apps do Office.',
+          'Abra Configurações do Windows (Windows + I) › Contas › Acessar trabalho ou escola e veja se a conta corporativa exibe algum botão “Corrigir agora” ou pedido de reconexão.',
+          'Se a conta estiver desconectada do Windows, registre o erro e consulte a TI. Preserve as credenciais salvas.',
+          'Reabra o Word com a conta corporativa. Em Arquivo › Conta, use Atualizar Licença se aparecer.',
         ],
         'Reinicie o aplicativo do Office e confirme que a barra de aviso sumiu e a edição de um documento novo funciona normalmente.',
         'Se o erro de autenticação continuar em loop após renovar a credencial, acione o N2 com a saída do comando dsregcmd /status e o código exato exibido na janela de login.',
@@ -178,7 +178,7 @@ export const appsCloudFlows: Flow[] = [
         'A conta está autenticada, mas o plano atribuído no Microsoft 365 pode ser somente Web (ex.: F1/E1) ou a licença foi removida/expirada.',
         [
           'Em Arquivo › Conta, clique em Atualizar Licença e aguarde cerca de 30 segundos para forçar uma nova checagem nos servidores da Microsoft.',
-          'Peça ao titular para abrir o navegador em portal.office.com (ou m365.cloud.microsoft), clicar no avatar › Exibir conta › Assinaturas para confirmar se consta “A versão mais recente da área de trabalho do Office”.',
+          'Peça ao titular para abrir o navegador em portal.office.com (ou m365.cloud.microsoft), clicar no avatar › Exibir conta › Assinaturas para ver se consta “A versão mais recente da área de trabalho do Office”.',
           'Anote o e-mail corporativo, o nome exato do produto exibido em Arquivo › Conta e um print da barra de erro.',
           'Enquanto a TI ajusta o licenciamento, oriente o titular a abrir e editar os arquivos pelo Word/Excel Web no navegador para não parar o trabalho.',
         ],
@@ -204,7 +204,7 @@ export const appsCloudFlows: Flow[] = [
       'Não clique em alertas falsos de vírus nem informe senhas em abas abertas sozinhas; diante de redirecionamentos suspeitos, acione Segurança da Informação.',
     nodes: {
       start: q(
-        'O site afetado funciona normalmente em uma janela anônima/InPrivate (Ctrl + Shift + N)?',
+        'O site funciona em janela anônima ou InPrivate?',
         [
           'No Chrome ou Edge, pressione Ctrl + Shift + N para abrir uma janela anônima/InPrivate (que ignora cache antigo, cookies velhos e a maioria das extensões).',
           'Digite manualmente o endereço oficial do site corporativo na barra de endereços e teste o carregamento.',
@@ -218,7 +218,7 @@ export const appsCloudFlows: Flow[] = [
         { visual: 'win-browser-cache' },
       ),
       popups: q(
-        'O navegador abre propagandas, redireciona para sites estranhos ou exibe alertas falsos de vírus?',
+        'O navegador mostra anúncios, redirecionamentos suspeitos ou alertas falsos de vírus?',
         [
           'Observe se surgem notificações insistentes no canto inferior direito (“Seu PC está infectado!”), novas abas desconhecidas ou mudança no buscador padrão.',
           'Confira a lista de extensões digitando chrome://extensions (no Chrome) ou edge://extensions (no Edge).',
@@ -249,7 +249,7 @@ export const appsCloudFlows: Flow[] = [
         'Sites de propaganda com permissão de notificação ou extensões não homologadas injetam alertas falsos de vírus e redirecionam buscas.',
         [
           'Não clique em nenhum botão dentro dos pop-ups; se o navegador impedir o fechamento da aba, encerre-o pelo Gerenciador de Tarefas (Ctrl + Shift + Esc).',
-          'Abra Configurações › Privacidade e segurança › Configurações do site › Notificações e remova todos os sites desconhecidos da lista de permitidos.',
+          'Chrome: Configurações › Privacidade e segurança › Configurações do site › Notificações. Edge: Configurações › Privacidade, pesquisa e serviços › Permissões de site › Todos os sites. Bloqueie as notificações da origem identificada.',
           'Abra chrome://extensions ou edge://extensions e remova extensões não reconhecidas; confira também o mecanismo de pesquisa padrão e a página inicial.',
           'Execute uma verificação rápida na Segurança do Windows / antivírus corporativo e comunique Segurança da Informação caso o usuário tenha clicado ou digitado dados em alguma página suspeita.',
         ],
@@ -288,7 +288,7 @@ export const appsCloudFlows: Flow[] = [
       'Não desative o Modo Protegido do leitor nem ignore falha de assinatura digital em documentos contratuais, jurídicos ou fiscais.',
     nodes: {
       start: q(
-        'Outros arquivos PDF abrem normalmente neste computador?',
+        'Outros PDFs abrem neste PC?',
         [
           'Teste abrir um segundo arquivo PDF conhecido e simples (como um manual ou comprovante antigo) no mesmo computador.',
           'Observe se o leitor de PDF trava já ao iniciar ou se apenas o arquivo específico do usuário apresenta falha.',
@@ -299,9 +299,9 @@ export const appsCloudFlows: Flow[] = [
         { visual: 'win-explorer' },
       ),
       assinatura: q(
-        'O documento abre para leitura, mas o erro está na validação da assinatura digital (selo com X vermelho ou “Validade desconhecida”)?',
+        'O documento abre, mas a assinatura digital aparece inválida ou com validade desconhecida?',
         [
-          'Verifique se o texto e as páginas do PDF aparecem normalmente, mas o topo exibe uma barra amarela ou vermelha sobre a assinatura digital.',
+          'Veja se o texto e as páginas do PDF aparecem normalmente, mas o topo exibe uma barra amarela ou vermelha sobre a assinatura digital.',
           'Confira se o usuário abriu o PDF no navegador (Chrome/Edge) em vez do Adobe Acrobat Reader.',
         ],
         'Navegadores costumam mostrar o PDF sem validar cadeias ICP-Brasil; já arquivos corrompidos ou com 0 KB nem chegam a exibir o conteúdo.',
@@ -317,11 +317,11 @@ export const appsCloudFlows: Flow[] = [
         'Navegadores não validam todas as cadeias ICP-Brasil (certificados oficiais brasileiros), e relógio errado ou falta de atualização de raiz gera “Validade desconhecida”.',
         [
           'Abra o PDF diretamente no Adobe Acrobat Reader (botão direito no arquivo › Abrir com › Adobe Acrobat) em vez do Chrome ou Edge.',
-          'Clique no selo da assinatura ou em Painel de Assinaturas e leia o motivo exato: “Validade desconhecida” (cadeia de certificados) é diferente de “Documento modificado após assinatura”.',
-          'Confira se data e hora do Windows estão corretas e, no Adobe Reader, acesse Menu › Preferências › Assinaturas › Verificação › Mais e marque a opção de integrar com o repositório de certificados do Windows.',
+          'No Acrobat, abra Assinaturas. Selecione a assinatura e confira o status de validação e a integridade do arquivo.',
+          'Confira data e hora. Se a validade for desconhecida, registre o motivo e consulte a TI sem alterar a confiança em certificados.',
           'Se o certificado emissor for ICP-Brasil/Gov.br e precisar conferir rápido, valide também no portal oficial Verificador de Conformidade do ITI (validar.iti.gov.br) quando autorizado.',
         ],
-        'Reabra o PDF no Adobe Reader e confirme se o selo exibe assinatura válida (ícone verde) e integridade preservada.',
+        'Confirme a validade da assinatura e a integridade nos detalhes da validação. Se houver dúvida, não aprove o documento.',
         'Se o painel informar “Documento alterado após assinatura” ou certificado revogado/vencido, recuse o arquivo e peça nova via ao emissor; se for falta da cadeia raiz corporativa/ICP-Brasil na estação, acione o N2.',
         {
           visual: 'win-cert-proxy-profile',
@@ -334,9 +334,9 @@ export const appsCloudFlows: Flow[] = [
         'Downloads interrompidos (0 KB), arquivos com “Marca da Web” bloqueada ou PDFs protegidos por senha/gerados com erro impedem a abertura.',
         [
           'Clique com o botão direito no arquivo › Propriedades e confira o tamanho: se mostrar 0 KB ou poucos bytes, o download falhou no meio.',
-          'Ainda em Propriedades › aba Geral, se houver a caixa Desbloquear no rodapé e o remetente for confiável, marque-a e clique em OK.',
+          'Se o Windows bloquear a abertura, mantenha o bloqueio e peça avaliação da Segurança.',
           'Baixe o PDF novamente a partir do portal ou e-mail oficial salvando em uma pasta curta (ex.: Downloads ou C:\\Temp) e teste abrir tanto no Adobe Reader quanto no Edge.',
-          'Se o arquivo pedir senha ou continuar acusando “Formato não suportado ou arquivo danificado”, solicite reenvio (ou a senha) ao remetente oficial.',
+          'Se precisar de senha, deixe o titular digitá-la. Se o PDF falhar novamente, solicite outra cópia pelo canal oficial.',
         ],
         'Abra a nova cópia do PDF e percorra todas as páginas confirmando leitura completa sem avisos de erro.',
         'Se o PDF for gerado por um sistema interno da empresa e vier corrompido mesmo após novo download, acione o suporte do sistema emissor anexando o arquivo de teste e o erro exibido.',
@@ -366,7 +366,7 @@ export const appsCloudFlows: Flow[] = [
     icon: 'mail',
     nodes: {
       start: q(
-        'As mensagens novas e o status aparecem atualizados ao abrir o Teams pelo navegador (teams.microsoft.com)?',
+        'O Teams Web mostra mensagens e status atualizados?',
         [
           'Peça ao titular para abrir teams.microsoft.com no Edge ou Chrome com a conta corporativa e conferir o mesmo chat.',
           'Compare se as mensagens recentes, notificações e o indicador de presença (Disponível/Ocupado) estão em dia na versão web.',
@@ -380,9 +380,9 @@ export const appsCloudFlows: Flow[] = [
         'Falha de atualização no Teams desktop',
         'Se o Teams Web está atualizado, confira o aplicativo instalado, a conta ativa e o estado da sessão local.',
         [
-          'Clique com o botão direito no ícone do Teams na bandeja do relógio (canto inferior direito, perto da hora) › Sair (ou finalize o ms-teams.exe no Gerenciador de Tarefas) e reabra o app.',
-          'Se continuar congelado, abra Configurações › Aplicativos › Aplicativos instalados e selecione Microsoft Teams › Opções avançadas › Reparar, quando disponível.',
-          'Se Reparar falhar, confirme que o titular salvou rascunhos e arquivos abertos e pode entrar novamente com MFA. Use Redefinir apenas se o procedimento da TI permitir, pois isso remove preferências e dados locais do aplicativo.',
+          'Salve os rascunhos. No ícone do Teams perto do relógio, escolha Sair e reabra o aplicativo.',
+          'Se faltarem mensagens, canais ou notificações, compare a mesma conta e organização na Web. Não limpe o cache por esses sintomas.',
+          'Só para travamento persistente, abra Aplicativos instalados › Microsoft Teams › … › Opções avançadas. Tente Reparar, se disponível. Redefinir apaga dados locais e exige autorização, backup e novo login.',
           'Reabra o Teams, peça ao titular para entrar novamente se solicitado e mantenha o Teams Web aberto como contingência se houver reunião imediata.',
         ],
         'Envie e receba uma mensagem de teste no Teams desktop e altere o status manualmente confirmando atualização imediata.',
@@ -396,7 +396,7 @@ export const appsCloudFlows: Flow[] = [
           'Confirme rapidamente se colegas do mesmo setor também estão com atraso no Teams (impacto coletivo aponta indisponibilidade na Microsoft ou na rede da empresa).',
           'Confira a data, hora e fuso horário do Windows (clique direito no relógio › Ajustar data e hora) — desvios acima de alguns minutos invalidam tokens de login.',
           'Teste abrir teams.microsoft.com em uma janela anônima (Ctrl + Shift + N) para descartar sessão expirada após troca de senha ou aprovação pendente de MFA.',
-          'Verifique se a VPN corporativa ou proxy está ativo conforme o padrão do setor e se outros serviços Microsoft 365 (Outlook Web/OneDrive) carregam.',
+          'Veja se a VPN corporativa ou proxy está ativo conforme o padrão do setor e se outros serviços Microsoft 365 (Outlook Web/OneDrive) carregam.',
         ],
         'Valide o envio e recebimento de uma mensagem no Teams Web e depois reabra o aplicativo desktop para confirmar sincronização.',
         'Acione o N2 de Colaboração/Identidades informando se afeta apenas um usuário ou o setor inteiro, o horário exato e qualquer código de erro exibido.',
@@ -414,7 +414,7 @@ export const appsCloudFlows: Flow[] = [
     icon: 'cloud',
     nodes: {
       start: q(
-        'Pelo navegador, no site do SharePoint, o usuário consegue editar ou criar um arquivo nessa biblioteca?',
+        'O usuário consegue editar ou criar arquivos nessa biblioteca pelo SharePoint Web?',
         [
           'Abra a mesma biblioteca do SharePoint no navegador (Edge ou Chrome) com a conta corporativa do titular.',
           'Teste se o botão de criar/carregar arquivo aparece disponível e se um documento da pasta permite edição online.',
@@ -425,7 +425,7 @@ export const appsCloudFlows: Flow[] = [
         { visual: 'win-onedrive-tray' },
       ),
       icone: q(
-        'O ícone da nuvem do OneDrive na bandeja do relógio mostra algum aviso (X vermelho, alerta amarelo ou pausa)?',
+        'A nuvem do OneDrive mostra X vermelho, alerta amarelo ou pausa?',
         [
           'Clique na setinha ^ perto do relógio do Windows e clique no ícone azul do OneDrive (o sincronizador que traz pastas do SharePoint para o Explorador).',
           'Leia o topo da janela do OneDrive para ver se há alerta de pausa, nome/caminho longo, espaço esgotado ou erro de login.',
@@ -455,7 +455,7 @@ export const appsCloudFlows: Flow[] = [
         'Sincronizador OneDrive parado ou vínculo da biblioteca travado',
         'Quando o serviço do OneDrive fecha ou perde o índice local, a pasta sincronizada no Explorador para de conversar com o SharePoint mesmo sem mostrar alerta vermelho.',
         [
-          'Verifique se o OneDrive está em execução: abra o Menu Iniciar, digite OneDrive e abra o aplicativo caso a nuvem azul tenha sumido da bandeja.',
+          'Veja se o OneDrive está em execução: abra o Menu Iniciar, digite OneDrive e abra o aplicativo caso a nuvem azul tenha sumido da bandeja.',
           'Clique na nuvem do OneDrive › Engrenagem (Configurações) › aba Conta e confirme se a biblioteca do SharePoint aparece listada; nunca apague a pasta local manualmente sem conferir se existem arquivos ainda não enviados à nuvem.',
           'Se ficar preso em “Processando alterações”, preserve as alterações locais pendentes em local corporativo autorizado e registre as bibliotecas sincronizadas antes de redefinir. Se o cliente não reabrir, inicie OneDrive pelo menu Iniciar.',
           'Se a biblioteca não constar em Conta, confirme se já há um atalho para a mesma pasta no OneDrive e restaure o método de acesso aprovado pela equipe de Colaboração.',
@@ -493,7 +493,7 @@ export const appsCloudFlows: Flow[] = [
       'Nunca renomeie executáveis (.exe, .bat, .js, .vbs) nem compacte com senha para driblar filtros de segurança de e-mail.',
     nodes: {
       start: q(
-        'O arquivo anexado tem extensão executável ou bloqueada por política (como .exe, .bat, .js, .vbs ou .iso)?',
+        'O anexo é executável ou tem extensão bloqueada pela política?',
         [
           'Clique com o botão direito no arquivo › Propriedades e verifique o tipo/extensão exata (ative “Extensões de nomes de arquivos” em Exibir › Mostrar no Explorador se estiver oculta).',
           'Leia o aviso do Outlook ou a mensagem de devolução (NDR — o e-mail automático que retorna explicando a recusa).',
@@ -504,7 +504,7 @@ export const appsCloudFlows: Flow[] = [
         { visual: 'win-explorer' },
       ),
       tamanho: q(
-        'O tamanho total dos anexos ultrapassa 20 MB (ou o aviso informa que excedeu o limite do servidor)?',
+        'Os anexos passam de 20 MB ou o servidor indica limite excedido?',
         [
           'Selecione os arquivos no Explorador › botão direito › Propriedades para somar o tamanho real em MB.',
           'Lembre que a codificação do e-mail aumenta o tamanho em cerca de 30% — um arquivo de 19–20 MB já pode estourar um limite de servidor de 25 MB.',
@@ -569,7 +569,7 @@ export const appsCloudFlows: Flow[] = [
     icon: 'mail',
     nodes: {
       start: q(
-        'No webmail (navegador), os compromissos aparecem atualizados e no horário certo?',
+        'No webmail, a agenda está atualizada e nos horários certos?',
         [
           'Peça ao titular para abrir o calendário pelo Webmail (Outlook Web) no navegador e comparar o mesmo dia com o Outlook instalado no computador.',
           'Confira também o fuso horário atual do Windows executando tzutil /g no terminal (no Brasil, o padrão usual é E. South America Standard Time — UTC-03:00 Brasília).',
@@ -596,10 +596,10 @@ export const appsCloudFlows: Flow[] = [
         'Fuso horário na nuvem ou permissão de agenda compartilhada / sala',
         'Quando o erro já aparece no próprio Webmail, a causa está no fuso configurado na caixa em nuvem, permissão de delegação ou política de reserva da sala.',
         [
-          'No Webmail (Outlook Web), clique na Engrenagem (Configurações) › Geral › Idioma e hora e confira se o fuso horário salvo na conta em nuvem está correto.',
+          'No Outlook na Web, abra Configurações › Calendário › Exibição. Confira o fuso do calendário e salve se precisar corrigir.',
           'Se o problema for visualizar ou editar a agenda de um colega, confirme se o titular ainda possui permissão de visualização/delegação concedida pelo dono da agenda.',
           'Para salas de reunião que recusam ou somem, confira se já existe conflito de reserva no mesmo horário ou se a sala exige aprovação de um responsável.',
-          'Peça ao organizador do convite para confirmar se o destinatário correto foi incluído e se o evento não foi reagendado/cancelado.',
+          'Peça ao organizador do convite para ver se o destinatário correto foi incluído e se o evento não foi reagendado/cancelado.',
         ],
         'Recarregue o Webmail (F5) após ajustar o fuso ou permissão e valide que o horário da reunião confere tanto na web quanto no Outlook desktop.',
         'Encaminhe à equipe de Mensageria/Exchange informando a conta ou sala de reunião afetada, o horário esperado vs exibido e quem é o organizador/proprietário da agenda.',
@@ -616,7 +616,7 @@ export const appsCloudFlows: Flow[] = [
     icon: 'mail',
     nodes: {
       start: q(
-        'O visual do Outlook mudou recentemente para o Novo Outlook (chave “Novo Outlook” ativada no canto superior direito)?',
+        'O usuário mudou recentemente para o Novo Outlook?',
         [
           'Olhe o canto superior direito da janela do Outlook: o Novo Outlook (interface web moderna) exibe uma chave azul ligada ou ícone diferente do Outlook Clássico (versão tradicional).',
           'O Novo Outlook salva assinaturas na nuvem e não importa automaticamente assinaturas locais antigas nem regras que rodavam apenas no computador.',
@@ -628,7 +628,7 @@ export const appsCloudFlows: Flow[] = [
       ),
       versao: r(
         'Diferença entre Outlook Clássico e Novo Outlook',
-        'Outlook Clássico guarda assinaturas localmente em %appdata%\\Microsoft\\Signatures; o Novo Outlook usa assinaturas na nuvem e só executa regras de servidor.',
+        'O Outlook clássico pode ter assinaturas locais ou sincronizadas. Confira a conta e a versão antes de recriar assinaturas ou regras.',
         [
           'Confirme qual versão do Outlook é o padrão homologado pela TI da empresa (muitas áreas mantêm o Clássico por causa de suplementos, .pst ou assinatura padrão).',
           'Se o padrão for o Outlook Clássico, desligue a chave Novo Outlook no canto superior direito (ou abra “Outlook (classic)” pelo Menu Iniciar) — as assinaturas e regras locais voltam imediatamente.',
@@ -643,7 +643,7 @@ export const appsCloudFlows: Flow[] = [
         'Assinatura desmarcada como padrão, troca de computador ou regra desativada',
         'Atualizações do Office, troca de estação ou recriação de perfil podem desmarcar a assinatura padrão ou deixar os arquivos locais apenas no computador antigo.',
         [
-          'No Outlook Clássico, acesse Arquivo › Opções › E-mail › Assinaturas (no Novo Outlook: Engrenagem › Contas › Assinaturas) e verifique se a assinatura ainda existe na lista.',
+          'No Outlook Clássico, acesse Arquivo › Opções › E-mail › Assinaturas (no Novo Outlook: Engrenagem › Contas › Assinaturas) e veja se a assinatura ainda existe na lista.',
           'Se ela estiver na lista, selecione-a à direita nos dois menus: Novas mensagens e Respostas/encaminhamentos (frequentemente ela volta para “(nenhuma)”) e clique em OK.',
           'Se o usuário trocou de PC recentemente e a lista estiver vazia, abra %appdata%\\Microsoft\\Signatures (ou copie do backup do PC antigo/modelo oficial da intranet) e recrie a assinatura.',
           'Para regras que sumiram, verifique no Webmail (Engrenagem › E-mail › Regras) se as regras de servidor continuam lá; se surgiram regras desconhecidas redirecionando e-mails, acione Segurança imediatamente.',
@@ -666,7 +666,7 @@ export const appsCloudFlows: Flow[] = [
       'Encerrar um programa à força descarta tudo o que não foi salvo. Confirme com o usuário antes de finalizar e nunca encerre processos do Windows.',
     nodes: {
       start: q(
-        'O restante do Windows (outros programas e Menu Iniciar) continua respondendo enquanto só este aplicativo travou?',
+        'Só o aplicativo travou e o restante do Windows responde?',
         [
           'Teste alternar para outra janela com Alt + Tab ou abrir o Gerenciador de Tarefas com Ctrl + Shift + Esc.',
           'Observe se apenas o aplicativo com falha mostra “(Não está respondendo)” enquanto o mouse, a barra de tarefas e outros programas seguem normais.',
@@ -712,7 +712,7 @@ export const appsCloudFlows: Flow[] = [
           'Abra o Visualizador de Eventos (Windows + R › eventvwr.msc) › Logs do Windows › Aplicativo, filtre ou procure registros vermelhos de Erro no horário exato da queda e anote o “Nome do módulo com falha” e o código de exceção.',
           'Teste o aplicativo abrindo um arquivo/registro diferente para ver se a queda só acontece com um documento ou função específica.',
           'Confira se há atualização pendente do programa no Portal da Empresa / Central de Software e se o disco C: tem espaço livre suficiente.',
-          'Feche programas pesados concorrentes e verifique se o aplicativo possui opção de reparo ou modo seguro (ex.: /safe no Office).',
+          'Feche programas pesados concorrentes e veja se o aplicativo possui opção de reparo ou modo seguro (ex.: /safe no Office).',
         ],
         'Após aplicar atualização/reparo ou testar com outro arquivo, use o aplicativo por alguns minutos sem fechamentos inesperados.',
         'Encaminhe ao N2 / suporte do aplicativo enviando print do evento de Erro do eventvwr.msc, a versão instalada, o patrimônio e o passo exato que dispara o fechamento.',
@@ -747,9 +747,9 @@ export const appsCloudFlows: Flow[] = [
     icon: 'appwindow',
     nodes: {
       start: q(
-        'A instalação ou atualização está sendo feita pelo catálogo oficial da empresa (Portal da Empresa / Intune ou Central de Software)?',
+        'A instalação ou atualização usa o catálogo oficial da empresa?',
         [
-          'Verifique se o usuário está tentando instalar pela loja corporativa homologada (Portal da Empresa / Intune ou Central de Software) ou por um instalador baixado manualmente de algum site.',
+          'Veja se o usuário está tentando instalar pela loja corporativa homologada (Portal da Empresa / Intune ou Central de Software) ou por um instalador baixado manualmente de algum site.',
           'No Windows corporativo, contas padrão não têm permissão de administrador para rodar instaladores avulsos da internet.',
         ],
         'O catálogo oficial (Portal da Empresa / Intune) instala softwares aprovados com segurança e sem pedir senha de administrador; instaladores soltos são bloqueados por política.',
@@ -799,7 +799,7 @@ export const appsCloudFlows: Flow[] = [
     icon: 'folderopen',
     nodes: {
       start: q(
-        'O aviso mostra o nome de outro colega da equipe como quem está com o arquivo aberto?',
+        'O aviso identifica outro colega com o arquivo aberto?',
         [
           'Leia o aviso completo exibido pelo Excel, Word ou Windows (ex.: “O arquivo está bloqueado para edição por ‘Nome do Colega’”).',
           'Repare se o nome citado é realmente de outra pessoa, se é o próprio usuário atual ou se diz apenas “outro usuário” sem nome.',
@@ -877,7 +877,7 @@ export const appsCloudFlows: Flow[] = [
       'Nunca extraia nem execute arquivos compactados recebidos de remetentes desconhecidos ou inesperados — anexos .zip/.rar são um vetor comum de malware.',
     nodes: {
       start: q(
-        'O arquivo compactado está no formato .zip padrão ou em outro formato (.rar / .7z)?',
+        'O arquivo é .zip ou usa outro formato?',
         [
           'Abra o Explorador (Windows + E), ative Exibir › Mostrar › Extensões de nomes de arquivos e confira o final do nome (.zip, .rar, .7z ou dividido em .part1.rar).',
           'Verifique também em botão direito › Propriedades se o arquivo tem tamanho maior que 0 KB (0 KB indica download incompleto).',

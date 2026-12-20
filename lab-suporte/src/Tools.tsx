@@ -1,3 +1,5 @@
+import './reference.css'
+import type { VisualId } from './visuals/types'
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
 import { ChevronDown, ArrowRight } from 'lucide-react'
 import { subnetDetails, sameSubnet, cidr } from './subnet'
@@ -52,6 +54,28 @@ const errorAreas = [
   'Windows Update',
   'Linux',
 ] as const
+
+const cableViews = [
+  ['Conector', 'hw-rj45-leds'],
+  ['Ponto de rede', 'hw-network-physical'],
+  ['Rack', 'n2-infra-rack-switch'],
+  ['VLAN', 'n2-network-osi-vlan'],
+  ['Dock', 'hw-safety-dock'],
+] as const satisfies readonly (readonly [string, VisualId])[]
+
+function CableViews() {
+  const [image, change] = useState<VisualId>('hw-rj45-leds')
+  return (
+    <div className="tool-reference">
+      <div className="pills" role="group" aria-label="Imagens de infraestrutura">
+        {cableViews.map(([label, id]) => (
+          <button key={id} aria-pressed={image === id} onClick={() => change(id)}>{label}</button>
+        ))}
+      </div>
+      <VisualGuide id={image} compact />
+    </div>
+  )
+}
 
 export default function Tools({
   tab,
@@ -223,11 +247,7 @@ export default function Tools({
                     : tools[tab]}
           </h2>
           {tab === 0 && (
-            <p>
-              No Windows, pressione <b>Windows + R</b> e abra <code>cmd</code> ou{' '}
-              <code>powershell</code>. No Linux, use o terminal <code>Bash</code>. Copiar não
-              executa nada sozinho — você só cola no terminal da estação atendida.
-            </p>
+            <p className="small">Copie o comando e execute no terminal indicado, se autorizado.</p>
           )}
           {[0, 7, 9].includes(tab) && (
             <>
@@ -238,7 +258,7 @@ export default function Tools({
                   tab === 0
                     ? 'Buscar CMD, PowerShell ou Bash (Linux)'
                     : tab === 7
-                      ? 'Buscar peça, conector ou sintoma (ex.: NVMe, DisplayPort, CMOS)'
+                      ? 'Buscar peça, conector ou sintoma'
                       : 'Buscar termo'
                 }
               />
@@ -253,7 +273,7 @@ export default function Tools({
                   </div>
                   <details className="why">
                     <summary>
-                      Personalizar destino e porta nos comandos
+                      Personalizar destino e porta
                       <ChevronDown />
                     </summary>
                     <div className="fields host-fields">
@@ -287,13 +307,7 @@ export default function Tools({
                       </p>
                     )}
                   </details>
-                  <details className="why">
-                    <summary>
-                      Ver guia visual de ipconfig /all (o que observar na tela)
-                      <ChevronDown />
-                    </summary>
-                    <VisualGuide id="cmd-ipconfig" compact />
-                  </details>
+
                 </>
               )}
               {tab !== 7 && !list.length && <p>Nenhum resultado.</p>}
@@ -322,7 +336,7 @@ export default function Tools({
                       {cmdGuide && (
                         <CommandInterpreter
                           guide={cmdGuide}
-                          summaryLabel="Como interpretar a saída deste comando"
+                          summaryLabel="Interpretar resultado"
                           showVisual
                         />
                       )}
@@ -336,10 +350,7 @@ export default function Tools({
                 })}
               {tab === 7 && (
                 <>
-                  <p className="small">
-                    Identificação visual de conectores, módulos internos, LEDs de diagnóstico, rede
-                    física e partes de impressora. Toque na imagem para ampliar os detalhes.
-                  </p>
+
                   <div className="pills pills-spaced" role="group" aria-label="Filtrar por área física">
                     {hardwareZones.map((z) => (
                       <button
@@ -362,10 +373,10 @@ export default function Tools({
                         <span className="badge">{card.zone}</span>
                       </div>
                       <p>{card.summary}</p>
-                      <VisualGuide id={card.visual} />
+                      <VisualGuide id={card.visual} compact />
                       <details className="why">
                         <summary>
-                          Ficha de identificação, cuidados e sintomas
+                          Identificação e cuidados
                           <ChevronDown />
                         </summary>
                         <div className="learn-section">
@@ -491,11 +502,7 @@ export default function Tools({
           )}
           {tab === 1 && (
             <>
-              <p>
-                Calcule a faixa de endereços de uma rede a partir de um IP com prefixo (ex.:{' '}
-                <code>192.168.1.20/24</code>) e confira se outro IP (como o gateway) pertence à
-                mesma sub-rede.
-              </p>
+              <p className="small">Digite o IP com o prefixo da rede. Exemplo <code>192.168.1.20/24</code>.</p>
               <label>
                 IPv4/prefixo
                 <input
@@ -591,11 +598,7 @@ export default function Tools({
           )}
           {tab === 3 && (
             <>
-              <p>
-                CIDR é a forma abreviada da máscara de rede (ex.: <code>/24</code> equivale a{' '}
-                <code>255.255.255.0</code>). Quanto maior o número após a barra, menos endereços
-                cabem na rede.
-              </p>
+
               <label>
                 Prefixo ou máscara IPv4
                 <input
@@ -624,35 +627,22 @@ export default function Tools({
           )}
           {tab === 4 && (
             <>
-              <p>
-                Porta é o “canal numérico” que cada serviço usa na rede. <b>TCP</b> confirma a
-                entrega dos dados (sites, e-mail, pastas); <b>UDP</b> prioriza velocidade sem
-                confirmação (DNS, DHCP, chamadas). O ambiente pode adotar outras portas conforme a
-                política local.
-              </p>
+              <p className="small">Confira as portas usadas no seu ambiente.</p>
               <DataTable heads={['Serviço', 'Porta', 'Para que serve']} rows={ports} />
               <h3>Códigos HTTP comuns em sistemas web</h3>
-              <p className="small">
-                Códigos <b>4xx</b> costumam apontar endereço, login, proxy ou permissão; códigos{' '}
-                <b>5xx</b> indicam falha ou indisponibilidade do próprio servidor do sistema.
-              </p>
+              <p className="small"><b>4xx</b> · Confira o pedido e as permissões. <b>5xx</b> · Verifique o servidor.</p>
               <DataTable heads={['Código', 'O que significa na prática']} rows={httpCodes} />
             </>
           )}
           {tab === 5 && (
             <>
-              <p>
-                <b>IPs privados (RFC 1918)</b> funcionam apenas dentro da rede interna da empresa ou
-                residência — não são acessados diretamente da internet. Já os{' '}
-                <b>endereços especiais</b> abaixo ajudam a reconhecer rapidamente falhas de DHCP (
-                <code>169.254.x.x</code>) ou testes locais (<code>127.0.0.1</code>).
-              </p>
+              <p className="small">IPs privados são usados na rede interna.</p>
               <DataTable heads={['Bloco', 'Faixa', 'Tamanho aproximado']} rows={ranges} />
               <h3>Endereços especiais de diagnóstico</h3>
               <DataTable heads={['Bloco', 'Tipo', 'O que significa na prática']} rows={specialRanges} />
               <details className="why block-spaced">
                 <summary>
-                  Analisar endereço MAC (formato e detecção de MAC aleatório)
+                  Analisar endereço MAC
                   <ChevronDown />
                 </summary>
                 <p className="small">
@@ -700,13 +690,7 @@ export default function Tools({
           )}
           {tab === 6 && (
             <>
-              <p>
-                <b>T568A</b> e <b>T568B</b> são os dois padrões oficiais que definem a ordem das
-                cores dos 8 fios dentro do conector de rede RJ-45. Em cabos diretos (PC ↔ tomada ou
-                switch), use o <b>mesmo padrão nas duas pontas</b> — nas empresas, o T568B é o mais
-                usado. Observe o conector de frente para os contatos dourados, trava para trás e
-                cabo para baixo (pino 1 à esquerda ao 8 à direita).
-              </p>
+              <p className="small">Cabo direto usa o mesmo padrão nas duas pontas. Contatos dourados de frente, trava atrás e cabo para baixo. Leia da esquerda para a direita.</p>
               <table>
                 <thead>
                   <tr>
@@ -737,11 +721,7 @@ export default function Tools({
                   ))}
                 </tbody>
               </table>
-              <VisualGuide id="hw-rj45-leds" />
-              <VisualGuide id="hw-network-physical" />
-              <VisualGuide id="n2-infra-rack-switch" />
-              <VisualGuide id="n2-network-osi-vlan" />
-              <VisualGuide id="hw-safety-dock" />
+              <CableViews />
               <h3>Categorias de cabeamento estruturado e fibra</h3>
               <DataTable heads={['Padrão', 'Velocidade', 'Alcance / Banda', 'Uso típico']} rows={cableCategories} />
               <h3>Padrões PoE (Power over Ethernet)</h3>
@@ -754,10 +734,7 @@ export default function Tools({
           )}
           {tab === 8 && (
             <>
-              <p>
-                Listas desta sessão, mantidas só em memória até recarregar a página ou encerrar a
-                sessão. Limpe a lista antes de atender outro equipamento.
-              </p>
+              <p className="small">Limpe a lista a cada atendimento. Recarregar ou encerrar apaga as marcações.</p>
               {checklists.map(([title, ...rows], i) => {
                 const prefix = i + '-'
                 return (
@@ -800,10 +777,7 @@ export default function Tools({
           )}
           {tab === 10 && (
             <>
-              <p>
-                Referência rápida de códigos frequentes no Windows, Event Viewer, rede e impressão.
-                Use o código como ponto de partida — confirme no contexto antes de concluir a causa.
-              </p>
+              <p className="small">Confirme o contexto do erro antes de agir.</p>
               <SearchBox
                 value={term}
                 onChange={find}
@@ -840,17 +814,12 @@ export default function Tools({
           )}
           {tab === 11 && (
             <>
-              <p>
-                Guia rápido de teclas de BIOS/UEFI, Menu de Boot, diagnósticos embarcados, códigos
-                de LED/bipe e ferramentas homologadas dos principais fabricantes de computadores e
-                impressoras corporativas.
-              </p>
-              <VisualGuide id="n2-vendor-bios-epsa" />
-              <VisualGuide id="n2-macos-network" />
+
+
               <SearchBox
                 value={term}
                 onChange={find}
-                placeholder="Buscar fabricante, tecla, ePSA, Service Tag ou impressora"
+                placeholder="Buscar fabricante, modelo ou tecla"
               />
               <div className="pills pills-spaced" role="group" aria-label="Filtrar por tipo de equipamento">
                 {(['Todos', 'Computadores', 'Impressoras'] as const).map((k) => (
@@ -865,6 +834,13 @@ export default function Tools({
                 ))}
               </div>
               {!filteredVendors.length && <p>Nenhum fabricante encontrado.</p>}
+              {filteredVendors.length > 0 && (
+                <div className="tool-reference">
+                  <VisualGuide compact id={filteredVendors[0].kind === 'Impressoras'
+                    ? 'hw-printer-body'
+                    : filteredVendors[0].id === 'apple-mac' ? 'n2-macos-network' : 'n2-vendor-bios-epsa'} />
+                </div>
+              )}
               {filteredVendors.map((v) => (
                 <article key={v.id} className="hw-atlas-card">
                   <div className="error-head">
@@ -894,7 +870,7 @@ export default function Tools({
                   </div>
                   <details className="why">
                     <summary>
-                      Códigos de LED/bipe e peculiaridades técnicas
+                      Luzes, bipes e dicas
                       <ChevronDown />
                     </summary>
                     <div className="learn-section">
@@ -941,7 +917,7 @@ export default function Tools({
   )
 
   return (
-    <>
+    <section className="tool-view">
       <h1>Ferramentas</h1>
       {categories}
       {tools.map((name, index) => (
@@ -956,6 +932,6 @@ export default function Tools({
           {index === tab && content}
         </div>
       ))}
-    </>
+    </section>
   )
 }

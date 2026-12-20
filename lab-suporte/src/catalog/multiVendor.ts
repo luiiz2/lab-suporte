@@ -15,7 +15,7 @@ export const multiVendorFlows: Flow[] = [
     specialty: 'hardware-fabricantes',
     nodes: {
       start: q(
-        'O equipamento conclui o POST inicial (exibe o logo do fabricante ou abre o menu UEFI/Boot) sem travar em código de LED ou bipe?',
+        'O PC conclui o POST sem travar em um código de LED ou bipe?',
         [
           'Antes de forçar o desligamento, observe os LEDs de energia, carga ou Caps Lock e ouça eventuais bipes curtos/musicais logo após pressionar o botão Power.',
           'Se houver padrão repetitivo (ex.: Dell 2 âmbar + 4 brancos; HP Caps Lock piscando longas + curtas; Lenovo melodia de bipe), anote a contagem exata e o Service Tag/Serial da etiqueta externa.',
@@ -57,7 +57,7 @@ export const multiVendorFlows: Flow[] = [
         },
       ),
       diag_uefi: q(
-        'O diagnóstico embarcado do fabricante (ePSA, Lenovo Diagnostics ou HP Hardware Diagnostics) apontou alguma falha com código de erro?',
+        'O diagnóstico integrado do fabricante retornou código de falha?',
         [
           'Execute o teste rápido (Quick Test) de memória RAM, SSD/NVMe, bateria e placa-mãe dentro do diagnóstico UEFI do fabricante com o carregador conectado.',
           'Se um componente falhar, fotografe ou anote o código completo exibido na tela: Error Code + Validation Code (Dell), Result Code (Lenovo) ou Failure ID de 24 dígitos (HP).',
@@ -190,7 +190,7 @@ export const multiVendorFlows: Flow[] = [
         'O equipamento havia ficado preso em estado elétrico/EC travado (flea power) ou bloqueado por periférico externo conectado durante a inicialização.',
         [
           'Aproveite que o equipamento voltou a dar vídeo para rodar um teste rápido no diagnóstico embarcado (ePSA / Lenovo / HP Diagnostics) e descartar falha intermitente de bateria ou memória.',
-          'No Windows, consulte versão da BIOS e Serial com Get-CimInstance Win32_BIOS para verificar se há atualização homologada de BIOS/EC que corrija travamentos de suspensão/energia.',
+          'No Windows, consulte versão da BIOS e Serial com Get-CimInstance Win32_BIOS para ver se há atualização homologada de BIOS/EC que corrija travamentos de suspensão/energia.',
           'Reconecte dock, monitores e periféricos USB um por vez para identificar se algum acessório específico volta a provocar o travamento.',
           'Oriente o usuário a evitar desligamento brusco durante atualizações e a usar apenas carregador/dock com potência homologada.',
         ],
@@ -217,11 +217,11 @@ export const multiVendorFlows: Flow[] = [
     specialty: 'hardware-fabricantes',
     nodes: {
       start: q(
-        'A dock está na porta USB-C com vídeo/energia (raio/DP) e com a fonte original?',
+        'A dock usa a fonte original e a porta USB-C com vídeo e energia?',
         [
           'Observe os ícones ao lado das portas USB-C do notebook: a dock precisa estar na porta marcada com raio (Thunderbolt) ou símbolo DisplayPort/energia (PD) — portas só de dados não entregam vídeo nem carga.',
           'Confira a etiqueta da fonte ligada à própria dock: modelos corporativos (Dell WD19/WD22, Lenovo USB-C/TB, HP G5/G4) exigem fonte dedicada de alta potência (ex.: 90W, 130W ou 180W) e não operam corretamente com carregadores fracos.',
-          'Verifique se o LED indicador da dock/cabo acende e se não há pino torto, dobra severa no cabo cativo ou adaptador intermediário fora do padrão.',
+          'Veja se o LED indicador da dock/cabo acende e se não há pino torto, dobra severa no cabo cativo ou adaptador intermediário fora do padrão.',
         ],
         'Conectar a dock em porta USB-C somente dados ou alimentar a estação com carregador de baixa potência é a causa mais frequente de monitor apagado, USB oscilando e aviso de carregamento lento.',
         ['Porta USB-C compatível (Thunderbolt/DP/PD) e fonte nominal da dock confirmadas.', 'drenagem'],
@@ -360,7 +360,7 @@ export const multiVendorFlows: Flow[] = [
         'Controlador USB-C/Power Delivery recuperado com drenagem elétrica',
         'O controlador interno da dock havia entrado em estado travado durante negociação USB-C/PD após suspensão, desconexão abrupta ou oscilação elétrica.',
         [
-          'Verifique se todos os subsistemas da dock voltaram juntos: carregamento do notebook, monitores externos (resolução e taxa de atualização), teclado/mouse USB e placa Ethernet.',
+          'Veja se todos os subsistemas da dock voltaram juntos: carregamento do notebook, monitores externos (resolução e taxa de atualização), teclado/mouse USB e placa Ethernet.',
           'Confirme em janela de manutenção se o firmware da dock e a BIOS do notebook estão na versão homologada pela TI para reduzir recorrências após suspensão.',
           'Oriente o usuário a evitar desconectar a dock no meio de atualizações ou puxar o conector USB-C em ângulo forçado.',
           'Se o posto for compartilhado (hot-desking), registre o modelo da dock e do notebook para acompanhar compatibilidade multi-fabricante.',
@@ -418,7 +418,7 @@ export const multiVendorFlows: Flow[] = [
       'Em Macs com FileVault ativo, nunca apague nem reformate o disco no Utilitário de Disco sem antes confirmar backup e custódia da Chave de Recuperação (PRK) no MDM (Intune/Jamf).',
     nodes: {
       start: q(
-        'O Mac inicia a sessão do usuário normalmente e conecta à rede corporativa com IP válido e resolução de nomes (DNS)?',
+        'O Mac inicia a sessão e acessa a rede corporativa com IP e DNS válidos?',
         [
           'Se o Mac estiver travado antes da mesa pedindo senha recusada no FileVault ou Chave de Recuperação, não abra o Utilitário de Disco para apagar o volume — trate como bloqueio de acesso/FileVault.',
           'Com o macOS aberto, vá em Ajustes do Sistema › Rede (Wi-Fi ou Ethernet) › Detalhes e confirme endereço IPv4 da faixa corporativa (não 169.254.x.x), roteador/gateway e DNS interno.',
@@ -460,7 +460,7 @@ export const multiVendorFlows: Flow[] = [
         },
       ),
       filevault_ou_wifi: q(
-        'O bloqueio acontece antes de carregar o macOS (senha recusada no FileVault ou pedido de Chave de Recuperação)?',
+        'O bloqueio ocorre antes do macOS, na senha do FileVault ou na chave de recuperação?',
         [
           'Observe se o equipamento exibe a tela inicial de desbloqueio de disco FileVault, pede a Chave de Recuperação (sequência de blocos de 4 caracteres) ou cai no Recovery sem aceitar a senha.',
           'Antes de esgotar tentativas, confira o indicador de teclado no canto superior direito da tela (ex.: Brasileiro vs. EUA) e se o Caps Lock não está ligado.',
@@ -505,7 +505,7 @@ export const multiVendorFlows: Flow[] = [
         'A falha no Mac está em pastas de rede (SMB) ou na impressora corporativa?',
         [
           'Para pasta compartilhada: no Finder, use Ir › Conectar ao Servidor (Command + K) e confirme se o endereço segue o padrão smb://servidor.empresa.local/pasta (sempre com barras / e nunca \\).',
-          'Verifique se o Mac resolve o nome completo (FQDN) do servidor de arquivos e se não há credencial antiga presa no aplicativo Acesso às Chaves (Keychain Access).',
+          'Veja se o Mac resolve o nome completo (FQDN) do servidor de arquivos e se não há credencial antiga presa no aplicativo Acesso às Chaves (Keychain Access).',
           'Se as pastas SMB funcionam bem e a dificuldade é adicionar fila ou imprimir em impressora corporativa (AirPrint, IPP ou código de usuário), selecione a trilha de impressão.',
         ],
         'No macOS, pastas SMB dependem de sintaxe smb://, DNS/FQDN e Acesso às Chaves, enquanto impressão corporativa depende de AirPrint/IPP (porta 631) ou driver oficial — trilhas totalmente distintas.',
@@ -567,7 +567,7 @@ export const multiVendorFlows: Flow[] = [
           'Abra Ajustes do Sistema › Rede › Wi-Fi › Detalhes e confirme que o Mac está na rede corporativa certa (não em rede Visitantes) e que Endereço Wi-Fi Privado está configurado conforme a política de NAC/802.1X da empresa.',
           'Confira em Ajustes do Sistema › Geral › Gerenciamento de Dispositivos (Perfis) se os perfis de Wi-Fi, proxy e certificado raiz da empresa estão presentes; se expirados, sincronize o app do MDM (Portal da Empresa / Jamf Self Service).',
           'No Terminal, teste a tradução de nomes internos com nslookup (trocando example.com pelo FQDN interno da empresa) e confirme se o servidor DNS respondendo é o interno.',
-          'No aplicativo Acesso às Chaves (Keychain Access), verifique se o certificado corporativo não aparece com “X” vermelho ou duplicado vencido — remova apenas credenciais expiradas sob orientação de TI.',
+          'No aplicativo Acesso às Chaves (Keychain Access), veja se o certificado corporativo não aparece com “X” vermelho ou duplicado vencido — remova apenas credenciais expiradas sob orientação de TI.',
         ],
         'Reconecte ao Wi-Fi corporativo, confirme recebimento de IP válido (não 169.254.x.x) e abertura de um sistema interno e de um site HTTPS sem alertas de certificado.',
         'Se o perfil MDM não renovar o certificado ou o RADIUS/802.1X continuar recusando o Mac, encaminhe para Redes / MDM com Serial Number, endereço MAC da interface Wi-Fi e horário exato da tentativa.',
@@ -615,7 +615,7 @@ export const multiVendorFlows: Flow[] = [
     specialty: 'hardware-fabricantes',
     nodes: {
       start: q(
-        'A impressora imprime a Página de Configuração pelo painel sem erro crítico?',
+        'A Página de Configuração sai pelo painel sem erro crítico?',
         [
           'Verifique o visor e os LEDs no corpo da impressora em busca de alertas bloqueantes: HP 49.xx/50.xx, Ricoh SC 54x/3xx, Kyocera C6000/WT cheia, Epson Maintenance Box cheia ou Brother “Substituir Cilindro/Fusor”.',
           'Imprima o relatório interno pelo painel físico (HP: Relatórios › Configuração; Brother: Configuração de Rede ou 3× botão Go; Epson: Folha de Status de Rede; Ricoh: Página de Configuração; Kyocera: Menu Sistema › Página de Status).',
@@ -765,7 +765,7 @@ export const multiVendorFlows: Flow[] = [
         [
           'Inspecione o cabo Ethernet RJ-45 na traseira da impressora e no ponto de parede (LED de link deve acender); se estiver no Wi-Fi, confirme o SSID corporativo correto na Folha de Status.',
           'Se a página de configuração mostrar 169.254.x.x ou 0.0.0.0, reinicie a impressora e confira com a equipe de Redes se há reserva DHCP ativa para o MAC impresso na folha ou se o ponto de rede está na VLAN de impressoras.',
-          'A partir da estação afetada, teste alcance com ping (trocando 192.168.1.50 pelo IP real) e verifique se outra estação do mesmo setor também não alcança o painel Web (EWS).',
+          'A partir da estação afetada, teste alcance com ping (trocando 192.168.1.50 pelo IP real) e veja se outra estação do mesmo setor também não alcança o painel Web (EWS).',
           'Não faça reset de fábrica na impressora sem autorização: isso apaga IP fixo, certificados e livros de endereços de digitalização (Scan to Folder/Email).',
         ],
         'Imprima nova Página de Configuração confirmando IP corporativo válido e abra o painel Web (EWS) no navegador da estação.',
@@ -794,7 +794,7 @@ export const multiVendorFlows: Flow[] = [
         [
           'No painel Web da impressora (HP EWS, Brother Web UI, Epson Web Config, Ricoh WIM ou Kyocera Command Center RX), verifique o Log de Trabalhos: trabalhos listados como “Cancelado/Erro de Autenticação” apontam para cota/User Code ou formato de papel incompatível na bandeja.',
           'No Windows, verifique o estado do Spooler com Get-Service Spooler e confirme se não há um documento corrompido travando a fila (cancele apenas trabalhos do usuário solicitante e nunca apague filas compartilhadas sem autorização).',
-          'Se a fila estiver publicada em servidor de impressão (\\\\srv-print\\fila), teste a partir de outro computador do setor para confirmar se o problema é coletivo no servidor ou isolado nesta estação.',
+          'Se a fila estiver publicada em servidor de impressão (\\\\srv-print\\fila), teste a partir de outro computador do setor para ver se o problema é coletivo no servidor ou isolado nesta estação.',
           'Registre também no painel Web os contadores totais e percentuais de fusor/cilindro/resíduo caso haja degradação de qualidade ou lentidão intermitente.',
         ],
         'Envie um documento simples de 1 página (PDF ou texto) e confirme que ele sai do Spooler, aparece como concluído no log do EWS e é impresso sem retenção.',

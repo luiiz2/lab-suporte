@@ -17,7 +17,7 @@ export const networkInfraFlows: Flow[] = [
       'No rack, nunca desconecte cabos sem etiqueta, uplinks de fibra (SFP) ou portas de servidores e switches críticos sem autorização e janela combinada.',
     nodes: {
       start: q(
-        'Ao substituir o patch cord da estação por um cabo sabidamente funcional na mesma tomada de parede, o link físico sobe?',
+        'O link volta com um cabo testado na mesma tomada de rede?',
         [
           'Anote a etiqueta da tomada/keystone na parede ou piso (ex.: PT-04 ou A2-18) e verifique visualmente se o encaixe RJ-45 está firme, sem pinos amassados ou oxidação.',
           'Conecte um patch cord Cat5e/Cat6 previamente testado entre a estação e a mesma tomada, observando os LEDs da porta RJ-45 e executando Get-NetAdapter no PowerShell.',
@@ -57,7 +57,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       ponto_vizinho: q(
-        'O mesmo equipamento e o mesmo patch cord fecham link normalmente em outra tomada de rede próxima?',
+        'O mesmo aparelho e cabo conectam em outra tomada de rede próxima?',
         [
           'Conecte o mesmo notebook (ou desktop de teste) com o mesmo patch cord em uma tomada vizinha comprovadamente ativa no setor e anote a etiqueta usada como referência.',
           'Observe se os LEDs de link/atividade acendem na porta RJ-45 e se o adaptador Ethernet muda para conectado no Windows.',
@@ -96,7 +96,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       rack: q(
-        'Na inspeção visual autorizada do rack, a posição correspondente à etiqueta no patch panel está manobrada até uma porta ativa do switch?',
+        'Na inspeção autorizada, o ponto identificado no patch panel liga a uma porta ativa do switch?',
         [
           'Com acesso autorizado ao rack, localize no patch panel a identificação exata da tomada da mesa (ex.: PP01-18) sem puxar chicotes ou desconectar cabos de outros usuários.',
           'Acompanhe visualmente se há um patch cord firme ligando essa porta do patch panel a uma porta do switch de acesso e observe o estado do LED dessa porta no switch.',
@@ -150,7 +150,7 @@ export const networkInfraFlows: Flow[] = [
         'Falha na placa Ethernet local, adaptador USB-RJ45 ou dock station',
         'O equipamento não fechou link nem na tomada original nem em um ponto comprovadamente ativo, indicando falha na interface de rede local, na dock ou no driver.',
         [
-          'Rode Get-NetAdapter para verificar se a placa Ethernet aparece como Disabled (desativada) ou se desapareceu da lista.',
+          'Rode Get-NetAdapter para ver se a placa Ethernet aparece como Disabled (desativada) ou se desapareceu da lista.',
           'Em notebooks com dock station ou adaptador USB-C/Ethernet, teste em outra porta USB-C ou conecte o cabo direto na porta RJ-45 do equipamento se disponível.',
           'Abra devmgmt.msc e confira em Adaptadores de rede se há triângulo amarelo (Código 10/43) ou dispositivo desconhecido; atualize ou reinstale apenas o driver homologado.',
           'Caso a placa onboard ou a dock siga sem subir em dois pontos bons, providencie adaptador USB-Ethernet reserva ou substitua a dock.',
@@ -207,7 +207,7 @@ export const networkInfraFlows: Flow[] = [
       'Nunca ligue as duas pontas de um mesmo cabo em portas de parede ou switch (gera loop de rede) nem reinicie switches de produção sem janela e autorização expressa de Redes.',
     nodes: {
       start: q(
-        'A porta do switch (ou o dispositivo ligado a ela) apresenta LED apagado/âmbar de falha ou aparelho PoE totalmente sem energia?',
+        'Há LED apagado ou âmbar de falha na porta ou no dispositivo, ou falta energia PoE?',
         [
           'Com acesso autorizado ao rack, observe o LED da porta correspondente no switch de acesso (verde, âmbar fixo/piscando ou apagado) e confira os LEDs da interface RJ-45 no dispositivo da ponta.',
           'Se o equipamento for alimentado por rede (Access Point, telefone IP ou câmera), confirme se o visor ou LED de energia chegou a acender.',
@@ -246,7 +246,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       poe_ou_loop: q(
-        'O equipamento afetado depende de alimentação PoE (802.3af/at) e falhou sem indício de loop ou novo mini-switch na mesa?',
+        'O aparelho usa PoE e falhou sem sinal de loop ou novo mini-switch na mesa?',
         [
           'Confira na etiqueta do dispositivo a classe PoE exigida (802.3af até 15,4 W vs 802.3at PoE+ até 30 W) e observe se outros aparelhos PoE recém-conectados no mesmo switch também desligaram ou reiniciam em ciclo.',
           'Inspecione fisicamente a mesa e a tomada de parede para descartar cabo ligado com as duas pontas na rede (loop) ou mini-switch/hub doméstico conectado sem autorização.',
@@ -287,7 +287,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       vlan_trunk: q(
-        'Com o link ativo na porta, o equipamento recebe endereço IPv4 e Gateway da sub-rede/VLAN esperada para o setor?',
+        'Com link ativo, o IPv4 e o gateway pertencem à VLAN esperada?',
         [
           'Conecte um computador de teste (ou consulte a estação afetada), abra o Prompt de Comando e execute ipconfig /all para conferir Endereço IPv4, Máscara de sub-rede e Gateway Padrão.',
           'Compare a sub-rede recebida com a faixa oficial do setor e confirme se o dispositivo exige porta em modo Access (um host na VLAN de dados) ou Trunk (uplink/AP corporativo com múltiplas VLANs).',
@@ -372,7 +372,7 @@ export const networkInfraFlows: Flow[] = [
         'Porta ativa na VLAN correta; investigar negociação de velocidade, ACL ou 802.1X/NAC',
         'A camada física e o DHCP da VLAN funcionaram, mas o desempenho ou o acesso está restrito por link negociado abaixo do esperado (10/100 Mbps), lista de controle de acesso (ACL) ou quarentena NAC/802.1X.',
         [
-          'Execute Get-NetAdapter no PowerShell e verifique se LinkSpeed está em 1 Gbps; se estiver preso em 100 Mbps ou 10 Mbps, substitua o patch cord e revise a porta/cabeamento.',
+          'Execute Get-NetAdapter no PowerShell e veja se LinkSpeed está em 1 Gbps; se estiver preso em 100 Mbps ou 10 Mbps, substitua o patch cord e revise a porta/cabeamento.',
           'Teste o alcance ao gateway e valide se o perfil de rede e a autenticação 802.1X/certificado de máquina estão íntegros.',
           'Compare o acesso a partir de outro ponto da mesma VLAN para distinguir bloqueio individual de porta (NAC/ACL) de regra geral da sub-rede.',
           'Documente MAC, IPv4, LinkSpeed, porta/etiqueta e destino bloqueado para inspeção fina pela equipe de Redes.',
@@ -397,7 +397,7 @@ export const networkInfraFlows: Flow[] = [
     specialty: 'rede-infra',
     nodes: {
       start: q(
-        'O Access Point (AP) do setor está energizado (LED de operação normal) e irradiando o SSID corporativo para os dispositivos próximos?',
+        'O AP está ligado, com LED normal e SSID corporativo visível por perto?',
         [
           'Observe visualmente o LED do Access Point instalado no teto ou parede (sem usar escadas improvisadas nem puxar o equipamento) e anote o padrão de cor/piscada.',
           'Confira em pelo menos dois dispositivos na mesma sala se o nome da rede (SSID) corporativa aparece disponível para conexão.',
@@ -439,7 +439,7 @@ export const networkInfraFlows: Flow[] = [
         'Em netsh wlan, o Wi-Fi está em 5/6 GHz, sinal > 65% e trocando de AP (roaming)?',
         [
           'Abra o Prompt de Comando e execute netsh wlan show interfaces; anote SSID, BSSID (MAC do rádio do AP), Tipo de rádio (802.11n/ac/ax), Canal e Sinal (%).',
-          'Verifique se o canal está na faixa de 2,4 GHz (canais 1 a 13, sujeita a forte interferência) em vez de 5/6 GHz (canais 36+), e observe se a conexão cai ou fica presa ao mesmo BSSID fraco ao caminhar entre salas.',
+          'Veja se o canal está na faixa de 2,4 GHz (canais 1 a 13, sujeita a forte interferência) em vez de 5/6 GHz (canais 36+), e observe se a conexão cai ou fica presa ao mesmo BSSID fraco ao caminhar entre salas.',
         ],
         'A leitura de BSSID, canal e sinal comprova se há cliente preso a AP distante (sticky client), queda no roaming entre salas ou degradação na banda congestionada de 2,4 GHz.',
         ['Está em 5/6 GHz com sinal forte (> 65%) e roaming normal, mas a navegação/chamada segue instável.', 'saturacao_latencia'],
@@ -476,7 +476,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       saturacao_latencia: q(
-        'Em ping -n 10 para o gateway padrão, ocorrem perda de pacotes ou picos de latência acima de 30 ms em salas cheias ou horários de pico?',
+        'Na lotação ou no pico, ping -n 10 ao gateway mostra perda ou picos acima de 30 ms?',
         [
           'Descubra o IP do Gateway Padrão rodando ipconfig e execute ping -n 10 seguido do gateway real (substituindo 192.168.1.1 pelo gateway da sua sub-rede Wi-Fi).',
           'Anote a latência mínima, máxima e o percentual de pacotes perdidos, correlacionando com a lotação da sala (ex.: reunião com 25+ aparelhos no mesmo AP) ou horário de pico.',
@@ -559,7 +559,7 @@ export const networkInfraFlows: Flow[] = [
         'O enlace sem fio em 5/6 GHz e a comunicação até o gateway estão estáveis sem perda de pacotes — a lentidão ou falha ocorre após a rede Wi-Fi.',
         [
           'Teste a resolução DNS do destino com nslookup e a abertura da porta TCP do serviço com Test-NetConnection -ComputerName example.com -Port 443 (trocando pelo host e porta reais).',
-          'Compare o acesso ao mesmo sistema via cabo de rede na mesma VLAN (ou em outro navegador) para verificar se existe regra de proxy/firewall específica para o SSID Wi-Fi.',
+          'Compare o acesso ao mesmo sistema via cabo de rede na mesma VLAN (ou em outro navegador) para ver se existe regra de proxy/firewall específica para o SSID Wi-Fi.',
           'Se o problema ocorrer apenas em sites externos ou nuvem, valide também se há saturação do link de internet ou inspeção de proxy na unidade.',
         ],
         'Confirme TcpTestSucceeded : True na porta do serviço e abertura normal do sistema no navegador ou aplicativo.',
@@ -584,9 +584,9 @@ export const networkInfraFlows: Flow[] = [
       'Nunca desative permanentemente o Firewall do Windows nem peça regras genéricas (“liberar tudo”); toda exceção de porta exige escopo mínimo e aprovação de Segurança/Redes.',
     nodes: {
       start: q(
-        'O endereço de destino resolve para o IP esperado, mas Test-NetConnection retorna TcpTestSucceeded : False na porta do serviço?',
+        'O DNS retorna o IP certo, mas Test-NetConnection indica TcpTestSucceeded : False na porta do serviço?',
         [
-          'Abra o PowerShell e execute Test-NetConnection -ComputerName example.com -Port 443 substituindo pelo FQDN/IP e pela porta TCP real do serviço (ex.: 443 HTTPS, 445 SMB, 3389 RDP, 1433 SQL).',
+          'No PowerShell, execute Test-NetConnection -ComputerName example.com -Port 443 substituindo pelo FQDN/IP e pela porta TCP real do serviço (ex.: 443 HTTPS, 445 SMB, 3389 RDP, 1433 SQL).',
           'Confira duas linhas da saída: RemoteAddress (valida se o DNS retornou o IP correto) e TcpTestSucceeded (True = porta alcançada; False = bloqueio, rota ausente ou serviço parado).',
         ],
         'Test-NetConnection comprova objetivamente se o handshake TCP fecha na porta exata, evitando confundir erro de DNS, proxy HTTP ou aplicação com bloqueio de firewall.',
@@ -624,7 +624,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       perfil_local: q(
-        'O mesmo destino e porta também falham em outra estação autorizada na mesma sub-rede/VLAN e o perfil de rede do Windows está correto?',
+        'Outro PC autorizado na mesma VLAN também falha nesse destino e porta, com perfil de rede correto?',
         [
           'Na máquina afetada, execute Get-NetConnectionProfile no PowerShell para conferir o campo NetworkCategory (ex.: DomainAuthenticated em rede de domínio, evitando ficar preso em Public por engano) e verifique alertas no Histórico de proteção sem desativar o firewall.',
           'Repita o mesmo comando Test-NetConnection em uma segunda máquina autorizada da mesma VLAN/sub-rede (e compare rede interna vs VPN, se for o caso).',
@@ -711,7 +711,7 @@ export const networkInfraFlows: Flow[] = [
         [
           'Se RemoteAddress falhou ou devolveu IP divergente, execute nslookup example.com (com o FQDN real) e trate primeiro a resolução DNS ou o perfil de VPN.',
           'Se TcpTestSucceeded retornou True, o firewall já permitiu a conexão na porta: inspecione o erro exato no navegador ou aplicativo (ex.: HTTP 403, 407 Proxy, 500 ou alerta de certificado SSL).',
-          'Em redes com proxy corporativo obrigatório, valide o acesso também no navegador homologado para verificar se há bloqueio por categoria de URL ou inspeção TLS.',
+          'Em redes com proxy corporativo obrigatório, valide o acesso também no navegador homologado para ver se há bloqueio por categoria de URL ou inspeção TLS.',
         ],
         'Confirme tradução DNS correta e registre o código de erro exato da camada de aplicação ou o carregamento bem-sucedido do sistema.',
         'Encaminhe para Redes/Proxy ou suporte da Aplicação enviando a saída do nslookup, o resultado TcpTestSucceeded : True e o print da mensagem de erro.',
@@ -723,7 +723,7 @@ export const networkInfraFlows: Flow[] = [
         [
           'Confira o NetworkCategory retornado por Get-NetConnectionProfile: se a máquina de domínio caiu em Public, valide a comunicação com o Controlador de Domínio e a política de identificação de rede.',
           'Abra Segurança do Windows › Histórico de proteção (e, se autorizado, logs de firewall no Visualizador de Eventos) para identificar se o executável ou a porta foi bloqueado localmente.',
-          'Verifique se o aplicativo está instalado no caminho homologado pela empresa e se todas as GPOs estão atualizadas.',
+          'Veja se o aplicativo está instalado no caminho homologado pela empresa e se todas as GPOs estão atualizadas.',
           'Acione N2 Windows ou Segurança da Informação com o nome do executável, porta, perfil de rede e print do bloqueio — nunca desative o Firewall do Windows como solução.',
         ],
         'Após o ajuste autorizado de perfil ou política, reteste Test-NetConnection e confirme TcpTestSucceeded : True com o firewall ativo.',
@@ -778,10 +778,10 @@ export const networkInfraFlows: Flow[] = [
       'NUNCA abra o gabinete de um nobreak (UPS), PDU ou fonte elétrica — há risco grave de choque elétrico mesmo desconectado da tomada. Diante de cheiro de queimado, fumaça, aquecimento anormal ou vazamento de bateria, afaste-se e acione imediatamente Infraestrutura/Predial.',
     nodes: {
       start: q(
-        'O nobreak (UPS) do rack está emitindo alerta sonoro, exibindo LED vermelho/âmbar de falha ou operando em modo bateria?',
+        'O nobreak do rack apita, mostra LED de falha ou opera na bateria?',
         [
           'Faça apenas inspeção visual e auditiva segura pela frente do rack, sem abrir tampas nem tocar em barramentos: leia o visor LCD e os LEDs do UPS (Online/Rede, Bateria, Sobrecarga/Overload, Replace Battery/Fault).',
-          'Verifique se houve queda ou oscilação elétrica no andar e se os ativos críticos do rack (firewall, switch core, modems/ONTs) permanecem com LEDs de alimentação acesos.',
+          'Veja se houve queda ou oscilação elétrica no andar e se os ativos críticos do rack (firewall, switch core, modems/ONTs) permanecem com LEDs de alimentação acesos.',
         ],
         'Confirmar o estado elétrico do UPS primeiro protege switches e servidores contra desligamento abrupto e separa incidente de energia de falha exclusiva nos links de internet.',
         ['O UPS está apitando, operando na bateria ou exibindo alerta de sobrecarga/falha.', 'tipo_alerta_ups'],
@@ -817,7 +817,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       tipo_alerta_ups: q(
-        'O alerta do UPS indica falta de energia da rede elétrica (modo bateria) em vez de sobrecarga ou defeito interno de bateria?',
+        'O UPS indica falta de energia da rede, sem sobrecarga ou defeito de bateria?',
         [
           'Observe o ícone e a mensagem no painel do UPS: “On Battery” com bipes espaçados indica queda na tomada/circuito elétrico; “Overload” (sobrecarga), “Replace Battery” ou “Fault” com a luz do setor acesa indica excesso de carga ou bateria degradada.',
           'Confira visualmente (sem mexer em fiação exposta) se o plugue principal do UPS está bem encaixado na tomada dedicada e se nenhum aparelho não autorizado (ex.: impressora laser) foi ligado na régua do nobreak.',
@@ -975,7 +975,7 @@ export const networkInfraFlows: Flow[] = [
     specialty: 'rede-infra',
     nodes: {
       start: q(
-        'O telefone IP liga normalmente (visor aceso) e exibe no menu de rede um endereço IPv4 da VLAN de voz?',
+        'O telefone IP liga e mostra um IPv4 da VLAN de voz?',
         [
           'Verifique na traseira do telefone se o cabo vindo da parede está plugado na porta LAN/SW (e não na porta PC) e confirme se o visor acendeu via PoE ou fonte externa original.',
           'Acesse o menu de Status/Rede no visor do aparelho e confira se ele recebeu um endereço IPv4 pertencente à faixa da VLAN de voz (e não 0.0.0.0, “Sem rede” ou IP da VLAN de dados).',
@@ -1014,7 +1014,7 @@ export const networkInfraFlows: Flow[] = [
         },
       ),
       registro_ou_voz: q(
-        'O ramal registra e completa ligações, mas o áudio sai picotado, atrasado, robotizado ou mudo de um lado?',
+        'O ramal completa chamadas, mas o áudio corta, atrasa, fica robótico ou só funciona de um lado?',
         [
           'Confira no visor do telefone IP (ou no softphone) se o ramal exibe status “Registrado” e tente realizar uma chamada rápida para outro ramal interno.',
           'Observe se o sintoma é áudio falhando/robotizado/mudo de um lado durante a chamada ou se o aparelho mostra “Sem registro”, “Sem serviço” ou erro SIP (ex.: 408 Timeout / 403 / 503).',
@@ -1112,7 +1112,7 @@ export const networkInfraFlows: Flow[] = [
         'O ramal registra normalmente, mas os pacotes de áudio em tempo real sofrem perda, variação de atraso (jitter), falta de priorização QoS ou bloqueio de mídia RTP em travessia NAT.',
         [
           'Execute ping -n 10 até o gateway ou IP interno autorizado do PBX/SBC (trocando 192.168.1.1 pelo destino real) para medir perda de pacotes e variação de latência (jitter) — voz estável exige 0% de perda e baixa oscilação.',
-          'Se o usuário utiliza softphone no notebook, teste via cabo Ethernet em vez de Wi-Fi congestionado e verifique se transferências pesadas estão saturando o link da estação ou da filial.',
+          'Se o usuário utiliza softphone no notebook, teste via cabo Ethernet em vez de Wi-Fi congestionado e veja se transferências pesadas estão saturando o link da estação ou da filial.',
           'Em caso de áudio mudo apenas de um lado (one-way audio), registre se acontece em ligações internas ou somente externas (indício clássico de NAT, portas RTP bloqueadas ou SIP ALG interferindo no firewall).',
           'Colete dois exemplos recentes com ramal origem, número destino, horário exato e resultado de perda/latência para análise de QoS (DSCP EF) e tráfego RTP por Redes/Telefonia.',
         ],
@@ -1139,7 +1139,7 @@ export const networkInfraFlows: Flow[] = [
         [
           'Confirme quantos ramais ou andares perderam registro simultaneamente para dimensionar a prioridade do incidente.',
           'Colete IP/sub-rede de origem da VLAN de voz, FQDN/IP do PBX/SBC, saída do Test-NetConnection e o horário exato de início da falha.',
-          'Verifique se o acesso à rede de dados comum (internet/sistemas) segue normal — isso ajuda a isolar falha exclusiva da VLAN de voz ou do servidor de telefonia.',
+          'Veja se o acesso à rede de dados comum (internet/sistemas) segue normal — isso ajuda a isolar falha exclusiva da VLAN de voz ou do servidor de telefonia.',
           'Acione Redes e Telefonia em conjunto para revisar roteamento da VLAN de voz, status do túnel matriz-filial, regras de firewall (portas SIP 5060/5061 e faixa RTP), SIP ALG e disponibilidade do PBX/SBC.',
         ],
         'Confirme TcpTestSucceeded : True ao PBX/SBC, registro automático dos ramais do setor e teste de chamada bem-sucedido.',

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { Plus, Pencil } from 'lucide-react'
+import { Plus, Pencil, ChevronDown } from 'lucide-react'
 import { type Data } from './storage'
 import { match, uid, type Asset } from './tickets'
 import { SearchBox } from './shared'
@@ -58,26 +58,26 @@ export default function Inventory({ db, commit, initial, attend }: InventoryProp
           Cadastrar
         </button>
       </div>
-      <p>
-        Identifique equipamentos pelo patrimônio durante os atendimentos. As fichas ficam só na
-        memória desta página e são apagadas ao recarregar ou encerrar a sessão.
-      </p>
+      <p className="small">Recarregar ou encerrar a sessão apaga os equipamentos.</p>
       {draft ? (
         <div className="panel">
           <h3 ref={formHeading} className="inventory-form-heading" tabIndex={-1}>
             {draft.id ? 'Editar equipamento' : 'Novo equipamento'}
           </h3>
-          <label>
-            Foto da etiqueta para consulta
-            <input
-              type="file"
-              accept="image/*"
-              capture="environment"
-              onChange={(e) => photo(e.target.files?.[0] ? URL.createObjectURL(e.target.files[0]) : '')}
-            />
-          </label>
-          {url && <img className="photo" src={url} alt="Etiqueta em conferência" />}
-          <p className="small">Transcreva o número manualmente. Não guardamos a imagem.</p>
+          <details className="reference-filters">
+            <summary>Consultar foto da etiqueta<ChevronDown /></summary>
+            <label>
+              Escolher foto
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={(e) => photo(e.target.files?.[0] ? URL.createObjectURL(e.target.files[0]) : '')}
+              />
+            </label>
+            {url && <img className="photo" src={url} alt="Etiqueta em conferência" />}
+            <p className="small">Digite o número abaixo. A imagem não é salva.</p>
+          </details>
           {(
             [
               ['tag', 'Patrimônio'],

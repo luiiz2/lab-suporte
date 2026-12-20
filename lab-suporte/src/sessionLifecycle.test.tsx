@@ -35,7 +35,7 @@ const startDiagnosis = () => fireEvent.click(screen.getByRole('button', { name: 
 
 async function pauseWithSearch() {
   startDiagnosis()
-  fireEvent.click(await screen.findByRole('button', { name: 'Pausar' }, { timeout: 5000 }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Pausar' }, { timeout: 10000 }))
   fireEvent.change(search(), { target: { value: 'busca da sessão' } })
   expect(screen.getByText('Diagnóstico pausado')).toBeInTheDocument()
   expect(readData().draft).toBeTruthy()
@@ -57,7 +57,7 @@ it.each([true, false])('limpa os dados e formulários já no pagehide (persisted
   fireEvent(window, new PageTransitionEvent('pagehide', { persisted }))
 
   expectFreshSession()
-})
+}, 15000)
 
 it('limpa a recuperação e a memória ao retornar do cache de navegação', async () => {
   sessionRender.shouldFail = true

@@ -1,0 +1,65 @@
+import stop from '../assets/support/stop.webp'
+import choose from '../assets/support/choose.webp'
+import troubleshoot from '../assets/support/troubleshoot.webp'
+import advanced from '../assets/official/win-winre.webp'
+import vpn from '../assets/support/vpn.webp'
+import diskAlert from '../assets/support/diskAlert.webp'
+import drive from '../assets/support/drive.webp'
+import share from '../assets/support/share.webp'
+import map from '../assets/support/map.webp'
+import discovery from '../assets/support/discovery.webp'
+import display from '../assets/support/display.webp'
+import startup from '../assets/support/startup.webp'
+import wifi from '../assets/official/win-network.webp'
+import add from '../assets/support/add.webp'
+import nps from '../assets/support/nps.webp'
+import wlan from '../assets/support/wlan.webp'
+import eap from '../assets/support/eap.webp'
+import cert from '../assets/support/cert.webp'
+import headers from '../assets/support/headers.webp'
+import timing from '../assets/support/timing.webp'
+
+export const support = {
+  stop: { src: stop, title: 'Erro de parada do Windows 11', alt: 'Erro de parada do Windows 11', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/performance-optimization/troubleshooting-windows-unexpected-restarts-and-stop-code-errors' },
+  choose: { src: choose, title: 'Recuperação · escolha de uma opção', alt: 'Recuperação · escolha de uma opção', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/deployment/updates-lifecycle/how-to-uninstall-a-windows-update' },
+  troubleshoot: { src: troubleshoot, title: 'Recuperação · solução de problemas', alt: 'Recuperação · solução de problemas', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/deployment/updates-lifecycle/how-to-uninstall-a-windows-update' },
+  advanced: { src: advanced, title: 'Recuperação · opções avançadas', alt: 'Recuperação · opções avançadas', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/deployment/updates-lifecycle/how-to-uninstall-a-windows-update' },
+  vpn: { src: vpn, title: 'VPN nas configurações rápidas', alt: 'VPN nas configurações rápidas', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/connect-to-a-vpn-in-windows' },
+  diskAlert: { src: diskAlert, title: 'Alerta crítico de armazenamento', alt: 'Alerta crítico de armazenamento', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/storage-filemanagement/what-to-do-about-a-critical-warning-for-a-storage-device' },
+  drive: { src: drive, title: 'Integridade da unidade', alt: 'Integridade da unidade', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/storage-filemanagement/what-to-do-about-a-critical-warning-for-a-storage-device' },
+  share: { src: share, title: 'Propriedades de compartilhamento da impressora', alt: 'Propriedades de compartilhamento da impressora', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/hardware/printer/share-a-printer-as-a-network-printer' },
+  map: { src: map, title: 'Mapear unidade de rede no Explorador', alt: 'Mapear unidade de rede no Explorador', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/file-sharing-over-a-network-in-windows' },
+  discovery: { src: discovery, title: 'Aviso de descoberta de rede', alt: 'Aviso de descoberta de rede', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/file-sharing-over-a-network-in-windows' },
+  display: { src: display, title: 'Adaptadores de vídeo no Gerenciador de Dispositivos', alt: 'Adaptadores de vídeo no Gerenciador de Dispositivos', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/hardware/display-graphics/troubleshoot-external-monitor-connections-in-windows' },
+  startup: { src: startup, title: 'Configurações de Inicialização', alt: 'Configurações de Inicialização', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/startup-boot/windows-startup-settings' },
+  wifi: { src: wifi, title: 'Lista de redes Wi-Fi nas configurações rápidas', alt: 'Lista de redes Wi-Fi nas configurações rápidas', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/connect-to-a-wi-fi-network-in-windows' },
+  add: { src: add, title: 'Adicionar rede Wi-Fi', alt: 'Adicionar rede Wi-Fi', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/connect-to-a-wi-fi-network-in-windows' },
+  nps: { src: nps, title: 'Evento 6273 no servidor NPS', alt: 'Evento 6273 no servidor NPS', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/ro-ro/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting' },
+  wlan: { src: wlan, title: 'Log de eventos de rede sem fio', alt: 'Log de eventos de rede sem fio', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/ro-ro/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting' },
+  eap: { src: eap, title: 'Detalhes do método de autenticação EAP', alt: 'Detalhes do método de autenticação EAP', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/ro-ro/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting' },
+  cert: { src: cert, title: 'Log de diagnóstico CAPI2', alt: 'Log de diagnóstico CAPI2', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/ro-ro/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting' },
+  headers: { src: headers, title: 'Cabeçalhos de uma requisição no Microsoft Edge', alt: 'Cabeçalhos de uma requisição no Microsoft Edge', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/en-us/microsoft-edge/devtools-guide-chromium/network/?source=recommendations' },
+  timing: { src: timing, title: 'Tempos da requisição no Microsoft Edge', alt: 'Tempos da requisição no Microsoft Edge', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/en-us/microsoft-edge/devtools-guide-chromium/network/?source=recommendations' },
+} as const
+
+export type SupportId = keyof typeof support

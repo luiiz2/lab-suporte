@@ -40,6 +40,8 @@ import {
   ShieldCheck,
   CloudOff,
   SearchX,
+  SlidersHorizontal,
+  ChevronDown,
   LogOut,
   Eye,
   EyeOff,
@@ -63,6 +65,7 @@ import {
 import { SearchBox } from './shared'
 import ErrorBoundary from './ErrorBoundary'
 import './App.css'
+import './Home.css'
 
 const Session = lazy(() => import('./Session'))
 const Procedures = lazy(() => import('./Procedures'))
@@ -193,6 +196,7 @@ function Home({
 }) {
   const [term, find] = useState('')
   const [group, filter] = useState(0)
+  const [showFilters, setShowFilters] = useState(false)
   const [tier, setTier] = useState<'Todos' | 'N1' | 'N2'>('Todos')
   const [platform, setPlatform] = useState<(typeof platforms)[number]>('Todas')
   const [toolIdx, setToolIdx] = useState<ToolIndexData | null>(toolIndexCache)
@@ -231,6 +235,23 @@ function Home({
       }),
     [group, tier, platform, words],
   )
+  const filters = [group ? categories[group] : '', tier === 'Todos' ? '' : tier, platform === 'Todas' ? '' : platform].filter(Boolean)
+  const searching = !!q || filters.length > 0
+  // Os 12 primeiros roteiros são os atalhos de atendimento. Evite repeti-los nas categorias.
+  const sections = searching
+    ? [{ title: 'Resultados', flows: items }]
+    : [
+        { title: 'Problemas comuns', flows: items.slice(0, 12) },
+        ...categories.slice(1).map((title, index) => ({
+          title,
+          flows: items.slice(12).filter((flow) => flowMeta(flow)[1] === index + 1),
+        })),
+      ].filter((section) => section.flows.length)
+  function clearFilters() {
+    filter(0)
+    setTier('Todos')
+    setPlatform('Todas')
+  }
   const results = useMemo(
     () =>
       words.length && toolIdx
@@ -280,55 +301,31 @@ function Home({
           </button>
         </div>
       )}
-      <div className="workspace-head">
-        <div className="workspace-top">
-          <div>
-            <h1>Qual é o problema?</h1>
-            <p>
-              Selecione o sintoma para ir direto ao diagnóstico N1/N2 em Windows, Linux, Redes,
-              Active Directory, Microsoft 365 e equipamentos multi-fabricante.
-            </p>
+      <div className="home-search">
+        <h1>Qual é o problema?</h1>
+        <div className="home-search-row">
+          <SearchBox value={term} onChange={find} placeholder="Buscar problema" />
+          <button
+            className="home-toggle"
+            aria-expanded={showFilters}
+            aria-controls="home-filters"
+            onClick={() => setShowFilters(!showFilters)}
+          >
+            <SlidersHorizontal aria-hidden="true" />
+            Filtros
+            <ChevronDown aria-hidden="true" />
+          </button>
+        </div>
+        {filters.length > 0 && (
+          <div className="home-applied">
+            <span>{filters.join(' · ')}</span>
+            <button className="link" onClick={clearFilters}>Limpar filtros</button>
           </div>
-        </div>
-        <SearchBox value={term} onChange={find} placeholder="Buscar problema, comando ou ferramenta" />
+        )}
       </div>
-
-      {q && (
-        <div className="actions">
-          {!!assets && (
-            <button className="secondary" onClick={() => go(2, 2, q)}>
-              Equipamentos ({assets})
-            </button>
-          )}
-          {match('procedimento procedimentos runbook sop protocolo especialidade passo a passo', q) && (
-            <button className="secondary" onClick={() => go(1, 0, q)}>
-              Biblioteca de procedimentos
-            </button>
-          )}
-          {toolIdx &&
-            results.map((i) => (
-              <button key={i} className="secondary" onClick={() => go(2, i, q)}>
-                {toolIdx.tools[i]}
-              </button>
-            ))}
-          {match('treino treinamento simulador simulação aprendizado', q) && (
-            <button className="secondary" onClick={() => go(3)}>
-              Treinamento
-            </button>
-          )}
-          {match('atalho atalhos guia manual ajuda win+r win+i win+x', q) && (
-            <button className="secondary" onClick={() => go(4)}>
-              Guia e atalhos
-            </button>
-          )}
-        </div>
-      )}
-      <div className="row sectionTitle">
-        <h2>
-          {term || group || tier !== 'Todos' || platform !== 'Todas' ? 'Roteiros' : 'Problemas comuns'}{' '}
-          <small>({items.length})</small>
-        </h2>
-        <div className="pills">
+      <div id="home-filters" hidden={!showFilters}>
+        <div className="pills" role="group" aria-label="Filtrar por categoria">
+          <b>Categoria</b>
           {categories.map((s, i) => (
             <button
               key={s}
@@ -337,14 +334,13 @@ function Home({
               onClick={() => filter(i)}
             >
               {s}
-              <span className="pill-count" aria-hidden="true">
-                {categoryCounts[i]}
-              </span>
+              <span className="pill-count" aria-hidden="true">{categoryCounts[i]}</span>
             </button>
           ))}
         </div>
         <div className="filter-row">
           <div className="pills" role="group" aria-label="Filtrar por nível">
+            <b>Nível</b>
             {(['Todos', 'N1', 'N2'] as const).map((lv) => (
               <button
                 key={lv}
@@ -357,6 +353,7 @@ function Home({
             ))}
           </div>
           <div className="pills" role="group" aria-label="Filtrar por plataforma">
+            <b>Plataforma</b>
             {platforms.map((pl) => (
               <button
                 key={pl}
@@ -370,24 +367,64 @@ function Home({
           </div>
         </div>
       </div>
-      <div className="cards">
-        {items.map((flow) => {
-          const [Icon, cat] = flowMeta(flow)
-          return (
-            <button key={flow.id} className="card" onClick={() => start(flow)}>
-              <div className="card-head">
-                <span className="card-ico" aria-hidden="true">
-                  <Icon />
-                </span>
-                <span className="card-cat">{categories[cat]}</span>
-                {flow.tier === 'N2' && <span className="badge card-tier">N2</span>}
-                <ChevronRight className="go" aria-hidden="true" />
-              </div>
-              <strong>{flow.title}</strong>
-              <span>{flow.description}</span>
+      {q && (
+        <div className="actions">
+          {!!assets && (
+            <button className="secondary" onClick={() => go(2, 2, q)}>
+              Equipamentos ({assets})
             </button>
-          )
-        })}
+          )}
+          {match('procedimento procedimentos runbook sop protocolo especialidade passo a passo', q) && (
+            <button className="secondary" onClick={() => go(1, 0, q)}>
+              Biblioteca de procedimentos
+            </button>
+          )}
+          {toolIdx && results.length > 0 && (
+            <details className="home-tools" key={q} open={!items.length || undefined}>
+              <summary>Ferramentas relacionadas ({results.length}) <ChevronDown /></summary>
+              <div className="actions">
+                {results.map((i) => (
+                  <button key={i} className="secondary" onClick={() => go(2, i, q)}>
+                    {toolIdx.tools[i]}
+                  </button>
+                ))}
+              </div>
+            </details>
+          )}
+          {match('treino treinamento simulador simulação aprendizado', q) && (
+            <button className="secondary" onClick={() => go(3)}>
+              Treinamento
+            </button>
+          )}
+          {match('atalho atalhos guia manual ajuda win+r win+i win+x', q) && (
+            <button className="secondary" onClick={() => go(4)}>
+              Guia e atalhos
+            </button>
+          )}
+        </div>
+      )}
+      <div className="home-directory">
+        {sections.map(({ title, flows }) => (
+          <section key={title}>
+            <h2>{title}{searching && <small> ({flows.length})</small>}</h2>
+            <div className="cards">
+              {flows.map((flow) => {
+                const [Icon] = flowMeta(flow)
+                return (
+                  <button key={flow.id} className="card" onClick={() => start(flow)} title={flow.description}>
+                    <Icon className="home-symbol" aria-hidden="true" />
+                    <span className="home-label">
+                      <strong>{flow.title}</strong>
+                      {q && <span>{flow.description}</span>}
+                    </span>
+                    {flow.tier === 'N2' && <span className="badge card-tier">N2</span>}
+                    <ChevronRight className="go" aria-hidden="true" />
+                  </button>
+                )
+              })}
+            </div>
+          </section>
+        ))}
       </div>
       {!items.length && (
         <div className="empty panel">
@@ -397,9 +434,7 @@ function Home({
             className="link"
             onClick={() => {
               find('')
-              filter(0)
-              setTier('Todos')
-              setPlatform('Todas')
+              clearFilters()
             }}
           >
             Limpar busca e filtros
@@ -710,7 +745,7 @@ function Workspace({
               </span>
               Lab de Suporte
             </button>
-            <nav aria-label="Navegação principal">
+            <nav className="main-tabs" aria-label="Navegação principal">
               {nav.map((s, i) => {
                 const Icon = icons[i]
                 return (
@@ -768,7 +803,7 @@ function Workspace({
               <span>
                 <ShieldCheck aria-hidden="true" />
                 <span>
-                  <b>Em memória:</b> {summaryParts.join(' · ')} · apaga ao sair da página ou encerrar
+                  <b>Em memória:</b> <span className="session-counts">{summaryParts.join(' · ')} · </span>apaga ao sair da página ou encerrar
                 </span>
               </span>
               <span className="session-actions">
@@ -883,7 +918,7 @@ function Workspace({
         <footer className="wrap row">
           <span>
             <ShieldCheck />
-            Sessão em memória · v4.0
+            Sessão em memória · v5.0
           </span>
           <button className="link" onClick={() => navigate(4)}>
             Como usar

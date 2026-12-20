@@ -1,6 +1,6 @@
 # Lab de Suporte
 
-**Versão 4.0 · Desenvolvido por Luiz Artur**
+**Versão 5.0 · Desenvolvido por Luiz Artur**
 
 Guia offline de atendimento para técnicos de suporte **N1 e N2** em estações Windows, Linux, macOS, Redes corporativas, Active Directory e Microsoft 365. Reúne diagnóstico guiado, biblioteca de procedimentos (SOPs), ferramentas de campo, inventário em memória e treinamento intensivo. O objetivo é reduzir consultas dispersas, orientar decisões técnicas e evitar que uma sugestão seja registrada como procedimento executado.
 
@@ -12,11 +12,13 @@ Guia offline de atendimento para técnicos de suporte **N1 e N2** em estações 
 
 Para experimentar a distribuição portátil, abra **Lab-de-Suporte.html** em um navegador compatível com JavaScript. O arquivo é gerado pela compilação, acompanha o pacote de entrega e não precisa de servidor para consultas locais. Para instalar no celular, use a publicação HTTPS descrita abaixo.
 
-1. Em **Diagnóstico**, pesquise o sintoma ou filtre por uma das **12 categorias**, por nível (**N1 / N2**) ou por **plataforma** (*Windows, Linux, Rede/Infra, Nuvem/M365, Multiplataforma*) e toque no problema — o roteiro abre **direto na Pergunta 1**, sem formulário inicial obrigatório.
-2. Siga o passo a passo de verificação na estação atendida. Sempre que útil, abra o **Guia ilustrativo** (toque para ampliar), **Como interpretar este comando**, **Por que verificar isso?** ou **Ver exemplo na tela (Normal vs. Anormal)**.
-3. Responda clicando nos botões diretos (ou teclas `1` e `2`). Se não puder executar a etapa ou ela não se aplicar, use os botões de pulo. **Voltar** corrige o caminho e **Pausar** guarda o diagnóstico em memória enquanto você consulta **Procedimentos** ou **Ferramentas**.
-4. Na tela de **Solução prática**, siga o passo a passo numerado (com comandos para copiar e interpretar quando aplicáveis), confirme se voltou a funcionar e, se ainda falhar, veja exatamente o que levar para o N2/N3/Redes/Infra.
-5. Só se precisar registrar no sistema oficial, clique em **Gerar texto para chamado (opcional)**: o app não inventa número de protocolo; preencha apenas o que quiser (inclusive nº de chamado real) e copie em formato **Completo** ou **Compacto**.
+1. Em **Diagnóstico**, escolha um dos 12 problemas comuns ou pesquise o sintoma. Abra **Filtros** para escolher categoria, nível ou plataforma.
+2. Siga as instruções e compare a tela com o equipamento. Use os botões acima da imagem para trocar de referência e **Ampliar** para ver os detalhes.
+3. Escolha uma resposta ou use as teclas `1` e `2`. Se faltar evidência, escolha **Não consegui verificar**. Use **Voltar** para corrigir a resposta ou **Pausar** para consultar outra aba.
+4. Na solução, siga os passos autorizados e confirme o resultado com o usuário. **Entender a causa** abre a explicação. Para registrar o atendimento, gere e copie o texto do chamado.
+5. Em **Procedimentos**, confira os pré-requisitos antes de começar. Marque cada etapa concluída para abrir a próxima. Toque no título para rever as instruções.
+
+Os 150 roteiros usam 86 guias anotados WebP, 43 capturas oficiais Microsoft em WebP (acessíveis pelo botão **Oficial** quando disponíveis) e 72 exemplos SVG com dados fictícios. A imagem inicial acompanha cada resposta de diagnóstico. As saídas parciais orientam como obter a informação que faltou ou encaminhar o caso.
 
 O aplicativo não inventa números de protocolo, não transmite dados externos e não mantém histórico salvo.
 
@@ -72,17 +74,17 @@ Para GitHub Pages, use o código-fonte com a pasta oculta .github incluída. No 
 
 | Caminho | Responsabilidade |
 | --- | --- |
-| src/App.tsx, ErrorBoundary.tsx, App.css e index.css | Navegação de 5 abas, filtros de categoria/nível/plataforma, recuperação segura de erros, temas e modo iniciante |
-| src/model.ts, flows.ts, additional.ts, catalog/ e catalogIndex.ts | 150 roteiros (N1/N2 Windows, Redes, Infra, AD, M365, Multi-fabricante e Linux) e índice sincronizado (`sync-catalog.mjs`) |
+| src/App.tsx, ErrorBoundary.tsx, App.css, Home.css e index.css | Navegação de 5 abas, diretório em problemas comuns + categorias, filtros retráteis, recuperação segura de erros, temas e modo iniciante |
+| src/model.ts, flows.ts, additional.ts, catalog/ e catalogIndex.ts | 150 roteiros (N1/N2 Windows 11, Redes, Infra, AD, M365, Multi-fabricante e Linux) e índice sincronizado (`sync-catalog.mjs`) |
 | src/learning/, Examples.tsx, commandGuides.ts e CommandInterpreter.tsx | Explicações didáticas (358/358), exemplos Normal vs. Anormal, Modo Iniciante e 71 guias de interpretação de comandos |
-| src/Session.tsx, VisualGuide.tsx e assets/visuals/ | Diagnóstico direto na Pergunta 1, 504 soluções práticas, 86 guias visuais `.webp` com zoom e chamado opcional |
-| src/procedures/data.ts e src/Procedures.tsx | Biblioteca com 42 procedimentos (SOPs) em 7 especialidades e progresso apenas em memória |
-| src/tickets.ts, storage.ts e Inventory.tsx | Formatação do chamado (completo/compacto), inventário temporário e memória da sessão |
-| src/Training.tsx e src/training/ | 75 situações práticas (25/25/25) e 18 simulações corporativas multi-etapa (12 N1 + 6 N2) |
-| src/Tools.tsx, Guide.tsx, library.ts, hardwareVisuals.ts, vendorMatrix.ts, subnet.ts e utils.ts | 12 ferramentas didáticas, Atlas Visual de Hardware, Matriz Multi-fabricante, tabelas de Infraestrutura e guia Android/iOS |
+| src/Session.tsx, StepImages.tsx, StepText.tsx, VisualGuide.tsx, sessionLayout.css, stepImages.css, visuals/ e assets/ | Diagnóstico em 2 colunas, destaque de atalhos `<kbd>`, 504 soluções práticas, 86 guias `.webp` + 43 capturas oficiais Microsoft `.webp` + 72 exemplos SVG por etapa e chamado opcional |
+| src/procedures/data.ts, Procedures.tsx, ProcedureVisual.tsx e reference.css | Biblioteca com 42 procedimentos (SOPs) em 7 especialidades, etapas em acordeão com visuais e progresso apenas em memória |
+| src/tickets.ts, storage.ts e Inventory.tsx | Busca tolerante a hifens Unicode, formatação do chamado (completo/compacto), inventário temporário e memória da sessão |
+| src/Training.tsx e src/training/ | 75 situações práticas (25/25/25) com filtro por tema e explicações recolhíveis + 18 simulações corporativas multi-etapa (12 N1 + 6 N2) |
+| src/Tools.tsx, Guide.tsx, library.ts, hardwareVisuals.ts, vendorMatrix.ts, subnet.ts e utils.ts | 12 ferramentas didáticas com seletor visual em Infra/Multi-fabricante, Atlas de Hardware, Matriz Multi-fabricante e guia rápido recolhível |
 | public/ e pack.mjs | Manifesto PWA, ícones, service worker versionado por hash e empacotamento portátil `Lab-de-Suporte.html` |
-| src/*.test.ts, src/*.test.tsx, verify.cjs e audit-catalog.mjs | 187 testes unitários/integração, auditoria do catálogo e suíte Playwright E2E |
-| docs/ | Capturas, cobertura, referências técnicas e relatório de validação |
+| src/*.test.ts, src/*.test.tsx, verify.cjs e audit-catalog.mjs | 193 testes unitários/integração em 9 arquivos, auditoria do catálogo e suíte Playwright E2E |
+| docs/ | Capturas, cobertura, histórico de mudanças, validações documentais (Windows 11 e Apps/AD/Linux), referências técnicas e relatório |
 
 ## Privacidade, sessão temporária e limitações
 
@@ -105,6 +107,7 @@ Execute `npm run sync:catalog` após alterar metadados de roteiros e `npm run au
 | Privacidade (somente sessão em memória) | Implementado (v3.2+) | Validar comportamento de segundo plano em Android e iPhone físicos |
 | Aprendizado técnico (v3.3) | Concluído | Expandir conforme dúvidas reais de onboarding N1 |
 | Expansão profissional N2, AD, M365, Infra, Linux e SOPs (v4.0) | Concluído | Revisar aderência às políticas específicas de cada organização |
+| Redesign UX/UI, 72 exemplos SVG, 43 capturas oficiais WebP e revisão documental Windows 11/Apps (v5.0) | Concluído e validado (build + E2E) | Homologação em equipamentos e celulares físicos |
 | Teste em Android e iPhone físicos | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
 | Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows/Linux/macOS reais |
 | Acessibilidade | Foco, contraste e navegação por teclado validados | Testar navegação completa com NVDA, VoiceOver e TalkBack reais |

@@ -15,7 +15,11 @@ import {
   RotateCcw,
 } from 'lucide-react'
 import Examples from './Examples'
-import VisualGuide from './VisualGuide'
+import StepImages from './StepImages'
+import { stepImageIds } from './visuals/stepImages'
+import type { VisualId } from './visuals/types'
+import StepText from './StepText'
+import './sessionLayout.css'
 import CommandInterpreter from './CommandInterpreter'
 import { questionLearning } from './learning'
 import { glossaryByTerm } from './library'
@@ -23,7 +27,6 @@ import { CopyButton } from './shared'
 import {
   answerLabel,
   current,
-  depth,
   flowById,
   isQuestion,
   type Answer,
@@ -174,6 +177,39 @@ export default function Session({
   const activeGlossaryTerm = openTerm?.step === id ? openTerm.term : null
   const previewText = !isQuestion(node) && showTicket ? formatTicketPreview(flow, d, compact) : ''
 
+  const instructions = (
+    <div className="step-copy">
+      <ol>
+        {node.steps.map((step, index) => (
+          <li key={index}><StepText text={step} /></li>
+        ))}
+      </ol>
+      {node.command && (
+        <div className="command">
+          <code>{node.command}</code>
+          <CopyButton text={node.command} />
+        </div>
+      )}
+    </div>
+  )
+  const previousVisual = steps.reduce<VisualId | undefined>((previous, step) =>
+    stepImageIds({ ...flow.nodes[step.id], nodeId: step.id, flowId: flow.id, previousVisual: previous })[0],
+    undefined,
+  )
+  const images = id && (
+    <div className="step-reference">
+      <StepImages
+        key={flow.id + '.' + id}
+        previousVisual={previousVisual}
+        visual={node.visual}
+        steps={node.steps}
+        command={node.command}
+        flowId={flow.id}
+        nodeId={id}
+      />
+    </div>
+  )
+
   return (
     <section className="session" onKeyDown={handleShortcut}>
       <div className="row top">
@@ -186,17 +222,8 @@ export default function Session({
           Pausar
         </button>
       </div>
-      <div className="split">
+      <div className="session-work">
         <div className="panel">
-          <div
-            className="progress progress-two"
-            aria-hidden="true"
-          >
-            <span className="reached" />
-            <span className={onQuestion ? '' : 'reached'} />
-          </div>
-          <div className="over">{onQuestion ? '1/2 · Diagnóstico' : '2/2 · Solução prática'}</div>
-
           {realDanger && (
             <div className="danger-box" role="alert">
               <AlertTriangle aria-hidden="true" />
@@ -209,169 +236,149 @@ export default function Session({
 
           {isQuestion(node) ? (
             <div key={id}>
-              <div className="small">
-                Pergunta {steps.length + 1} ·{' '}
-                {depth(flow, node) > 1
-                  ? 'até ' + (depth(flow, node) - 1) + ' depois desta'
-                  : 'última pergunta'}
-              </div>
+              <div className="step-label">Pergunta {steps.length + 1}</div>
               <h1 ref={heading} tabIndex={-1}>{node.question}</h1>
-              <h2 className="section-subheading">Como verificar</h2>
-              <ol>
-                {node.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
-              {node.command && (
-                <>
-                  <div className="command">
-                    <code>{node.command}</code>
-                    <CopyButton text={node.command} />
+              <div className="step-layout">
+                {instructions}
+                {images}
+                <div className="step-answer">
+                  {previous.length > 0 && (
+                    <p className="small">
+                      Antes você escolheu “{answerLabel(node, previous[0].answer)}”.
+                    </p>
+                  )}
+                  <div className="choices">
+                    <button aria-keyshortcuts="1" onClick={() => answer('Sim')}>
+                      <strong>
+                        {!node.yesLabel && <Check />}
+                        {node.yesLabel ?? 'Sim'}
+                        <kbd className="kbd-hint" aria-hidden="true">
+                          1
+                        </kbd>
+                      </strong>
+                      {!node.yesLabel && node.yes[0]}
+                    </button>
+                    <button aria-keyshortcuts="2" onClick={() => answer('Não')}>
+                      <strong>
+                        {!node.noLabel && <X />}
+                        {node.noLabel ?? 'Não'}
+                        <kbd className="kbd-hint" aria-hidden="true">
+                          2
+                        </kbd>
+                      </strong>
+                      {!node.noLabel && node.no[0]}
+                    </button>
                   </div>
-                  <CommandInterpreter command={node.command} />
-                </>
-              )}
-              <VisualGuide id={node.visual} />
-              <Examples name={flow.id + '.' + id} inline={node.example} />
-              {beginner && learn && (
-                <div className="beginner-box">
-                  <div className="beginner-head">
-                    <GraduationCap aria-hidden="true" />
-                    Para técnicos iniciantes
+                  <div className="actions skips">
+                    <button className="link" onClick={() => answer('Não consegui verificar')}>
+                      <HelpCircle />
+                      Não consegui verificar
+                    </button>
+                    <button className="link" onClick={() => answer('Não se aplica')}>
+                      Não se aplica
+                    </button>
                   </div>
-                  <p>{learn.beginnerTip}</p>
-                  {learn.beginnerTerms && learn.beginnerTerms.length > 0 && (
+                </div>
+              </div>
+              <div className="step-help">
+                {node.command && <CommandInterpreter command={node.command} />}
+                <Examples name={flow.id + '.' + id} inline={node.example} />
+                {beginner && learn && (
+                  <div className="beginner-box">
+                    <div className="beginner-head">
+                      <GraduationCap aria-hidden="true" />
+                      Para técnicos iniciantes
+                    </div>
+                    <p>{learn.beginnerTip}</p>
+                    {learn.beginnerTerms && learn.beginnerTerms.length > 0 && (
+                      <>
+                        <div className="term-chips">
+                          {learn.beginnerTerms.map((t) => {
+                            const activeTerm = activeGlossaryTerm === t
+                            return (
+                              <button
+                                key={t}
+                                type="button"
+                                className="term-chip"
+                                aria-expanded={activeTerm}
+                                onClick={() => setOpenTerm(activeTerm ? null : { step: id, term: t })}
+                              >
+                                O que é {t}?
+                              </button>
+                            )
+                          })}
+                        </div>
+                        {activeGlossaryTerm && glossaryByTerm.has(activeGlossaryTerm) && (
+                          <div className="term-def" role="status">
+                            <b>{activeGlossaryTerm}:</b> {glossaryByTerm.get(activeGlossaryTerm)}
+                          </div>
+                        )}
+                      </>
+                    )}
+                  </div>
+                )}
+                <details className="why" open={beginner || undefined}>
+                  <summary>
+                    <Lightbulb />
+                    Por que verificar?
+                    <ChevronDown />
+                  </summary>
+                  <p>{node.why}</p>
+                  {node.yesLabel && <p><b>{node.yesLabel}</b> · {node.yes[0]}</p>}
+                  {node.noLabel && <p><b>{node.noLabel}</b> · {node.no[0]}</p>}
+                  {learn && (
                     <>
-                      <div className="term-chips">
-                        {learn.beginnerTerms.map((t) => {
-                          const activeTerm = activeGlossaryTerm === t
-                          return (
-                            <button
-                              key={t}
-                              type="button"
-                              className="term-chip"
-                              aria-expanded={activeTerm}
-                              onClick={() => setOpenTerm(activeTerm ? null : { step: id, term: t })}
-                            >
-                              O que é {t}?
-                            </button>
-                          )
-                        })}
+                      <div className="learn-section">
+                        <b>Objetivo desta verificação</b>
+                        <p>{learn.purpose}</p>
                       </div>
-                      {activeGlossaryTerm && glossaryByTerm.has(activeGlossaryTerm) && (
-                        <div className="term-def" role="status">
-                          <b>{activeGlossaryTerm}:</b> {glossaryByTerm.get(activeGlossaryTerm)}
+                      <div className="learn-section">
+                        <b>O que ela confirma ou elimina</b>
+                        <p>{learn.eliminates}</p>
+                      </div>
+                      <div className="learn-section">
+                        <b>Risco de pular esta etapa</b>
+                        <p>{learn.riskIfSkipped}</p>
+                      </div>
+                      {!beginner && (
+                        <div className="learn-section">
+                          <b>Dica para iniciantes</b>
+                          <p>{learn.beginnerTip}</p>
                         </div>
                       )}
                     </>
                   )}
-                </div>
-              )}
-              <details className="why" open={beginner || undefined}>
-                <summary>
-                  <Lightbulb />
-                  Por que verificar isso?
-                  <ChevronDown />
-                </summary>
-                <p>{node.why}</p>
-                {learn && (
-                  <>
-                    <div className="learn-section">
-                      <b>Objetivo desta verificação</b>
-                      <p>{learn.purpose}</p>
-                    </div>
-                    <div className="learn-section">
-                      <b>O que ela confirma ou elimina</b>
-                      <p>{learn.eliminates}</p>
-                    </div>
-                    <div className="learn-section">
-                      <b>Risco de pular esta etapa</b>
-                      <p>{learn.riskIfSkipped}</p>
-                    </div>
-                    {!beginner && (
-                      <div className="learn-section">
-                        <b>Dica para iniciantes</b>
-                        <p>{learn.beginnerTip}</p>
-                      </div>
-                    )}
-                  </>
-                )}
-              </details>
-              <details open={!!d.pending || undefined} className="observation">
-                <summary>
-                  Anotar detalhe desta etapa (opcional)
-                  <ChevronDown />
-                </summary>
-                <textarea
-                  aria-label="Anotação desta etapa"
-                  maxLength={600}
-                  rows={2}
-                  placeholder="Código de erro, IP visto na tela ou observação rápida"
-                  value={d.pending}
-                  onChange={(e) => patch({ pending: e.target.value })}
-                />
-              </details>
-              <h2 className="section-subheading">O que você encontrou?</h2>
-              {previous.length > 0 && (
-                <p className="small">
-                  Antes você escolheu “{answerLabel(node, previous[0].answer)}”.
-                </p>
-              )}
-              <div className="choices">
-                <button aria-keyshortcuts="1" onClick={() => answer('Sim')}>
-                  <strong>
-                    <Check />
-                    {node.yesLabel ?? 'Sim'}
-                    <kbd className="kbd-hint" aria-hidden="true">
-                      1
-                    </kbd>
-                  </strong>
-                  {node.yes[0]}
-                </button>
-                <button aria-keyshortcuts="2" onClick={() => answer('Não')}>
-                  <strong>
-                    <X />
-                    {node.noLabel ?? 'Não'}
-                    <kbd className="kbd-hint" aria-hidden="true">
-                      2
-                    </kbd>
-                  </strong>
-                  {node.no[0]}
-                </button>
-              </div>
-              <div className="actions skips">
-                <button className="link" onClick={() => answer('Não consegui verificar')}>
-                  <HelpCircle />
-                  Não consegui verificar
-                </button>
-                <button className="link" onClick={() => answer('Não se aplica')}>
-                  Não se aplica
-                </button>
+                </details>
+                <details open={!!d.pending || undefined} className="observation">
+                  <summary>
+                    Anotar nesta etapa
+                    <ChevronDown />
+                  </summary>
+                  <textarea
+                    aria-label="Anotação desta etapa"
+                    maxLength={600}
+                    rows={2}
+                    placeholder="Código de erro, IP visto na tela ou observação rápida"
+                    value={d.pending}
+                    onChange={(e) => patch({ pending: e.target.value })}
+                  />
+                </details>
               </div>
             </div>
           ) : (
-            <div className="solution-view">
+            <div className="solution-view" key={id}>
+              <div className="step-label">2/2 · Solução prática</div>
               <h1 ref={heading} tabIndex={-1}>{node.title}</h1>
-              <p className="solution-cause">{node.cause}</p>
-
+              <details className="solution-cause" open={beginner || undefined}>
+                <summary>Entender a causa<ChevronDown /></summary>
+                <p>{node.cause}</p>
+              </details>
               <h2 className="section-subheading">Como resolver passo a passo</h2>
-              <ol>
-                {node.steps.map((s) => (
-                  <li key={s}>{s}</li>
-                ))}
-              </ol>
-
-              {node.command && (
-                <>
-                  <div className="command">
-                    <code>{node.command}</code>
-                    <CopyButton text={node.command} />
-                  </div>
-                  <CommandInterpreter command={node.command} />
-                </>
-              )}
-
-              <VisualGuide id={node.visual} />
+              <div className="step-layout">
+                {instructions}
+                {images}
+                {node.command && <CommandInterpreter command={node.command} />}
+              </div>
 
               {beginner && (
                 <div className="beginner-box">
@@ -380,9 +387,7 @@ export default function Session({
                     Orientação para iniciantes nesta solução
                   </div>
                   <p>
-                    Execute um passo por vez dentro do que a TI autoriza, confirme no quadro verde
-                    abaixo se o sintoma desapareceu com o usuário e, se precisar escalar, leve as
-                    evidências já coletadas no resumo ao lado.
+                    Siga apenas os passos autorizados pela TI. Confirme o resultado com o usuário.
                   </p>
                 </div>
               )}
@@ -570,52 +575,49 @@ export default function Session({
           )}
         </div>
 
-        <aside className="panel">
-          <h2>
-            <ClipboardCheck />
-            Resumo do diagnóstico
-          </h2>
-          <p className="small flush">
-            Tempo na tela: {elapsedMin < 1 ? 'menos de 1 min' : elapsedMin + ' min'}
-          </p>
-          {(i.tag || i.device) && (
-            <p className="small">{[i.tag, i.device, i.area].filter(Boolean).join(' · ')}</p>
-          )}
-          {steps.length === 0 ? (
-            <p className="small">
-              Responda às perguntas ao lado para chegar direto à solução prática.
-            </p>
-          ) : (
-            steps.map((s) => {
-              const qNode = flow.nodes[s.id] as Question
-              return (
-                <div className="entry" key={s.id}>
-                  {qNode.question}
-                  <b>{answerLabel(qNode, s.answer)}</b>
-                  {s.note}
-                </div>
-              )
-            })
-          )}
-          <p className="small">
-            {stored
-              ? 'Mantido só em memória. Pause se quiser consultar uma ferramenta e voltar depois.'
-              : 'Mantido só nesta tela.'}
-          </p>
-          {toggleBeginner && (
-            <button
-              type="button"
-              className="link"
-              aria-pressed={beginner}
-              onClick={toggleBeginner}
-            >
-              <GraduationCap />
-              {beginner ? 'Modo iniciante: ligado' : 'Ativar modo iniciante'}
+        <aside className="session-log">
+          <details>
+            <summary>
+              <ClipboardCheck />
+              Resumo do diagnóstico · {elapsedMin < 1 ? 'menos de 1 min' : elapsedMin + ' min'}
+              <ChevronDown />
+            </summary>
+            {(i.tag || i.device) && (
+              <p className="small">{[i.tag, i.device, i.area].filter(Boolean).join(' · ')}</p>
+            )}
+            {steps.length === 0 ? (
+              <p className="small">
+                Nenhuma resposta registrada.
+              </p>
+            ) : (
+              steps.map((s) => {
+                const qNode = flow.nodes[s.id] as Question
+                return (
+                  <div className="entry" key={s.id}>
+                    {qNode.question}
+                    <b>{answerLabel(qNode, s.answer)}</b>
+                    {s.note}
+                  </div>
+                )
+              })
+            )}
+          </details>
+          <div className="row">
+            {toggleBeginner && (
+              <button
+                type="button"
+                className="link"
+                aria-pressed={beginner}
+                onClick={toggleBeginner}
+              >
+                <GraduationCap />
+                {beginner ? 'Modo iniciante: ligado' : 'Ativar modo iniciante'}
+              </button>
+            )}
+            <button className="link danger" onClick={exit}>
+              Descartar diagnóstico
             </button>
-          )}
-          <button className="link danger" onClick={exit}>
-            Descartar diagnóstico
-          </button>
+          </div>
         </aside>
       </div>
     </section>

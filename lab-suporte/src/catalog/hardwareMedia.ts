@@ -12,10 +12,10 @@ export const hardwareMediaFlows: Flow[] = [
       'Bateria de íon-lítio estufada, muito quente ou com cheiro de queimado tem risco real de vazamento e incêndio. Diante de qualquer um desses sinais, interrompa o uso imediatamente e nunca pressione ou abra a carcaça.',
     nodes: {
       start: q(
-        'O notebook apresenta algum sinal físico de perigo (carcaça estufada, touchpad levantado, fonte fervendo ou cheiro de queimado)?',
+        'Há estufamento, touchpad levantado, fonte muito quente ou cheiro de queimado?',
         [
           'Observe visualmente a base, o teclado e o touchpad do notebook sem pressionar nem apoiar peso sobre a carcaça.',
-          'Aproxime a mão sem encostar para sentir se há calor anormal na base ou na fonte, e verifique se há cheiro de plástico ou componente queimado.',
+          'Aproxime a mão sem encostar para sentir se há calor anormal na base ou na fonte, e veja se há cheiro de plástico ou componente queimado.',
         ],
         'Bateria de íon-lítio inchada ou em superaquecimento pode vazar ou entrar em combustão; descartar risco físico vem antes de qualquer teste elétrico.',
         ['Há deformação, estufamento, calor extremo ou cheiro de queimado.', 'risco'],
@@ -80,7 +80,7 @@ export const hardwareMediaFlows: Flow[] = [
         'O software do fabricante ou a BIOS limita a carga em cerca de 80% de propósito para reduzir o desgaste químico quando o notebook passa o dia na tomada.',
         [
           'Abra o utilitário oficial do fabricante instalado no Windows (ex.: Dell Power Manager/MyDell, Lenovo Vantage ou HP Battery Manager).',
-          'Procure a seção de Energia/Bateria e verifique se o “Modo de Conservação”, “Uso principalmente na tomada” ou “Limite de carga” está ativado.',
+          'Procure a seção de Energia/Bateria e veja se o “Modo de Conservação”, “Uso principalmente na tomada” ou “Limite de carga” está ativado.',
           'Se o usuário precisa de 100% de autonomia fora da tomada, mude para o modo Padrão ou Adaptável; se trabalha quase sempre na tomada, manter 80% preserva a vida útil.',
           'Se o limite estiver travado na BIOS corporativa com senha de TI, não tente alterar por conta própria.',
         ],
@@ -93,7 +93,7 @@ export const hardwareMediaFlows: Flow[] = [
         'A capacidade máxima da bateria caiu com o tempo (Full Charge muito menor que Design Capacity) ou o brilho e aplicativos abertos estão drenando a carga.',
         [
           'Rode powercfg /batteryreport no Prompt de Comando (Windows + R › cmd), abra o arquivo battery-report.html indicado no caminho e compare DESIGN CAPACITY com FULL CHARGE CAPACITY.',
-          'Abra Configurações (Windows + I) › Sistema › Energia e bateria › Uso da bateria (no Windows 10: Bateria › Ver quais aplicativos estão afetando) para localizar apps drenando carga em segundo plano.',
+          'Windows + I › Sistema › Energia e bateria › Uso da bateria. Confira quais apps mais consomem carga.',
           'Reduza o brilho da tela para um nível confortável e selecione o modo de energia “Equilibrado” ou “Melhor eficiência de energia” enquanto estiver fora da tomada.',
           'Compare a capacidade medida e a autonomia observada com o critério de manutenção do fabricante. Se a carga não subir apesar de o carregador ser reconhecido, registre esse comportamento para o teste de Hardware.',
         ],
@@ -125,11 +125,11 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'keyboard',
     nodes: {
       start: q(
-        'Usar o atalho do touchpad (Fn + tecla do touchpad) ou ativá-lo nas Configurações restaurou o cursor?',
+        'O cursor voltou ao ativar o touchpad pelo atalho ou pelas Configurações?',
         [
           'Procure nas teclas F1–F12 um ícone de touchpad riscado e pressione Fn + essa tecla (em alguns modelos HP/ThinkPad, dê um toque duplo rápido no pontinho do canto superior esquerdo do próprio touchpad).',
-          'Com um mouse USB ou usando o teclado (Windows + I, depois Tab e setas), abra Configurações › Bluetooth e dispositivos › Touchpad (no Windows 10: Dispositivos › Touchpad).',
-          'Confirme se a chave principal do Touchpad está Ativada e marque “Deixar o touchpad ligado quando um mouse estiver conectado”.',
+          'Com mouse USB ou teclado (Tab e setas), abra Windows + I › Bluetooth e dispositivos › Touchpad.',
+          'Veja se o touchpad está ativo. Se houver opção para mantê-lo ligado com mouse conectado, confira a preferência do usuário.',
         ],
         'Quase metade dos chamados de touchpad parado é apenas bloqueio acidental pela tecla Fn ou desativação automática ao plugar um mouse USB.',
         ['O cursor e os cliques voltaram a responder normalmente.', 'ok'],
@@ -143,7 +143,7 @@ export const hardwareMediaFlows: Flow[] = [
       driver: q(
         'No Gerenciador de Dispositivos, o touchpad aparece desabilitado ou com triângulo amarelo?',
         [
-          'Pressione Windows + R, digite devmgmt.msc e tecle Enter para abrir o Gerenciador de Dispositivos.',
+          'Windows + R › devmgmt.msc e tecle Enter para abrir o Gerenciador de Dispositivos.',
           'Expanda “Dispositivos de Interface Humana” (procure Touchpad compatível com HID ou Dispositivo I2C HID — o barramento interno que liga o touchpad à placa-mãe) e “Mouses e outros dispositivos apontadores”.',
           'Veja se há seta apontando para baixo (desabilitado), triângulo amarelo (erro de driver) ou se o touchpad sumiu completamente da lista.',
         ],
@@ -162,7 +162,7 @@ export const hardwareMediaFlows: Flow[] = [
         'O touchpad estava apenas desativado pelo atalho físico (tecla Fn ou canto do pad) ou pela opção do Windows que desliga o pad ao conectar um mouse.',
         [
           'Mostre ao usuário qual tecla Fn (ou canto do touchpad) trava e destrava o recurso para evitar toques acidentais.',
-          'Deixe marcada a opção “Deixar o touchpad ligado quando um mouse estiver conectado” em Configurações › Touchpad, caso ele alterne entre mouse e pad.',
+          'Em Bluetooth e dispositivos › Touchpad, mantenha o touchpad ativo com mouse conectado se essa opção existir e o usuário quiser alternar entre eles.',
           'Teste deslizar o cursor, toque para clicar, clique direito (dois dedos) e rolagem com dois dedos.',
         ],
         'Deslize o cursor pela tela, clique com os botões esquerdo e direito e role uma página com dois dedos confirmando resposta normal.',
@@ -188,7 +188,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Salve todos os arquivos abertos e faça um reinício completo do Windows (Iniciar › Ligar/Desligar › Reiniciar — evite apenas Desligar, pois a Inicialização Rápida mantém o estado antigo do driver).',
           'Observe se o touchpad volta a mexer na tela de login do Windows (ou na tela da BIOS, se tiver acesso técnico) antes de carregar o perfil.',
-          'Verifique se o touchpad não está duro ou levantado para cima — se estiver, pare imediatamente e siga o roteiro de Bateria (pode ser bateria estufada por baixo).',
+          'Veja se o touchpad não está duro ou levantado para cima — se estiver, pare imediatamente e siga o roteiro de Bateria (pode ser bateria estufada por baixo).',
           'Disponibilize um mouse USB homologado temporário para o usuário continuar trabalhando até o atendimento físico.',
         ],
         'Após o reinício completo, teste o touchpad novamente; se não responder, valide se o mouse USB temporário funciona sem falhas.',
@@ -206,7 +206,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'keyboard',
     nodes: {
       start: q(
-        'As teclas do lado direito (como U, I, O, J, K e L) estão digitando números no lugar de letras?',
+        'Teclas como U, I, O, J, K e L digitam números?',
         [
           'Abra o Bloco de Notas (Windows + R › notepad) e peça para digitar palavras comuns como “julio” ou “olho”.',
           'Observe se U/I/O/J/K/L/M saem como 4/5/6/1/2/3/0 — sinal clássico de NumLock embutido ativado em notebooks compactos.',
@@ -266,7 +266,7 @@ export const hardwareMediaFlows: Flow[] = [
         'Como o erro se repete em um teclado USB externo saudável, a causa está nas configurações de idioma/layout ou de acessibilidade do Windows.',
         [
           'Pressione Windows + Espaço e selecione “Português (Brasil) — Português (Brasil ABNT2)” para corrigir acentos, ç e pontuação fora do lugar.',
-          'Abra Configurações (Windows + I) › Acessibilidade › Teclado (no Windows 10: Facilidade de Acesso › Teclado) e desative Teclas de Filtro (atrasa/ignora teclas) e Teclas de Aderência (trava Shift/Ctrl/Alt).',
+          'Windows + I › Acessibilidade › Teclado. Só desative teclas de filtro ou aderência se estiverem ativas por engano e o usuário concordar.',
           'Salve o trabalho aberto e faça um reinício completo do Windows para descartar travamento do serviço de entrada.',
           'Teste novamente digitar letras, acentos e números no Bloco de Notas.',
         ],
@@ -285,7 +285,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'power',
     nodes: {
       start: q(
-        'A porta USB-C usada tem o símbolo compatível com a função (energia/raio ou vídeo D) e o carregador/cabo tem potência suficiente?',
+        'A USB-C tem o símbolo certo e o cabo e o carregador suportam a potência?',
         [
           'Olhe os símbolos desenhados ao lado da porta USB-C: raio = Thunderbolt (dados, vídeo e carga), D = USB-C DisplayPort Alt Mode (envia sinal de vídeo direto pela USB-C) e tomada/bateria = Power Delivery (carrega o notebook). Porta só com ícone USB comum costuma transferir apenas dados.',
           'Se o sintoma for não carregar, confira a etiqueta da fonte: carregadores de celular (15W–30W) não carregam notebooks que exigem 45W–65W ou mais.',
@@ -365,7 +365,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'monitor',
     nodes: {
       start: q(
-        'Ao abrir o Gerenciador de Tarefas (Ctrl + Shift + Esc), a janela dele fica estável enquanto só o fundo ou um aplicativo pisca?',
+        'O Gerenciador de Tarefas fica estável enquanto a tela ou um app pisca?',
         [
           'Pressione Ctrl + Shift + Esc para abrir o Gerenciador de Tarefas e observe por 20 segundos se a própria janela dele pisca junto ou permanece firme.',
           'Se o problema for apenas o controle de brilho travado (sem piscar), responda Não para ir direto ao diagnóstico do driver de vídeo.',
@@ -381,7 +381,7 @@ export const hardwareMediaFlows: Flow[] = [
         },
       ),
       tela: q(
-        'A piscada ou o apagão muda quando você mexe devagar na tampa do notebook ou no cabo do monitor?',
+        'A falha muda ao mover de leve a tampa do notebook ou o cabo do monitor?',
         [
           'Em notebook, abra e feche a tampa devagar alguns centímetros observando se aparecem riscos, cintilação ou apagão exatamente ao mover.',
           'Em monitor externo, verifique o encaixe firme do cabo HDMI/DisplayPort nas duas pontas e observe se mexer levemente no conector altera a imagem.',
@@ -446,7 +446,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'power',
     nodes: {
       start: q(
-        'O notebook está congelado agora em tela preta sem acordar, ou está suspendendo/hibernando sozinho durante o uso?',
+        'O notebook não sai da tela preta ou suspende sozinho durante o uso?',
         [
           'Se estiver em tela preta agora, dê um toque curto no Power, pressione Windows + Ctrl + Shift + B e observe os LEDs externos.',
           'Se o equipamento liga normal mas dorme ao fechar a tampa ou após poucos minutos parado, escolha a segunda opção.',
@@ -461,7 +461,7 @@ export const hardwareMediaFlows: Flow[] = [
         },
       ),
       acordar: q(
-        'Dar um toque curto no botão ligar ou pressionar Windows + Ctrl + Shift + B trouxe a imagem de volta?',
+        'A imagem voltou com um toque no botão ligar ou Windows + Ctrl + Shift + B?',
         [
           'Pressione uma tecla ou dê apenas um toque curto (sem segurar) no botão liga/desliga e aguarde 10 segundos.',
           'Se continuar sem imagem, pressione Windows + Ctrl + Shift + B para reiniciar o driver de vídeo sem desligar o computador.',
@@ -480,8 +480,8 @@ export const hardwareMediaFlows: Flow[] = [
         'Plano de energia, ação da tampa ou sensor magnético',
         'Os tempos de suspensão/hibernação estão curtos, a ação ao fechar a tampa suspende o notebook ou um ímã próximo ao teclado está acionando o sensor da tampa.',
         [
-          'Pressione Windows + R, digite powercfg.cpl e tecle Enter; clique em “Escolher a função do fechamento da tampa” e ajuste o comportamento na bateria e na tomada conforme a necessidade.',
-          'Abra Configurações (Windows + I) › Sistema › Energia e bateria › Tela e suspensão e revise os minutos para desligar a tela e suspender.',
+          'Windows + R › powercfg.cpl e tecle Enter; clique em “Escolher a função do fechamento da tampa” e ajuste o comportamento na bateria e na tomada conforme a necessidade.',
+          'Windows + I › Sistema › Energia e bateria. Revise os tempos limite de tela e suspensão.',
           'Confira se não há celular, pulseira magnética, crachá com ímã ou outro notebook apoiado embaixo/ao lado do teclado — isso dispara o sensor magnético da tampa e suspende o PC do nada.',
           'Observe se a bateria não está com queda brusca de percentual ou com saídas de ar tampadas provocando hibernação de proteção térmica.',
         ],
@@ -526,9 +526,9 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'keyround',
     nodes: {
       start: q(
-        'O leitor de digital ou a câmera infravermelho aparece sem erro no Gerenciador de Dispositivos?',
+        'O leitor de digital ou a câmera IR aparece sem erro no Gerenciador de Dispositivos?',
         [
-          'Pressione Windows + R, digite devmgmt.msc e tecle Enter para abrir o Gerenciador de Dispositivos.',
+          'Windows + R › devmgmt.msc e tecle Enter para abrir o Gerenciador de Dispositivos.',
           'Expanda “Dispositivos biométricos” (para digital) ou “Câmeras” (para câmera IR facial) e confira se o sensor aparece sem triângulo amarelo nem seta de desabilitado.',
           'Aproveite para checar o físico: dedo e sensor limpos/secos ou trava deslizante da webcam aberta para reconhecimento facial.',
         ],
@@ -543,10 +543,10 @@ export const hardwareMediaFlows: Flow[] = [
         },
       ),
       politica: q(
-        'Em Configurações › Contas › Opções de entrada, o Windows Hello está liberado para cadastrar ou remover biometria?',
+        'Em Opções de entrada, o Windows Hello permite adicionar ou remover biometria?',
         [
           'Abra Configurações (Windows + I) › Contas › Opções de entrada e expanda “Reconhecimento facial (Windows Hello)” ou “Reconhecimento de impressão digital”.',
-          'Verifique se os botões Configurar/Remover estão disponíveis ou se aparece “Esta opção não está disponível no momento” / “Algumas configurações são gerenciadas pela sua organização”.',
+          'Veja se os botões Configurar/Remover estão disponíveis ou se aparece “Esta opção não está disponível no momento” / “Algumas configurações são gerenciadas pela sua organização”.',
           'Nunca peça nem anote a senha ou o PIN do titular — deixe o próprio usuário digitar quando o Windows solicitar.',
         ],
         'Se a opção estiver bloqueada por diretiva corporativa ou sem PIN configurado, recadastrar a digital não será possível até liberar a política.',
@@ -589,7 +589,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Em devmgmt.msc, clique duas vezes no dispositivo com alerta e anote o nome completo e o código de erro na aba Geral (ex.: Código 10 ou Código 43).',
           'Se aparecer uma seta para baixo (desabilitado), clique com o botão direito e escolha Habilitar dispositivo (caso tenha permissão).',
-          'Salve o trabalho aberto, faça um reinício completo do Windows e verifique se há atualização de driver biométrico em Windows Update › Atualizações opcionais.',
+          'Salve o trabalho aberto, faça um reinício completo do Windows e veja se há atualização de driver biométrico em Windows Update › Atualizações opcionais.',
           'Se o sensor sumiu totalmente da lista (mesmo marcando Exibir › Mostrar dispositivos ocultos), pode estar desativado na BIOS ou com defeito físico.',
         ],
         'Reabra devmgmt.msc confirmando o dispositivo sem triângulo amarelo e peça ao titular para testar o desbloqueio em Windows + L.',
@@ -609,10 +609,10 @@ export const hardwareMediaFlows: Flow[] = [
       'Nunca conecte pendrives desconhecidos ou sem origem confirmada (risco de malware/ataque USB) e NUNCA clique em “Formatar disco” se o Windows sugerir — isso apaga os arquivos da mídia.',
     nodes: {
       start: q(
-        'O uso de pendrive ou HD externo é autorizado pela política de segurança nesta estação?',
+        'A política permite usar pendrive ou HD externo neste PC?',
         [
           'Confirme se a mídia é institucional ou formalmente liberada — nunca plugue pendrives pessoais ou desconhecidos em máquinas corporativas.',
-          'Verifique se a estação possui bloqueio corporativo de mídia removível (DLP — Data Loss Prevention, sistema de prevenção contra vazamento de dados que exibe “Acesso negado” ou impede montar unidades USB).',
+          'Veja se a estação possui bloqueio corporativo de mídia removível (DLP — Data Loss Prevention, sistema de prevenção contra vazamento de dados que exibe “Acesso negado” ou impede montar unidades USB).',
         ],
         'Em muitas empresas, o armazenamento USB é bloqueado por política DLP/GPO de propósito; diagnosticar isso antes evita perder tempo achando que a porta quebrou.',
         ['Sim, o uso desta mídia USB é autorizado nesta estação.', 'porta'],
@@ -624,7 +624,7 @@ export const hardwareMediaFlows: Flow[] = [
         },
       ),
       porta: q(
-        'Ao conectar em outra porta USB direta do computador, o Windows emite som ou detecta o dispositivo?',
+        'Em outra porta USB direta, o Windows emite som ou detecta o dispositivo?',
         [
           'Conecte a mídia direto em uma porta USB nativa (evite hubs sem energia ou portas frontais frouxas; em desktop, prefira as portas traseiras da placa-mãe).',
           'Observe se o Windows faz som de conexão, se o LED da mídia acende ou se ela aparece em Gerenciador de Dispositivos (devmgmt.msc › Unidades de disco / Controladores USB).',
@@ -675,7 +675,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Valide primeiro a porta USB do computador conectando um mouse ou teclado comum — se funcionar, a porta do PC está boa.',
           'Em HD externo, teste outro cabo USB homologado (de preferência curto) e confira se o modelo exige fonte própria ligada na tomada.',
-          'Se autorizado pela política, teste a mídia em um segundo computador para confirmar se o problema acompanha o pendrive/HD.',
+          'Se autorizado pela política, teste a mídia em um segundo computador para ver se o problema acompanha o pendrive/HD.',
           'Se o HD externo fizer estalos ou não girar o disco, desconecte-o imediatamente para não agravar danos internos.',
         ],
         'Confirme que a porta USB da estação reconhece outros periféricos e anote se a mídia respondeu com outro cabo ou em outro PC.',
@@ -695,7 +695,7 @@ export const hardwareMediaFlows: Flow[] = [
       'Diante de cheiro de queimado, fumaça, faísca ou chiado elétrico, corte a energia imediatamente (se for seguro) e afaste-se. Nunca abra a fonte nem o gabinete sem autorização.',
     nodes: {
       start: q(
-        'Há cheiro de queimado, fumaça, faísca ou chiado elétrico vindo do equipamento ou da fonte?',
+        'Há cheiro de queimado, fumaça, faísca ou chiado no equipamento ou na fonte?',
         [
           'Observe e escute a uma distância segura sem abrir o gabinete e sem encostar em partes metálicas ou na fonte.',
           'Diferencie odor de queimado ou chiado elétrico de um barulho normal de vento forte (ventoinha girando rápido).',
@@ -710,7 +710,7 @@ export const hardwareMediaFlows: Flow[] = [
         },
       ),
       tipo: q(
-        'O barulho é um estalo metálico repetitivo (“tec-tec”) ou raspado contínuo, diferente de som de vento?',
+        'Há estalos metálicos repetidos ou raspado contínuo, diferente de vento?',
         [
           'Escute atentamente sem abrir a carcaça: estalos rítmicos (“tec-tec”) acompanhados de travamentos indicam falha mecânica em HD; barulho de hélice raspando aponta desgaste do cooler.',
           'Se for apenas som de vento alto, abra o Gerenciador de Tarefas (Ctrl + Shift + Esc) para conferir se a CPU está em uso elevado.',
@@ -783,7 +783,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'video',
     nodes: {
       start: q(
-        'O aplicativo nativo “Câmera” do Windows exibe a imagem normalmente?',
+        'O app Câmera do Windows mostra a imagem?',
         [
           'Peça consentimento ao usuário antes de abrir a câmera e confira primeiro se a lente não está tampada pela trava física deslizante (shutter) ou desativada pela tecla Fn com ícone de câmera.',
           'Feche Teams, Zoom ou abas de reunião (para não disputar a lente), abra o menu Iniciar, pesquise “Câmera” e teste a imagem no app nativo do Windows.',
@@ -800,8 +800,8 @@ export const hardwareMediaFlows: Flow[] = [
       privacidade: q(
         'As permissões em Configurações › Privacidade e segurança › Câmera estão todas ativadas?',
         [
-          'Pressione Windows + I e abra Privacidade e segurança › Câmera (no Windows 10: Privacidade › Câmera).',
-          'Verifique se “Acesso à câmera”, “Permitir que aplicativos acessem sua câmera” e “Permitir que aplicativos da área de trabalho acessem sua câmera” estão ligados.',
+          'Windows + I › Privacidade e segurança › Câmera.',
+          'Veja se “Acesso à câmera”, “Permitir que aplicativos acessem sua câmera” e “Permitir que aplicativos da área de trabalho acessem sua câmera” estão ligados.',
         ],
         'Quando a permissão de privacidade do Windows está desligada, nenhum programa consegue acessar a lente.',
         ['Todas as chaves de privacidade de câmera estão ativadas.', 'dispositivo'],
@@ -815,7 +815,7 @@ export const hardwareMediaFlows: Flow[] = [
       dispositivo: q(
         'A webcam aparece listada sem ícone de erro em Gerenciador de Dispositivos › Câmeras?',
         [
-          'Pressione Windows + R, digite devmgmt.msc e tecle Enter.',
+          'Windows + R › devmgmt.msc › Enter.',
           'Expanda “Câmeras” (ou “Dispositivos de imagem”) e confirme se a webcam integrada ou USB está listada sem triângulo amarelo nem seta de desabilitado.',
         ],
         'Conferir devmgmt.msc separa falta de driver ou falha física de um conflito de software ou bloqueio de antivírus/EDR.',
@@ -845,8 +845,8 @@ export const hardwareMediaFlows: Flow[] = [
         'Permissão de privacidade da câmera desativada no Windows',
         'O próprio Windows estava impedindo os aplicativos de acessarem a webcam nas configurações de privacidade.',
         [
-          'Em Configurações (Windows + I) › Privacidade e segurança › Câmera, ative “Acesso à câmera”, “Permitir que aplicativos acessem sua câmera” e “Permitir que aplicativos da área de trabalho acessem”.',
-          'Role a mesma página e confirme que o app Câmera e o navegador/app de reunião estão liberados na lista individual.',
+          'Em Windows + I › Privacidade e segurança › Câmera, habilite apenas o acesso autorizado para o dispositivo e os aplicativos necessários.',
+          'Para o app Câmera, confira a permissão individual. Para navegador ou outro app de desktop, confira a permissão geral da área de trabalho. Ela afeta vários aplicativos.',
           'Feche e reabra o app Câmera e o Teams/Zoom para aplicar a alteração.',
           'Se as chaves estiverem acinzentadas com aviso “gerenciado pela sua organização”, trata-se de bloqueio corporativo por GPO/Intune.',
         ],
@@ -872,7 +872,7 @@ export const hardwareMediaFlows: Flow[] = [
         'O hardware está normal no Gerenciador de Dispositivos, mas um recurso de proteção de webcam do antivírus/fabricante ou o serviço de câmera do Windows travou a imagem.',
         [
           'Anote o código exato exibido no app Câmera (ex.: 0xA00F4243 indica outro app segurando a lente).',
-          'Abra Configurações › Aplicativos › Aplicativos instalados › Câmera › Opções avançadas e clique em Reparar (ou Restaurar).',
+          'Windows + I › Aplicativos › Aplicativos instalados › Câmera › Mais opções (…) › Opções avançadas. Se disponível, selecione Reparar.',
           'Confira se o utilitário do fabricante (ex.: Lenovo Vantage Privacy Mode) não tem um “Modo de privacidade da câmera” ativado.',
           'Salve o trabalho aberto e reinicie o computador por completo para liberar processos ocultos travados na câmera.',
         ],
@@ -891,7 +891,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'mic',
     nodes: {
       start: q(
-        'Há mais de um dispositivo na mesma sala (outro notebook, celular ou caixa) ligado na mesma reunião?',
+        'Há mais de um aparelho na mesma reunião e na mesma sala?',
         [
           'Observe ao redor se outro colega na mesma sala/mesa também entrou na reunião com microfone ou alto-falante ligados.',
           'Se estiver em sala de reunião com TV ou barra de som, confira se o notebook do apresentador não deixou também o áudio interno ligado ao mesmo tempo.',
@@ -970,7 +970,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'volume2',
     nodes: {
       start: q(
-        'O headset tem um único pino redondo P2 (TRRS) ligado em um desktop com duas entradas separadas (verde e rosa)?',
+        'O headset tem um único plugue P2 (TRRS) e o PC tem entradas verde e rosa separadas?',
         [
           'Observe o plugue metálico do headset: um único pino redondo P2 TRRS (3,5 mm com 3 anéis pretos) junta fone e microfone no mesmo conector — funciona direto em entradas combinadas de notebooks, mas desktops com entrada verde (fone) e rosa (microfone) separadas leem só uma função por vez.',
           'Se o headset for USB, Bluetooth ou estiver em um notebook com entrada única (ícone de headset), responda Não.',
@@ -985,10 +985,10 @@ export const hardwareMediaFlows: Flow[] = [
         },
       ),
       teste_win: q(
-        'Em Configurações › Sistema › Som, o headset funciona tanto na Saída quanto na barra de teste do microfone?',
+        'Em Sistema › Som, o headset funciona na saída e no teste do microfone?',
         [
           'Confira antes se não há botão físico de mudo no fio ou na concha do headset (muitos acendem LED vermelho quando mutados) e se a haste do microfone está abaixada.',
-          'Pressione Windows + I › Sistema › Som: selecione o headset em Saída (clique em Testar) e em Entrada (fale observando se a barra de volume oscila).',
+          'Windows + I › Sistema › Som. Selecione o headset em Saída e reproduza um áudio. Em Entrada, abra o microfone, inicie o teste, fale, pare e reproduza a amostra.',
         ],
         'Validar fone e microfone primeiro no Windows separa escolha errada de dispositivo dentro do Teams/Zoom de mudo físico, driver ou defeito do acessório.',
         ['Fone e microfone respondem no Windows, mas falham no app de chamada.', 'app_audio'],
@@ -1007,7 +1007,7 @@ export const hardwareMediaFlows: Flow[] = [
           'Se disponível no setor, prefira substituir por um headset USB homologado — ele dispensa adaptadores e entrega áudio e microfone no mesmo cabo.',
           'Após conectar o adaptador ou headset USB, confirme a seleção em Configurações (Windows + I) › Sistema › Som (Saída e Entrada).',
         ],
-        'Reproduza um áudio de teste e fale acompanhando a barra de nível do microfone em Configurações › Sistema › Som confirmando ambos ativos.',
+        'Reproduza um áudio e teste o microfone em Sistema › Som › Entrada. Confirme se ouve a amostra no headset.',
         'Anote o modelo da estação e solicite o adaptador divisor P2 (TRRS → 2× P2) ou a troca por um headset USB homologado.',
         { visual: 'hw-audio-webcam' },
       ),
@@ -1034,7 +1034,7 @@ export const hardwareMediaFlows: Flow[] = [
           'Em headset Bluetooth, remova e emparelhe novamente e use o perfil Hands-Free quando precisar do microfone em reuniões.',
           'Se continuar faltando som ou microfone, teste o headset em outro PC autorizado para confirmar defeito no acessório.',
         ],
-        'Em Configurações › Sistema › Som, teste a Saída e fale observando a barra de Entrada reagir no mesmo headset.',
+        'Em Sistema › Som, confira a saída e repita o teste do microfone em Entrada com o mesmo headset.',
         'Se o problema acompanhar o headset em outro PC, solicite substituição do acessório; se funcionar em outro PC, encaminhe ao N2 para reinstalação do driver de áudio.',
         { command: 'mmsys.cpl', visual: 'win-sound' },
       ),
@@ -1049,7 +1049,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'monitor',
     nodes: {
       start: q(
-        'Selecionar a entrada HDMI correta na TV/projetor e escolher Duplicar ou Estender em Windows + P fez a imagem aparecer?',
+        'A imagem voltou após escolher o HDMI certo e Duplicar ou Estender em Windows + P?',
         [
           'Veja em qual porta o cabo entra na TV/projetor (ex.: HDMI 1 ou HDMI 2) e aperte Source/Input no controle remoto ou painel até escolher exatamente essa entrada.',
           'Confira o encaixe do cabo no notebook — se usar adaptador USB-C/HDMI, ligue na porta USB-C com símbolo de raio ou D (DisplayPort Alt Mode — saída de vídeo pela USB-C).',
@@ -1067,7 +1067,7 @@ export const hardwareMediaFlows: Flow[] = [
       outro_pc: q(
         'Em Configurações › Sistema › Tela, o Windows detecta a TV ou projetor como tela 2?',
         [
-          'Pressione Windows + I › Sistema › Tela e observe no topo se aparecem duas telas numeradas (1 e 2) ou clique em “Vários monitores › Detectar”.',
+          'Windows + I › Sistema › Tela. Se faltar uma tela, expanda a seção de vários monitores e selecione Detectar.',
           'Quando o Windows enxerga a tela 2 mas o projetor exibe “Sem sinal” ou “Fora de faixa”, geralmente é resolução ou taxa de atualização (Hz) incompatível.',
         ],
         'Saber se o Windows detecta a tela 2 separa incompatibilidade de resolução/Hz de cabo HDMI rompido, adaptador sem vídeo ou porta da sala com defeito.',
@@ -1109,9 +1109,9 @@ export const hardwareMediaFlows: Flow[] = [
         'Não há comunicação elétrica/de vídeo entre o notebook e o projetor, indicando cabo HDMI danificado, seletor HDMI da mesa desligado ou adaptador/porta USB-C incompatível.',
         [
           'Se usar adaptador USB-C/HDMI, teste em outra porta USB-C do notebook (com símbolo de raio ou D — DisplayPort Alt Mode) ou use a saída HDMI nativa do notebook, se houver.',
-          'Verifique se há um seletor/hub HDMI embaixo da mesa da sala, se está ligado na tomada e se está selecionado para o cabo usado.',
+          'Veja se há um seletor/hub HDMI embaixo da mesa da sala, se está ligado na tomada e se está selecionado para o cabo usado.',
           'Pressione Windows + Ctrl + Shift + B no notebook e reconecte o cabo HDMI com firmeza nas duas pontas.',
-          'Se houver outro notebook na sala, teste no mesmo cabo da mesa para confirmar se a falha é na infraestrutura da sala ou no equipamento do apresentador.',
+          'Se houver outro notebook na sala, teste no mesmo cabo da mesa para ver se a falha é na infraestrutura da sala ou no equipamento do apresentador.',
         ],
         'Confirme imagem estável na TV/projetor em modo Duplicar ou Estender após trocar a porta, adaptador ou cabo.',
         'Se dois notebooks falharem no mesmo cabo da sala, acione a manutenção audiovisual/infraestrutura informando o número da sala; se só um notebook falhar, encaminhe ao N2/hardware.',
@@ -1128,9 +1128,9 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'video',
     nodes: {
       start: q(
-        'O botão de compartilhar tela aparece desabilitado (cinza) ou bloqueado por permissão na reunião?',
+        'O compartilhamento de tela está desativado ou bloqueado na reunião?',
         [
-          'Verifique se o ícone Compartilhar está cinza/travado ou mostra aviso como “Somente organizadores e apresentadores podem compartilhar”.',
+          'Veja se o ícone Compartilhar está cinza/travado ou mostra aviso como “Somente organizadores e apresentadores podem compartilhar”.',
           'Confirme se o usuário entrou como participante/convidado em reunião externa ou webinar; antes de qualquer teste real, oriente fechar e-mails, chats e arquivos confidenciais.',
         ],
         'Quando a própria reunião bloqueia o botão por perfil de participante, nenhum ajuste local no Windows libera o compartilhamento.',
@@ -1146,7 +1146,7 @@ export const hardwareMediaFlows: Flow[] = [
         'A reunião está aberta pelo navegador (Chrome/Edge) em vez do aplicativo desktop instalado?',
         [
           'Observe se a chamada está rodando em uma aba do navegador ou no aplicativo oficial instalado (Microsoft Teams / Zoom Workplace).',
-          'Se estiver no navegador, verifique se há bloqueio de permissão na barra de endereços.',
+          'Se estiver no navegador, veja se há bloqueio de permissão na barra de endereços.',
         ],
         'No navegador, restrições de permissão do site, aceleração gráfica ou foco de aba provocam falhas de compartilhamento que costumam sumir no aplicativo desktop.',
         ['A reunião está aberta no navegador.', 'web'],
@@ -1176,7 +1176,7 @@ export const hardwareMediaFlows: Flow[] = [
           'Abra a reunião diretamente no aplicativo desktop oficial (Teams/Zoom), que tem captura de tela muito mais estável que o navegador.',
           'Se precisar continuar no navegador, escolha compartilhar uma janela específica (não minimizada) ou uma guia em vez da tela inteira.',
           'Se a tela continuar preta no Chrome/Edge, abra Configurações do navegador › Sistema, desative “Usar aceleração gráfica quando disponível” e reinicie o navegador.',
-          'Clique no ícone de cadeado/ajustes ao lado da URL e verifique se nenhuma permissão do site foi negada.',
+          'Clique no ícone de cadeado/ajustes ao lado da URL e veja se nenhuma permissão do site foi negada.',
         ],
         'Compartilhe uma janela de teste sem dados sensíveis e confirme com outro participante que ela aparece nítida e atualizando.',
         'Se a falha se repetir tanto no navegador quanto no aplicativo desktop, encaminhe ao N2 informando plataforma, navegador/versão e adaptador de vídeo.',
@@ -1207,7 +1207,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'volume2',
     nodes: {
       start: q(
-        'O som está baixo apenas em um aplicativo específico, enquanto o teste de som do Windows toca normal?',
+        'Só um app está com som baixo e o teste do Windows soa normal?',
         [
           'Clique com o botão direito no ícone de alto-falante na barra de tarefas e abra “Abrir mixer de volume” (ou Windows + I › Sistema › Som › Mixer de volume).',
           'Compare a barra individual do programa afetado com o volume principal do Windows e confira também a rodinha/botões físicos de volume no fio do fone ou na caixa de som.',
@@ -1222,7 +1222,7 @@ export const hardwareMediaFlows: Flow[] = [
         },
       ),
       lado: q(
-        'Após igualar o Balanço (Esquerdo/Direito) no Windows e confirmar o plugue encaixado, o som voltou ao normal?',
+        'O som voltou após igualar o balanço dos canais e conferir o encaixe do plugue?',
         [
           'Abra Configurações (Windows + I) › Sistema › Som, clique no dispositivo de saída ativo e ajuste os controles Canal Esquerdo e Canal Direito para o mesmo valor (ex.: ambos em 100%).',
           'Confira o controle físico de volume no cabo/concha do fone e, se for conector P2 (3,5 mm), empurre o plugue até o final — plugue meio encaixado faz o som sair só de um lado.',
@@ -1240,8 +1240,8 @@ export const hardwareMediaFlows: Flow[] = [
         'Volume individual reduzido no Mixer ou no aplicativo',
         'O controle individual daquele programa estava baixo no Mixer de Volume, a aba do navegador estava silenciada ou o Windows reduziu o som por regra de comunicações.',
         [
-          'No Mixer de Volume (clique direito no alto-falante › Abrir mixer de volume), suba a barra do aplicativo afetado ou clique em Redefinir (Windows 11).',
-          'Se for no navegador, verifique se a aba não está silenciada (ícone de alto-falante cortado) e ajuste o controle de volume do próprio player.',
+          'Windows + I › Sistema › Som › Mixer de volume. Confira se o aplicativo está no mudo e ajuste o volume dele.',
+          'Se for no navegador, veja se a aba não está silenciada (ícone de alto-falante cortado) e ajuste o controle de volume do próprio player.',
           'Se o som cai sempre que entra em chamadas, pressione Windows + R › mmsys.cpl › guia Comunicações e selecione “Não fazer nada”.',
           'Teste um áudio no aplicativo afetado ajustando o volume geral em nível confortável.',
         ],
@@ -1266,9 +1266,9 @@ export const hardwareMediaFlows: Flow[] = [
         'Com balanço centralizado e conector firme, o som abafado ou unilateral aponta filtro de áudio com erro, perfil Hands-Free preso ou fio rompido internamente.',
         [
           'Em Configurações (Windows + I) › Sistema › Som › dispositivo de saída, mude “Aprimoramentos de áudio” para Desativado (alguns filtros reduzem muito o volume).',
-          'Em fone Bluetooth fora de chamadas, verifique se a saída está no modo Estéreo (Headphones) e não presa no modo Hands-Free (áudio mono e abafado).',
+          'Em fone Bluetooth fora de chamadas, veja se a saída está no modo Estéreo (Headphones) e não presa no modo Hands-Free (áudio mono e abafado).',
           'Teste outro fone de ouvido ou compare com o alto-falante interno do notebook para isolar defeito do acessório versus defeito da saída P2/placa de som.',
-          'Em fone com fio, movimente levemente próximo ao plugue para confirmar se o lado mudo falha por rompimento interno do cabo.',
+          'Em fone com fio, movimente levemente próximo ao plugue para ver se o lado mudo falha por rompimento interno do cabo.',
         ],
         'Teste com um fone substituto (ou alto-falante interno) confirmando som equilibrado nos dois canais e em volume normal.',
         'Se outro fone funcionar normal, solicite troca do headset/caixa; se qualquer fone continuar saindo só de um lado na mesma entrada, encaminhe à manutenção de hardware/N2.',
@@ -1285,7 +1285,7 @@ export const hardwareMediaFlows: Flow[] = [
     icon: 'video',
     nodes: {
       start: q(
-        'Durante a chamada, CPU ou Memória ultrapassam 85% no Gerenciador de Tarefas?',
+        'Durante a chamada, CPU ou memória passam de 85%?',
         [
           'Com a reunião aberta, pressione Ctrl + Shift + Esc e clique na guia Desempenho (ou ordene por CPU e Memória em Processos).',
           'Observe por 30 segundos se CPU ou Memória ficam acima de 85%, especialmente com muitas abas abertas, planilhas pesadas ou filtros/fundos virtuais ligados.',
@@ -1336,7 +1336,7 @@ export const hardwareMediaFlows: Flow[] = [
           'Conecte o notebook por cabo de rede (Ethernet) se houver ponto disponível, ou aproxime-se do roteador/ponto de acesso buscando sinal acima de 75% em 5 GHz (netsh wlan show interfaces).',
           'Mantenha a própria câmera desligada quando não for indispensável e ative “Desativar vídeo de entrada” no Teams para priorizar áudio contínuo.',
           'Pause uploads ou sincronizações pesadas (como arquivos grandes subindo no OneDrive) durante a reunião.',
-          'Se a reunião for externa e a política permitir, verifique se a VPN corporativa está degradando o tráfego de vídeo.',
+          'Se a reunião for externa e a política permitir, veja se a VPN corporativa está degradando o tráfego de vídeo.',
         ],
         'Acompanhe uma chamada de teste por 2 minutos confirmando voz contínua sem robotização e conexão estável.',
         'Se o problema afetar outros colegas na mesma sala ou ocorrer também no cabo, acione a equipe de Redes informando local, horário, saída do netsh wlan show interfaces e se a VPN estava ligada.',

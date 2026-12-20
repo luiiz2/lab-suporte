@@ -15,10 +15,10 @@ export const linuxSupportFlows: Flow[] = [
     specialty: 'linux',
     nodes: {
       start: q(
-        'A interface de rede (cabo ou Wi-Fi) aparece conectada e com IPv4 válido no Linux?',
+        'No Linux, a conexão ativa tem IPv4 válido?',
         [
           'Abra o terminal (Ctrl + Alt + T) e execute nmcli device status para ver o estado de cada placa no NetworkManager (connected, disconnected ou unavailable).',
-          'Rode ip -br a para confirmar se a placa ativa (enp.../eth... ou wlp...) está em estado UP e recebeu um endereço IPv4 da rede corporativa, e não 169.254.x.x ou campo vazio.',
+          'Rode ip -br a para ver se a placa ativa (enp.../eth... ou wlp...) está em estado UP e recebeu um endereço IPv4 da rede corporativa, e não 169.254.x.x ou campo vazio.',
           'Se usar cabo, confira o encaixe do conector RJ-45 e o LED da porta; se usar Wi-Fi, confirme se o rádio está ligado e associado ao SSID corporativo.',
         ],
         'Confirmar o enlace físico no NetworkManager e o IPv4 logo na primeira etapa evita investigar DNS ou navegador enquanto a estação ainda está sem link ou sem IP.',
@@ -100,7 +100,7 @@ export const linuxSupportFlows: Flow[] = [
         'O servidor DNS configurado no sistema consegue traduzir nomes para IP?',
         [
           'Execute resolvectl status (em Ubuntu/Fedora com systemd-resolved) ou consulte /etc/resolv.conf para ver quais servidores DNS e domínios de busca estão ativos na interface e na VPN.',
-          'Teste a resolução de um domínio interno ou externo permitido com resolvectl query example.com (ou getent hosts example.com) e verifique se retorna o endereço IP correspondente.',
+          'Teste a resolução de um domínio interno ou externo permitido com resolvectl query example.com (ou getent hosts example.com) e veja se retorna o endereço IP correspondente.',
         ],
         'Quando a estação alcança o gateway mas sites e servidores não abrem por nome, o impedimento está no servidor DNS configurado, no cache do systemd-resolved ou no roteamento de DNS da VPN.',
         ['Servidores DNS corporativos ativos e nomes traduzidos corretamente para IP.', 'app_proxy'],
@@ -141,7 +141,7 @@ export const linuxSupportFlows: Flow[] = [
         'A placa de rede está desconectada, desativada ou não conseguiu receber configuração automática de IPv4 do servidor DHCP.',
         [
           'No cabo, verifique o encaixe do RJ-45 no PC e na tomada de parede e teste outro cabo homologado; no Wi-Fi, confirme se o rádio está habilitado (nmcli radio wifi) e associado ao SSID corporativo correto.',
-          'Compare ip -br a com nmcli connection show para confirmar se o perfil ativo do NetworkManager está configurado para IP automático (DHCP) ou com IP fixo obsoleto de outra rede.',
+          'Compare ip -br a com nmcli connection show para ver se o perfil ativo do NetworkManager está configurado para IP automático (DHCP) ou com IP fixo obsoleto de outra rede.',
           'Em atendimento remoto, nunca derrube nem reconecte a interface ativa sem acesso presencial ou canal alternativo, pois a sessão remota será perdida.',
           'Se o link físico estiver aceso mas a interface continuar sem IP (ou em 169.254.x.x), valide com outra estação na mesma tomada ou SSID se o servidor DHCP ou a VLAN do setor está respondendo.',
         ],
@@ -153,7 +153,7 @@ export const linuxSupportFlows: Flow[] = [
         'Rota padrão ausente ou bloqueio de comunicação até o gateway',
         'A estação tem IP local, mas não possui rota default configurada ou os pacotes não chegam ao roteador da sub-rede por conflito de métrica, VLAN errada ou falha de firewall/switch.',
         [
-          'Analise toda a tabela em ip route e verifique se há duas rotas default competindo (por exemplo, cabo e Wi-Fi ativos simultaneamente ou túnel VPN antigo preso).',
+          'Analise toda a tabela em ip route e veja se há duas rotas default competindo (ex.: cabo e Wi-Fi ativos simultaneamente ou túnel VPN antigo preso).',
           'Confira se a máscara CIDR exibida em ip -br a é compatível com o endereço do gateway informado pelo padrão do setor.',
           'Se existir uma conexão VPN desconectada incorretamente deixando rotas residuais, desconecte e reconecte o perfil de VPN pelo cliente oficial após combinar canal alternativo.',
           'Confirme em outro equipamento da mesma sub-rede se o gateway local está operacional.',
@@ -166,7 +166,7 @@ export const linuxSupportFlows: Flow[] = [
         'Falha de resolução de nomes (DNS) no systemd-resolved ou /etc/resolv.conf',
         'A camada IP alcança o gateway, mas o resolvedor Linux não possui servidor DNS válido, está consultando um DNS externo sem acesso a nomes internos ou o servidor DNS corporativo não responde.',
         [
-          'Compare os servidores mostrados em resolvectl status com os endereços DNS oficiais da empresa e verifique se o usuário está na rede correta ou com a VPN corporativa conectada.',
+          'Compare os servidores mostrados em resolvectl status com os endereços DNS oficiais da empresa e veja se o usuário está na rede correta ou com a VPN corporativa conectada.',
           'Confira se o serviço systemd-resolved está em execução (systemctl status systemd-resolved) e se o link simbólico /etc/resolv.conf não foi sobrescrito manualmente por algum software antigo.',
           'Teste se sites externos resolvem enquanto apenas nomes internos falham — isso aponta ausência de domínio de busca corporativo ou VPN desligada.',
           'Registre os servidores DNS exibidos antes de solicitar ajuste de perfil no NetworkManager ou limpeza de cache pelo N2.',
@@ -181,7 +181,7 @@ export const linuxSupportFlows: Flow[] = [
         [
           'Confira se o ambiente exige proxy corporativo configurado nas Configurações de Rede do desktop e nas variáveis de ambiente do terminal (HTTP_PROXY / HTTPS_PROXY / NO_PROXY).',
           'Teste o mesmo endereço em aba anônima ou outro navegador homologado para descartar cache, extensões ou perfil corrompido.',
-          'Verifique se o navegador exibe erro de proxy (407), bloqueio de filtro ou alerta de certificado (conferindo também data e hora da estação com timedatectl).',
+          'Veja se o navegador exibe erro de proxy (407), bloqueio de filtro ou alerta de certificado (conferindo também data e hora da estação com timedatectl).',
           'Confirme se a aplicação ou servidor de destino está acessível a partir de outra estação no mesmo setor.',
         ],
         'Valide o carregamento completo do site ou sistema corporativo pelo nome oficial sem erros de conexão ou certificado.',
@@ -206,7 +206,7 @@ export const linuxSupportFlows: Flow[] = [
       'Nunca encerre processos críticos do sistema (systemd, Xorg/wayland, NetworkManager, dbus ou agentes corporativos de segurança) sem validação prévia.',
     nodes: {
       start: q(
-        'A carga do sistema (load average) ou algum processo específico está consumindo quase toda a CPU?',
+        'A carga está alta ou algum processo ocupa quase toda a CPU?',
         [
           'Abra o terminal e execute uptime para ler os três números de load average (média dos últimos 1, 5 e 15 minutos) e compare com a quantidade de núcleos do computador (nproc).',
           'Abra top (ou htop, se instalado) e pressione Shift + P para ordenar os processos por %CPU; observe o nome do comando, o PID e o usuário dono do processo consumidor, e tecle q para sair sem encerrar nada.',
@@ -286,7 +286,7 @@ export const linuxSupportFlows: Flow[] = [
         },
       ),
       disco: q(
-        'Alguma partição principal (/ ou /home) está acima de 90% de uso ou o disco apresenta espera alta (iowait)?',
+        'A raiz / ou /home passa de 90% de uso ou há iowait alto?',
         [
           'Execute df -h e confira a coluna Use% nas partições principais montadas em /, /home e /var (ignore partições somente leitura como /snap ou sistemas temporários tmpfs).',
           'Observe também no topo do comando top o indicador "wa" (iowait — percentual de tempo em que a CPU fica parada aguardando resposta do disco).',
@@ -357,7 +357,7 @@ export const linuxSupportFlows: Flow[] = [
         [
           'Quando o uso em df -h estiver acima de 90%, siga o roteiro de Disco cheio no Linux para localizar as pastas mais volumosas de forma somente leitura com du -sh antes de remover qualquer arquivo.',
           'Nunca exclua arquivos do sistema nem dados pessoais do usuário sem confirmação prévia e backup validado.',
-          'Se houver espaço livre suficiente mas o iowait (wa) permanecer alto, verifique se há backup, sincronização ou atualização de pacotes em andamento; caso contrário, suspeite de degradação física do disco.',
+          'Se houver espaço livre suficiente mas o iowait (wa) permanecer alto, veja se há backup, sincronização ou atualização de pacotes em andamento; caso contrário, suspeite de degradação física do disco.',
           'Em suspeita de falha física de SSD/HD (travamentos longos, erros de leitura no dmesg/journal), priorize preservar os arquivos do usuário em local seguro.',
         ],
         'Reexecute df -h e observe no top se a partição voltou a ter folga segura e se o indicador wa retornou próximo de zero.',
@@ -370,7 +370,7 @@ export const linuxSupportFlows: Flow[] = [
         [
           'Confirme com o usuário se a lentidão ocorre apenas em sistemas web/remotos ou também ao abrir aplicativos locais como o terminal e o gerenciador de arquivos.',
           'Se a demora estiver concentrada em sites, intranet ou sistemas na nuvem, execute a triagem de rede/DNS (roteiro Sem rede, Wi-Fi ou DNS no Linux).',
-          'Se houver travamento visual ao arrastar janelas ou em reuniões por vídeo, verifique se houve atualização recente de kernel/driver gráfico ou se a sessão está em Wayland vs X11.',
+          'Se houver travamento visual ao arrastar janelas ou em reuniões por vídeo, veja se houve atualização recente de kernel/driver gráfico ou se a sessão está em Wayland vs X11.',
           'Registre o horário exato dos engasgos para cruzar com os logs da sessão (journalctl --user ou journalctl -b -p err) caso o problema persista.',
         ],
         'Teste a abertura de um aplicativo local e de um sistema corporativo para confirmar se o tempo de resposta voltou ao normal.',
@@ -395,7 +395,7 @@ export const linuxSupportFlows: Flow[] = [
       'Não edite arquivos de unidade em /etc/systemd/system nem reinicie serviços críticos sem autorização e coleta prévia dos logs.',
     nodes: {
       start: q(
-        'O comando systemctl --failed lista alguma unidade com falha na estação?',
+        'O systemctl --failed lista alguma unidade?',
         [
           'Abra o terminal (ou um console TTY com Ctrl + Alt + F3 caso o ambiente gráfico não tenha subido) e execute systemctl --failed.',
           'Observe se o resultado mostra unidades com estado "failed" (anotando o nome exato, como cups.service, sshd.service ou NetworkManager.service) ou se exibe "0 loaded units listed".',
@@ -434,7 +434,7 @@ export const linuxSupportFlows: Flow[] = [
         },
       ),
       unidade: q(
-        'Os logs do journalctl indicam erro explícito de configuração, permissão, porta ocupada ou falta de recurso?',
+        'O journalctl indica erro de configuração, permissão, porta ocupada ou falta de recurso?',
         [
           'Execute systemctl status nome-do-servico (substituindo nome-do-servico pela unidade listada em systemctl --failed) para verificar o código de saída e o resumo recente.',
           'Execute journalctl -xeu nome-do-servico (usando sudo somente se sua conta tiver permissão e o grupo atual não puder ler o journal) e leia de baixo para cima a mensagem logo antes da falha.',
@@ -532,7 +532,7 @@ export const linuxSupportFlows: Flow[] = [
         'A estação apresentou falha em unidade essencial de inicialização (montagem de disco, rede básica, ambiente gráfico) ou o processo foi encerrado por falta crítica de memória/dependência.',
         [
           'Colete a lista completa de systemctl --failed e os erros do boot atual em modo somente leitura (journalctl -b -p err --no-pager | tail -n 40).',
-          'Verifique se o incidente começou logo após atualização de kernel/pacotes ou alteração em discos/montagens (/etc/fstab).',
+          'Veja se o incidente começou logo após atualização de kernel/pacotes ou alteração em discos/montagens (/etc/fstab).',
           'Não altere arquivos de boot (GRUB, /etc/fstab ou unidades do systemd) por conta própria — um erro nessas definições pode impedir o próximo boot.',
           'Se o sistema caiu em modo de emergência (emergency mode), priorize preservar dados importantes e acione imediatamente o N2 Linux.',
         ],
@@ -557,7 +557,7 @@ export const linuxSupportFlows: Flow[] = [
         'Serviço ativo no systemd; investigar rede, porta, permissão ou cliente',
         'O daemon local está rodando normalmente (active running), portanto a causa do incidente está na configuração do cliente, no firewall, na porta de escuta ou nas permissões da conta.',
         [
-          'Se for um serviço de rede (como SSH ou CUPS), confira com ss -tulpn em qual endereço e porta ele está escutando (por exemplo, somente 127.0.0.1 vs 0.0.0.0).',
+          'Se for um serviço de rede (como SSH ou CUPS), confira com ss -tulpn em qual endereço e porta ele está escutando (ex.: somente 127.0.0.1 vs 0.0.0.0).',
           'Valide se há bloqueio de firewall local (ufw/firewalld) ou se o problema acontece apenas para um usuário específico por falta de permissão/grupo.',
           'Verifique rede, DNS e VPN entre o cliente e o servidor antes de reiniciar qualquer daemon saudável.',
           'Consulte os logs recentes do serviço (journalctl -xeu nome-do-servico) procurando rejeições de autenticação ou recusas de cliente.',
@@ -584,7 +584,7 @@ export const linuxSupportFlows: Flow[] = [
       'Nunca abra permissões totais para todos os usuários nem rode chmod ou chown recursivos em pastas do sistema — isso compromete a segurança e pode inviabilizar o sistema.',
     nodes: {
       start: q(
-        'O erro de permissão negada acontece ao usar sudo ou ao acessar um arquivo/pasta comum?',
+        'A permissão é negada no sudo ou em um arquivo ou pasta?',
         [
           'Leia a mensagem exata no terminal: avisos como "is not in the sudoers file" ou "not allowed to execute" indicam restrição de elevação com sudo; já "Permission denied" ao ler, gravar ou rodar um arquivo indica permissão de sistema de arquivos.',
           'Execute id (ou groups) no terminal para verificar o usuário logado (uid), o grupo primário (gid) e os grupos suplementares — como sudo no Ubuntu/Debian ou wheel no RHEL/Fedora.',
@@ -667,7 +667,7 @@ export const linuxSupportFlows: Flow[] = [
         },
       ),
       bit_execucao: q(
-        'Falta o bit de execução (x) para rodar o script/entrar na pasta ou o bit de escrita (w) no arquivo do próprio usuário?',
+        'Falta execução (x) no script ou pasta ou escrita (w) no arquivo do usuário?',
         [
           'Observe no ls -la o trio de caracteres correspondente ao usuário (os 3 primeiros bits se for o dono, ou os 3 do meio se acessar pelo grupo).',
           'Confirme se o usuário tenta rodar um script (./script.sh) ou entrar em um diretório (cd pasta) que está sem a letra "x", ou salvar alterações em um arquivo que está sem a letra "w".',
@@ -737,7 +737,7 @@ export const linuxSupportFlows: Flow[] = [
         'O usuário já é o dono do recurso, mas falta um bit específico (como x em um script homologado ou w em um arquivo próprio somente leitura).',
         [
           'Confirme primeiro que o arquivo ou script é legítimo e aprovado pelo setor antes de torná-lo executável.',
-          'Aplique sempre o menor privilégio necessário com chmod pontual: por exemplo, adicionar execução apenas para o dono (chmod u+x arquivo.sh) ou escrita apenas para o dono (chmod u+w arquivo.txt).',
+          'Aplique sempre o menor privilégio necessário com chmod pontual, como adicionar execução apenas para o dono (chmod u+x arquivo.sh) ou escrita apenas para o dono (chmod u+w arquivo.txt).',
           'Nunca libere leitura, escrita e execução para "outros" (todos os usuários) nem aplique chmod recursivo em pastas inteiras sem revisão criteriosa — isso cria vulnerabilidades e pode quebrar chaves SSH.',
           'Se o problema for apenas uma pasta pai bloqueada, valide também a permissão da pasta com ls -ld antes de alterar subarquivos.',
         ],
@@ -776,10 +776,10 @@ export const linuxSupportFlows: Flow[] = [
       'Nunca remova arquivos de lock do dpkg/apt manualmente enquanto um processo de atualização estiver rodando em segundo plano — isso pode corromper o banco de pacotes.',
     nodes: {
       start: q(
-        'A mensagem de erro informa trava (lock) de pacote em uso por outro processo?',
+        'O erro indica que outro processo bloqueou o pacote (lock)?',
         [
           'Leia o erro exibido pelo gerenciador de pacotes (apt/dpkg no Ubuntu/Debian ou dnf no RHEL/Fedora): procure frases como "Could not get lock /var/lib/dpkg/lock-frontend", "Unable to acquire the dpkg frontend lock" ou "Waiting for process with pid ...".',
-          'Verifique se existe atualização automática em segundo plano (como unattended-upgrades, packagekitd ou dnf-makecache) rodando no sistema antes de tentar qualquer comando novamente.',
+          'Veja se existe atualização automática em segundo plano (como unattended-upgrades, packagekitd ou dnf-makecache) rodando no sistema antes de tentar qualquer comando novamente.',
         ],
         'Identificar uma atualização automática segurando o lock evita interromper o processo na força e corromper a base de pacotes do sistema.',
         ['Erro cita arquivo de lock ocupado ou outro processo de atualização em andamento.', 'trava_lock'],
@@ -816,7 +816,7 @@ export const linuxSupportFlows: Flow[] = [
         },
       ),
       repositorio_rede: q(
-        'O erro acontece ao atualizar índices (apt update / dnf check-update) com falha de conexão, DNS, proxy ou certificado?',
+        'Ao atualizar índices, há erro de conexão, DNS, proxy ou certificado?',
         [
           'Em Ubuntu/Debian execute apt update (ou sudo apt update se autorizado); em RHEL/Fedora execute dnf check-update para consultar os repositórios sem instalar alterações.',
           'Observe se retornam falhas como "Temporary failure resolving", "Could not connect", HTTP 407 (Proxy), 403/404 no repositório, erro de chave GPG ou falha de certificado TLS.',
@@ -904,7 +904,7 @@ export const linuxSupportFlows: Flow[] = [
           'Aguarde de 3 a 5 minutos para que a atualização automática conclua de forma limpa e libere o lock sozinha.',
           'Verifique de forma somente leitura se o PID informado na mensagem ainda está ativo (ps -fp <PID>) ou se o consumo de carga está diminuindo em uptime.',
           'Não exclua arquivos de lock em /var/lib/dpkg/ nem /var/lib/apt/lists/ na força — isso pode corromper o registro de pacotes instalados.',
-          'Se o mesmo PID ficar travado por tempo prolongado (por exemplo, após queda de rede no meio de uma atualização), agende com o usuário o encaminhamento ao N2 Linux.',
+          'Se o mesmo PID ficar travado por tempo prolongado (ex.: após queda de rede no meio de uma atualização), agende com o usuário o encaminhamento ao N2 Linux.',
         ],
         'Após alguns minutos, execute novamente apt update ou dnf check-update e confirme que a mensagem de lock desapareceu.',
         'Se a trava persistir mesmo após aguardar e confirmar que não há progresso no processo, acione o N2 Linux informando o PID, o nome do processo e o horário inicial da trava.',
@@ -916,7 +916,7 @@ export const linuxSupportFlows: Flow[] = [
         [
           'Confirme conectividade de rede, VPN corporativa e DNS da estação executando resolvectl status e validando se outros serviços de rede respondem.',
           'Se a rede usa proxy obrigatório, verifique com o N2 o padrão corporativo de configuração para /etc/apt/apt.conf.d/ (Ubuntu/Debian) ou /etc/dnf/dnf.conf (RHEL/Fedora), sem gravar senhas pessoais em texto plano fora da política.',
-          'Em erros de certificado ou assinatura expirada, confira a data e a hora da máquina (timedatectl) e verifique se a URL do repositório interno/espelho ainda está ativa.',
+          'Em erros de certificado ou assinatura expirada, confira a data e a hora da máquina (timedatectl) e veja se a URL do repositório interno/espelho ainda está ativa.',
           'Anote a URL exata do repositório que retornou erro 403/404/407 ou timeout (muitas vezes é um repositório de terceiro/PPA obsoleto).',
         ],
         'Reexecute apt update (Ubuntu/Debian) ou dnf check-update (RHEL/Fedora) e confirme atualização limpa dos metadados.',
@@ -941,7 +941,7 @@ export const linuxSupportFlows: Flow[] = [
         'Uma instalação anterior foi interrompida ou existe conflito de versões entre os repositórios oficiais e pacotes/PPAs externos.',
         [
           'Anote o nome exato dos pacotes listados na mensagem de conflito (ex.: "unmet dependencies", "held broken packages" ou "conflicting requests").',
-          'Verifique se há repositórios externos não homologados em /etc/apt/sources.list.d/ ou /etc/yum.repos.d/ que possam estar causando conflito de versão.',
+          'Veja se há repositórios externos não homologados em /etc/apt/sources.list.d/ ou /etc/yum.repos.d/ que possam estar causando conflito de versão.',
           'Não aceite sugestões automáticas de remoção em massa de pacotes do ambiente gráfico sem revisão do N2 — leia sempre o resumo do que será removido antes de confirmar qualquer ação.',
           'Encaminhe ao N2 Linux para avaliar reparo controlado da transação (como dpkg --configure -a / apt -f install ou dnf check) em janela segura.',
         ],
@@ -967,7 +967,7 @@ export const linuxSupportFlows: Flow[] = [
       'Nunca desconecte pendrives ou HDs externos sem desmontar com segurança antes, e nunca apague arquivos de sistema ou do usuário sem backup e autorização.',
     nodes: {
       start: q(
-        'O problema é falta de espaço no disco local ou acesso a pendrive/pasta de rede (SMB/NFS)?',
+        'Falta espaço local ou falha o acesso a um pendrive ou pasta SMB/NFS?',
         [
           'Execute df -h no terminal para visualizar o espaço utilizado (Use%) e os pontos de montagem ativos de discos locais e compartilhamentos.',
           'Confirme se o sintoma é erro "No space left on device" no armazenamento interno ou dificuldade para enxergar/montar um pendrive USB ou compartilhamento de rede SMB/NFS.',
@@ -1132,7 +1132,7 @@ export const linuxSupportFlows: Flow[] = [
         'A pasta de rede corporativa (SMB/CIFS ou NFS) não conseguiu conectar por rede, DNS, credenciais ou pacote cliente ausente — ou, no caso de USB, a mídia não foi detectada eletricamente pela estação.',
         [
           'Para compartilhamentos SMB/NFS: valide antes se a rede, a VPN e o DNS alcançam o servidor de arquivos e confirme o caminho oficial do compartilhamento com a TI.',
-          'Verifique se os pacotes clientes necessários estão instalados (cifs-utils para SMB ou nfs-common/nfs-utils para NFS) e prefira montar pelo gerenciador de arquivos corporativo ou por montagem segura aprovada — nunca salve senhas em texto plano dentro de /etc/fstab (use arquivo de credenciais restrito ou Kerberos).',
+          'Veja se os pacotes clientes necessários estão instalados (cifs-utils para SMB ou nfs-common/nfs-utils para NFS) e prefira montar pelo gerenciador de arquivos corporativo ou por montagem segura aprovada — nunca salve senhas em texto plano dentro de /etc/fstab (use arquivo de credenciais restrito ou Kerberos).',
           'Para pendrive ou HD externo que não apareceu em lsblk -f: teste em outra porta USB direta do equipamento e confirme se o dispositivo funciona em outra estação autorizada.',
           'Se a montagem SMB falhar com erro de permissão ou versão de protocolo, anote a mensagem exata (ex.: Permission denied, Host is down ou mount error) para o N2.',
         ],
@@ -1156,9 +1156,9 @@ export const linuxSupportFlows: Flow[] = [
     specialty: 'linux',
     nodes: {
       start: q(
-        'O serviço CUPS (gerenciador de impressão do Linux) está ativo e em execução?',
+        'O serviço CUPS está em execução?',
         [
-          'Abra o terminal e execute systemctl status cups para verificar se o serviço CUPS (equivalente ao Spooler de impressão do Windows) aparece como "active (running)".',
+          'Abra o terminal e execute systemctl status cups para ver se o serviço CUPS (equivalente ao Spooler de impressão do Windows) aparece como "active (running)".',
           'Anote se o serviço estiver "inactive (dead)", "failed" ou ausente antes de tentar imprimir novamente.',
         ],
         'Sem o daemon CUPS em execução, nenhuma fila processa documentos e a interface administrativa local http://localhost:631 fica indisponível.',
@@ -1196,14 +1196,14 @@ export const linuxSupportFlows: Flow[] = [
         },
       ),
       fila: q(
-        'O comando lpstat -p -d mostra a impressora habilitada (idle/enabled) e sem fila pausada?',
+        'A impressora está habilitada e aceita novos trabalhos?',
         [
-          'Execute lpstat -p -d no terminal para listar as impressoras cadastradas, conferir se o status está "is idle. enabled" (pronta) ou "disabled" (pausada) e checar qual é a impressora padrão.',
-          'Verifique também trabalhos pendentes com lpstat -o ou abrindo http://localhost:631/jobs/ no navegador local, e olhe o painel físico da impressora para descartar falta de papel, toner ou tampa aberta.',
+          'Use lpstat -p -d para conferir a fila e a impressora padrão. Confira em lpstat -a se a fila aceita trabalhos.',
+          'Liste trabalhos com lpstat -o. Confira papel, toner e tampa da impressora.',
         ],
         'No CUPS, uma queda breve de rede ou falta de papel frequentemente deixa a fila em estado disabled (pausada), represando todas as impressões seguintes mesmo após a impressora voltar.',
-        ['Impressora aparece enabled/idle e sem fila travada localmente.', 'conexao_uri'],
-        ['Impressora está disabled (pausada), ausente ou com trabalhos presos na fila.', 'fila_parada'],
+        ['Fila habilitada, aceita trabalhos e não há documentos presos.', 'conexao_uri'],
+        ['Fila ausente, pausada, com rejeição ou trabalho preso.', 'fila_parada'],
         {
           command: 'lpstat -p -d',
           visual: 'n2-linux-cups-perm',
@@ -1215,7 +1215,7 @@ export const linuxSupportFlows: Flow[] = [
             riskIfSkipped:
               'Reenviar o documento várias vezes com a fila em estado disabled apenas empilha dezenas de cópias que sairão todas de uma vez quando a fila for reativada.',
             beginnerTip:
-              'No lpstat -p -d, a palavra "enabled" significa que a fila aceita e despacha impressões; já "disabled" (ou "Paused") indica que o CUPS pausou a fila após um erro anterior.',
+              'enabled indica impressão habilitada. A aceitação de novos trabalhos aparece separadamente em lpstat -a.',
             beginnerTerms: ['Spooler', 'LAN'],
           },
           example: {
@@ -1238,8 +1238,8 @@ export const linuxSupportFlows: Flow[] = [
       conexao_uri: q(
         'A estação alcança o IP da impressora pelo ping e o URI (IPP/socket) confere com o padrão?',
         [
-          'Rode lpstat -v (ou acesse http://localhost:631/printers/ no navegador) para conferir o URI configurado na fila — por exemplo, ipp://10.20.8.50/ipp/print, socket://10.20.8.50:9100 ou usb://...',
-          'Para impressoras de rede, execute ping -c 4 <IP_da_impressora> (trocando 192.168.1.1 pelo IP exibido no URI) e verifique se há resposta estável na rede corporativa.',
+          'Rode lpstat -v (ou acesse http://localhost:631/printers/ no navegador) para conferir o URI configurado na fila, como ipp://10.20.8.50/ipp/print, socket://10.20.8.50:9100 ou usb://...',
+          'Para impressoras de rede, execute ping -c 4 <IP_da_impressora> (trocando 192.168.1.1 pelo IP exibido no URI) e veja se há resposta estável na rede corporativa.',
         ],
         'Conferir o URI IPP/socket junto do teste de ping separa impressora offline ou IP alterado de erro de driver/PPD ou autenticação na fila.',
         ['Impressora responde na rede e o URI IPP/socket aponta para o endereço correto.', 'driver_ppd'],
@@ -1282,22 +1282,22 @@ export const linuxSupportFlows: Flow[] = [
           'Consulte os logs do serviço com journalctl -xeu cups para identificar se houve erro em /etc/cups/cupsd.conf, falha de atualização ou falta de espaço em disco.',
           'Confirme com o N2 se o pacote cups está instalado e autorizado na imagem da estação.',
           'Somente com permissão administrativa autorizada, inicie ou reinicie o serviço cups e valide se ele permanece estável em active (running).',
-          'Verifique se a página http://localhost:631 voltou a carregar no navegador local após a normalização do serviço.',
+          'Veja se a página http://localhost:631 voltou a carregar no navegador local após a normalização do serviço.',
         ],
         'Execute systemctl status cups e lpstat -p -d confirmando o serviço ativo e a listagem normal das filas.',
         'Encaminhe ao N2 Linux anexando a saída de systemctl status cups e as últimas linhas de erro de journalctl -xeu cups.',
         { command: 'journalctl -xeu cups', visual: 'n2-linux-systemd' },
       ),
       fila_parada: r(
-        'Fila pausada (disabled) ou trabalho preso no CUPS',
+        'A impressora pode estar pausada, recusar novos trabalhos ou ter um documento preso.',
         'O CUPS pausou a fila após um erro pontual (papel, tampa aberta ou queda momentânea) ou um documento travado está bloqueando os demais na fila local.',
         [
-          'Confira primeiro o estado físico da impressora: energia, papel na bandeja, toner e alertas no visor do equipamento.',
-          'Acesse http://localhost:631/jobs/ ou rode lpstat -o para verificar os trabalhos pendentes; cancele apenas o trabalho do próprio usuário, preservando impressões de terceiros quando se tratar de servidor de impressão compartilhado.',
-          'Se a fila estiver marcada como disabled na estação local e você tiver autorização (grupo lpadmin/sudo), reative a fila pela interface http://localhost:631/printers/ (Maintenance › Resume Printer) ou via cupsenable.',
-          'Confirme no aplicativo se o usuário selecionou realmente a impressora padrão correta do setor antes de reenviar o arquivo.',
+          'Se a fila não aparece em lpstat -p, confirme o servidor com a TI antes de agir. Caso contrário, veja se há papel, toner e alertas no visor.',
+          'Use lpstat -o para listar trabalhos. Só cancele o documento do próprio usuário com autorização dele.',
+          'Para uma fila local disabled, corrija o erro e, com autorização, use cupsenable NOME_DA_FILA. Substitua pelo nome que aparece em lpstat -p.',
+          'Se lpstat -a mostrar rejeição, peça ao administrador para verificar a política da fila antes de liberar novos trabalhos.',
         ],
-        'Execute lpstat -p -d confirmando status "is idle. enabled" e imprima uma página de teste simples.',
+        'Confirme a fila habilitada em lpstat -p e a aceitação em lpstat -a. Imprima uma página de teste.',
         'Se a fila voltar a pausar (disabled) imediatamente após o envio de um documento, encaminhe ao N2 com a mensagem de erro exibida em http://localhost:631/printers/ e a saída de lpstat -p -d.',
         { command: 'lpstat -p -d', visual: 'hw-printer-body' },
       ),
@@ -1343,7 +1343,7 @@ export const linuxSupportFlows: Flow[] = [
     specialty: 'linux',
     nodes: {
       start: q(
-        'O chamado envolve falha de acesso remoto SSH ou problema de áudio/vídeo na sessão gráfica?',
+        'A falha afeta o SSH ou o áudio e vídeo da sessão gráfica?',
         [
           'Confirme com o usuário se a falha ocorre ao conectar remotamente por terminal SSH (ssh usuario@servidor) ou se envolve som/microfone ou tela preta ao compartilhar tela em reuniões.',
           'Quando a própria estação precisa receber conexões SSH ou hospedar um serviço local, execute ss -tulpn para ver quais portas TCP/UDP estão em escuta (ex.: porta 22 para sshd).',
@@ -1385,7 +1385,7 @@ export const linuxSupportFlows: Flow[] = [
         },
       ),
       ssh_diag: q(
-        'O comando ssh -v consegue abrir conexão TCP com o servidor e chega na etapa de autenticação?',
+        'O ssh -v abre a conexão TCP e chega à autenticação?',
         [
           'Execute ssh -v usuario@servidor (trocando pelo usuário e hostname/IP reais do destino) e leia a sequência de linhas iniciadas por "debug1:".',
           'Observe onde o processo interrompe: se aparecer "Connection established" seguido de tentativa de chave/senha e "Permission denied", a rede e a porta 22 funcionam; se travar em "Connecting to..." (timed out) ou retornar "Connection refused", o bloqueio está na rede, firewall ou serviço sshd.',
@@ -1509,7 +1509,7 @@ export const linuxSupportFlows: Flow[] = [
         'Compartilhamento de tela no Wayland vs X11 ou configuração de vídeo',
         'No Linux moderno, sessões Wayland isolam janelas por segurança e exigem suporte PipeWire + xdg-desktop-portal no navegador/app de reunião; aplicativos antigos podem exibir tela preta ao compartilhar.',
         [
-          'Execute echo $XDG_SESSION_TYPE no terminal para confirmar se a sessão atual está rodando em "wayland" ou "x11".',
+          'Execute echo $XDG_SESSION_TYPE no terminal para ver se a sessão atual está rodando em "wayland" ou "x11".',
           'Se o problema for tela preta ao compartilhar tela no Teams, Zoom, Meet ou ferramenta de acesso remoto sob Wayland, teste primeiro pelo navegador homologado atualizado (Chrome/Edge/Firefox com PipeWire habilitado) e confirme na janela do sistema a permissão de compartilhamento.',
           'Quando um aplicativo corporativo homologado ainda não suportar captura em Wayland, oriente o usuário a encerrar a sessão (logoff) após salvar os arquivos e selecionar a sessão X11/Xorg na engrenagem da tela de login, se disponível na imagem corporativa.',
           'Se o problema for segundo monitor sem imagem ou resolução incorreta, verifique cabo/adaptador HDMI/DisplayPort/USB-C, confira as Configurações de Telas e valide driver de vídeo homologado (especialmente em GPUs híbridas NVIDIA/Intel/AMD).',

@@ -1,3 +1,4 @@
+import type { VisualId } from '../visuals/types'
 import type { Platform, SupportTier } from '../model'
 
 export const procedureSpecialties = [
@@ -14,6 +15,7 @@ export const procedureSpecialties = [
 export type ProcedureSpecialty = (typeof procedureSpecialties)[number]
 
 export interface ProcedureStep {
+  visual?: VisualId | 'privacy' | 'identity' | 'disk' | 'handoff'
   title: string
   detail: string
   command?: string
@@ -59,30 +61,35 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Camadas 1 e 2 — Verificar enlace físico ou Wi-Fi',
+        visual: 'cmd-netadapter',
         detail:
           'Confirme se o adaptador de rede está ativo, conectado e negociando velocidade adequada (ex.: 1 Gbps no cabo ou banda estável no Wi-Fi), descartando cabo solto ou modo avião.',
         command: 'Get-NetAdapter | Select-Object Name, Status, LinkSpeed',
       },
       {
         title: 'Camada 3 — Validar IPv4, máscara, gateway e DNS',
+        visual: 'cmd-ipconfig',
         detail:
           'Consulte a pilha IP do adaptador em uso e descarte endereço APIPA (169.254.x.x), ausência de gateway padrão ou servidores DNS incompatíveis com a rede corporativa.',
         command: 'ipconfig /all',
       },
       {
         title: 'Camada 3 — Testar alcançabilidade do gateway padrão',
+        visual: 'cmd-ping',
         detail:
           'Envie pacotes ICMP para o gateway exibido no passo anterior para confirmar comunicação na sub-rede local e observar perda de pacotes ou latência alta.',
         command: 'ping -n 4 <gateway>',
       },
       {
         title: 'Camadas 4 e 7 — Testar resolução DNS e porta TCP do serviço',
+        visual: 'cmd-tnc',
         detail:
           'Verifique se o nome do sistema resolve para o IP esperado e se a porta TCP de destino (ex.: 443, 445, 3389) responde sem timeout ou recusa.',
         command: 'Test-NetConnection -ComputerName <host> -Port <porta>',
       },
       {
         title: 'Camada 7 — Validar comportamento na aplicação ou navegador',
+        visual: 'win-cert-proxy-profile',
         detail:
           'Com a porta TCP acessível, diferencie falhas de camada de aplicação (erro HTTP 403/407 de proxy, aviso de certificado TLS, sessão expirada ou erro interno do servidor).',
       },
@@ -116,17 +123,20 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Mapear adaptadores e registrar estado atual',
+        visual: 'cmd-netadapter',
         detail:
           'Identifique o nome exato do adaptador ativo e anote IPv4, máscara, gateway, servidor DHCP e DNS atuais antes de qualquer renovação.',
         command: 'ipconfig /all',
       },
       {
         title: 'Confirmar modo DHCP habilitado',
+        visual: 'cmd-ipconfig',
         detail:
           'Verifique no resultado anterior se o campo "DHCP Habilitado" está marcado como "Sim" para o adaptador alvo; se estiver como "Não", interrompa e valide a configuração estática com Redes/N2.',
       },
       {
         title: 'Renovar a concessão apenas na interface alvo',
+        visual: 'cmd-ipconfig-renew',
         detail:
           'Solicite a renovação direcionada ao adaptador identificado (sem liberar globalmente a pilha de rede) para reduzir o risco de desconexão definitiva em atendimento remoto.',
         command: 'ipconfig /renew "<Nome do Adaptador>"',
@@ -139,6 +149,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Revalidar IPv4, gateway e tradução DNS ponta a ponta',
+        visual: 'cmd-ipconfig',
         detail:
           'Confirme que a interface recebeu IP corporativo válido e teste a resolução de um FQDN interno ou externo autorizado antes de encerrar.',
         command: 'nslookup example.com',
@@ -174,22 +185,26 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Inspecionar tomada da mesa e trocar patch cord local',
+        visual: 'hw-network-physical',
         detail:
           'Verifique integridade física da tomada RJ-45, pinos amassados ou travas quebradas e substitua o cabo da mesa por um patch cord sabidamente funcional.',
       },
       {
         title: 'Isolar estação versus infraestrutura de cabeamento',
+        visual: 'hw-rj45-leds',
         detail:
           'Conecte um notebook de teste na mesma tomada e confira se o enlace sobe, a velocidade negociada e o endereço MAC para descartar falha na placa de rede original.',
         command: 'Get-NetAdapter | Select-Object Name, Status, LinkSpeed, MacAddress',
       },
       {
         title: 'Rastrear o ponto no patch panel até o switch',
+        visual: 'n2-infra-rack-switch',
         detail:
           'Localize a identificação do ponto no patch panel do rack e acompanhe o patch cord correspondente até a porta física do switch sem tensionar nem desconectar cabos vizinhos.',
       },
       {
         title: 'Verificar LEDs de link, atividade e status PoE',
+        visual: 'hw-rj45-leds',
         detail:
           'Observe se a porta do switch apresenta LED de link apagado, âmbar/erro ou ausência de alimentação PoE (para telefones IP e pontos de acesso) e anote o hostname/número do switch e da porta.',
       },
@@ -228,24 +243,28 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Registrar IP de origem e configuração de proxy',
+        visual: 'cmd-ipconfig',
         detail:
           'Anote o IPv4 local da estação, se está em rede interna ou VPN e consulte a configuração de proxy do sistema para identificar se o tráfego passa por PAC ou servidor explícito.',
         command: 'netsh winhttp show proxy',
       },
       {
         title: 'Resolver o destino no DNS corporativo',
+        visual: 'cmd-nslookup',
         detail:
           'Consulte o FQDN solicitado para registrar os endereços IP retornados e verificar se o nome resolve corretamente antes de atribuir a falha ao firewall.',
         command: 'Resolve-DnsName <destino>',
       },
       {
         title: 'Testar a porta TCP de destino com detalhes',
+        visual: 'cmd-tnc',
         detail:
           'Execute o teste de conectividade na porta exigida e salve a saída indicando interface de origem, IP resolvido e falha/timeout de handshake TCP.',
         command: 'Test-NetConnection -ComputerName <destino> -Port <porta> -InformationLevel Detailed',
       },
       {
         title: 'Capturar resposta HTTP/TLS e horário exato',
+        visual: 'win-cert-proxy-profile',
         detail:
           'Reproduza o acesso no navegador ou aplicativo registrando a tela de bloqueio do proxy, código HTTP (403/407), erro de inspeção SSL/certificado e horário exato com fuso.',
       },
@@ -284,6 +303,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Checar sobreposição de faixa IP local versus corporativa',
+        visual: 'win-vpn',
         detail:
           'Compare o endereço IPv4 do Wi-Fi/Ethernet doméstico com o IP do adaptador VPN e a sub-rede dos servidores internos para identificar colisão (ex.: rede doméstica em 192.168.0.0/24 igual à matriz).',
         command: 'ipconfig /all',
@@ -296,18 +316,21 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Validar servidor DNS utilizado para nomes internos',
+        visual: 'cmd-ipconfig',
         detail:
           'Teste a resolução de um servidor corporativo com a VPN ativa e confirme se a consulta está indo para o DNS interno do túnel e não para o roteador doméstico.',
         command: 'nslookup <servidor.empresa.local>',
       },
       {
         title: 'Traçar rota e testar porta do recurso corporativo',
+        visual: 'cmd-tnc',
         detail:
           'Verifique pelo primeiro salto do rastreamento se o tráfego realmente entra pelo túnel VPN e se a porta de destino responde sem bloqueio ou fragmentação.',
         command: 'Test-NetConnection -ComputerName <servidor-interno> -Port 445 -TraceRoute',
       },
       {
         title: 'Isolar influência da rede local e documentar evidências',
+        visual: 'win-proxy',
         detail:
           'Quando houver suspeita de conflito de sub-rede doméstica ou MTU/ISP, compare o comportamento em rede alternativa (ex.: roteamento 4G/5G) e anexe rotas, IPs e DNS ao escalonamento de Redes.',
       },
@@ -345,12 +368,14 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Localizar o controlador de domínio PDC Emulator',
+        visual: 'n2-ad-kerberos',
         detail:
           'Identifique o PDC Emulator do domínio, pois ele concentra o registro autoritativo de bloqueios de conta e validação de senhas recentes.',
         command: 'nltest /dsgetdc:<dominio> /pdc',
       },
       {
         title: 'Consultar o Evento 4740 no log de Segurança do PDC',
+        visual: 'win-eventvwr',
         detail:
           'Filtre o Evento ID 4740 para o usuário afetado e extraia o campo "Caller Computer Name" (estação, servidor de aplicação ou gateway que originou o bloqueio).',
         command:
@@ -358,12 +383,14 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Auditar credenciais em cache na estação de origem',
+        visual: 'win-credman',
         detail:
           'No computador apontado pelo evento, liste credenciais salvas no Gerenciador de Credenciais do Windows, unidades mapeadas com credencial antiga e tarefas agendadas.',
         command: 'cmdkey /list',
       },
       {
         title: 'Verificar sessões RDP desconectadas, serviços e dispositivos móveis',
+        visual: 'cmd-netuse',
         detail:
           'Confira se o usuário deixou sessões RDP desconectadas em servidores, aplicativos configurados com senha antiga no celular corporativo (e-mail/Wi-Fi) ou serviços rodando sob sua conta.',
       },
@@ -409,6 +436,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Gerar relatório HTML completo de RSoP',
+        visual: 'cmd-gpupdate',
         detail:
           'Exporte o relatório consolidado de diretivas de computador e usuário para revisar precedência, ordem de vínculo e motivos de filtragem.',
         command: 'gpresult /h "$env:TEMP\\gpo-relatorio.html" /f',
@@ -421,6 +449,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Inspecionar o log operacional de Group Policy',
+        visual: 'win-eventvwr',
         detail:
           'Consulte os eventos recentes de aplicação de diretivas para detectar lentidão de link, falha de leitura no SYSVOL ou erro de extensão do lado do cliente (CSE).',
         command:
@@ -428,6 +457,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Executar atualização controlada de diretivas',
+        visual: 'cmd-gpupdate',
         detail:
           'Aplique a atualização das políticas de computador sem forçar reinicialização inesperada e confirme se a configuração entra em vigor.',
         command: 'gpupdate /target:computer /wait:0',
@@ -462,12 +492,14 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Validar alcance ao DC e horário do sistema',
+        visual: 'cmd-nslookup',
         detail:
           'Antes de intervir na confiança do domínio, confirme que o controlador de domínio é alcançável e que o relógio não está defasado em mais de 5 minutos.',
         command: 'nltest /dsgetdc:<dominio>',
       },
       {
         title: 'Testar o canal seguro em modo somente leitura',
+        visual: 'n2-ad-kerberos',
         detail:
           'Verifique o status atual da relação de confiança sem alterar a senha da conta de computador para confirmar se o erro é de canal seguro quebrado.',
         command: 'Test-ComputerSecureChannel -Verbose',
@@ -485,6 +517,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Validar logs Netlogon e logon de domínio',
+        visual: 'win-eventvwr',
         detail:
           'Confirme que não surgem novos erros Netlogon (IDs 5722 ou 3210) no log de Sistema e peça ao usuário para realizar um teste de logon corporativo.',
       },
@@ -518,12 +551,14 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Coletar o estado atual de ingresso e PRT',
+        visual: 'cmd-net-dsreg',
         detail:
           'Execute o diagnóstico no contexto da sessão afetada e analise AzureAdJoined, DomainJoined, AzureAdPrt e a seção Diagnostic Data.',
         command: 'dsregcmd /status',
       },
       {
         title: 'Ler o log operacional de registro de dispositivo',
+        visual: 'win-eventvwr',
         detail:
           'Verifique erros recentes no canal User Device Registration (ex.: falha de certificado, erro TPM 80090016 ou bloqueio de conectividade na porta 443).',
         command:
@@ -531,6 +566,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Validar relógio e exceções de inspeção SSL/proxy',
+        visual: 'win-datetime',
         detail:
           'Confirme que data/hora estão sincronizadas com o domínio e que proxy ou firewall não estejam interceptando certificados TLS dos endpoints de login da Microsoft.',
       },
@@ -542,6 +578,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Revalidar status após bloqueio/desbloqueio da sessão',
+        visual: 'cmd-net-dsreg',
         detail:
           'Peça ao usuário para bloquear e desbloquear a tela (ou reiniciar a sessão) e execute novamente dsregcmd /status na sessão dele para confirmar AzureAdPrt : YES.',
         command: 'dsregcmd /status',
@@ -577,6 +614,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Consultar status atual do serviço de horário e fuso',
+        visual: 'cmd-w32tm',
         detail:
           'Verifique a fonte de tempo atual (Source), último sincronismo e se o fuso horário configurado em tzutil /g corresponde à localidade correta.',
         command: 'w32tm /query /status',
@@ -589,18 +627,21 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Validar execução do serviço W32Time',
+        visual: 'cmd-services',
         detail:
           'Confirme se o serviço Horário do Windows está em execução e configurado corretamente para sincronizar com a hierarquia do domínio (NT5DS).',
         command: 'Get-Service W32Time | Select-Object Name, Status, StartType',
       },
       {
         title: 'Forçar ressincronização controlada com o domínio',
+        visual: 'cmd-w32tm',
         detail:
           'Execute a redescoberta e sincronização de tempo sem sobrescrever configurações gerenciadas por GPO.',
         command: 'w32tm /resync /rediscover',
       },
       {
         title: 'Verificar recorrência por bateria CMOS ou BIOS',
+        visual: 'win-eventvwr',
         detail:
           'Se o relógio voltar a zerar após desligar o computador da tomada, registre suspeita de bateria CMOS descarregada para atendimento de hardware.',
       },
@@ -638,6 +679,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Validar webmail e encerrar o Outlook completamente',
+        visual: 'win-outlook-office',
         detail:
           'Confirme no OWA que não há mensagens presas apenas localmente na Caixa de Saída, feche o Outlook e confirme no Gerenciador de Tarefas que OUTLOOK.EXE encerrou.',
       },
@@ -650,6 +692,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Abrir o gerenciador de perfis do Outlook',
+        visual: 'win-outlook-office',
         detail:
           'Acesse o módulo Mail do Painel de Controle e clique em "Mostrar Perfis" para visualizar o perfil atual sem excluí-lo.',
         command: 'control mlcfg32.cpl',
@@ -695,6 +738,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Encerrar completamente o Microsoft Teams',
+        visual: 'win-taskmgr',
         detail:
           'Clique com o botão direito no ícone do Teams na bandeja do sistema, selecione "Sair" e confirme que nenhum processo ms-teams permanece em execução.',
         command: 'Get-Process ms-teams -ErrorAction SilentlyContinue | Select-Object Name, Id',
@@ -706,6 +750,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Conferir permissões de privacidade de câmera e microfone',
+        visual: 'win-privacy-cam',
         detail:
           'Em Configurações → Privacidade e segurança, confirme que o acesso a microfone e câmera está habilitado para aplicativos da área de trabalho e não bloqueado por chave física (shutter/mudo no cabo).',
       },
@@ -716,6 +761,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Validar qualidade em chamada de teste',
+        visual: 'win-teams-devices',
         detail:
           'Acione "Fazer uma chamada de teste" nas configurações de dispositivos do Teams para confirmar captura de voz, retorno de som e estabilidade do vídeo.',
       },
@@ -749,16 +795,19 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Inventariar arquivos pendentes ou com erro de sincronização',
+        visual: 'win-onedrive-tray',
         detail:
           'Clique no ícone de nuvem do OneDrive na bandeja e liste todos os itens com erro (ícone vermelho ou envio travado), observando caracteres inválidos ou caminhos acima de 400 caracteres.',
       },
       {
         title: 'Resguardar arquivos críticos não enviados à nuvem',
+        visual: 'win-explorer',
         detail:
           'Copie os arquivos editados localmente que ainda não aparecem no portal web para uma pasta temporária segura fora do diretório do OneDrive antes de redefinir o cliente.',
       },
       {
         title: 'Conferir espaço local, cota na nuvem e volume de bibliotecas',
+        visual: 'win-onedrive-web',
         detail:
           'Valide que há espaço livre suficiente no disco C:, que a cota do OneDrive não atingiu 100% e se alguma biblioteca do SharePoint ultrapassou o volume recomendado de itens sincronizados.',
       },
@@ -770,6 +819,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Acompanhar reconexão e reconciliação completa',
+        visual: 'win-onedrive-tray',
         detail:
           'Aguarde até 2 minutos pelo reinício automático do cliente (ou inicie OneDrive pelo Menu Iniciar se não voltar sozinho) e monitore a fila até concluir a reconciliação.',
       },
@@ -804,6 +854,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Extrair código de status e servidor emissor do NDR',
+        visual: 'n2-m365-ndr',
         detail:
           'Identifique o código estendido (ex.: 550 5.1.1 destinatário inexistente, 552 5.3.4 tamanho excedido, 550 5.7.x política/antispam) e confirme se a rejeição ocorreu no Exchange Online ou no servidor externo.',
       },
@@ -857,23 +908,27 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Identificar o item exato de não conformidade',
+        visual: 'n2-intune-compliance',
         detail:
           'Abra o Portal da Empresa → Dispositivos → selecione o equipamento e anote qual política falhou (ex.: criptografia BitLocker, versão mínima do SO, requisito de senha/PIN ou status do antivírus).',
       },
       {
         title: 'Verificar o serviço Intune Management Extension (IME)',
+        visual: 'cmd-services',
         detail:
           'Confirme se o agente responsável por aplicativos Win32 e scripts de remediação do Intune está em execução sem falhas.',
         command: 'Get-Service IntuneManagementExtension | Select-Object Name, Status, StartType',
       },
       {
         title: 'Validar estado de registro MDM e Entra ID',
+        visual: 'cmd-net-dsreg',
         detail:
           'Consulte o vínculo corporativo e confirme que há URLs MDM configuradas e PRT ativo para comunicação com o serviço Intune.',
         command: 'dsregcmd /status',
       },
       {
         title: 'Forçar sincronização MDM pelo Windows ou Portal da Empresa',
+        visual: 'n2-intune-compliance',
         detail:
           'Acesse Configurações → Contas → Acessar trabalho ou escola → conta corporativa → Informações → clique em "Sincronizar" (ou "Verificar acesso" no Portal da Empresa) e aguarde a atualização.',
       },
@@ -918,12 +973,14 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Confirmar data, hora e fuso da estação',
+        visual: 'win-datetime',
         detail:
           'Verifique o relógio local para garantir que o timestamp relatado pelo usuário esteja alinhado ao horário gravado no Visualizador de Eventos.',
         command: 'Get-Date',
       },
       {
         title: 'Filtrar erros e alertas na janela exata do incidente',
+        visual: 'win-eventvwr',
         detail:
           'Extraia eventos críticos, erros e avisos dos logs System e Application limitados à janela recente da ocorrência para eliminar ruído.',
         command:
@@ -936,6 +993,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Cruzar com o Monitor de Confiabilidade do Windows',
+        visual: 'n2-resmon-minidump',
         detail:
           'Abra a linha do tempo de estabilidade para verificar se o início das falhas coincide com atualização do Windows, driver recém-instalado ou novo software.',
         command: 'perfmon /rel',
@@ -975,6 +1033,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Conferir espaço livre e descartar erro físico grave de disco',
+        visual: 'win-storage-clean',
         detail:
           'Verifique o espaço disponível na unidade C: e certifique-se de que não há falhas críticas de leitura/SMART no disco antes de iniciar reparos de arquivos.',
         command:
@@ -982,6 +1041,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Avaliar integridade do repositório WinSxS sem alterar arquivos',
+        visual: 'cmd-dism-sfc',
         detail:
           'Execute primeiro a varredura de integridade para confirmar se há corrupção reparável na imagem de componentes do Windows.',
         command: 'DISM /Online /Cleanup-Image /ScanHealth',
@@ -994,6 +1054,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Verificar e reparar arquivos protegidos do sistema',
+        visual: 'cmd-dism-sfc',
         detail:
           'Com o repositório saudável, rode o Verificador de Arquivos do Sistema para substituir binários corrompidos a partir da imagem íntegra.',
         command: 'sfc /scannow',
@@ -1033,6 +1094,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Extrair eventos BugCheck (1001) e Kernel-Power (41)',
+        visual: 'win-eventvwr',
         detail:
           'Consulte o log de Sistema para obter o código Stop exato, parâmetros de parada, horário e confirmação se o dump de memória foi gravado.',
         command:
@@ -1040,6 +1102,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Localizar arquivos Minidump recentes',
+        visual: 'n2-resmon-minidump',
         detail:
           'Verifique a existência de arquivos .dmp recentes em C:\\Windows\\Minidump; se a pasta estiver vazia, confira em Propriedades do Sistema se o despejo de memória pequeno (256 KB) está habilitado.',
         command:
@@ -1047,6 +1110,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Correlacionar atualizações e drivers recentes',
+        visual: 'win-update',
         detail:
           'Liste os pacotes de atualização mais recentes e verifique no Gerenciador de Dispositivos se houve instalação recente de driver de vídeo, rede, dock ou antivírus.',
         command:
@@ -1054,6 +1118,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Testar estabilidade sem periféricos externos',
+        visual: 'win-winre',
         detail:
           'Em telas azuis recorrentes, desconecte temporariamente docks, hubs e adaptadores USB para isolar se o gatilho está em um periférico externo ou driver acoplado.',
       },
@@ -1092,22 +1157,26 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Inventariar dados locais fora da sincronização padrão',
+        visual: 'win-explorer',
         detail:
           'Revise junto ao usuário a pasta Downloads, diretórios na raiz de C:, arquivos PST locais, assinaturas do Outlook, favoritos de navegadores e certificados digitais A1.',
       },
       {
         title: 'Confirmar 100% de sincronização do OneDrive',
+        visual: 'win-onedrive-tray',
         detail:
           'Valide que as pastas conhecidas (Área de Trabalho, Documentos e Imagens) estão protegidas pelo OneDrive e sem arquivos pendentes ou com erro de envio.',
       },
       {
         title: 'Verificar status e custódia da chave BitLocker',
+        visual: 'win-bitlocker',
         detail:
           'Confira o status da criptografia na estação antiga e assegure que a chave de recuperação correspondente está salva no Entra ID ou Active Directory antes de recolher o equipamento.',
         command: 'manage-bde -status C:',
       },
       {
         title: 'Documentar impressoras, unidades mapeadas e aplicativos',
+        visual: 'win-printer-queue',
         detail:
           'Exporte a lista de impressoras locais/rede, compartilhamentos e softwares específicos da função do usuário para conferência no computador substituto.',
         command: 'Get-Printer | Select-Object Name, PortName, DriverName',
@@ -1149,11 +1218,13 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Desbloquear o WinRE e registrar o sintoma exato',
+        visual: 'win-bitlocker',
         detail:
           'Em Solução de Problemas → Opções avançadas, informe a chave BitLocker oficial quando solicitada e fotografe o código de parada ou mensagem exata do loop de inicialização.',
       },
       {
         title: 'Priorizar opções não destrutivas de recuperação',
+        visual: 'win-winre',
         detail:
           'Quando a falha começou após atualização recente, utilize "Desinstalar atualizações" (última atualização de qualidade) ou "Reparo de Inicialização" antes de intervenções manuais.',
       },
@@ -1171,6 +1242,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Testar Modo de Segurança ou escalar preservando os dados',
+        visual: 'win-winre',
         detail:
           'Caso o boot normal não retorne, tente Configurações de Inicialização → Modo de Segurança com Rede para resguardo de evidências; nunca selecione restauração com remoção de arquivos sem backup validado e autorização.',
       },
@@ -1215,11 +1287,13 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Acessar o diagnóstico pré-boot do fabricante',
+        visual: 'n2-vendor-bios-epsa',
         detail:
           'Reinicie o equipamento e pressione a tecla correspondente na tela do logotipo: Dell (F12 → Diagnostics / ePSA), Lenovo (F10 ou F12 → Lenovo Diagnostics) ou HP (Esc → F2 → System Diagnostics).',
       },
       {
         title: 'Executar o teste rápido e aprofundar no componente suspeito',
+        visual: 'hw-storage-drives',
         detail:
           'Rode inicialmente o teste rápido completo (memória, armazenamento, bateria, ventoinha e placa-mãe); havendo suspeita intermitente de RAM ou SSD, execute o teste estendido do componente.',
       },
@@ -1263,11 +1337,13 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Inspecionar fisicamente portas, cabos e conectores',
+        visual: 'hw-safety-dock',
         detail:
           'Verifique visualmente conectores USB-C, HDMI, DisplayPort e cabo de força quanto a folga excessiva, pinos tortos, resíduos ou aquecimento anormal.',
       },
       {
         title: 'Validar compatibilidade da porta USB-C e potência da fonte',
+        visual: 'hw-usb-power-ports',
         detail:
           'Confirme se o cabo da dock está ligado à porta com suporte a vídeo/energia (ícone Thunderbolt ou DisplayPort/Power Delivery) e se a fonte conectada entrega a potência exigida pelo conjunto (ex.: 90W/130W).',
       },
@@ -1278,6 +1354,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Isolar a dock testando monitor e periféricos direto no notebook',
+        visual: 'hw-laptop-bottom-ports',
         detail:
           'Teste o carregador original e um monitor diretamente nas portas nativas do notebook e verifique se há dispositivos com erro reportado no Windows.',
         command:
@@ -1318,6 +1395,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Inventariar módulos de memória RAM instalados sem abrir o equipamento',
+        visual: 'hw-ram-modules',
         detail:
           'Consulte capacidade reconhecida por slot, fabricante e frequência para detectar se algum módulo deixou de ser reconhecido pelo sistema.',
         command:
@@ -1325,6 +1403,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Consultar saúde e contadores SMART/confiabilidade do SSD',
+        visual: 'hw-storage-drives',
         detail:
           'Verifique estado de saúde, temperatura, erros acumulados de leitura/escrita e nível de desgaste (Wear) dos discos físicos NVMe ou SATA.',
         command:
@@ -1342,6 +1421,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Encaminhar intervenção física apenas para bancada ESD autorizada',
+        visual: 'hw-internal-parts',
         detail:
           'Havendo confirmação de falha de módulo ou necessidade de reencaixe fora de garantia ativa, encaminhar o equipamento à bancada com proteção antiestática seguindo o manual de serviço.',
       },
@@ -1375,16 +1455,19 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Identificar a zona de atolamento e garantir segurança térmica',
+        visual: 'hw-printer-body',
         detail:
           'Anote o aviso exato no visor (Bandeja, Duplex, Porta Traseira ou Fusor) e desligue/aguarde alguns minutos caso o papel esteja preso próximo ao fusor quente.',
       },
       {
         title: 'Retirar o papel preso no sentido natural do percurso',
+        visual: 'hw-printer-sensors-rollers',
         detail:
           'Remova a bandeja, abra as tampas correspondentes e puxe a folha devagar com as duas mãos no sentido de saída do papel, verificando se não ficaram pedaços rasgados sobre sensores.',
       },
       {
         title: 'Checar guias de papel, roletes e encaixe de toner/cilindro',
+        visual: 'hw-printer-consumables',
         detail:
           'Verifique se as guias laterais da bandeja estão ajustadas ao formato correto (A4), se os roletes não apresentam desgaste evidente e se toner e cilindro estão bem assentados (sem expor o cilindro à luz direta).',
       },
@@ -1395,6 +1478,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Imprimir página de teste diretamente pelo painel',
+        visual: 'win-print-prefs',
         detail:
           'Gere uma Página de Configuração/Qualidade pelo menu físico da impressora para validar mecânica de tração e qualidade do toner independentemente da rede ou driver.',
       },
@@ -1428,6 +1512,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Validar Wi-Fi corporativo e resolução DNS no macOS',
+        visual: 'n2-macos-network',
         detail:
           'Conecte o Mac ao SSID corporativo (verificando se o Endereço Wi-Fi Privado não conflita com controle NAC) e confirme os servidores DNS e domínio de busca ativos no Terminal.',
         command: 'scutil --dns | head -n 40',
@@ -1488,6 +1573,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Conferir estado das interfaces e endereçamento IP',
+        visual: 'n2-linux-network',
         detail:
           'Verifique se a interface física ou Wi-Fi está conectada no NetworkManager e se possui endereço IPv4/IPv6 válido atribuído.',
         command: 'nmcli device status && ip -br addr',
@@ -1506,6 +1592,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Testar resolução de nomes internos e externos',
+        visual: 'n2-linux-network',
         detail:
           'Valide a tradução do FQDN corporativo diretamente pelo resolvedor do sistema para detectar falha de sufixo DNS ou servidor inacessível.',
         command: 'resolvectl query <servidor.empresa.local>',
@@ -1546,6 +1633,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Listar unidades em estado de falha no sistema',
+        visual: 'n2-linux-systemd',
         detail:
           'Obtenha uma visão rápida de todos os serviços systemd que falharam desde o último boot para identificar dependências quebradas.',
         command: 'systemctl --failed',
@@ -1558,6 +1646,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Consultar logs do serviço filtrados por janela de tempo',
+        visual: 'n2-linux-systemd',
         detail:
           'Leia o histórico recente da unidade no boot atual para capturar a mensagem exata de erro de configuração, permissão ou porta em uso.',
         command: 'journalctl -u <servico> -b --since "30 min ago" --no-pager',
@@ -1609,6 +1698,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Conferir ocupação de espaço e esgotamento de inodes',
+        visual: 'disk',
         detail:
           'Analise tanto o percentual de blocos livres quanto o uso de inodes, pois partições com inodes em 100% impedem gravação mesmo com GB livres.',
         command: 'df -hT && df -ih',
@@ -1665,6 +1755,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Auditar permissões em toda a árvore até o recurso',
+        visual: 'n2-linux-cups-perm',
         detail:
           'Verifique o bit de travessia (x) e a propriedade em cada diretório pai do caminho, pois uma pasta intermediária restrita bloqueia o acesso mesmo que o arquivo final esteja liberado.',
         command: 'namei -l <caminho-do-arquivo>',
@@ -1715,12 +1806,14 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Verificar se o serviço CUPS está ativo',
+        visual: 'n2-linux-systemd',
         detail:
           'Confirme que o daemon de impressão está rodando no systemd sem travamentos ou erros de inicialização.',
         command: 'systemctl status cups --no-pager',
       },
       {
         title: 'Listar filas, impressora padrão, URIs e status',
+        visual: 'n2-linux-cups-perm',
         detail:
           'Verifique se a fila está habilitada (idle/printing) ou pausada/desabilitada, além de conferir o endereço IPP/LPD/Socket configurado.',
         command: 'lpstat -p -d -v',
@@ -1781,6 +1874,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Isolar a rede em suspeita de execução maliciosa ativa',
+        visual: 'hw-rj45-leds',
         detail:
           'Havendo indício de execução de malware (telas anômalas, arquivos renomeados, processos desconhecidos), desconecte cabo/Wi-Fi ou solicite isolamento pelo EDR ao SOC mantendo a máquina ligada para preservar evidências em memória.',
       },
@@ -1796,6 +1890,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Escalar ao SOC com dados completos e links desarmados',
+        visual: 'handoff',
         detail:
           'Registre incidente prioritário informando hostname, IP, usuário, timestamp, nome/caminho do arquivo, URL desarmada (ex.: hxxps://) e medidas de contenção já aplicadas.',
       },
@@ -1833,6 +1928,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Nunca solicitar nem digitar a senha pessoal do usuário',
+        visual: 'privacy',
         detail:
           'Sempre ceda o teclado ou o controle da sessão para que o próprio usuário digite sua senha e valide o MFA; jamais peça senhas por telefone, chat ou bilhete.',
       },
@@ -1888,6 +1984,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Localizar a chave de 48 dígitos correspondente',
+        visual: 'win-bitlocker',
         detail:
           'Consulte o objeto do dispositivo no Entra ID/Intune ou Active Directory garantindo correspondência exata do ID da Chave antes de repassar qualquer código.',
       },
@@ -1937,6 +2034,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Registrar processo, caminho completo e comportamento observado',
+        visual: 'win-taskmgr',
         detail:
           'Anote o executável exato, diretório completo, fornecedor do sistema corporativo e se o sintoma é bloqueio imediato, arquivo em quarentena ou consumo elevado de CPU/disco.',
       },
@@ -1949,6 +2047,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Coletar histórico recente de detecções sem alterar políticas',
+        visual: 'win-defender',
         detail:
           'Extraia os eventos de detecção do Microsoft Defender (ou status/ID de alerta do agente EDR corporativo) correlacionados ao horário do bloqueio.',
         command:
@@ -1961,6 +2060,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Submeter pacote técnico completo ao SOC para análise de exceção',
+        visual: 'handoff',
         detail:
           'Encaminhe chamado à Segurança contendo hash SHA-256, assinatura, caminho completo, justificativa de negócio e quantidade de usuários afetados, aguardando ajuste centralizado e aprovado.',
       },
@@ -1994,6 +2094,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Registrar escopo, impacto e linha do tempo do incidente',
+        visual: 'handoff',
         detail:
           'Informe objetivamente quantos usuários ou setores são afetados, o impacto na operação, quando o sintoma começou e se o recurso funcionava anteriormente.',
       },
@@ -2046,12 +2147,14 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Ler BSSID, canal, tipo de rádio e percentual real de sinal',
+        visual: 'cmd-wlan',
         detail:
           'Execute o comando abaixo e anote SSID, BSSID (MAC do AP), Canal (1–13 = 2,4 GHz congestionado; 36+ = 5/6 GHz) e Sinal (%) — não confie apenas nos ícones visuais de barra do Windows.',
         command: 'netsh wlan show interfaces',
       },
       {
         title: 'Medir perda de pacotes e jitter até o gateway local',
+        visual: 'cmd-ping',
         detail:
           'Dispare 10 pacotes até o gateway padrão: picos acima de 50 ms ou perda acima de 1% já no primeiro salto local provam degradação no enlace sem fio antes da internet.',
         command: 'ping <gateway> -n 10',
@@ -2070,6 +2173,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Conferir MAC aleatório e montar evidência para Redes',
+        visual: 'win-wifi-mac',
         detail:
           'Se houver recusa ou quedas na reconexão, verifique se “Endereços de hardware aleatórios” está conforme a política da empresa e registre sala, BSSID, canal, sinal (%) e perda no chamado.',
       },
@@ -2107,6 +2211,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Confirmar alcance a um Controlador de Domínio pela VPN/LAN',
+        visual: 'n2-ad-kerberos',
         detail:
           'Antes de tentar atualizar a senha em cache ou renovar grupos, valide que a estação alcança de fato um DC ativo.',
         command: 'nltest /dsgetdc:empresa.local',
@@ -2124,6 +2229,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Revisar credenciais salvas antigas para evitar bloqueios',
+        visual: 'win-credman',
         detail:
           'Liste entradas salvas no Cofre do Windows e remova com o titular qualquer credencial corporativa anterior à troca de senha (servidores SMB, RDP, proxy ou Office).',
         command: 'cmdkey /list',
@@ -2157,6 +2263,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Identificar qual cliente está aberto (Clássico vs. Novo)',
+        visual: 'win-outlook-office',
         detail:
           'Observe o canto superior esquerdo e direito: o Outlook Clássico possui a guia “Arquivo” e arquivos .ost/.pst locais; o Novo Outlook não tem guia “Arquivo” e exibe a chave “Novo Outlook” ativada.',
       },
@@ -2179,6 +2286,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Validar SSO/OAuth2 em loops de senha persistentes',
+        visual: 'cmd-net-dsreg',
         detail:
           'Se o problema for pedido contínuo de senha ou janela branca fechando, valide o estado do Primary Refresh Token na sessão do titular antes de recriar perfil.',
         command: 'dsregcmd /status',
@@ -2212,6 +2320,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Confirmar se a sessão atual está carregada em C:\\Users\\TEMP',
+        visual: 'win-temp-profile',
         detail:
           'Execute o comando abaixo na sessão do usuário: se retornar C:\\Users\\TEMP (ou TEMP.<DOMINIO>), o Windows falhou ao carregar o perfil original e qualquer arquivo salvo agora será apagado no logoff.',
         command: 'echo %USERPROFILE%',
@@ -2223,11 +2332,13 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Conferir integridade da pasta original em C:\\Users\\<usuario>',
+        visual: 'win-explorer',
         detail:
           'Abra C:\\Users no Explorador de Arquivos e verifique se a pasta original do usuário e seus documentos seguem íntegros (tranquilizando o usuário de que nada foi apagado).',
       },
       {
         title: 'Coletar eventos do User Profile Service antes do reinício limpo',
+        visual: 'win-eventvwr',
         detail:
           'Abra o Visualizador de Eventos › Logs do Windows › Aplicativo e filtre por origem “User Profile Service” (IDs 1500, 1511, 1515) para registrar a causa exata do bloqueio do perfil.',
         command: 'eventvwr.msc',
@@ -2266,24 +2377,28 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Auditar fila, status e porta configurada no Windows',
+        visual: 'win-printer-queue',
         detail:
           'Liste as filas instaladas e verifique se PortName começa com “WSD-” ou aponta para um IP antigo diferente da Página de Configuração física.',
         command: 'Get-Printer | Select-Object Name, PrinterStatus, PortName',
       },
       {
         title: 'Confirmar alcance real da estação até o IP atual na porta 9100',
+        visual: 'cmd-ping',
         detail:
           'Valide se o IP exibido na folha de status da impressora responde na porta TCP 9100 (RAW) ou 631 (IPP) e abre o painel Web (EWS) no navegador.',
         command: 'Test-NetConnection -ComputerName <ip-impressora> -Port 9100',
       },
       {
         title: 'Conferir serviço Spooler local e modo Offline na fila',
+        visual: 'win-services-spooler',
         detail:
           'Valide se o serviço Spooler está Running e desmarque “Usar impressora offline” e “Pausar impressão” no menu da fila (cancelando apenas jobs travados do próprio usuário).',
         command: 'Get-Service Spooler',
       },
       {
         title: 'Migrar de WSD para fila oficial do servidor ou porta Standard TCP/IP',
+        visual: 'win-print-prefs',
         detail:
           'Se a empresa usa servidor de impressão (\\\\servidor\\fila), remova a fila WSD e mapeie a fila oficial; em impressão direta autorizada, aponte para porta Standard TCP/IP no IP atual e use o driver universal do fabricante.',
       },
@@ -2327,12 +2442,14 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Checar espaço livre nas partições /, /var e /boot',
+        visual: 'disk',
         detail:
           'Confirme se há espaço disponível em todas as partições críticas (especialmente /boot cheia por kernels antigos ou /var cheia por cache de pacotes) antes de retentar instalações.',
         command: 'df -h',
       },
       {
         title: 'Validar DNS, VPN e conectividade de rede',
+        visual: 'n2-linux-network',
         detail:
           'Antes de culpar o repositório, confira se o resolvedor DNS está íntegro e se o proxy corporativo está configurado nos arquivos do apt (/etc/apt/apt.conf.d/) ou dnf (/etc/dnf/dnf.conf).',
         command: 'resolvectl status',
@@ -2387,6 +2504,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Executar o retorno ativo (callback) por canal corporativo pré-cadastrado',
+        visual: 'identity',
         detail:
           'Valide a identidade ligando de volta para o telefone corporativo registrado no cadastro oficial (RH/AD), por chamada de vídeo com conferência visual ou mediante aprovação formal do gestor direto conforme a norma interna.',
       },

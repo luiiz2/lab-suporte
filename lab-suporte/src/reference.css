@@ -1,0 +1,61 @@
+.reference-filters { margin: 8px 0; padding: 5px 0; border-block: 1px solid var(--line) }
+.reference-filters summary { color: var(--blue); min-height: 36px }
+.proc-head-main { display: flex; flex-direction: column; gap: 4px }
+.proc-head-main strong { order: -1 }
+.proc-card .proc-step { padding: 0 10px; background: var(--paper); border-radius: 6px }
+.step-header, .step-header button { display: flex; gap: 10px; align-items: center }
+.step-header input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--blue); margin: 0 }
+.step-header button {
+  flex: 1; text-align: left; color: var(--ink); padding: 10px 0; background: none; border: 0;
+  min-height: 46px; justify-content: space-between; font-size: 14px; font-weight: 600;
+}
+.step-header button[aria-expanded='true'] { color: var(--blue) }
+.step-header button[aria-expanded='true'] svg { transform: rotate(180deg) }
+.proc-instruction { padding: 0 0 10px; font-size: 14px }
+.proc-instruction p { margin: 0 0 8px; color: var(--ink) }
+.proc-instruction .visual-card, .disk-example { margin: 0 auto; width: 100%; max-width: 460px }
+.proc-instruction .visual-caption { display: none }
+.proc-instruction .command { flex-wrap: wrap }
+.proc-instruction code { overflow-wrap: anywhere; white-space: pre-wrap }
+.proc-sequence, .disk-example { background: var(--soft); padding: 12px; border-radius: 6px }
+.proc-sequence, .proc-sequence > div { display: flex; align-items: center; justify-content: space-evenly }
+.proc-sequence span { display: grid; justify-items: center; gap: 8px; font-size: 12px; text-align: center }
+.proc-sequence span svg { color: var(--blue); width: 24px; height: 24px }
+.disk-example > div { display: grid; grid-template-columns: 50px 1fr 44px; align-items: center; gap: 8px }
+.disk-example meter { width: 100% }
+@media(min-width: 780px) {
+  .proc-instruction:has(> :nth-child(2)) {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start;
+  }
+}
+
+.tool-view .tooltabs {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  padding-bottom: 5px;
+  gap: 0;
+  scrollbar-width: thin;
+}
+.tool-view .tooltabs button {
+  flex: none;
+  min-height: 40px;
+  padding-inline: 12px;
+  border: none;
+  border-radius: 0;
+  border-bottom: 2px solid var(--line);
+  background: transparent;
+  color: var(--muted);
+}
+.tool-view .tooltabs button[aria-selected="true"] {
+  color: var(--blue);
+  background: var(--paper);
+  border-bottom-color: currentColor;
+}
+.tool-view .tooltabs button:focus-visible { outline-offset: -3px }
+.tool-view .cmd { margin: 0; padding: 12px 0; border-top: 1px solid var(--line) }
+.tool-view .cmd > p { margin: 4px 0; font-size: 13px }
+.tool-view .cmd-guide { margin: 0; padding: 0; border: none; background: transparent }
+.tool-view .cmd-guide summary { font-size: 13px; min-height: 36px }
+.tool-view .hw-atlas-card .visual-card, .tool-reference .visual-card { max-width: 500px; margin: 10px auto }
+.tool-view .tool-reference { margin-top: 14px }
+.tool-view .hw-atlas-card .visual-caption, .tool-reference .visual-caption { display: none }

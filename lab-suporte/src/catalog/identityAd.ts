@@ -17,10 +17,10 @@ export const identityAdFlows: Flow[] = [
       'Não remova o computador do domínio antes de confirmar rede/DNS do controlador de domínio, existência de conta administrativa local (ou LAPS), backup dos arquivos e disponibilidade da chave de recuperação BitLocker.',
     nodes: {
       start: q(
-        'A estação alcança a rede corporativa e resolve os registros DNS do domínio interno?',
+        'O PC acessa a rede corporativa e resolve o DNS do domínio interno?',
         [
           'Entre com uma conta administrativa local autorizada (ou LAPS) se o logon de domínio estiver bloqueado e confirme conexão na rede interna ou VPN corporativa (evite Wi-Fi de visitantes).',
-          'No Prompt de Comando, execute ipconfig /all para conferir se o DNS aponta para o servidor interno e rode o comando abaixo trocando empresa.local pelo FQDN do domínio.',
+          'No cmd, execute ipconfig /all para conferir se o DNS aponta para o servidor interno e rode o comando abaixo trocando empresa.local pelo FQDN do domínio.',
         ],
         'Sem DNS interno apontando para os controladores de domínio, o Windows não localiza o AD e pode exibir erro de canal seguro mesmo quando a conta de computador está íntegra.',
         ['Resolve o domínio interno pelos servidores DNS corporativos.', 'canal'],
@@ -59,7 +59,7 @@ export const identityAdFlows: Flow[] = [
       canal: q(
         'O comando Test-ComputerSecureChannel retorna True no PowerShell elevado?',
         [
-          'Abra o Windows PowerShell como Administrador na estação afetada (enquanto conectada à rede corporativa ou VPN com alcance ao DC).',
+          'Na estação membro do domínio, conecte a rede corporativa ou VPN e abra o Windows PowerShell elevado. Em controlador de domínio, pare e consulte a equipe de AD.',
           'Execute o comando abaixo para validar a senha da conta de computador no canal seguro do serviço Netlogon e observe o retorno True ou False.',
         ],
         'Test-ComputerSecureChannel testa diretamente a autenticação da conta de máquina com o controlador de domínio, separando quebra real de confiança de falhas de sessão do usuário.',
@@ -97,7 +97,7 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       objeto_ad: q(
-        'O objeto do computador segue ativo no AD e existe conta local (ou LAPS) validada na estação?',
+        'O PC está ativo no AD e há conta local ou LAPS validada?',
         [
           'Verifique com a equipe de AD (ou via console/PowerShell delegado) se a conta de computador ainda existe, está habilitada na OU esperada e não foi clonada ou substituída por outro equipamento com o mesmo nome.',
           'Confirme na estação que existe acesso administrativo local funcional (LAPS/admin local) e que a chave de recuperação do BitLocker está salva antes de qualquer ação de reparo ou reingresso.',
@@ -154,7 +154,7 @@ export const identityAdFlows: Flow[] = [
         [
           'Verifique a sincronização do relógio com w32tm /query /status e garanta diferença menor que 5 minutos em relação ao controlador de domínio.',
           'Inspecione o Visualizador de Eventos › Logs do Windows › Sistema procurando eventos Netlogon (5719) no horário da falha para saber se a rede demorou a subir no boot.',
-          'Confirme se a estação não estava conectada a uma rede externa/sem VPN no momento em que o erro apareceu e peça ao titular para testar o logon na rede corporativa.',
+          'Confirme se a estação não estava conectada a uma rede externa/sem VPN quando o erro apareceu e peça ao titular para testar o logon na rede corporativa.',
           'Se o erro ocorrer apenas em um aplicativo ou pasta específica após o logon, siga o roteiro de Kerberos/NTLM ou de replicação entre DCs.',
         ],
         'Valide um novo logon completo do titular na rede corporativa sem avisos de relação de confiança.',
@@ -216,7 +216,7 @@ export const identityAdFlows: Flow[] = [
       'Nunca desative restrições corporativas de NTLM nem reduza níveis de autenticação no Registro para contornar falha de Kerberos sem aprovação formal de Segurança.',
     nodes: {
       start: q(
-        'O relógio da estação está sincronizado com o domínio (diferença menor que 5 minutos em w32tm /query /status)?',
+        'O relógio do PC difere menos de 5 minutos do domínio?',
         [
           'Abra o Prompt de Comando e execute w32tm /query /status para conferir a fonte de horário (Fonte / Source) e o desvio de fase.',
           'Compare a hora e o fuso horário (UTC) da estação com um controlador de domínio ou referência oficial: o Kerberos rejeita tickets quando o desvio supera 5 minutos.',
@@ -259,7 +259,7 @@ export const identityAdFlows: Flow[] = [
         'O comando klist exibe um TGT (krbtgt) válido e consegue obter tickets no domínio?',
         [
           'Na sessão do próprio usuário afetado (sem elevar com outra conta), abra o Prompt de Comando e execute klist.',
-          'Verifique se aparece um tíquete de concessão (TGT) com servidor krbtgt/<DOMINIO> dentro do horário de validade e se há tickets emitidos para serviços da rede.',
+          'Veja se aparece um tíquete de concessão (TGT) com servidor krbtgt/<DOMINIO> dentro do horário de validade e se há tickets emitidos para serviços da rede.',
         ],
         'Conferir o cache do klist separa ausência de contato com o KDC (porta 88 / logon offline) de falhas específicas no serviço acessado.',
         ['Exibe TGT (krbtgt) válido dentro do prazo de expiração.', 'spn_ntlm'],
@@ -296,7 +296,7 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       spn_ntlm: q(
-        'O acesso ao recurso funciona pelo FQDN oficial quando falha por endereço IP ou alias curto (CNAME)?',
+        'O FQDN oficial funciona quando o IP ou alias curto falha?',
         [
           'Teste o mesmo servidor de arquivos, intranet ou sistema usando o nome completo canônico (FQDN, ex.: srv-app01.empresa.local) em vez do endereço IP ou de um apelido curto.',
           'Execute nslookup no endereço usado originalmente para conferir se ele aponta para um alias (CNAME) diferente do nome real do servidor.',
@@ -353,7 +353,7 @@ export const identityAdFlows: Flow[] = [
         'A sessão não possui um TGT (krbtgt) válido por falta de comunicação com o controlador de domínio (KDC) na porta 88, DNS incorreto ou logon realizado offline.',
         [
           'Confirme conexão à rede corporativa ou VPN ativa e verifique no PowerShell o alcance ao controlador de domínio na porta TCP 88 usando o comando abaixo (trocando o host pelo DC do ambiente).',
-          'Valide em ipconfig /all se o DNS aponta para o domínio interno e verifique se o computador responde normalmente em Test-ComputerSecureChannel.',
+          'Valide em ipconfig /all se o DNS aponta para o domínio interno e veja se o computador responde normalmente em Test-ComputerSecureChannel.',
           'Com o DC acessível, peça ao usuário para salvar os arquivos, fazer logoff e novo logon (ou executar klist purge na sessão dele seguido de bloqueio/desbloqueio) para obter um novo TGT.',
           'Anote no Visualizador de Eventos do servidor/estação eventuais códigos de falha Kerberos (como 4768 ou 4771) caso o KDC rejeite a solicitação.',
         ],
@@ -406,10 +406,10 @@ export const identityAdFlows: Flow[] = [
       'Não desbloqueie a conta repetidas vezes sem rastrear o dispositivo chamador (Event ID 4740) — isso mascara ataques externos ou serviços em loop e prolonga a indisponibilidade.',
     nodes: {
       start: q(
-        'O Evento 4740 no PDC Emulator aponta para uma estação Windows identificada em Caller Computer Name?',
+        'No PDC Emulator, o campo Caller Computer Name do evento 4740 identifica um PC Windows?',
         [
           'Consulte no PDC Emulator (ou no SIEM/ferramenta de auditoria do AD) o Evento 4740 no log Segurança para a conta afetada, anotando horário exato e o campo “Nome do Computador Chamador” (Caller Computer Name).',
-          'Verifique se o campo aponta diretamente para o notebook/desktop do usuário ou se indica um servidor de e-mail, gateway VPN/RADIUS, servidor RDP ou vem em branco.',
+          'Veja se o campo aponta diretamente para o notebook/desktop do usuário ou se indica um servidor de e-mail, gateway VPN/RADIUS, servidor RDP ou vem em branco.',
         ],
         'O Evento 4740 no PDC Emulator é a bússola do bloqueio: identifica exatamente qual máquina encaminhou as tentativas inválidas e evita caçar o problema no dispositivo errado.',
         ['Aponta para o computador do usuário ou outra estação Windows conhecida.', 'origem_estacao'],
@@ -445,7 +445,7 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       origem_estacao: q(
-        'Na estação apontada, existem credenciais antigas em cmdkey /list ou mapeamentos com senha salva?',
+        'Há credenciais antigas em cmdkey /list ou mapeamentos com senha salva nesse PC?',
         [
           'Na sessão do titular na estação indicada pelo Evento 4740, execute cmdkey /list no Prompt de Comando e abra também o Gerenciador de Credenciais › Credenciais do Windows.',
           'Confira se há entradas salvas para servidores de arquivos, proxy, MicrosoftOffice16 ou RDP anteriores à última troca de senha, além de unidades listadas em net use.',
@@ -485,7 +485,7 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       origem_externa: q(
-        'O titular possui sessão RDP desconectada em servidores ou conta corporativa em celular/tablet (ActiveSync, e-mail ou Wi-Fi)?',
+        'O titular tem sessão RDP desconectada ou conta corporativa em celular ou tablet?',
         [
           'Pergunte ao titular todos os dispositivos onde usa a conta corporativa: celular, tablet, e-mail nativo (ActiveSync/IMAP), Wi-Fi 802.1X corporativo ou cliente VPN salvo.',
           'Consulte com a equipe de servidores se há sessões RDP desconectadas (presas em estado “Desconectado”) com o login do usuário em servidores de aplicação, jump hosts ou terminais.',
@@ -596,7 +596,7 @@ export const identityAdFlows: Flow[] = [
     specialty: 'identidade-ad',
     nodes: {
       start: q(
-        'O comando gpresult /r gera o relatório RSOP sem erro e a estação alcança o SYSVOL (porta 445) do DC?',
+        'O gpresult /r funciona e o PC alcança o SYSVOL do DC na porta 445?',
         [
           'Abra um Prompt de Comando como Administrador na sessão do usuário e execute gpresult /r para exibir tanto Configurações do Computador quanto Configurações do Usuário.',
           'Confirme que o relatório carrega sem erro de domínio/RSOP e que a estação alcança o controlador de domínio na porta SMB 445 (usada para baixar os arquivos de política no SYSVOL).',
@@ -631,7 +631,7 @@ export const identityAdFlows: Flow[] = [
                 'C:\\> gpresult /r\nINFORMAÇÕES: O usuário não tem dados RSOP.\n(ou gpupdate /force retorna Erro 1058: o Windows não pôde ler o arquivo gpt.ini no SYSVOL)',
               cue: 'Estação sem alcance ao DC/SYSVOL, falha de SMB/DNS ou canal seguro quebrado.',
             },
-            tip: 'Em caso de erro no gpupdate, consulte Visualizador de Eventos › Microsoft › Windows › GroupPolicy › Operational (IDs 1058, 1030 e 1129) para ver o caminho exato que falhou.',
+            tip: 'No Visualizador de Eventos, localize o erro GroupPolicy em Logs do Windows › Sistema. Use o ActivityID para consultar o log operacional.',
           },
         },
       ),
@@ -676,10 +676,10 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       filtro_escopo: q(
-        'A GPO aparece listada em “Não foram aplicados porque foram filtrados” no relatório do gpresult?',
+        'O gpresult mostra a GPO na lista de diretivas filtradas?',
         [
           'Role a saída de gpresult /r até o bloco “Os seguintes GPOs não foram aplicados porque foram filtrados” (nos escopos de Computador e de Usuário).',
-          'Leia o motivo indicado na linha “Filtragem:” — por exemplo, “Negado (Segurança)”, “Negado (Filtro WMI)” ou “Não Aplicado (Vazio/Desabilitado)”.',
+          'Leia o motivo indicado na linha “Filtragem:”, como “Negado (Segurança)”, “Negado (Filtro WMI)” ou “Não Aplicado (Vazio/Desabilitado)”.',
         ],
         'Quando a GPO aparece como filtrada, o vínculo de OU existe, mas uma regra de permissão (Segurança), uma consulta WMI ou a seção desabilitada impediu a aplicação.',
         ['Aparece listada como filtrada por Segurança, WMI ou seção desabilitada.', 'ajuste_filtros'],
@@ -721,7 +721,7 @@ export const identityAdFlows: Flow[] = [
         [
           'Confirme que a estação está na rede interna corporativa ou com a VPN conectada e que o DNS em ipconfig /all aponta para os servidores do domínio.',
           'Teste a porta SMB 445 até o controlador de domínio no PowerShell usando o comando abaixo (trocando o host pelo DC do ambiente).',
-          'Valide se a relação de confiança está íntegra com Test-ComputerSecureChannel e verifique eventos 1058, 1030 ou 1129 em Visualizador de Eventos › Microsoft › Windows › GroupPolicy › Operational.',
+          'Na estação membro, confira o canal seguro. Para eventos 1058, 1030 ou 1129, consulte Logs do Windows › Sistema. Correlacione o ActivityID em Logs de Aplicativos e Serviços › Microsoft › Windows › GroupPolicy › Operational.',
           'Se a porta 445 responder mas o caminho \\\\<dominio>\\SYSVOL apresentar acesso negado ou arquivo gpt.ini ausente, registre o nome exato do DC para checagem de replicação DFS-R.',
         ],
         'Execute gpupdate /force e gpresult /r confirmando conclusão sem erros para computador e usuário.',
@@ -786,7 +786,7 @@ export const identityAdFlows: Flow[] = [
       'Não execute dsregcmd /leave nem desconecte a conta corporativa em Acessar trabalho ou escola sem plano aprovado pelo N2 — isso quebra Intune, Acesso Condicional e o vínculo híbrido da máquina.',
     nodes: {
       start: q(
-        'No dsregcmd /status rodado na sessão padrão do usuário, Device State mostra AzureAdJoined : YES e DomainJoined : YES?',
+        'Na sessão do usuário, dsregcmd /status mostra AzureAdJoined e DomainJoined como YES?',
         [
           'Abra um Prompt de Comando NORMAL (sem “Executar como administrador” com outra conta técnica) na sessão do próprio usuário afetado e confirme o login com whoami.',
           'Execute dsregcmd /status e verifique no bloco “Device State” os campos AzureAdJoined e DomainJoined.',
@@ -892,16 +892,16 @@ export const identityAdFlows: Flow[] = [
             normal: {
               label: 'Erro de rede/proxy ou tarefa registrado',
               output:
-                'User Device Registration › Admin · Evento 304\nAutomatic registration failed at join phase.\nExit code: Unknown HResult Error code: 0x801c001d\nServer response: Failed to reach enterpriseregistration.windows.net',
+                'User Device Registration › Admin · Falha de registro\nNão foi possível acessar o serviço de registro do dispositivo.',
               cue: 'Aponta falha de conectividade, proxy WinHTTP ou inspeção SSL bloqueando o endpoint de registro.',
             },
             abnormal: {
-              label: 'Tenant Details ausente ou registro desativado por política',
+              label: 'Sem erro de conectividade identificado',
               output:
-                'dsregcmd /status › Diagnostic Data:\n  AadRecoveryEnabled : NO\n  PreReqResult : WillNotProvision\n  (TenantName vazio ou GPO bloqueando o registro automático)',
-              cue: 'Indica ausência de SCP/GPO ou conta de máquina fora da OU sincronizada pelo Entra Connect.',
+                'dsregcmd /status › Device State\nDomainJoined : YES\nAzureAdJoined : NO',
+              cue: 'O ingresso híbrido ainda não foi concluído. Peça à TI que valide o escopo de sincronização e as políticas.',
             },
-            tip: 'Verifique também o campo PreReqResult em Diagnostic Data: valores como WillNotProvision mostram rapidamente quando um pré-requisito local impediu a tentativa.',
+            tip: 'PreReqResult trata do Windows Hello para Empresas. Para o ingresso híbrido, confira Device State e os erros de Diagnostic Data.',
           },
         },
       ),
@@ -922,7 +922,7 @@ export const identityAdFlows: Flow[] = [
         'Restaurar emissão do Primary Refresh Token (PRT) e validar relógio/TPM',
         'O dispositivo possui Hybrid Join, mas o Windows não conseguiu emitir ou renovar o AzureAdPrt na sessão do titular por erro de relógio, TPM (80090016), bloqueio de rede ou credencial pendente.',
         [
-          'Confirme com whoami que o terminal está rodando na conta do próprio titular e verifique se data, hora e fuso do Windows estão exatos.',
+          'Confirme com whoami que o terminal está rodando na conta do próprio titular e veja se data, hora e fuso do Windows estão exatos.',
           'Execute dsregcmd /refreshprt na sessão do titular, bloqueie a tela (Windows + L) e entre novamente com o titular para forçar a negociação de um novo PRT.',
           'Inspecione Visualizador de Eventos › Microsoft › Windows › AAD › Operational (IDs 1098/1104) e, diante de código 80090016/80090030, valide o estado do chip em tpm.msc.',
           'Confirme que login.microsoftonline.com está acessível sem interceptação SSL quebrando a autenticação do dispositivo e aguarde 1–2 minutos antes de revalidar dsregcmd /status.',
@@ -981,7 +981,7 @@ export const identityAdFlows: Flow[] = [
       'Nunca solicite redefinição de MFA, emissão de Temporary Access Pass (TAP) ou exceção de Acesso Condicional sem concluir a validação formal de identidade antifraude do titular.',
     nodes: {
       start: q(
-        'A tela de erro indica bloqueio de Acesso Condicional (53003/53000) ou falha no desafio de MFA?',
+        'O erro indica Acesso Condicional (53003/53000) ou falha de MFA?',
         [
           'Na tela de bloqueio da Microsoft, clique em “Mais detalhes” (ou “Detalhes da solução de problemas”) e anote exatamente o Error Code, Correlation ID, Timestamp e Device ID.',
           'Compare o código: AADSTS53003/53000/53002 indicam bloqueio por política de Acesso Condicional ou conformidade; AADSTS50076/50074/500121 indicam exigência ou falha na etapa de MFA.',
@@ -1022,10 +1022,10 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       dispositivo_rede: q(
-        'O computador aparece como “Conforme” no Portal da Empresa e com AzureAdJoined/AzureAdPrt : YES no dsregcmd /status?',
+        'O Portal indica “Conforme” e AzureAdJoined e AzureAdPrt mostram YES?',
         [
           'Abra um Prompt normal na sessão do titular, execute dsregcmd /status e confira AzureAdJoined : YES e AzureAdPrt : YES.',
-          'Abra o aplicativo Portal da Empresa (Company Portal) › Dispositivos e verifique se o equipamento exibe status “Pode acessar recursos da empresa” (Em conformidade) ou alerta vermelho de não conformidade.',
+          'Abra o aplicativo Portal da Empresa (Company Portal) › Dispositivos e veja se o equipamento exibe status “Pode acessar recursos da empresa” (Em conformidade) ou alerta vermelho de não conformidade.',
         ],
         'Quando a política exige dispositivo gerenciado e conforme, basta uma pendência de BitLocker/antivírus ou um navegador que não envia o Device ID para disparar o bloqueio.',
         ['Dispositivo conforme no Intune e com PRT ativo, mas ainda bloqueado.', 'local_app'],
@@ -1062,7 +1062,7 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       mfa_metodo: q(
-        'O titular ainda tem acesso ao aparelho anterior ou a um método alternativo de MFA já cadastrado?',
+        'O titular ainda acessa o aparelho anterior ou outro método de MFA cadastrado?',
         [
           'Na tela de verificação do Microsoft Entra ID, clique em “Entrar de outra maneira” (ou “Não consigo usar meu aplicativo Microsoft Authenticator no momento”) e veja quais opções estão disponíveis.',
           'Confirme com o titular se ele ainda está com o celular antigo funcionando ou se possui segundo método ativo (SMS, chamada, chave FIDO2 ou outro aparelho autenticado).',
@@ -1118,7 +1118,7 @@ export const identityAdFlows: Flow[] = [
         'O dispositivo está conforme e identificado, mas a política de Acesso Condicional barrou a entrada por IP de origem fora da rede confiável, país bloqueado, protocolo legado ou risco de sessão.',
         [
           'Confirme se a VPN corporativa exigida para saída por IP confiável está conectada (ou se uma VPN pessoal/proxy externo está alterando a geolocalização do usuário).',
-          'Verifique se o usuário está viajando para outro país ou acessando de rede bloqueada por regra geográfica (Named Locations) e se há autorização de viagem/acesso registrada.',
+          'Veja se o usuário está viajando para outro país ou acessando de rede bloqueada por regra geográfica (Named Locations) e se há autorização de viagem/acesso registrada.',
           'Confira se o acesso está sendo tentado em aplicativo antigo que utiliza autenticação legada (IMAP/POP/SMTP básico), geralmente bloqueada por Acesso Condicional.',
           'Reúna Error Code (ex.: 53003), Correlation ID, Timestamp, IP público de saída e aplicativo alvo para análise precisa na aba Acesso Condicional dos Logs de Entrada do Entra ID.',
         ],
@@ -1173,10 +1173,10 @@ export const identityAdFlows: Flow[] = [
     specialty: 'identidade-ad',
     nodes: {
       start: q(
-        'O sintoma envolve uma permissão de grupo recém-adicionada que ainda não aparece em whoami /groups?',
+        'Um grupo recém-atribuído ainda não aparece em whoami /groups?',
         [
           'Na sessão do próprio usuário afetado, abra o Prompt de Comando e execute whoami /groups (você pode filtrar com whoami /groups | findstr /i <nome_do_grupo>).',
-          'Verifique se a demanda é sobre um grupo de segurança novo que ainda não deu acesso (pasta, sistema, GPO) ou sobre uma troca de senha/desbloqueio recente que não refletiu.',
+          'Veja se a demanda é sobre um grupo de segurança novo que ainda não deu acesso (pasta, sistema, GPO) ou sobre uma troca de senha/desbloqueio recente que não refletiu.',
         ],
         'Permissões de grupo dependem do token Kerberos gravado no momento do logon, enquanto alterações de senha e desbloqueio envolvem replicação entre DCs e cache offline da estação.',
         ['Sim — trata-se de novo grupo de segurança/permissão pendente na sessão.', 'token_novo_login'],
@@ -1213,7 +1213,7 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       token_novo_login: q(
-        'O usuário já realizou logoff completo (ou reinício) após a inclusão no grupo estando na rede corporativa/VPN?',
+        'Após entrar no grupo, o usuário encerrou a sessão ou reiniciou na rede corporativa ou VPN?',
         [
           'Confirme se houve um Sair (logoff) completo do Windows após a confirmação da mudança no AD — apenas bloquear a tela (Windows + L) ou rodar klist purge não renova o token interativo da sessão.',
           'Execute echo %LOGONSERVER% no Prompt de Comando para anotar qual controlador de domínio validou o último logon do usuário.',
@@ -1253,9 +1253,9 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       dc_alcance: q(
-        'A estação alcança normalmente um controlador de domínio (ex.: filial/site remoto) em nltest /dsgetdc?',
+        'O nltest /dsgetdc encontra um controlador de domínio acessível?',
         [
-          'No Prompt de Comando, execute nltest /dsgetdc:empresa.local (trocando empresa.local pelo FQDN do domínio) e confira o DC retornado e o campo “Nome do Site do DC”.',
+          'No cmd, execute nltest /dsgetdc:empresa.local (trocando empresa.local pelo FQDN do domínio) e confira o DC retornado e o campo “Nome do Site do DC”.',
           'Compare o resultado com a conectividade atual: confirme se a estação está na rede interna/VPN falando com um DC de filial ou se fez logon offline fora da rede.',
         ],
         'Testar o alcance ao DC separa atraso de replicação entre controladores de matriz/filial de logon em cache offline (muito comum em notebooks de home office após troca de senha pela web).',
@@ -1323,7 +1323,7 @@ export const identityAdFlows: Flow[] = [
         'A estação comunica com um controlador de domínio, mas a troca de senha ou desbloqueio recente não está consistente entre o PDC Emulator e o DC que atende este site.',
         [
           'Anote o DC retornado por nltest /dsgetdc:<dominio>, o site atribuído à estação e o horário exato da troca de senha ou desbloqueio.',
-          'Verifique se o usuário realizou a troca pelo portal de nuvem (SSPR/Entra ID) em ambiente com Password Writeback, onde falhas no agente Entra Connect impedem a senha de voltar ao AD local.',
+          'Veja se o usuário realizou a troca pelo portal de nuvem (SSPR/Entra ID) em ambiente com Password Writeback, onde falhas no agente Entra Connect impedem a senha de voltar ao AD local.',
           'Evite múltiplas tentativas de senha na estação enquanto a convergência entre DCs é checada para não acionar novo bloqueio de conta.',
           'Acompanhe com a equipe de AD a saúde da replicação do DC local em relação ao PDC Emulator (repadmin /showrepl, eventos DFSR/NTDS Replication e links WAN entre matriz e filial).',
         ],
@@ -1363,7 +1363,7 @@ export const identityAdFlows: Flow[] = [
       'Não exclua certificados antigos nem chaves privadas antes de confirmar ausência de dependência de criptografia de arquivos (EFS) ou assinatura e antes de validar que o novo certificado foi emitido com êxito.',
     nodes: {
       start: q(
-        'O repositório de certificados (certmgr.msc ou certlm.msc) mostra o certificado corporativo esperado ausente ou expirado?',
+        'O certificado corporativo está ausente ou expirado em certmgr.msc ou certlm.msc?',
         [
           'Para certificados de usuário (VPN de usuário, assinatura, e-mail, Wi-Fi por usuário), pressione Windows + R e abra certmgr.msc › Pessoal › Certificados.',
           'Para certificados de máquina (802.1X cabeado/Wi-Fi de dispositivo, VPN de máquina), abra certlm.msc elevado › Pessoal › Certificados e confira “Emitido por” (CA interna), “Uso pretendido” e “Data de validade”.',
@@ -1403,10 +1403,10 @@ export const identityAdFlows: Flow[] = [
         },
       ),
       politica_ca: q(
-        'A estação alcança o domínio/CA corporativa pela rede e tem a política de autoenrollment aplicada?',
+        'O PC alcança o domínio e a CA e recebeu a política de autoenrollment?',
         [
           'Confirme se o equipamento está na rede interna corporativa ou conectado a uma VPN com alcance ao controlador de domínio e à Autoridade Certificadora interna (AD CS).',
-          'Execute gpresult /r em Prompt elevado para verificar se a GPO de PKI/Autoenrollment consta em Aplicados e cheque no Visualizador de Eventos › Aplicativo erros de origem CertificateServicesClient-AutoEnrollment.',
+          'Execute gpresult /r em Prompt elevado para ver se a GPO de PKI/Autoenrollment consta em Aplicados e cheque no Visualizador de Eventos › Aplicativo erros de origem CertificateServicesClient-AutoEnrollment.',
         ],
         'O registro automático (autoenrollment) exige política de GPO ativa e comunicação direta com o AD/CA corporativa (ou servidor CEP/CES) para solicitar e baixar o novo certificado.',
         ['Rede/domínio acessíveis e GPO de autoenrollment aplicada na estação.', 'renovacao_controlada'],
@@ -1512,7 +1512,7 @@ export const identityAdFlows: Flow[] = [
         'Corrigir cadeia de confiança da CA, acesso à CRL ou chave privada corrompida',
         'O certificado está dentro da validade, mas a autenticação falha porque falta a CA Raiz/Intermediária no repositório confiável, a verificação de revogação (CRL/OCSP) está bloqueada ou a chave privada foi perdida.',
         [
-          'Em certlm.msc, verifique se os certificados da CA Raiz corporativa constam em “Autoridades de Certificação Raiz Confiáveis” e a emissora em “Autoridades de Certificação Intermediárias”; execute gpupdate /force caso tenham sido removidos.',
+          'Em certlm.msc, veja se os certificados da CA Raiz corporativa constam em “Autoridades de Certificação Raiz Confiáveis” e a emissora em “Autoridades de Certificação Intermediárias”; execute gpupdate /force caso tenham sido removidos.',
           'Anote os endereços HTTP/LDAP exibidos na aba “Detalhes › Pontos de Distribuição de CRL” e confirme se o proxy ou firewall não está bloqueando a verificação de revogação.',
           'Se o aviso de chave privada estiver ausente (comum após troca de placa-mãe/TPM ou restauração de perfil), confirme com o titular que não há arquivos EFS dependentes e solicite reemissão controlada pela CA.',
           'Em caso de certificado em token USB/SmartCard, valide o driver/middleware oficial do token e teste em outra porta USB direta.',
@@ -1525,7 +1525,7 @@ export const identityAdFlows: Flow[] = [
         'Ajustar seleção do certificado no perfil 802.1X, cliente VPN ou navegador',
         'O certificado corporativo, a chave privada e a cadeia de confiança estão íntegros; a falha ocorre porque o aplicativo ou perfil de rede está selecionando um certificado antigo, escopo errado ou EKU incompatível.',
         [
-          'Verifique se o repositório contém mais de um certificado (ex.: um antigo expirado ao lado do novo válido) confundindo a seleção automática do cliente VPN, 802.1X ou navegador.',
+          'Veja se o repositório contém mais de um certificado (ex.: um antigo expirado ao lado do novo válido) confundindo a seleção automática do cliente VPN, 802.1X ou navegador.',
           'Confira na aba “Detalhes › Uso Avançado de Chave (EKU)” se o certificado possui exatamente o propósito exigido pelo serviço (ex.: Autenticação de Cliente 1.3.6.1.5.5.7.3.2).',
           'No cliente VPN, perfil Wi-Fi/Ethernet 802.1X ou navegador, selecione explicitamente o certificado corporativo vigente (ou reinicie o aplicativo/navegador para limpar o cache de seleção SSL).',
           'Apenas após validar o serviço funcionando e confirmar ausência de dependência EFS/assinatura, solicite autorização para arquivar ou remover duplicatas antigas já expiradas.',

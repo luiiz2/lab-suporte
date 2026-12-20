@@ -1,8 +1,8 @@
-# Histórico de Mudanças — Lab de Suporte (v3.2 → v3.3 → v4.0)
+# Histórico de Mudanças — Lab de Suporte (v3.2 → v3.3 → v4.0 → v5.0)
 
-**Data:** 15 de dezembro de 2026  
+**Data:** 19 de dezembro de 2026  
 **Projeto:** Lab de Suporte (PWA 100% offline + HTML portátil `Lab-de-Suporte.html`)  
-**Commits locais de referência:** `1b6da24` (v3.2.0) → `779b2a4` (v3.3.0) → `43b6632` (v4.0.0) → `5ae96df` (v4.0.1) → revisão textual final (v4.0.2)
+**Commits locais de referência:** `1b6da24` (v3.2.0) → `779b2a4` (v3.3.0) → `43b6632` (v4.0.0) → `5ae96df` (v4.0.1) → `04ee68e` (v4.0.2) → **v5.0.0**
 
 ---
 
@@ -10,25 +10,25 @@
 
 O aplicativo evoluiu de um guia de atendimento N1 focado em Windows para uma **plataforma completa de diagnóstico, aprendizado técnico e operação N1/N2**, mantendo execução **100% offline**, **privacidade estritamente em memória** e **zero dependência externa**.
 
-| Indicador | v3.2.0 | v3.3.0 | v4.0.0 | Evolução (v3.2 → v4.0) |
-| --- | ---: | ---: | ---: | --- |
-| Roteiros de diagnóstico | 100 | 100 | **150** | +50 roteiros (106 N1 + 44 N2) |
-| Categorias de problemas | 7 | 7 | **12** | +5 categorias + filtros N1/N2 e Plataforma |
-| Perguntas de diagnóstico | 212 | 212 | **358** | +146 perguntas (com eliminação de redundâncias) |
-| Soluções práticas | 307 | 307 | **504** | +197 soluções (296 com comando copiável) |
-| Caminhos completos / Saídas parciais | 319 / 438 | 319 / 438 | **514 / 728** | +195 caminhos / +290 saídas parciais |
-| Explicações estruturadas + Normal vs. Anormal | 149 exemplos | 212 / 212 | **358 / 358** | 100% de cobertura em todas as perguntas |
-| Guias visuais offline (`.webp` com zoom) | 64 | 74 | **86** | +22 novos diagramas/telas (100% em uso) |
-| Biblioteca de procedimentos (SOPs) | — | — | **42** | Nova aba com 7 especialidades (6 por área) |
-| Ferramentas na aba Ferramentas | 11 | 11 | **12** | Nova aba Multi-fabricante + tabelas Infra |
-| Comandos na biblioteca (CMD / PS / Bash) | 38 | 38 | **60** | +22 comandos (incluindo Linux Bash e N2) |
-| Guias de interpretação de comandos | — | 38+ | **71** | 100% da biblioteca e dos 131 comandos dos fluxos |
-| Códigos de erro / Glossário | 22 / 27 | 22 / 27 | **36 / 37** | +14 códigos (AD/M365/Linux/802.1X) / +10 termos |
-| Perfis de fabricantes (PCs + Impressoras) | — | — | **10** | Dell, Lenovo, HP, Acer, Apple, Brother, Epson, Ricoh, Kyocera |
-| Situações práticas no Treinamento | 18 | 48 | **75** | 25 Iniciante / 25 Intermediário / 25 Avançado |
-| Simulações corporativas multi-etapa | — | 12 | **18** | 12 N1 + 6 N2 com debriefing por competência |
-| Testes automatizados (Vitest) | 128 | 133 | **187** | 7 arquivos de teste · 0 avisos no Oxlint |
-| Arquivo portátil `Lab-de-Suporte.html` | ~4,8 MB | 5,24 MB | **6,55 MB** | 86/86 WebPs embutidos e decodificados |
+| Indicador | v3.2.0 | v3.3.0 | v4.0.2 | v5.0.0 | Evolução até v5.0 |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Roteiros de diagnóstico | 100 | 100 | 150 | **150** | +50 roteiros (106 N1 + 44 N2) com perguntas revisadas |
+| Categorias de problemas | 7 | 7 | 12 | **12** | 12 categorias + seção Problemas comuns + filtros retráteis |
+| Perguntas de diagnóstico | 212 | 212 | 358 | **358** | +146 perguntas; textos enxugados e alinhados ao Windows 11 |
+| Soluções práticas | 307 | 307 | 504 | **504** | +197 soluções (296 com comando copiável) |
+| Caminhos completos / Saídas parciais | 319 / 438 | 319 / 438 | 514 / 728 | **514 / 728** | 100% cobertos sem repetição visual consecutiva |
+| Explicações estruturadas + Normal vs. Anormal | 149 exemplos | 212 / 212 | 358 / 358 | **358 / 358** | 100% de cobertura em todas as perguntas |
+| Guias visuais offline (`.webp` + SVG por etapa) | 64 | 74 | 86 | **129 WebP + 72 SVG** | 86 guias anotados + 43 capturas oficiais Microsoft (`.webp`) + 72 SVGs |
+| Biblioteca de procedimentos (SOPs) | — | — | 42 | **42 (com visuais)** | Acordeão por etapa + visuais dedicados em 100% dos SOPs |
+| Ferramentas na aba Ferramentas | 11 | 11 | 12 | **12** | Abas roláveis + seletor visual em Infra e Multi-fabricante |
+| Comandos na biblioteca (CMD / PS / Bash) | 38 | 38 | 60 | **60** | +22 comandos (incluindo Linux Bash e N2) |
+| Guias de interpretação de comandos | — | 38+ | 71 | **71** | 100% da biblioteca e dos 131 comandos dos fluxos |
+| Códigos de erro / Glossário | 22 / 27 | 22 / 27 | 36 / 37 | **36 / 37** | +14 códigos (AD/M365/Linux/802.1X) / +10 termos |
+| Perfis de fabricantes (PCs + Impressoras) | — | — | 10 | **10** | Dell, Lenovo, HP, Acer, Apple, Brother, Epson, Ricoh, Kyocera |
+| Situações práticas no Treinamento | 18 | 48 | 75 | **75** | Filtro `<select>` + explicações extras recolhíveis |
+| Simulações corporativas multi-etapa | — | 12 | 18 | **18** | 12 N1 + 6 N2 com debriefing por competência |
+| Testes automatizados (Vitest) | 128 | 133 | 187 | **193** | 9 arquivos de teste · 0 avisos no Oxlint (78 arquivos) |
+| Arquivo portátil `Lab-de-Suporte.html` | ~4,8 MB | 5,24 MB | 6,55 MB | **8,02 MB** | 129/129 WebPs embutidos e decodificados + 72 SVGs dinâmicos |
 
 ---
 
@@ -229,13 +229,53 @@ Revisão linha a linha de todos os textos dos 100 casos base (`#1 rede` a `#100 
 
 ---
 
-## 7. Segurança, privacidade e validação técnica
+## 7. Versão 5.0.0 — Redesign UX/UI, Imagens Contextuais por Etapa e Revisão Documental
+
+Evolução estrutural de interface, navegação visual e aderência documental sobre a base `v4.0.2` (`04ee68e`):
+
+### 7.1. Redesign das 5 abas e experiência de campo
+- **Início (`src/App.tsx`, `src/Home.css`, `src/App.css`):**
+  - Organização do diretório em **Problemas comuns** (12 atalhos principais) seguidos pelas demais categorias sem duplicação.
+  - Filtros de categoria, nível e plataforma ocultos sob o botão retrátil **Filtros** (`#home-filters`) com resumo dos filtros aplicados e ação **Limpar filtros**; **Ferramentas relacionadas** recolhível durante a busca.
+  - Barra de sessão e abas principais otimizadas para telas estreitas (`<= 650 px`).
+- **Diagnóstico (`src/Session.tsx`, `src/sessionLayout.css`, `src/StepText.tsx`):**
+  - Layout em duas colunas no desktop (`>= 820 px`): instruções, comando copiável e botões de resposta à esquerda, referência visual dedicada à direita.
+  - Componente `StepText` destaca automaticamente combinações de atalhos (`Windows + R`, `Ctrl + Shift + Esc`, etc.) em elementos `<kbd>` sem alterar comandos ou texto copiado.
+  - Bloco **Entender a causa** recolhível na tela de solução e **Resumo do diagnóstico** compactado em `<details>` no rodapé da sessão.
+- **Procedimentos (`src/Procedures.tsx`, `src/procedures/data.ts`, `src/ProcedureVisual.tsx`, `src/reference.css`):**
+  - Filtros de especialidade e nível recolhíveis; etapas dos 42 SOPs exibidas em acordeão com abertura automática da próxima etapa ao concluir o checkbox.
+  - Referências visuais adicionadas aos passos dos 42 procedimentos, incluindo visuais dedicados em `ProcedureVisual.tsx` para uso de disco (`/`, `/var`, `/boot`) e fluxos operacionais (`privacy`, `identity`, `handoff`).
+- **Ferramentas, Inventário, Treino e Guia (`src/Tools.tsx`, `src/Inventory.tsx`, `src/Training.tsx`, `src/Guide.tsx`):**
+  - Abas de ferramentas com rolagem horizontal limpa; seletor unificado `CableViews` em **Cabeamento e Infra** e visual contextual único em **Multi-fabricante**; campo de foto de etiqueta no **Inventário** recolhido em `<details>`.
+  - No **Treino**, filtro de tema simplificado para `<select>`, feedback inicial focado na escolha feita e na resposta correta (com demais alternativas em **Ver outras explicações**) e ações de repetição no topo do resultado.
+  - **Guia** condensado em 4 passos diretos, aviso de segurança destacado e seções complementares recolhíveis.
+- **Busca tolerante a hifens Unicode (`src/tickets.ts`, `src/search.test.ts`):**
+  - `normalize()` passa a tratar hifens e travessões Unicode (`\u2010`–`\u2014`), permitindo encontrar `Wi-Fi` ou `Test-NetConnection` mesmo ao colar `Wi‑Fi` ou `Test–NetConnection`.
+
+### 7.2. Sistema de imagens contextuais sem repetição (`StepImages`)
+- Criados `src/StepImages.tsx`, `src/stepImages.css`, `src/visuals/stepImages.ts`, `src/visuals/illustrations.ts` e `src/stepImages.test.ts`, além de suporte a modo compacto e cabeçalho customizado em `src/VisualGuide.tsx`.
+- **72 exemplos SVG ilustrativos** (com dados fictícios, terminais e telas esquemáticas) somados ao pareamento de 2 referências por etapa garantem que nenhuma etapa exiba a mesma imagem da etapa anterior, com abas compactas (`Exemplo` + guias `.webp`) acima da figura.
+- Guardas explícitas evitam exibir telas Windows para comandos Unix/Linux/macOS e evitam sugerir `ipconfig /release` na etapa `rede.dhcp`.
+- Suíte E2E (`verify.cjs`) ampliada para validar filtros retráteis, troca de imagem nos procedimentos, não-repetição visual em todos os 150 roteiros e decodificação dos 72+ SVGs de exemplo; capturas de `docs/telas/` atualizadas.
+
+### 7.3. Revisão documental (Windows 11, Aplicativos, M365, AD/Entra e Linux/CUPS)
+- **Windows 11 (`docs/VALIDACAO-WINDOWS.md`):** revisão por função em `flows.ts`, `additional.ts`, `networkAccess.ts`, `printSystem.ts`, `hardwareMedia.ts` e `catalogIndex.ts` (87 roteiros, 186 perguntas), removendo referências ao Windows 10 e atualizando fluxos de fila de impressão, Obter Ajuda, `SearchHost.exe`, teste de microfone gravando amostra, associação por extensão e MAC aleatório por perfil Wi-Fi.
+- **Aplicativos, M365, AD/Entra, Linux/CUPS e Instalação (`docs/VALIDACAO-APPS.md`):** refinamentos em `appsCloud.ts`, `microsoft365.ts`, `identityAd.ts`, `linuxSupport.ts` e `Guide.tsx` (macros vs. exibição protegida no Excel, fuso/assinaturas no Outlook, cache e saúde da chamada no Teams, recomendação de 300 mil itens no OneDrive, ativação M365/Intune, `Test-ComputerSecureChannel`, `ActivityID` de GPO, separação de estado/aceitação/fila no CUPS, notificações Chrome/Edge, validação PDF no Acrobat e passos de instalação Android/Safari/Edge).
+- **Enxugamento editorial:** perguntas mais diretas nos módulos de catálogo e atualização de `lab-suporte/README.md`.
+- **Integração de 43 capturas oficiais Microsoft em `.webp` (`src/visuals/official.ts`, `src/visuals/support.ts`, `src/assets/official/`, `src/assets/support/`):**
+  - Convertidos os 45 PNGs brutos (4,24 MB) em **43 arquivos `.webp` únicos** (1,08 MB — redução de ~74,5% eliminando 2 duplicatas idênticas entre `official` e `support`).
+  - Integrados via botão **Oficial** em `StepImages.tsx` (mapeamento específico por etapa em `supportByStep` + fallback pelos 25 `VisualId`s em `officialByVisual`) e em `ProcedureVisual.tsx`, respeitando o filtro de plataforma (sem telas Windows em roteiros Linux/macOS) e `assetsInlineLimit: 0` em `vite.config.ts`.
+  - Protegidos por teste automatizado em `src/stepImages.test.ts` (100% dos 43 WebPs oficiais alcançáveis, zero sobras em disco) e validados em `verify.cjs` (129/129 WebPs decodificados no portátil e no cache PWA offline + alternância interativa para **Oficial**).
+
+---
+
+## 8. Segurança, privacidade e validação técnica
 
 - **Privacidade em memória preservada:** nenhuma informação de atendimento, inventário, busca ou progresso de procedimentos é gravada em `localStorage`/`sessionStorage`/`IndexedDB`; tudo é limpo em `pagehide`, `pageshow (persisted)` e `Encerrar sessão`.
 - **Segurança operacional garantida por testes:** comandos destrutivos (`ipconfig /release`, `netsh winsock/int ip reset`, limpeza de `spool/printers`, `rm -rf`, `chmod 777`) são proibidos por teste automatizado em roteiros e procedimentos.
-- **Resultado da suíte completa de validação (v4.0.2):**
-  - `npm run lint` (Oxlint): **0 warnings, 0 errors** em 69 arquivos.
-  - `npm test` (Vitest): **187/187 testes passando** em 7 arquivos (incluindo proteção contra Markdown bruto em roteiros e camada didática).
+- **Resultado da suíte completa de validação na v5.0.0:**
+  - `npm run lint` (Oxlint): **0 warnings, 0 errors** em 78 arquivos.
+  - `npm test` (Vitest): **193/193 testes passando** em 9 arquivos (incluindo alcance 100% dos 43 WebPs oficiais e timeout estabilizado em `src/sessionLifecycle.test.tsx`).
   - `npm run audit:catalog -- --check`: **150 roteiros, 504 soluções, 86 guias** sem divergências (`docs/COBERTURA.md`).
-  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (`86/86 webp`).
-  - `npm run test:e2e` (Playwright): **150 roteiros percorridos** (`514` caminhos, `728` saídas parciais), 86/86 imagens decodificadas no portátil e no cache PWA offline, 10 larguras (320–1366 px) sem overflow, 0 erros de console ou página.
+  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (**8,02 MB**, **129/129 WebPs** embutidos).
+  - `npm run test:e2e` (Playwright, `CAPTURE_DIR=docs/telas`): **150 roteiros percorridos** (`514` caminhos, `728` saídas parciais, `72` exemplos SVG decodificados), **129/129 WebPs** decodificados no portátil (`file://`) e no cache PWA offline, alternância para captura **Oficial** validada, 10 larguras (320–1366 px) sem overflow, 0 erros de console ou página e 7 capturas de `docs/telas/` atualizadas.

@@ -97,10 +97,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
       <h1 ref={levelsHeading} tabIndex={-1}>
         Treinamento
       </h1>
-      <p className="hint">
-        <GraduationCap /> Simulação prática · Nada aqui altera o computador nem gera chamado. A
-        pontuação vale só para esta sessão.
-      </p>
+      {level < 0 && mode === 'quiz' && <p className="small">Treino sem alterações no computador. A pontuação vale só nesta sessão.</p>}
       <div className="pills pills-spaced" role="group" aria-label="Modo de treinamento">
         <button
           type="button"
@@ -127,18 +124,14 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
         <Simulator startFlow={startFlow} />
       ) : level < 0 ? (
         <>
-          <div className="pills pills-spaced" role="group" aria-label="Filtrar situações por tema">
-            {trainingCategories.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                aria-pressed={category === cat}
-                onClick={() => setCategory(cat)}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
+          <label>
+            Tema
+            <select value={category} onChange={(e) => setCategory(e.target.value as TrainingCategory)}>
+              {trainingCategories.map((cat) => (
+                <option key={cat} value={cat}>{cat === 'Todas' ? 'Todos os temas' : cat}</option>
+              ))}
+            </select>
+          </label>
           {trainingLevels.map((l, j) => {
             const count = levelCounts[j]
             const totalInLevel = trainingCases.filter((c) => c.level === j).length
@@ -152,8 +145,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
               >
                 <strong>{l}</strong>
                 <span>
-                  {count} {count === 1 ? 'situação prática' : 'situações práticas'}
-                  {category !== 'Todas' ? ' em ' + category : ''}
+                  {count} {count === 1 ? 'questão' : 'questões'}
                   {category === 'Todas' && best[j] !== undefined
                     ? ' · melhor: ' + best[j] + '/' + totalInLevel
                     : ''}
@@ -211,7 +203,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                     >
                       <InlineText text={answer} />
                     </button>
-                    {answered && (
+                    {answered && state && (
                       <p
                         data-state={state}
                         ref={i === results[index] ? feedback : undefined}
@@ -231,6 +223,19 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                   </div>
                 )
               })}
+              {answered && item.answers.length > (results[index] === item.correct ? 1 : 2) && (
+                <details key={item.id}>
+                  <summary>Ver outras explicações</summary>
+                  {item.answers.map(([answer, reason], i) =>
+                    i !== item.correct && i !== results[index] ? (
+                      <p key={answer}>
+                        <b><InlineText text={answer} /></b>{' '}
+                        <InlineText text={reason} />
+                      </p>
+                    ) : null,
+                  )}
+                </details>
+              )}
               {results.length > index && (
                 <button type="button" className="primary mt-md" onClick={advance}>
                   {index === items.length - 1 ? 'Ver desempenho' : 'Próxima situação'}
@@ -247,6 +252,21 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                 {trainingLevels[level]}
                 {category !== 'Todas' ? ' (' + category + ')' : ''}.
               </p>
+              <div className="actions">
+                <button type="button" className="primary" onClick={() => reset(level)}>
+                  <RotateCcw />
+                  Repetir nível
+                </button>
+                {wrongIds.length > 0 && (
+                  <button
+                    type="button"
+                    className="secondary"
+                    onClick={() => reset(level, wrongIds)}
+                  >
+                    Refazer só as incorretas ({wrongIds.length})
+                  </button>
+                )}
+              </div>
               {items.map((c, j) => {
                 const ok = results[j] === c.correct
                 const related = c.relatedFlowId ? flowSummaryById.get(c.relatedFlowId) : undefined
@@ -275,21 +295,6 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                   </div>
                 )
               })}
-              <div className="actions">
-                <button type="button" className="primary" onClick={() => reset(level)}>
-                  <RotateCcw />
-                  Repetir nível
-                </button>
-                {wrongIds.length > 0 && (
-                  <button
-                    type="button"
-                    className="secondary"
-                    onClick={() => reset(level, wrongIds)}
-                  >
-                    Refazer só as incorretas ({wrongIds.length})
-                  </button>
-                )}
-              </div>
             </>
           )}
           <div>

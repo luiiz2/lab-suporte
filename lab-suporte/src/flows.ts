@@ -22,10 +22,10 @@ const internet: Flow = {
   keywords: 'gateway ip dhcp link ethernet navegador site roteador wifi wi-fi ping dns apipa internet rede sem acesso',
   nodes: {
     start: q(
-      'Como este computador se conecta à rede?',
+      'A conexão é por Wi-Fi ou cabo?',
       [
-        'Pressione Windows + I e abra Rede e Internet.',
-        'Veja no topo da janela se a conexão ativa é Wi-Fi ou Ethernet (cabo de rede). Se estiver desconectado, confirme se o equipamento usa rede sem fio ou cabo.',
+        'Windows + I › Rede e Internet.',
+        'Confira se a rede é Wi-Fi ou Ethernet (cabo). Se estiver offline, confirme com o usuário.',
       ],
       'Os primeiros testes mudam totalmente conforme o meio físico: no Wi-Fi checamos sinal e rede escolhida; no cabo, olhamos o conector e o link da porta.',
       ['Conexão por Wi-Fi (sem fio).', 'wifi'],
@@ -33,10 +33,10 @@ const internet: Flow = {
       { visual: 'win-network', yesLabel: 'Wi-Fi (sem fio)', noLabel: 'Cabo de rede' },
     ),
     wifi: q(
-      'O Wi-Fi está conectado na rede certa do setor?',
+      'O Wi-Fi está na rede certa do setor?',
       [
-        'No Windows 11, pressione Windows + A e clique na seta (>) ao lado de Wi-Fi. No Windows 10, clique no ícone de globo ou Wi-Fi perto do relógio.',
-        'Compare o nome da rede marcada como “Conectado” com a rede corporativa do setor — mesmo que apareça “Sem internet” logo embaixo.',
+        'Windows + A › Gerenciar conexões Wi-Fi, ao lado do Wi-Fi.',
+        'Confira o nome da rede conectada, mesmo se aparecer “Sem internet”.',
       ],
       'É muito comum o notebook pular para a rede de visitantes ou ficar desconectado ao voltar da suspensão, bloqueando o acesso aos sistemas internos.',
       ['Conectado à rede correta (mesmo mostrando “Sem internet”).', 'ip'],
@@ -44,10 +44,10 @@ const internet: Flow = {
       { visual: 'win-network' },
     ),
     alcance: q(
-      'Outro computador ou celular do setor enxerga essa rede Wi-Fi?',
+      'Outro aparelho próximo encontra essa rede Wi-Fi?',
       [
-        'Abra a lista de redes Wi-Fi em outro equipamento próximo (não precisa conectar, só conferir se o nome da rede aparece).',
-        'No computador com problema, confira também se o Modo Avião não foi ativado sem querer em Windows + A ou em uma tecla Fn do teclado.',
+        'Veja se a rede aparece em outro aparelho próximo. Não precisa conectar.',
+        'No PC, confira o Modo Avião em Windows + A e na tecla Fn.',
       ],
       'Comparar com outro aparelho na mesma sala separa em segundos um problema no adaptador deste PC de um roteador ou ponto de acesso (AP) fora do ar.',
       ['A rede aparece normalmente no outro aparelho.', 'adaptador'],
@@ -55,10 +55,10 @@ const internet: Flow = {
       { visual: 'cmd-wlan' },
     ),
     cabo: q(
-      'O Windows detecta o cabo de rede conectado?',
+      'O Windows detecta o cabo de rede?',
       [
-        'Abra Windows + I › Rede e Internet › Ethernet e leia o status (se aparece conectado/rede identificada ou “Cabo de rede desconectado”).',
-        'Olhe a traseira do PC ou a lateral do notebook/dock: veja se o conector RJ-45 está firme até o clique e se o LED da porta acende ou pisca.',
+        'Windows + I › Rede e Internet › Ethernet. Leia o status da conexão.',
+        'Confira o encaixe do RJ-45 no PC ou dock e veja se o LED acende ou pisca.',
       ],
       'Sem enlace físico (link) entre a placa de rede e o ponto de parede, o Windows nem tenta pedir endereço IP — compensa atacar cabo, porta ou ponto direto.',
       ['Ethernet detectada (mesmo indicando “Sem acesso à internet”).', 'ip'],
@@ -66,11 +66,11 @@ const internet: Flow = {
       { visual: 'hw-rj45-leds' },
     ),
     ip: q(
-      'O computador recebeu um endereço IPv4 válido e um Gateway Padrão?',
+      'O IPv4 é válido e há Gateway Padrão?',
       [
-        'Pressione Windows + R, digite cmd, tecle Enter e execute ipconfig.',
-        'Localize o bloco do adaptador em uso (Wi-Fi ou Ethernet) e ignore adaptadores marcados como “Mídia desconectada”.',
-        'Confira duas linhas: Endereço IPv4 (número da máquina na rede) e Gateway Padrão (endereço do roteador que dá saída). Se o IPv4 começar com 169.254.x.x (APIPA — endereço de emergência gerado pelo Windows quando o servidor DHCP não responde) ou o Gateway estiver em branco, marque Não.',
+        'Windows + R › cmd › Enter. Execute ipconfig.',
+        'Localize o Wi-Fi ou Ethernet em uso. Ignore “Mídia desconectada”.',
+        'Marque Não se o IPv4 começar por 169.254, for 0.0.0.0 ou faltar o Gateway Padrão.',
       ],
       'Sem um IP válido entregue pelo DHCP (serviço que distribui endereços automaticamente) e sem o Gateway Padrão, a máquina fica ilhada e nenhum pacote sai da rede local.',
       ['IPv4 normal (não é 169.254.x.x nem 0.0.0.0) e Gateway Padrão preenchido.', 'gateway'],
@@ -80,8 +80,8 @@ const internet: Flow = {
     gateway: q(
       'O Gateway Padrão responde ao ping?',
       [
-        'No mesmo cmd, digite ping seguido de um espaço e o número exato de Gateway Padrão exibido pelo ipconfig (troque 192.168.1.1 pelo seu gateway real).',
-        'Observe as 4 linhas retornadas: resposta boa mostra “Resposta de <gateway>: bytes=32 tempo=...ms TTL=...”. Se aparecer “Esgotado o tempo limite” ou “Host de destino inacessível”, marque Não.',
+        'No cmd, digite ping e o IP do Gateway Padrão visto no ipconfig. Troque o IP do exemplo pelo seu.',
+        'Nas quatro linhas, procure resposta do gateway com tempo e TTL. Tempo esgotado ou destino inacessível indicam falha.',
       ],
       'O ping usa pacotes ICMP (mensagens simples de teste de conectividade) para verificar se o PC conversa com o roteador local. Algumas redes bloqueiam ICMP por segurança, então validamos isso no próximo passo se falhar.',
       ['Veio resposta do próprio gateway com tempo (ms) e TTL.', 'externo'],
@@ -89,10 +89,10 @@ const internet: Flow = {
       { command: 'ping 192.168.1.1', visual: 'cmd-ping' },
     ),
     comparar: q(
-      'Mesmo sem resposta de ping, um sistema ou site interno abre no navegador?',
+      'Mesmo sem ping, o site ou sistema interno abre?',
       [
-        'Abra o navegador (Edge ou Chrome) e acesse um endereço interno ou o sistema que o usuário precisa usar.',
-        'Pressione Ctrl + F5 para forçar o carregamento real da página em vez de abrir cópia antiga do cache.',
+        'Abra o site ou sistema interno no navegador.',
+        'Pressione Ctrl + F5 para recarregar sem usar o cache.',
       ],
       'Muitos firewalls corporativos bloqueiam ping (ICMP) no roteador, mas deixam o tráfego web (HTTP/HTTPS) passar normalmente. Testar o site evita um falso alarme de rede caída.',
       ['O site ou sistema interno carregou com conteúdo atualizado.', 'app'],
@@ -100,10 +100,10 @@ const internet: Flow = {
       { visual: 'win-network' },
     ),
     externo: q(
-      'O computador alcança a internet externa (por IP no ping ou abrindo um site em aba anônima)?',
+      'Um IP externo responde ou os sites abrem em aba anônima?',
       [
-        'No cmd, rode ping 8.8.8.8 (ou outro IP externo autorizado). Se a rede bloquear ping ICMP, teste abrir dois sites comuns em uma aba anônima (Ctrl + Shift + N).',
-        'Se nem o ping externo responde nem qualquer site abre na aba anônima, a saída externa está bloqueada; se o IP responde (ou sites abrem), o próximo passo checa DNS.',
+        'No cmd, teste ping 8.8.8.8 ou outro IP externo autorizado.',
+        'Se o ping falhar, abra dois sites em janela anônima (Ctrl + Shift + N). Basta um teste funcionar.',
       ],
       'Combinar o teste de IP externo com a aba anônima confirma a saída de internet mesmo quando o firewall corporativo filtra ICMP (ping) mas libera navegação web.',
       ['Responde ao ping 8.8.8.8 ou abre sites em aba anônima.', 'dns'],
@@ -111,10 +111,10 @@ const internet: Flow = {
       { command: 'ping 8.8.8.8', visual: 'cmd-ping' },
     ),
     dns: q(
-      'O DNS traduz o nome do site para um endereço IP?',
+      'O DNS retorna um IP para o site?',
       [
-        'No cmd, rode nslookup seguido do endereço do site sem https:// nem barras (ex.: nslookup google.com ou o domínio do sistema que falhou).',
-        'Ignore as duas primeiras linhas (elas só mostram o servidor DNS consultado) e olhe o bloco final “Nome / Address”: se listar um ou mais IPs para o site, o DNS funcionou.',
+        'No cmd, execute nslookup seguido do domínio, sem https:// nem barras.',
+        'Ignore as duas primeiras linhas. Procure o IP do site no bloco final “Nome / Address”.',
       ],
       'O DNS (Domain Name System) funciona como a agenda telefônica da internet: traduz nomes em números IP. Se o ping por IP funciona e o nslookup falha, o problema é resolução de nomes.',
       ['O bloco final trouxe o nome consultado e pelo menos um endereço IP.', 'app'],
@@ -152,7 +152,7 @@ const internet: Flow = {
       [
         'Confira o encaixe e o LED do cabo RJ-45 nas duas pontas. Se estiver em atendimento remoto, combine um canal alternativo antes de retirar o cabo ou testar outro ponto.',
         'Se o notebook estiver em uma dock station USB-C, teste ligar o cabo direto na porta de rede do PC ou troque por um cabo de rede sabidamente bom.',
-        'Pressione Windows + R, digite ncpa.cpl e tecle Enter: veja se o ícone Ethernet está cinza (“Desabilitado”); se estiver, clique com o botão direito › Ativar.',
+        'Windows + R › ncpa.cpl e tecle Enter: veja se o ícone Ethernet está cinza (“Desabilitado”); se estiver, clique com o botão direito › Ativar.',
         'Se continuar “Cabo desconectado” mesmo com outro cabo bom, teste em uma tomada de parede vizinha que esteja funcionando.',
       ],
       'Em ncpa.cpl, o adaptador Ethernet deve mudar para “Identificando...” e depois mostrar o nome da rede sem X vermelho.',
@@ -163,8 +163,8 @@ const internet: Flow = {
       'Renovar endereço IP (falha de DHCP / APIPA)',
       'Um IPv4 169.254.x.x pode indicar que a interface não recebeu uma concessão DHCP. A falta de gateway também pode vir da configuração manual ou do escopo da rede.',
       [
-        'No Prompt de Comando, use ipconfig /all para identificar o adaptador e confirmar “DHCP Habilitado: Sim”. Preserve IP fixo documentado e encaminhe divergências a Redes.',
-        'Se houver acesso presencial ou um canal alternativo, digite ipconfig /renew seguido do nome exato do adaptador em uso entre aspas. Isso vale tanto para Ethernet quanto para Wi-Fi.',
+        'Em ipconfig /all, confirme “DHCP Habilitado: Sim” no adaptador ativo. Preserve IP fixo e encaminhe divergências a Redes.',
+        'Só presencialmente ou com canal alternativo, digite ipconfig /renew seguido do nome exato do adaptador entre aspas.',
         'Rode ipconfig novamente e confira se o Endereço IPv4 saiu de 169.254.x.x e se o Gateway Padrão foi preenchido.',
         'Se ainda falhar, compare com uma estação do mesmo ponto ou SSID e anote o erro retornado pelo comando.',
       ],
@@ -190,7 +190,7 @@ const internet: Flow = {
       [
         'Pressione Windows + I › Rede e Internet › Proxy e confira se há um servidor proxy manual ativado indevidamente (só altere se souber o padrão da empresa).',
         'Registre se a VPN está ativa. Só teste fora dela se a política permitir e houver acesso presencial ou um canal alternativo para retomar o atendimento.',
-        'Teste a porta HTTPS (443) de um site externo no PowerShell usando o comando abaixo para confirmar se a saída web está aberta.',
+        'Teste a porta HTTPS (443) de um site externo no PowerShell usando o comando abaixo para ver se a saída web está aberta.',
         'Compare em outro computador do mesmo setor se a internet externa também está fora.',
       ],
       'Abra uma aba anônima e confirme se dois sites externos carregam normalmente e sem erro de proxy.',
@@ -232,10 +232,10 @@ const printer: Flow = {
   keywords: 'impressão papel toner spooler driver usb imprimir fila offline atolamento impressora',
   nodes: {
     start: q(
-      'A impressora está ligada e sem avisos de erro no painel?',
+      'A impressora está ligada e sem erros no painel?',
       [
-        'Confirme a etiqueta ou o nome da impressora física onde o documento deveria sair.',
-        'Olhe o visor e os LEDs (toque no painel se estiver em economia de energia) e procure alertas de falta de papel, atolamento, tampa aberta ou toner vazio.',
+        'Confirme o nome ou etiqueta da impressora.',
+        'Ative o visor e confira os LEDs. Procure avisos de papel, atolamento, tampa ou toner.',
       ],
       'Qualquer bloqueio físico no painel paralisa a fila inteira no Windows — não adianta reiniciar o PC se a bandeja estiver sem papel ou uma tampa destravada.',
       ['Painel mostra “Pronta” ou em espera, sem luz de alerta.', 'instalada'],
@@ -243,9 +243,9 @@ const printer: Flow = {
       { visual: 'hw-printer-body' },
     ),
     instalada: q(
-      'No Windows (Impressoras e scanners), ela aparece instalada com status “Pronta”?',
+      'Em Impressoras e scanners, ela aparece como “Pronta”?',
       [
-        'Pressione Windows + I › Impressoras e scanners (ou Windows + R › control printers) e localize o nome exato do equipamento — ignore “Print to PDF” e “OneNote”.',
+        'Windows + I › Bluetooth e dispositivos › Impressoras e scanners. Localize a impressora pelo nome. Ignore Print to PDF e OneNote.',
         'Observe se o status está normal (“Pronta”/“Ociosa”) ou se ela sumiu da lista / aparece como “Offline” ou “Pausada”.',
       ],
       'Conferir presença e status Online/Offline na mesma tela já separa impressora desconectada/ausente de uma fila ativa que não imprime.',
@@ -254,7 +254,7 @@ const printer: Flow = {
       { visual: 'win-printer-queue', yesLabel: 'Instalada e Pronta', noLabel: 'Ausente ou Offline' },
     ),
     conexao: q(
-      'Como essa impressora se conecta ao computador?',
+      'A impressora usa USB ou rede?',
       [
         'Olhe na parte traseira da impressora ou em Propriedades › aba Portas para saber se usa cabo USB ligado direto neste PC ou conexão em rede (Wi-Fi, cabo LAN ou servidor compartilhado).',
         'Se ela ainda não está instalada no PC, escolha a opção correspondente ao tipo de conexão para adicioná-la ou restabelecer a fila.',
@@ -265,10 +265,10 @@ const printer: Flow = {
       { visual: 'hw-printer-sensors-rollers', yesLabel: 'Cabo USB direto', noLabel: 'Rede / Wi-Fi / Servidor' },
     ),
     fila: q(
-      'Na fila de impressão do Windows, existe algum documento travado em “Erro” ou “Excluindo”?',
+      'Há documento preso em “Erro” ou “Excluindo”?',
       [
-        'Clique na impressora › “Abrir fila de impressão” e veja se há algum trabalho preso no topo travando os documentos seguintes.',
-        'Se a fila estiver vazia (ou sem erros travando o topo), marque Não para testar a página de teste do Windows.',
+        'Abra a fila da impressora e confira o primeiro documento.',
+        'Se a fila estiver vazia ou sem bloqueio, marque Não.',
       ],
       'Um único documento corrompido parado no topo trava todos os demais; identificar isso primeiro evita mexer em driver ou aplicativo à toa.',
       ['Sim, há documento travado em Erro ou Excluindo na fila.', 'travada'],
@@ -276,7 +276,7 @@ const printer: Flow = {
       { visual: 'win-printer-queue', yesLabel: 'Há trabalho preso', noLabel: 'Fila vazia / livre' },
     ),
     teste: q(
-      'Ao clicar em “Imprimir página de teste” nas Propriedades da impressora, a folha sai normalmente?',
+      'A página de teste do Windows imprime normalmente?',
       [
         'Em Propriedades da impressora › aba Geral, clique em “Imprimir página de teste” para testar o Windows diretamente, fora do Word, navegador ou ERP.',
         'Observe se o papel sai legível na bandeja ou se o envio falha / sai com caracteres estranhos.',
@@ -303,7 +303,7 @@ const printer: Flow = {
       'Tirar impressora USB do modo Offline',
       'O Windows marcou a fila como offline após o cabo USB ser desconectado, a porta mudar de numeração (USB001 para USB002) ou a impressora entrar em suspensão.',
       [
-        'Abra a fila de impressão, clique no menu Impressora no topo e desmarque “Usar impressora offline” e “Pausar impressão” se estiverem marcados.',
+        'Abra a fila de impressão. Se a impressora estiver offline, confira a energia e a conexão USB.',
         'Desconecte o cabo USB do PC, aguarde 5 segundos e ligue direto em outra porta USB traseira da máquina (evite hubs USB ou extensores).',
         'Abra Propriedades da impressora › aba Portas e confira se está marcada uma porta USB ativa (se aparecer “Cópia 1” da impressora em Impressoras e scanners, teste a cópia mais recente).',
         'Se continuar offline, confirme que não há impressões em andamento. Com autorização, reinicie apenas o Spooler desta estação no Prompt de Comando (Administrador).',
@@ -316,9 +316,9 @@ const printer: Flow = {
       'Restabelecer comunicação ou mapear impressora de rede',
       'A impressora não estava mapeada neste perfil, mudou de IP, perdeu conexão de rede, ficou presa em porta WSD instável ou o serviço Spooler do Windows travou.',
       [
-        'Se a fila nem aparecia na lista, adicione-a em Windows + I › Impressoras e scanners ou via \\\\servidor-impressao em Windows + R › control printers.',
-        'Na fila de impressão, verifique no menu Impressora se “Usar impressora offline” ou “Pausar impressão” está marcado e desmarque.',
-        'Descubra o IP da impressora (em Propriedades da impressora › Portas ou imprimindo o relatório de rede no painel dela) e rode ping <IP> no cmd para confirmar se ela responde na rede.',
+        'Se a impressora não aparecer, abra Windows + I › Bluetooth e dispositivos › Impressoras e scanners › Adicionar dispositivo. Use a fila oficial da empresa.',
+        'Selecione a impressora e abra a fila de impressão. Anote o status e os erros antes de alterar qualquer trabalho.',
+        'Descubra o IP da impressora (em Propriedades da impressora › Portas ou imprimindo o relatório de rede no painel dela) e rode ping <IP> no cmd para ver se ela responde na rede.',
         'Compare a mesma fila em outra estação. Se só esta estação falhar, confirme que não há impressões em andamento e, com autorização, reinicie apenas o Spooler local no Prompt de Comando (Administrador).',
       ],
       'Confirme se o status sai de Offline e se a página de teste imprime na impressora correta. Registre o ping como evidência complementar.',
@@ -358,7 +358,7 @@ const printer: Flow = {
       'Corrigir porta, instalação, Spooler ou driver da impressora',
       'A fila está vazia ou ausente e nem a página de teste do Windows saiu — aponta para impressora não mapeada, driver corrompido/incompatível, porta trocada ou Spooler travado.',
       [
-        'Se a impressora não estava instalada, adicione-a em Windows + I › Impressoras e scanners (ou via \\\\servidor-impressao em Windows + R › control printers).',
+        'Se faltar a impressora, abra Windows + I › Bluetooth e dispositivos › Impressoras e scanners › Adicionar dispositivo. Selecione apenas a impressora autorizada.',
         'Confira se a falha ocorre só nesta estação. Sem impressões em andamento e com autorização, reinicie apenas o Spooler local no Prompt de Comando (Administrador).',
         'Em Propriedades da impressora › aba Portas, confira se a porta marcada bate com o IP atual ou a porta USB correta; desmarque “Ativar suporte bidirecional” se a impressão falhar de forma intermitente.',
         'Em Propriedades da impressora › aba Avançado, confira qual driver está selecionado e reinstale usando o driver oficial do fabricante se persistir.',
@@ -377,10 +377,10 @@ const slow: Flow = {
   keywords: 'cpu ram hd ssd desempenho login programa windows travando lento gerenciador tarefas disco 100',
   nodes: {
     start: q(
-      'O computador fica lento em todas as tarefas do sistema?',
+      'O PC está lento em todas as tarefas?',
       [
-        'Enquanto o problema ocorre, abra o Bloco de Notas (Windows + R › notepad) e uma pasta (Windows + E) para comparar se o Windows inteiro está arrastado.',
-        'Se o restante do Windows responde bem e o atraso é pontual (só nos primeiros minutos ao ligar ou só dentro de um único programa), marque a segunda opção.',
+        'Durante a lentidão, abra o Bloco de Notas (Windows + R › notepad) e uma pasta (Windows + E).',
+        'Marque a segunda opção se só ficar lento ao ligar ou em um programa.',
       ],
       'Separar lentidão geral do Windows de um atraso pontual evita investigar hardware e recursos quando o problema está só em um app ou no boot.',
       ['O Windows inteiro fica lento de forma contínua durante o uso.', 'disco'],
@@ -392,7 +392,7 @@ const slow: Flow = {
       },
     ),
     inicio: q(
-      'Essa lentidão pontual acontece ao ligar o PC (boot) ou dentro de um programa específico?',
+      'O PC fica lento ao ligar ou só em um programa?',
       [
         'Confirme com o usuário se o computador só demora 2–5 minutos após entrar na tela inicial e depois trabalha normal (excesso de programas no boot).',
         'Se o PC inicia rápido e só congela dentro de um único software/navegador, escolha a opção do programa.',
@@ -403,7 +403,7 @@ const slow: Flow = {
       { visual: 'win-startup', yesLabel: 'Só ao ligar (boot)', noLabel: 'Só em um programa' },
     ),
     disco: q(
-      'No Gerenciador de Tarefas (Processos), a coluna Disco está travada em 95–100%?',
+      'Em Processos, o uso de disco fica em 95–100%?',
       [
         'Pressione Ctrl + Shift + Esc › aba Processos e observe a coluna Disco durante ~30 segundos (ignore picos rápidos de 2 segundos).',
         'Se o Disco estiver baixo/normal, marque Não para conferir a coluna Memória (RAM) logo ao lado.',
@@ -414,7 +414,7 @@ const slow: Flow = {
       { visual: 'win-taskmgr', yesLabel: 'Disco em 95–100%', noLabel: 'Disco normal' },
     ),
     memoria: q(
-      'Ainda no Gerenciador de Tarefas, a coluna Memória (RAM) passa de 85%?',
+      'A memória passa de 85% no Gerenciador de Tarefas?',
       [
         'Na mesma aba Processos, olhe o topo da coluna Memória ou abra Desempenho › Memória para ver quanto resta em “Disponível”.',
         'Se a RAM tiver folga, marque Não para checar CPU, aquecimento ou outra causa.',
@@ -425,7 +425,7 @@ const slow: Flow = {
       { visual: 'win-taskmgr', yesLabel: 'RAM acima de 85%', noLabel: 'RAM normal' },
     ),
     cpu: q(
-      'O uso de CPU (processador) fica preso perto de 100%?',
+      'O uso de CPU fica perto de 100%?',
       [
         'Volte à aba Processos no Gerenciador de Tarefas e clique no título da coluna “CPU” para deixar o maior consumidor no topo.',
         'Observe por 1 minuto durante a lentidão e anote o nome do processo no topo (ex.: navegador, antivírus, Windows Update ou algum app travado).',
@@ -452,7 +452,7 @@ const slow: Flow = {
       'Reduzir programas pesados na inicialização',
       'Vários aplicativos abrem automaticamente junto com o Windows e disputam disco e CPU ao mesmo tempo durante o login.',
       [
-        'Abra o Gerenciador de Tarefas (Ctrl + Shift + Esc) e clique em “Aplicativos de inicialização” no Windows 11 (ou aba “Inicializar” no Windows 10).',
+        'Ctrl + Shift + Esc › Aplicativos de inicialização.',
         'Ordene pela coluna “Impacto na inicialização” e identifique apps não essenciais marcados como Alto (ex.: utilitários de fabricante ou apps que o usuário não usa).',
         'Clique com o botão direito nos itens dispensáveis e escolha Desabilitar — mantenha habilitados o antivírus, agentes corporativos de segurança e drivers de áudio/touchpad.',
         'Combine com o usuário um teste usando Reiniciar após salvar os arquivos (evite só “Desligar”, pois a Inicialização Rápida do Windows não renova a sessão).',
@@ -529,10 +529,10 @@ const login: Flow = {
     'Nunca peça, anote ou digite a senha ou código MFA (autenticação em dois fatores) do usuário. Deixe sempre o próprio titular digitar suas credenciais.',
   nodes: {
     start: q(
-      'A mensagem na tela fala em conta bloqueada, desabilitada ou senha expirada?',
+      'O aviso indica conta bloqueada, desabilitada ou senha expirada?',
       [
-        'Peça ao usuário para ler ou mostrar apenas o aviso de erro na tela (sem exibir a senha).',
-        'Procure palavras exatas como “conta bloqueada”, “referenciada está bloqueada no momento”, “desabilitada” ou “sua senha expirou”. Pare novas tentativas imediatamente se houver bloqueio.',
+        'Peça apenas a mensagem de erro. Não peça a senha.',
+        'Procure “conta bloqueada”, “desabilitada” ou “senha expirada”. Se houver bloqueio, pare as tentativas.',
       ],
       'Tentar digitar a senha de novo com a conta já bloqueada só renova o tempo de bloqueio ou gera alerta de segurança — nesses casos vamos direto para o fluxo de recuperação.',
       ['A mensagem menciona bloqueio, desativação ou senha expirada.', 'bloqueio'],
@@ -540,7 +540,7 @@ const login: Flow = {
       { visual: 'win-cert-proxy-profile' },
     ),
     permissao: q(
-      'A pessoa consegue entrar no sistema, mas recebe “Acesso negado” em uma tela específica?',
+      'O usuário entra, mas vê “Acesso negado” em uma tela específica?',
       [
         'Confirme se o login inicial já foi aceito e o nome do usuário aparece logado no canto da tela.',
         'Veja se o erro só aparece ao clicar em um menu, relatório, pasta ou módulo específico.',
@@ -551,7 +551,7 @@ const login: Flow = {
       { visual: 'win-cert-proxy-profile' },
     ),
     teclado: q(
-      'O usuário escolhido, o método de entrada e o layout do teclado estão corretos?',
+      'Usuário, método de entrada e layout do teclado estão corretos?',
       [
         'Confira no canto inferior direito da tela de login do Windows (ou na barra de tarefas) o idioma do teclado: deve estar em PTB / PTB2 (ABNT2), e não ENG (que troca símbolos como @, / e ?).',
         'Verifique as luzes de Caps Lock (maiúsculas) e Num Lock (teclado numérico), e confirme se está selecionada a conta certa e o método certo (PIN vs. Senha de rede).',
@@ -562,7 +562,7 @@ const login: Flow = {
       { visual: 'hw-laptop-keys' },
     ),
     conexao: q(
-      'O computador tem conexão com a rede corporativa e está com data e hora corretas?',
+      'O PC acessa a rede corporativa e tem data e hora corretas?',
       [
         'Na tela de login do Windows ou perto do relógio, veja se o ícone de rede (cabo ou Wi-Fi corporativo) está conectado — sem rede, uma senha recém-trocada ainda não sincroniza com o servidor.',
         'Confira se o relógio e a data estão corretos (diferença de mais de 5 minutos quebra login de domínio e códigos MFA/autenticador).',
@@ -653,10 +653,10 @@ const email: Flow = {
   keywords: 'email outlook anexos correio caixa sincronização e-mail receber enviar webmail ost pst',
   nodes: {
     start: q(
-      'O mesmo problema acontece ao acessar pelo webmail (no navegador)?',
+      'O problema também ocorre no webmail?',
       [
-        'Peça ao usuário para abrir o webmail oficial (ex.: Outlook Web / portal da empresa) no navegador com a própria conta.',
-        'Compare se o e-mail que não chegou aparece lá ou se o envio funciona pelo navegador. Se a empresa não tiver webmail, escolha “Não se aplica”.',
+        'Peça ao usuário que acesse o webmail oficial com a própria conta.',
+        'Teste o envio ou procure a mensagem ausente. Sem webmail, escolha “Não se aplica”.',
       ],
       'O webmail fala direto com o servidor de e-mail. Se lá funciona e no Outlook do PC não, sabemos na hora que o defeito é local no aplicativo — não na conta nem no servidor.',
       ['A mesma falha de envio ou recebimento ocorre no webmail também.', 'cota'],
@@ -664,7 +664,7 @@ const email: Flow = {
       { visual: 'win-outlook-office' },
     ),
     cliente: q(
-      'O Outlook chega a abrir e mostrar as pastas?',
+      'O Outlook abre e mostra as pastas?',
       [
         'Abra o Outlook pelo menu Iniciar e aguarde alguns segundos até carregar a janela principal.',
         'Veja se aparecem as pastas (Caixa de Entrada, Itens Enviados) e olhe a barra inferior direita da janela (ex.: “Conectado”, “Trabalhando Offline” ou “Senha necessária”).',
@@ -675,7 +675,7 @@ const email: Flow = {
       { visual: 'win-outlook-office' },
     ),
     cota: q(
-      'Aparece aviso de caixa cheia ou limite de armazenamento atingido?',
+      'Há aviso de caixa cheia ou limite de armazenamento?',
       [
         'Peça ao usuário para verificar alertas no topo da caixa de entrada ou o texto da mensagem de devolução.',
         'Procure avisos como “Armazenamento cheio”, “Mailbox full”, “Quota exceeded” ou barra de cota perto de 100%.',
@@ -686,7 +686,7 @@ const email: Flow = {
       { visual: 'win-outlook-office' },
     ),
     envio: q(
-      'Qual operação está falhando no e-mail?',
+      'A falha é no envio ou no recebimento?',
       [
         'Peça ao usuário para checar a Caixa de Saída, Itens Enviados e se recebeu algum e-mail de retorno automático (NDR / Delivery failed).',
         'Confirme se a queixa principal é mandar mensagens que não saem/voltam ou esperar mensagens que não chegam.',
@@ -758,7 +758,7 @@ const email: Flow = {
         'Peça ao usuário para pesquisar pelo nome do remetente usando o filtro “Todas as pastas” (ou “Caixa de correio atual”) e conferir Lixo Eletrônico, Outros (Caixa de Entrada Destaques) e Arquivo Morto.',
         'Verifique em Configurações › E-mail › Regras (no webmail) ou Gerenciar Regras no Outlook se existe alguma regra movendo ou excluindo mensagens automaticamente.',
         'Confira também a lista de Remetentes Bloqueados e pergunte se o problema ocorre com todos os remetentes ou apenas com um domínio externo específico.',
-        'Peça ao usuário para enviar um e-mail interno de teste para si mesmo ou um colega para confirmar se a entrega interna está ativa.',
+        'Peça ao usuário para enviar um e-mail interno de teste para si mesmo ou um colega para ver se a entrega interna está ativa.',
       ],
       'Confirme se o e-mail de teste chega na Caixa de Entrada em até 2 minutos e se as mensagens antigas foram localizadas.',
       'Se o teste interno funcionar mas e-mails de um remetente externo não chegarem (nem no Lixo Eletrônico), acione a equipe de E-mail/Segurança para rastrear nos logs/quarentena levando o endereço do remetente, do destinatário e o horário aproximado do envio.',
@@ -774,10 +774,10 @@ const system: Flow = {
   keywords: 'software navegador programa interno site web erro tela branca aplicativo erp chrome edge',
   nodes: {
     start: q(
-      'Outro colega do setor também está com o mesmo erro nesse sistema agora?',
+      'Outro colega do setor vê o mesmo erro agora?',
       [
-        'Peça a um colega próximo para abrir a mesma tela do sistema usando o computador e a conta dele.',
-        'Compare se o erro é idêntico (ex.: HTTP 500, 503, “Serviço indisponível” ou aplicativo que não conecta). Se não houver outro colega para comparar, escolha “Não consegui verificar”.',
+        'Peça a um colega para abrir a mesma tela no próprio PC e com a própria conta.',
+        'Compare os erros. Sem alguém para testar, escolha “Não consegui verificar”.',
       ],
       'Se o sistema caiu para duas ou mais estações ao mesmo tempo, o servidor da aplicação está fora — não adianta limpar cache nem mexer no computador do usuário.',
       ['O mesmo sistema falha em outro computador do setor.', 'coletiva'],
@@ -785,7 +785,7 @@ const system: Flow = {
       { visual: 'win-browser-cache' },
     ),
     tipo: q(
-      'Como esse sistema funciona no computador?',
+      'O sistema é um site ou programa instalado?',
       [
         'Observe se o sistema abre dentro do Edge, Chrome ou Firefox (com barra de endereço e abas) ou em uma janela própria de aplicativo desktop.',
         'Atenção: alguns ícones na Área de Trabalho são apenas atalhos que abrem uma página da web — veja se abre no navegador.',
@@ -867,10 +867,10 @@ const folder: Flow = {
   keywords: 'compartilhada arquivo servidor mapeamento acesso negado vpn pasta de rede smb unc unidade',
   nodes: {
     start: q(
-      'Aparece uma mensagem explícita de “Acesso negado” ou “Sem permissão”?',
+      'A mensagem diz “Acesso negado” ou “Sem permissão”?',
       [
-        'Pressione Windows + E, clique em Este Computador e tente abrir a unidade mapeada (ex.: Z:, S:, P:) ou o atalho da pasta.',
-        'Leia o texto exato da janela de erro: diferencie “Acesso negado / Você não tem permissão” de “O Windows não pode acessar... / Caminho de rede não encontrado (0x80070035)”.',
+        'Windows + E › Este Computador. Abra a unidade de rede ou o atalho da pasta.',
+        'Diferencie “Acesso negado” de “Caminho de rede não encontrado” (0x80070035).',
       ],
       '“Acesso negado” significa que o PC encontrou o servidor perfeitamente, mas o servidor barrou a conta do usuário. Já “Caminho não encontrado” aponta para rede, VPN ou mapeamento quebrado.',
       ['O erro fala em acesso negado ou falta de permissão.', 'acesso'],
@@ -878,7 +878,7 @@ const folder: Flow = {
       { visual: 'win-explorer' },
     ),
     rede: q(
-      'O computador está conectado na rede interna da empresa (ou na VPN)?',
+      'O PC está na rede interna ou na VPN?',
       [
         'Abra Windows + I › Rede e Internet e confira se a máquina está na rede corporativa (e não no Wi-Fi de visitantes ou roteando celular).',
         'Se a pessoa estiver em home office ou rede externa, verifique na bandeja do relógio se o cliente de VPN oficial está conectado.',
@@ -891,7 +891,7 @@ const folder: Flow = {
     atalho: q(
       'A pasta abre quando você digita o caminho direto (\\\\servidor\\pasta) no Explorador?',
       [
-        'Pressione Windows + R (ou Alt + D no Explorador de Arquivos), digite o caminho UNC (endereço direto de rede no formato \\\\servidor\\pasta) e tecle Enter.',
+        'Pressione Windows + R (ou Alt + D no Explorador de Arquivos), digite o caminho UNC (endereço direto de rede no formato \\\\servidor\\pasta) › Enter.',
         'Veja se os arquivos aparecem direto pelo caminho, sem usar a letra mapeada nem o atalho antigo da área de trabalho.',
       ],
       'Testar o caminho direto separa na hora um simples atalho/mapeamento desatualizado de uma queda real no servidor de arquivos ou falha de DNS.',
@@ -930,7 +930,7 @@ const folder: Flow = {
       [
         'Rode net use no Prompt de Comando (Windows + R › cmd) para conferir qual letra e qual caminho estão mapeados atualmente.',
         'Se o atalho da Área de Trabalho estiver quebrado, clique com o botão direito nele › Propriedades e compare o campo Destino com o caminho \\\\servidor\\pasta que funcionou; corrija ou crie um novo atalho.',
-        'Para remapear a letra no Explorador: clique em Este Computador › Mapear unidade de rede (no Windows 11 está no menu “...” no topo), escolha a letra padrão do setor, cole \\\\servidor\\pasta e marque “Reconectar na entrada”.',
+        'Windows + E › Este Computador › Mais (…) › Mapear unidade de rede. Escolha a letra do setor, informe \\\\servidor\\pasta e selecione a reconexão ao entrar, conforme a política da empresa.',
         'Se a letra antiga estiver presa, clique com o botão direito na unidade antiga › Desconectar e mapeie novamente.',
       ],
       'Feche e reabra o Explorador de Arquivos e confirme se a letra mapeada abre os arquivos sem erro.',
@@ -942,8 +942,8 @@ const folder: Flow = {
       'O computador não consegue alcançar o servidor de arquivos — pode ser DNS desatualizado, bloqueio da porta SMB (445) ou servidor fora do ar.',
       [
         'Verifique em outro computador do mesmo setor se a pasta também caiu — se caiu para todos, o servidor de arquivos está fora.',
-        'No Prompt de Comando, rode ipconfig /flushdns e depois teste no PowerShell se o nome do servidor resolve e responde na porta SMB 445 usando o comando abaixo (trocando servidor-arquivos pelo nome real do servidor).',
-        'Se o nome não resolver mas você souber o IP do servidor, teste acessar \\\\<IP-do-servidor>\\pasta no Explorador para confirmar se a falha é apenas no DNS.',
+        'No cmd, rode ipconfig /flushdns e depois teste no PowerShell se o nome do servidor resolve e responde na porta SMB 445 usando o comando abaixo (trocando servidor-arquivos pelo nome real do servidor).',
+        'Se o nome não resolver mas você souber o IP do servidor, teste acessar \\\\<IP-do-servidor>\\pasta no Explorador para ver se a falha é apenas no DNS.',
         'Se aparecer erro de credenciais após troca de senha, limpe o cache desse servidor no Gerenciador de Credenciais e tente de novo.',
       ],
       'Confirme se TcpTestSucceeded retorna True e se \\\\servidor\\pasta abre no Explorador de Arquivos.',
@@ -960,10 +960,10 @@ const display: Flow = {
   keywords: 'tela hdmi vga displayport projetor vídeo imagem monitor sem sinal segunda tela estender',
   nodes: {
     start: q(
-      'O menu interno do próprio monitor aparece quando você aperta o botão dele?',
+      'O botão Menu abre o menu do monitor?',
       [
-        'Localize o botão Menu (ou joystick) na lateral ou borda inferior do monitor externo e aperte uma vez.',
-        'Veja se aparece o menu de brilho/idioma ou o aviso “Sem sinal / No Signal” na tela. Se o problema for na tela embutida do notebook, clique em “Não se aplica” e use o roteiro Computador não liga.',
+        'Pressione Menu ou o joystick na lateral ou embaixo do monitor externo.',
+        'Procure o menu ou “Sem sinal”. Para tela de notebook, use “Não se aplica” e siga “Computador não liga”.',
       ],
       'O menu OSD (tela de ajustes internos) é gerado pelo próprio monitor sem depender do PC. Se ele aparece, sabemos que o monitor tem energia e o painel está bom.',
       ['Aparece o menu interno do monitor ou a mensagem “Sem sinal”.', 'pc'],
@@ -971,7 +971,7 @@ const display: Flow = {
       { visual: 'hw-monitor-back' },
     ),
     pc: q(
-      'O computador (ou notebook) está claramente ligado?',
+      'O PC ou notebook está ligado?',
       [
         'Confira o LED de energia no gabinete/notebook, o barulho da ventoinha ou se o LED do Caps Lock acende e apaga quando você aperta a tecla no teclado.',
         'Se for notebook com tela interna funcionando normalmente, marque Sim. Não segure o botão Power sem necessidade para não fechar arquivos abertos.',
@@ -982,7 +982,7 @@ const display: Flow = {
       { visual: 'hw-status-leds' },
     ),
     fonte: q(
-      'A entrada selecionada no monitor (Input/Source) bate com a porta onde o cabo está ligado?',
+      'A entrada selecionada no monitor corresponde à porta do cabo?',
       [
         'Olhe atrás/embaixo do monitor e leia a etiqueta ao lado da porta onde o cabo de vídeo está encaixado (ex.: HDMI 1, HDMI 2, DisplayPort ou VGA).',
         'Aperte o botão Input/Source do monitor e compare se a entrada marcada na tela é exatamente a mesma porta usada pelo cabo.',
@@ -993,7 +993,7 @@ const display: Flow = {
       { visual: 'hw-video-connectors' },
     ),
     segundaTela: q(
-      'Existe outra tela funcionando (ex.: tela do notebook ou outro monitor) mostrando o Windows?',
+      'Outra tela mostra o Windows?',
       [
         'Confira se o Windows já aparece normalmente em outra tela ligada a este mesmo computador.',
         'Se sim, conseguimos ajustar a projeção (Windows + P) e a detecção de vídeo direto no Windows; se não há imagem em tela nenhuma, o foco é cabo, adaptador e saída de vídeo.',
@@ -1046,7 +1046,7 @@ const display: Flow = {
       'O Windows está configurado em “Somente tela do computador”, o driver de vídeo travou a saída secundária ou o cabo/dock perdeu contato.',
       [
         'Pressione Windows + P e selecione “Estender” ou “Duplicar” (evite “Somente tela do computador”).',
-        'Se o monitor continuar apagado, abra Windows + I › Sistema › Tela › Múltiplos monitores e clique no botão “Detectar”.',
+        'Windows + I › Sistema › Tela. Expanda a seção de vários monitores e selecione Detectar.',
         'Reinicie o driver de vídeo sem fechar arquivos usando o atalho Windows + Ctrl + Shift + B (a tela pisca e emite um bipe rápido).',
         'Desplugue e reconecte o cabo de vídeo (e o cabo USB-C da dock, se usar); evite adaptadores empilhados (ex.: DisplayPort › HDMI › VGA).',
       ],
@@ -1079,10 +1079,10 @@ const power: Flow = {
     'Se houver cheiro de queimado, fumaça, líquido derramado, bateria estufada, faísca ou cabo descascado, NÃO ligue na tomada nem aperte o botão Power — isole o equipamento e acione a manutenção.',
   nodes: {
     start: q(
-      'O computador dá algum sinal elétrico (LED aceso, ventoinha girando ou bipe)?',
+      'O PC acende algum LED, gira a ventoinha ou emite bipe?',
       [
-        'Antes de tudo, faça uma checagem visual rápida: sem cheiro de queimado, líquido ou cabo danificado? Se houver qualquer risco físico, pare imediatamente e escolha “Não consegui verificar”.',
-        'Aperte o botão Power uma vez e observe o gabinete ou notebook (não confunda a luz do monitor com a luz do computador): veja se algum LED acende, se a ventoinha gira ou se há bipes.',
+        'Se houver cheiro de queimado, líquido ou cabo danificado, pare e marque “Não consegui verificar”.',
+        'Aperte Power uma vez. Observe LEDs, ventoinha e bipes do PC, não do monitor.',
       ],
       'Se há luz ou ventoinha, a energia está chegando e o defeito está na imagem ou na inicialização (boot). Se não acende nada, o foco é tomada, carregador, bateria ou fonte.',
       ['Algum LED acende, a ventoinha gira ou o equipamento emite bipes.', 'tela'],
@@ -1090,7 +1090,7 @@ const power: Flow = {
       { visual: 'hw-status-leds' },
     ),
     tela: q(
-      'Aparece alguma imagem, logotipo ou texto de erro na tela ao ligar?',
+      'Ao ligar, aparece imagem, logotipo ou erro?',
       [
         'Observe a tela por 20 segundos após apertar o botão Power: veja se aparece o logo da fabricante (Dell, Lenovo, HP etc.), tela de BIOS ou mensagem de erro do Windows.',
         'Lembre: o aviso “Sem sinal / No Signal” é gerado pelo monitor, não pelo PC — se só aparecer isso ou tela preta total, marque Não.',
@@ -1101,7 +1101,7 @@ const power: Flow = {
       { visual: 'win-bsod' },
     ),
     tipo: q(
-      'Qual é o tipo de computador sem energia?',
+      'Qual equipamento está sem energia?',
       [
         'Confirme se o equipamento é um notebook com carregador e bateria ou um desktop de mesa (torre, mini PC ou All-in-One) ligado direto na rede elétrica.',
         'No notebook, já olhe se o LED perto do conector do carregador acende quando a fonte está plugada.',
@@ -1160,7 +1160,7 @@ const power: Flow = {
       'Verificar alimentação de desktop sem energia',
       'O cabo de força soltou, o filtro de linha ou nobreak desligou, a tomada está sem energia ou a fonte interna do gabinete falhou.',
       [
-        'Verifique se o monitor ou outro equipamento ligado na mesma tomada/régua também perdeu energia (para descartar disjuntor ou filtro de linha desligado).',
+        'Veja se o monitor ou outro equipamento ligado na mesma tomada/régua também perdeu energia (para descartar disjuntor ou filtro de linha desligado).',
         'Empurre firme o cabo de força atrás do gabinete e confira se existe chave liga/desliga (I / O) atrás da fonte de alimentação — ela precisa estar na posição “I”.',
         'Teste o computador com outro cabo de força bom em uma tomada direta que esteja funcionando (sem passar por benjamim ou régua suspeita).',
         'Faça uma drenagem rápida: tire o cabo de força da traseira do PC, segure o botão Power frontal por 15 segundos, reconecte o cabo de força e aperte Power normalmente.',
@@ -1182,10 +1182,10 @@ const audio: Flow = {
   keywords: 'headset alto falante volume reunião teams áudio fone som mudo caixa',
   nodes: {
     start: q(
-      'O fone ou alto-falante certo está selecionado como saída de som no Windows?',
+      'O Windows usa o fone ou alto-falante certo?',
       [
-        'No Windows 11, pressione Windows + A e clique no ícone ao lado da barra de volume. No Windows 10, clique no alto-falante perto do relógio e clique na seta acima do volume (ou abra Windows + I › Sistema › Som).',
-        'Confira se o dispositivo marcado é o headset ou a caixa que a pessoa quer ouvir — o Windows costuma jogar o som para o monitor HDMI sem alto-falante.',
+        'Windows + I › Sistema › Som › Saída.',
+        'Confira se a saída é o fone ou a caixa desejada. Veja se o HDMI do monitor está selecionado por engano.',
       ],
       'Nove em cada dez chamados de “PC sem som” são apenas o Windows mandando o áudio para a saída errada (como o monitor HDMI ou o alto-falante interno com o fone plugado).',
       ['O fone ou alto-falante correto está selecionado.', 'volume'],
@@ -1193,7 +1193,7 @@ const audio: Flow = {
       { visual: 'win-sound' },
     ),
     volume: q(
-      'O volume está acima de zero e sem mudo (no Windows e no cabo do fone)?',
+      'Windows e fone estão sem mudo e com volume acima de zero?',
       [
         'Olhe o ícone de alto-falante perto do relógio: se houver um “x” ao lado, o som está silenciado.',
         'Confira também o controle físico no cabo ou na concha do headset (rodinha de volume ou botão de mudo) e as teclas de volume (Fn) do notebook.',
@@ -1204,7 +1204,7 @@ const audio: Flow = {
       { visual: 'win-sound' },
     ),
     teste: q(
-      'O som de teste do próprio Windows toca normalmente?',
+      'O som de teste do Windows toca?',
       [
         'Deixe o volume baixo (20%–30%) para não assustar o usuário. Abra Windows + I › Sistema › Som e clique sobre o dispositivo de saída escolhido.',
         'Clique em “Testar” (ou clique e arraste a barra de volume perto do relógio para ouvir o “plim” do Windows).',
@@ -1220,7 +1220,7 @@ const audio: Flow = {
       [
         'Se o dispositivo certo aparecer na lista em Windows + I › Sistema › Som › Saída, clique nele para torná-lo o padrão.',
         'Se o headset não aparecer na lista, desplugue e reconecte firme em outra porta USB (evite hubs) ou confira se o conector P2 (3,5 mm) está encaixado até o fim.',
-        'Se for fone Bluetooth, abra Windows + I › Bluetooth e dispositivos e confirme se aparece “Conectado voz, música” (e não apenas “Emparelhado”).',
+        'Em Windows + I › Bluetooth e dispositivos, confirme se o fone está conectado. Só estar emparelhado não basta.',
         'Execute mmsys.cpl no Windows + R, aba Reprodução: clique com o botão direito em uma área vazia, marque “Mostrar dispositivos desabilitados” e reative o fone se estiver desabilitado.',
       ],
       'Clique na barra de volume perto do relógio (em volume baixo) e confirme se o “plim” sai no fone escolhido.',
@@ -1243,7 +1243,7 @@ const audio: Flow = {
       'Ajustar o áudio dentro do aplicativo ou Mixer de Volume',
       'O som do Windows está normal, mas o aplicativo específico (Teams, Meet, Zoom ou navegador) está silenciado no Mixer ou apontando para outra saída de áudio.',
       [
-        'Abra o Mixer de Volume (Windows + I › Sistema › Som › Mixer de volume no 11; ou rode sndvol no Windows + R) e confirme se o volume do aplicativo em uso não está zerado ou no mudo.',
+        'Windows + I › Sistema › Som › Mixer de volume. Confira se o aplicativo está no mudo ou com volume zero.',
         'No Teams/Zoom/Meet, abra as Configurações de Dispositivos dentro do próprio app e selecione manualmente o mesmo Alto-falante que funcionou no teste do Windows.',
         'Se for uma aba do navegador (Google Meet, YouTube, treinamento), clique com o botão direito na aba e veja se aparece “Ativar som do site”.',
         'Feche e reabra o aplicativo (ou saia e entre novamente na chamada) para aplicar a nova saída.',
@@ -1259,7 +1259,7 @@ const audio: Flow = {
         'Reinicie o serviço de áudio do Windows executando o comando abaixo no Prompt de Comando como Administrador.',
         'Se o fone for USB, troque de porta USB no computador; se for P2, confirme se não apareceu um pop-up da placa de som (Realtek/Waves) perguntando o que você conectou e selecione “Fone de ouvido / Headset”.',
         'Teste outro fone sabidamente funcional nesta máquina (ou teste este fone no celular/outro PC) para saber na hora se o defeito é no acessório ou no computador.',
-        'Abra Gerenciador de Dispositivos (devmgmt.msc) › Controladores de som, vídeo e jogos e verifique se há triângulo amarelo no driver de áudio.',
+        'Abra Gerenciador de Dispositivos (devmgmt.msc) › Controladores de som, vídeo e jogos e veja se há triângulo amarelo no driver de áudio.',
       ],
       'Rode novamente o botão “Testar” em Sistema › Som (com volume baixo) e confirme se o tom é ouvido.',
       'Se o segundo fone também não sair som após reiniciar o serviço de áudio (ou se o driver mostrar erro no Gerenciador de Dispositivos), acione o N2/Hardware levando o resultado do teste cruzado e o nome do driver listado em devmgmt.msc.',
@@ -1275,10 +1275,10 @@ const mic: Flow = {
   keywords: 'teams meet headset áudio microfone reunião mudo voz chamada zoom entrada privacidade',
   nodes: {
     start: q(
-      'O microfone está silenciado no aplicativo de chamada, no cabo do fone ou na tecla do notebook?',
+      'O microfone está no mudo no app, fone ou notebook?',
       [
-        'Olhe o ícone de microfone dentro da chamada (Teams/Meet/Zoom): um risco diagonal indica mudo ativo.',
-        'Confira também o controle físico no cabo do headset (luz vermelha ou chave de mudo), a haste do microfone (alguns modelos mutam ao levantar a haste) e a tecla de mudo do microfone no notebook (geralmente F4/Fn).',
+        'Na chamada, veja se o ícone do microfone está riscado.',
+        'Confira o mudo no cabo, a posição da haste do fone e a tecla do microfone no notebook.',
       ],
       'O mudo físico do headset ou a tecla dedicada do notebook cortam a voz antes mesmo de chegar ao Windows, mesmo quando o Teams mostra o microfone aberto.',
       ['Algum botão físico, tecla ou controle da chamada está no mudo.', 'mudo'],
@@ -1286,21 +1286,21 @@ const mic: Flow = {
       { visual: 'hw-audio-webcam' },
     ),
     entrada: q(
-      'A barra de teste do microfone nas Configurações do Windows se mexe ao falar?',
+      'O teste do microfone no Windows reproduz a voz?',
       [
-        'Fora da reunião, pressione Windows + I › Sistema › Som e role até a seção “Entrada”.',
-        'Confira se o microfone certo está selecionado, peça ao usuário para dizer uma frase neutra (“testando, um, dois, três”) e observe se a barra de volume de entrada oscila com a voz.',
+        'Fora da reunião, abra Windows + I › Sistema › Som › Entrada e selecione o microfone.',
+        'Escolha Iniciar teste. Diga uma frase neutra, selecione Parar teste e depois Reproduzir.',
       ],
-      'Essa barra separa imediatamente um microfone que funciona no Windows (problema só no app/navegador) de um microfone que não capta voz em lugar nenhum (privacidade, volume ou hardware).',
-      ['A barra de volume de entrada reage normalmente à voz.', 'app'],
-      ['A barra não se mexe ou o microfone nem aparece em Entrada.', 'privacidade'],
+      'O teste ajuda a separar uma falha do aplicativo de um problema de permissão, volume ou hardware.',
+      ['A amostra reproduz a voz.', 'app'],
+      ['Não há voz na amostra ou o microfone não aparece.', 'privacidade'],
       { visual: 'win-sound' },
     ),
     privacidade: q(
-      'O acesso ao microfone está permitido na Privacidade do Windows?',
+      'O Windows permite acesso ao microfone?',
       [
-        'Pressione Windows + I › Privacidade e segurança › Microfone (no Windows 10: Privacidade › Microfone).',
-        'Confira se as chaves “Acesso ao microfone” e “Permitir que os aplicativos acessem seu microfone” (incluindo aplicativos da área de trabalho como Teams e navegadores) estão ativadas.',
+        'Windows + I › Privacidade e segurança › Microfone.',
+        'Confira o acesso ao microfone no dispositivo e para apps. Para navegadores e outros apps de desktop, confira também a permissão de aplicativos da área de trabalho.',
       ],
       'É muito comum o Windows bloquear o microfone inteiro por configuração de privacidade — nesse caso o dispositivo aparece instalado, mas capta silêncio total.',
       ['As permissões de privacidade do microfone estão ativadas.', 'fone'],
@@ -1323,7 +1323,7 @@ const mic: Flow = {
       'Selecionar o microfone certo no aplicativo ou navegador',
       'O microfone capta voz perfeitamente no Windows, mas o aplicativo de reunião (ou o navegador) está usando outra entrada ou teve a permissão de microfone bloqueada no site.',
       [
-        'No Teams/Zoom/Meet, abra Configurações › Dispositivos (ou o menu de engrenagem na chamada) e selecione manualmente o mesmo microfone cuja barra se mexeu no Windows.',
+        'Nas configurações de áudio da reunião, selecione o mesmo microfone que funcionou no teste do Windows.',
         'Se a reunião for no navegador (Google Meet, Teams Web), clique no ícone de cadeado/ajustes ao lado do endereço do site na barra superior, mude Microfone para “Permitir” e recarregue a página.',
         'Feche outros aplicativos de chamada abertos ao mesmo tempo (ex.: Zoom e Teams juntos disputando o mesmo headset) e entre novamente na sala.',
       ],
@@ -1336,10 +1336,10 @@ const mic: Flow = {
       'A configuração de Privacidade do Windows estava bloqueando o uso do microfone para os aplicativos da máquina.',
       [
         'Em Windows + I › Privacidade e segurança › Microfone, ative “Acesso ao microfone”.',
-        'Na mesma tela, ative “Permitir que os aplicativos acessem seu microfone” e role para baixo para confirmar se “Permitir que aplicativos da área de trabalho acessem seu microfone” também está ligado.',
+        'Na mesma tela, ative “Permitir que os aplicativos acessem seu microfone” e role para baixo para ver se “Permitir que aplicativos da área de trabalho acessem seu microfone” também está ligado.',
         'Feche completamente o Teams/Zoom/navegador e abra novamente para que o aplicativo enxergue a nova permissão.',
       ],
-      'Volte em Sistema › Som › Entrada, fale uma frase de teste e confirme se a barra oscila e se funciona na chamada.',
+      'Repita o teste em Sistema › Som › Entrada › microfone e confirme o áudio na chamada.',
       'Se as opções de privacidade estiverem cinzas com o aviso “Algumas configurações são gerenciadas pela sua organização”, acione o N2/Segurança informando o hostname do PC e a necessidade de uso em chamadas.',
       { visual: 'win-sound' },
     ),
@@ -1366,10 +1366,10 @@ const input: Flow = {
   keywords: 'periférico bluetooth pilha digitação cursor teclado mouse usb touchpad receptor sem fio',
   nodes: {
     start: q(
-      'O teclado ou mouse funciona normalmente fora do programa que deu problema?',
+      'O teclado ou mouse funciona em outro programa?',
       [
-        'Usando o mouse, touchpad ou teclado do notebook, abra o Bloco de Notas (menu Iniciar › Bloco de Notas) ou clique na caixa de busca da barra de tarefas.',
-        'Teste digitar algumas letras aleatórias (nunca uma senha) ou mover e clicar com o mouse lá dentro.',
+        'Abra o Bloco de Notas ou a busca do Windows com um controle que funcione.',
+        'Digite letras aleatórias, nunca uma senha, ou teste o movimento e o clique do mouse.',
       ],
       'Se o periférico responde perfeitamente no Bloco de Notas e só trava dentro de um ERP ou janela específica, o defeito não é físico — é só aquele aplicativo travado.',
       ['Funciona bem no Bloco de Notas; só falha em um aplicativo.', 'app'],
@@ -1377,7 +1377,7 @@ const input: Flow = {
       { visual: 'win-explorer' },
     ),
     tipo: q(
-      'Como esse teclado ou mouse se conecta ao computador?',
+      'Como o teclado ou mouse se conecta?',
       [
         'Olhe se existe um cabo USB saindo do periférico até o computador ou se ele funciona sem fio (com chave ON/OFF embaixo, pilhas ou pareamento Bluetooth).',
         'Se for o teclado ou touchpad embutido do próprio notebook, escolha “Com cabo USB (ou embutido)”.',
@@ -1392,10 +1392,10 @@ const input: Flow = {
       },
     ),
     carga: q(
-      'O dispositivo sem fio está ligado (ON) e com pilhas ou bateria carregadas?',
+      'O dispositivo sem fio está ligado e com carga?',
       [
         'Vire o mouse/teclado e confira se a chave física está na posição ON e se o LED óptico/indicador acende ao clicar ou ligar.',
-        'Se for Bluetooth, abra Windows + I › Bluetooth e dispositivos (no Windows 10: Dispositivos › Bluetooth) e confira o nível de bateria. Na dúvida com pilhas antigas, marque Não para testar pilhas novas.',
+        'Para Bluetooth, abra Windows + I › Bluetooth e dispositivos. Confira a carga se o acessório informar o nível. Na dúvida, teste pilhas novas.',
       ],
       'Pilha no fim faz o mouse pular, atrasar ou morrer do nada — mesmo quando a luzinha ainda pisca fraco por um segundo.',
       ['Está ligado e com carga/pilhas novas confirmadas.', 'receptor'],
@@ -1420,8 +1420,8 @@ const input: Flow = {
       [
         'Se for periférico USB, desconecte e ligue diretamente em outra porta USB do computador (de preferência nas portas traseiras do desktop, sem passar por hub ou dock).',
         'Se for o touchpad do notebook que parou, pressione a tecla de bloqueio de touchpad (geralmente Fn + F5/F6/F7/F9 com ícone de retângulo riscado), dê dois toques no canto superior esquerdo do touchpad (em modelos HP) e confira em Windows + I › Bluetooth e dispositivos › Touchpad se está ativado.',
-        'Se o teclado emite bipes mas não digita, segure Shift direito por 8 segundos ou abra Windows + I › Acessibilidade › Teclado e desative “Teclas de Filtragem” e “Teclas de Aderência”.',
-        'Abra Gerenciador de Dispositivos (devmgmt.msc), expanda Teclados / Mouse e outros dispositivos apontadores, verifique se há ícone amarelo e teste outro teclado/mouse bom na mesma porta para isolar se a falha é no acessório ou no PC.',
+        'Se houver bipes sem digitação, abra Windows + I › Acessibilidade › Teclado. Só desative teclas de filtro ou de aderência se o usuário confirmar que não precisa delas.',
+        'Abra Gerenciador de Dispositivos (devmgmt.msc), expanda Teclados / Mouse e outros dispositivos apontadores, veja se há ícone amarelo e teste outro teclado/mouse bom na mesma porta para isolar se a falha é no acessório ou no PC.',
       ],
       'Abra o Bloco de Notas e teste digitar letras/números ou mover o cursor e clicar com os dois botões.',
       'Se nem outro mouse/teclado bom funcionar em nenhuma porta USB (ou se o teclado interno do notebook falhar mesmo na tela da BIOS), acione Suporte de Hardware informando modelo, patrimônio e o resultado do teste cruzado.',
@@ -1434,7 +1434,7 @@ const input: Flow = {
         'Se o kit usa receptor USB (dongle), desconecte-o, aguarde 5 segundos e encaixe em uma porta USB frontal ou mais próxima do mouse/teclado (portas USB 3.0 traseiras às vezes causam interferência em receptores 2,4 GHz).',
         'Confira se o mouse/teclado com botão de canal (1 / 2 / 3) não foi trocado sem querer para outro canal de conexão.',
         'Se for Bluetooth, abra Windows + I › Bluetooth e dispositivos, desligue e ligue a chave do Bluetooth; se continuar como “Emparelhado” sem conectar, clique nos três pontos › Remover dispositivo, coloque o acessório em modo pareamento e adicione novamente.',
-        'Teste o mesmo mouse/teclado em outro PC para confirmar se o acessório e o receptor estão íntegros.',
+        'Teste o mesmo mouse/teclado em outro PC para ver se o acessório e o receptor estão íntegros.',
       ],
       'Mova o cursor e digite um texto curto no Bloco de Notas para confirmar resposta imediata sem travamentos.',
       'Se o receptor não for reconhecido em nenhum computador ou o Bluetooth do PC não ativar, acione Suporte de Hardware informando modelo do periférico, tipo de conexão e patrimônio do PC.',

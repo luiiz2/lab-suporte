@@ -10,9 +10,9 @@ export const networkAccessFlows: Flow[] = [
     icon: 'globe',
     nodes: {
       start: q(
-        'O comando nslookup devolve um endereço IP para o endereço que está falhando?',
+        'O nslookup retorna um IP para o nome com falha?',
         [
-          'Pressione Windows + R, digite cmd e tecle Enter.',
+          'Windows + R › cmd › Enter.',
           'Execute o comando abaixo trocando example.com pelo site ou servidor que não abre e confira se aparece um número IP abaixo de “Nome:” (DNS é o sistema que traduz nomes de sites em IP).',
         ],
         'Testar o nslookup direto separa erro de tradução de nomes (DNS) de falha no navegador, no proxy ou no servidor web.',
@@ -54,7 +54,7 @@ export const networkAccessFlows: Flow[] = [
         'O computador está perguntando nomes corporativos para um DNS externo (como o roteador doméstico) em vez do servidor DNS da empresa, geralmente por falta de VPN ou cache preso.',
         [
           'Confirme se a VPN corporativa está conectada (ou, no escritório, se a máquina está na rede interna e não no Wi-Fi de visitantes).',
-          'No Prompt de Comando, execute ipconfig /flushdns para descartar respostas negativas antigas.',
+          'No cmd, execute ipconfig /flushdns para descartar respostas negativas antigas.',
           'Compare os DNS da interface ativa e da VPN com o padrão oficial. Para renovar DHCP ou reconectar a VPN, combine antes acesso presencial ou um canal alternativo.',
           'Repita o teste do nome interno com a VPN ativa e compare também o acesso no aplicativo, pois algumas VPNs aplicam resolução de nomes por domínio.',
         ],
@@ -88,10 +88,10 @@ export const networkAccessFlows: Flow[] = [
       'Não insista na senha do aviso 407 após 2 tentativas — isso pode bloquear a conta no domínio. Nunca ignore alertas de certificado nem desative o proxy corporativo sem autorização.',
     nodes: {
       start: q(
-        'O navegador mostra erro 407, tela de bloqueio do filtro ou pede senha do proxy?',
+        'O navegador exibe erro 407, bloqueio do filtro ou pedido de senha do proxy?',
         [
           'Leia a mensagem exibida na página — procure “407 Proxy Authentication Required” (pedido de autenticação do servidor intermediário), aviso do filtro de conteúdo ou janela pedindo usuário/senha do proxy.',
-          'Teste o mesmo endereço em uma aba anônima para confirmar se o bloqueio não é apenas cache antigo da aba.',
+          'Teste o mesmo endereço em uma aba anônima para ver se o bloqueio não é apenas cache antigo da aba.',
         ],
         'Uma tela do próprio proxy confirma que a rede física funciona e que o impedimento é de autenticação, categoria bloqueada ou configuração de proxy.',
         ['Aparece erro 407, tela de bloqueio de categoria ou pop-up do proxy.', 'config'],
@@ -127,7 +127,7 @@ export const networkAccessFlows: Flow[] = [
         'A estação está apontando para um endereço manual antigo ou deixou de receber o script automático (.pac), impedindo a saída web.',
         [
           'Anote os valores atuais de Windows + I › Rede e Internet › Proxy antes de alterar qualquer campo.',
-          'No Prompt de Comando, execute gpupdate /force para puxar novamente a política de proxy do domínio (GPO).',
+          'No cmd, execute gpupdate /force para puxar novamente a política de proxy do domínio (GPO).',
           'Se o campo não estiver travado por política e houver um proxy manual antigo/de teste (ex.: 127.0.0.1 ou IP desativado), desative-o ou restaure o endereço .pac oficial do setor.',
           'Encerre o navegador por completo (checando processos em segundo plano no Gerenciador de Tarefas) e reabra para recarregar o proxy.',
         ],
@@ -139,7 +139,7 @@ export const networkAccessFlows: Flow[] = [
         'Sem evidência direta de proxy — investigar navegador, DNS ou rede',
         'Como não há aviso 407 nem bloqueio explícito, a falha tende a estar em extensão do navegador, DNS ou conectividade básica.',
         [
-          'Teste a mesma página em outro navegador homologado (o Firefox, por exemplo, possui configuração própria de proxy independente do Windows).',
+          'Teste a mesma página em outro navegador homologado (o Firefox, ex.: possui configuração própria de proxy independente do Windows).',
           'Confira rapidamente em Windows + I › Rede e Internet › Proxy se algum software deixou um servidor manual habilitado por engano.',
           'Rode ipconfig /flushdns e nslookup no endereço para descartar erro de tradução de nome.',
           'Se todos os sites falharem, siga o roteiro Sites não abrem por nome (DNS) ou Sem internet.',
@@ -159,9 +159,9 @@ export const networkAccessFlows: Flow[] = [
     icon: 'radio',
     nodes: {
       start: q(
-        'O comando netsh wlan show interfaces mostra sinal abaixo de 50%?',
+        'O netsh wlan show interfaces indica sinal abaixo de 50%?',
         [
-          'Pressione Windows + R, digite cmd e tecle Enter.',
+          'Windows + R › cmd › Enter.',
           'Execute o comando abaixo exatamente no ponto onde o Wi-Fi falha e leia as linhas Sinal, Canal, Tipo de rádio/Banda e Taxa de recepção/transmissão.',
         ],
         'Medir a porcentagem de sinal no local dá um número objetivo para separar sombra de cobertura de falha no adaptador Wi-Fi.',
@@ -230,9 +230,9 @@ export const networkAccessFlows: Flow[] = [
     icon: 'wifi',
     nodes: {
       start: q(
-        'O notebook precisa mesmo usar essa rede de visitantes/portal cativo, ou deveria estar no Wi-Fi corporativo interno?',
+        'A rede correta é a de visitantes ou o Wi-Fi corporativo?',
         [
-          'Pressione Windows + A (Windows 11) ou clique no ícone de Wi-Fi na barra de tarefas (Windows 10) e leia o nome exato da rede conectada.',
+          'Windows + A › Gerenciar conexões Wi-Fi. Leia o nome exato da rede conectada.',
           'Dentro da empresa, notebooks corporativos frequentemente reconectam por engano no Wi-Fi de Visitantes em vez da rede interna.',
         ],
         'Confirmar primeiro se a rede certa foi escolhida evita tentar autenticar um notebook corporativo no portal de visitantes quando bastava voltar ao Wi-Fi interno.',
@@ -299,10 +299,10 @@ export const networkAccessFlows: Flow[] = [
     icon: 'network',
     nodes: {
       start: q(
-        'A opção “Endereços de hardware aleatórios” está ativada nessa rede Wi-Fi?',
+        '“Endereços de hardware aleatórios” está ativo nessa rede Wi-Fi?',
         [
-          'No Windows 11, abra Windows + I › Rede e Internet › Wi-Fi › clique na rede corporativa (Propriedades). No Windows 10, vá em Gerenciar redes conhecidas › Propriedades.',
-          'Veja o campo “Endereços de hardware aleatórios” (MAC aleatório mascara o endereço físico real da placa). Você também pode conferir o endereço em Ferramentas › Analisar MAC.',
+          'Windows + I › Rede e Internet › Wi-Fi › Gerenciar redes conhecidas. Escolha a rede corporativa.',
+          'Procure “Endereços de hardware aleatórios”. A opção depende do adaptador. Se não aparecer no Wi-Fi, escolha “Não consegui verificar”.',
         ],
         'Redes com filtro por MAC ou NAC (controle de acesso à rede) bloqueiam a estação quando o Windows troca o endereço físico automaticamente.',
         ['O endereço aleatório está ativado (ou mudando diariamente).', 'random'],
@@ -337,8 +337,8 @@ export const networkAccessFlows: Flow[] = [
         'O switch ou controlador Wi-Fi recusou a estação porque o MAC da placa/dock não está autorizado naquela porta ou o certificado 802.1X do computador falhou.',
         [
           'Se o cabo estiver num dock USB-C ou adaptador diferente do habitual, teste ligar direto na porta RJ-45 do próprio notebook (ou no dock original cadastrado).',
-          'Pressione Windows + R, digite services.msc e confirme se o serviço “Configuração Automática com Fio” (dot3svc) está em execução caso a rede use 802.1X cabeado.',
-          'Abra certlm.msc › Pessoal › Certificados e verifique se o certificado da máquina está dentro do prazo de validade.',
+          'Windows + R › services.msc e confirme se o serviço “Configuração Automática com Fio” (dot3svc) está em execução caso a rede use 802.1X cabeado.',
+          'Abra certlm.msc › Pessoal › Certificados e veja se o certificado da máquina está dentro do prazo de validade.',
           'Rode ipconfig /all para anotar o Endereço Físico (MAC) exato do adaptador e registre a etiqueta da tomada na parede.',
         ],
         'Após regularizar o cadastro da porta ou certificado, reconecte e confirme IPv4 válido e acesso interno.',
@@ -368,9 +368,9 @@ export const networkAccessFlows: Flow[] = [
     icon: 'activity',
     nodes: {
       start: q(
-        'A velocidade negociada (LinkSpeed) em Get-NetAdapter está abaixo do padrão da rede (ex.: 100 Mbps em rede Gigabit)?',
+        'Em Get-NetAdapter, LinkSpeed ficou abaixo do padrão da rede?',
         [
-          'Pressione Windows + R, digite powershell e tecle Enter.',
+          'Windows + R › powershell › Enter.',
           'Execute o comando abaixo e leia a coluna LinkSpeed da interface ativa (Ethernet ou Wi-Fi). Em redes cabeadas modernas o padrão esperado é 1 Gbps.',
         ],
         'Um cabo de 4 pares com fio partido ou tomada oxidada derruba imediatamente um link de 1 Gbps para 100 Mbps ou 10 Mbps.',
@@ -442,9 +442,9 @@ export const networkAccessFlows: Flow[] = [
     icon: 'network',
     nodes: {
       start: q(
-        'O comando ipconfig mostra apenas endereço IPv6 na placa ativa (sem nenhum IPv4)?',
+        'O ipconfig mostra só IPv6 na placa ativa, sem IPv4?',
         [
-          'Pressione Windows + R, digite cmd e tecle Enter.',
+          'Windows + R › cmd › Enter.',
           'Execute ipconfig e olhe o bloco Ethernet ou Wi-Fi em uso: confira se aparece apenas “Endereço IPv6” (ou fe80::) sem nenhuma linha “Endereço IPv4” (IPv6 é o protocolo mais novo, mas muitos sistemas internos ainda exigem IPv4).',
         ],
         'Sistemas internos legados e VPNs muitas vezes dependem de IPv4 mesmo quando sites grandes já carregam normalmente por IPv6.',
@@ -456,7 +456,7 @@ export const networkAccessFlows: Flow[] = [
         'Placa de rede sem endereço IPv4 atribuído',
         'O protocolo IPv4 está desmarcado na placa de rede ou o servidor DHCP (entrega automática de IP) não concedeu IPv4 neste segmento.',
         [
-          'Pressione Windows + R, digite ncpa.cpl e tecle Enter; clique com o botão direito no adaptador ativo › Propriedades e confirme que “Protocolo IP Versão 4 (TCP/IPv4)” está marcado.',
+          'Windows + R › ncpa.cpl e tecle Enter; clique com o botão direito no adaptador ativo › Propriedades e confirme que “Protocolo IP Versão 4 (TCP/IPv4)” está marcado.',
           'Confira em ipconfig /all se “DHCP Habilitado” está como Sim. Preserve IP fixo e o perfil documentado.',
           'Em rede que exige IPv4, com DHCP ativo e acesso presencial ou canal alternativo, digite ipconfig /renew seguido do nome exato do adaptador entre aspas.',
           'Não desative o IPv6 por tentativa — isso pode quebrar recursos nativos do Windows e conexões VPN.',
@@ -470,7 +470,7 @@ export const networkAccessFlows: Flow[] = [
         'Com os dois protocolos ativos, compare a resolução e o acesso para investigar se a falha ocorre só em um caminho.',
         [
           'No PowerShell, execute o comando abaixo trocando example.com pelo nome do sistema afetado para conferir se o DNS retorna registros A (IPv4) e AAAA (IPv6).',
-          'No Prompt de Comando, compare ping -4 example.com com ping -6 example.com para registrar qual protocolo responde.',
+          'No cmd, compare ping -4 example.com com ping -6 example.com para registrar qual protocolo responde.',
           'Limpe o cache de DNS com ipconfig /flushdns e teste reabrir o serviço em aba anônima.',
           'Não altere chaves de registro para desabilitar IPv6 sem orientação formal da TI.',
         ],
@@ -489,10 +489,10 @@ export const networkAccessFlows: Flow[] = [
     icon: 'globe',
     nodes: {
       start: q(
-        'Com a VPN ligada, o nslookup traduz o nome do servidor interno para um IP da empresa?',
+        'Com a VPN ativa, o nslookup retorna um IP corporativo para o servidor interno?',
         [
           'Confirme no cliente oficial de VPN que o estado é realmente “Conectado”.',
-          'No Prompt de Comando, execute nslookup trocando example.com pelo nome interno autorizado e confira se a linha “Servidor:” mostra o DNS corporativo (e não o roteador de casa).',
+          'No cmd, execute nslookup trocando example.com pelo nome interno autorizado e confira se a linha “Servidor:” mostra o DNS corporativo (e não o roteador de casa).',
         ],
         'Em VPNs com Split Tunnel (túnel dividido, onde só o tráfego da empresa vai pela VPN), se o DNS interno não subir junto com o túnel, nenhum nome corporativo é encontrado.',
         ['O nome interno resolve corretamente para o IP interno esperado.', 'rota'],
@@ -500,7 +500,7 @@ export const networkAccessFlows: Flow[] = [
         { command: 'nslookup example.com', visual: 'cmd-nslookup' },
       ),
       rota: q(
-        'O Wi-Fi doméstico usa a mesma faixa de IP da rede corporativa (ex.: 192.168.0.x ou 192.168.1.x)?',
+        'O Wi-Fi de casa e a rede corporativa usam a mesma faixa de IP?',
         [
           'Rode ipconfig no Prompt de Comando e veja o IPv4 do Wi-Fi de casa (ex.: 192.168.1.15).',
           'Compare com o IP do servidor interno visto no nslookup ou na tabela de route print -4: se os três primeiros números coincidirem, há sobreposição de sub-rede.',
@@ -517,7 +517,7 @@ export const networkAccessFlows: Flow[] = [
           'Execute ipconfig /flushdns no Prompt de Comando. Só reconecte a VPN no perfil oficial se houver acesso presencial ou um canal alternativo para retomar o atendimento.',
           'Rode ipconfig /all e confira se o adaptador virtual da VPN recebeu IPv4 e Servidores DNS internos.',
           'Verifique nas configurações do navegador se o “DNS seguro (DoH)” está forçado para um provedor externo (Cloudflare/Google), pois isso desvia consultas internas fora da VPN.',
-          'Se autorizado, faça um teste pontual pelo IP do servidor apenas para confirmar se a rota já funciona.',
+          'Se autorizado, faça um teste pontual pelo IP do servidor apenas para ver se a rota já funciona.',
         ],
         'Repita o nslookup no nome interno e abra a intranet ou pasta corporativa pelo nome.',
         'Se o adaptador da VPN continuar sem DNS interno após reconectar, acione Redes/VPN com o bloco da VPN no ipconfig /all, o perfil escolhido e o nome que falhou.',
@@ -541,7 +541,7 @@ export const networkAccessFlows: Flow[] = [
         [
           'No PowerShell, substitua example.com pelo host autorizado e 443 pela porta documentada do serviço. O resultado compara acesso TCP direto, que pode diferir do acesso pelo proxy ou gateway corporativo.',
           'Confirme no cliente VPN se o usuário selecionou o perfil/grupo correto para o setor.',
-          'Teste outro recurso interno para confirmar se o bloqueio atinge apenas esse servidor específico.',
+          'Teste outro recurso interno para ver se o bloqueio atinge apenas esse servidor específico.',
           'Se houver acesso presencial ou canal alternativo, reconecte a VPN uma vez e compare as rotas do túnel antes e depois.',
         ],
         'Confirme TcpTestSucceeded : True na porta do serviço e valide a abertura normal pela VPN.',
@@ -559,10 +559,10 @@ export const networkAccessFlows: Flow[] = [
     icon: 'shield',
     nodes: {
       start: q(
-        'Este computador faz parte de um domínio corporativo (Active Directory) ou está em grupo de trabalho (Workgroup)?',
+        'O PC pertence a um domínio AD ou grupo de trabalho?',
         [
           'Rode Get-NetConnectionProfile no PowerShell para confirmar o perfil atual (Public) e o nome do adaptador ativo.',
-          'Pressione Windows + R, digite sysdm.cpl e confira na aba Nome do Computador se a estação ingressa em Domínio corporativo ou Workgroup.',
+          'Windows + R › sysdm.cpl e confira na aba Nome do Computador se a estação ingressa em Domínio corporativo ou Workgroup.',
         ],
         'Confirmar primeiro se a máquina pertence ao Domínio ou a um Workgroup define se devemos recuperar a detecção do Active Directory (NLA/DNS) ou ajustar o perfil local para Privada.',
         ['Pertence ao domínio corporativo (deveria reconhecer DomainAuthenticated).', 'ad'],
@@ -609,9 +609,9 @@ export const networkAccessFlows: Flow[] = [
     icon: 'network',
     nodes: {
       start: q(
-        'O link Ethernet sobe quando você testa outro cabo de rede (patch cord) em bom estado?',
+        'O link Ethernet volta com outro cabo em bom estado?',
         [
-          'Verifique se o conector RJ-45 está encaixado até travar no PC (ou dock) e na tomada de parede e observe se algum LED acende junto à porta.',
+          'Veja se o conector RJ-45 está encaixado até travar no PC (ou dock) e na tomada de parede e observe se algum LED acende junto à porta.',
           'Troque o cabo de mesa por um patch cord testado e acompanhe Windows + I › Rede e Internet › Ethernet (ou rode Get-NetAdapter) por 10 segundos.',
         ],
         'Testar outro patch cord separa rapidamente um cabo de mesa rompido de um ponto de parede inativo.',
@@ -620,7 +620,7 @@ export const networkAccessFlows: Flow[] = [
         { command: 'Get-NetAdapter', visual: 'hw-rj45-leds' },
       ),
       placa: q(
-        'Ao testar em outra tomada vizinha, o problema acompanha a tomada da parede ou acompanha este computador?',
+        'Em outro ponto, a falha acompanha a tomada ou o PC?',
         [
           'Ligue este computador em um ponto de parede vizinho que esteja funcionando (ou conecte um notebook de teste na tomada com falha).',
           'Aproveite para conferir em ncpa.cpl (Windows + R) se o adaptador Ethernet não está manualmente “Desabilitado” no Windows.',
@@ -662,7 +662,7 @@ export const networkAccessFlows: Flow[] = [
         'Placa Ethernet ou dock desabilitado ou com defeito',
         'A tomada entrega sinal normal, mas este computador não reconhece o cabo por interface desativada no Windows, driver corrompido ou defeito na porta RJ-45/dock.',
         [
-          'Pressione Windows + R, digite ncpa.cpl e tecle Enter; se a interface Ethernet estiver cinza (“Desabilitado”), clique com o botão direito › Ativar.',
+          'Windows + R › ncpa.cpl e tecle Enter; se a interface Ethernet estiver cinza (“Desabilitado”), clique com o botão direito › Ativar.',
           'Se o cabo estiver ligado em um dock USB-C ou adaptador USB, desconecte-o por 10 segundos e teste direto na porta RJ-45 do notebook (ou em outra porta USB-C).',
           'Abra Windows + X › Gerenciador de Dispositivos › Adaptadores de rede, procure exclamação amarela na placa Ethernet e reinstale o driver homologado se necessário.',
           'Inspecione visualmente os pinos internos da porta RJ-45 do equipamento procurando pinos amassados ou sujeira.',
@@ -684,10 +684,10 @@ export const networkAccessFlows: Flow[] = [
       'Nunca peça nem anote códigos MFA ou senhas do usuário. Evite disparar aprovações seguidas para não acionar bloqueio de segurança na conta.',
     nodes: {
       start: q(
-        'O usuário trocou de celular, formatou o aparelho ou removeu o app autenticador?',
+        'O usuário trocou ou formatou o celular ou removeu o autenticador?',
         [
           'Confirme com o titular se o aplicativo autenticador (Microsoft Authenticator ou similar) continua no mesmo aparelho onde o MFA (autenticação em dois fatores) foi cadastrado.',
-          'Verifique se a conta corporativa ainda aparece listada dentro do aplicativo no celular.',
+          'Veja se a conta corporativa ainda aparece listada dentro do aplicativo no celular.',
         ],
         'Ao trocar ou formatar o aparelho, as chaves do MFA não migram automaticamente — é preciso usar método alternativo ou redefinir pela equipe de acessos.',
         ['Houve troca, perda, formatação do aparelho ou a conta sumiu do app.', 'redefinir'],
@@ -709,7 +709,7 @@ export const networkAccessFlows: Flow[] = [
         'Recadastro de MFA necessário para o novo aparelho',
         'Sem o aparelho antigo com a chave criptográfica, o usuário não consegue aprovar logins nem registrar o novo celular sem método reserva ou liberação de Acessos.',
         [
-          'Na tela de login, verifique se aparece “Entrar de outra forma” (como SMS ou telefone alternativo já cadastrado) para o titular entrar e atualizar o aparelho em aka.ms/mfasetup.',
+          'Na tela de login, veja se aparece “Entrar de outra forma” (como SMS ou telefone alternativo já cadastrado) para o titular entrar e atualizar o aparelho em aka.ms/mfasetup.',
           'Sem método reserva, abra solicitação de redefinição de MFA (Require re-register) junto à equipe de Identidade/Acessos.',
           'Cumpra o protocolo de verificação de identidade do titular (vídeo com crachá, conferência presencial ou confirmação da chefia) antes de efetivar o reset.',
         ],
@@ -756,7 +756,7 @@ export const networkAccessFlows: Flow[] = [
       'Nunca peça nem anote PIN ou senha do usuário. Interrompa após 2 tentativas incorretas para não bloquear a conta corporativa.',
     nodes: {
       start: q(
-        'O titular consegue entrar clicando em “Opções de entrada” e usando a senha corporativa?',
+        'O titular entra com a senha corporativa em “Opções de entrada”?',
         [
           'Na tela de entrada do Windows, clique em “Opções de entrada” abaixo do campo do PIN e escolha o ícone de chave (Senha).',
           'Peça ao próprio titular para digitar a senha corporativa — sem observar nem anotar — e confira se o Windows entra na área de trabalho.',
@@ -773,7 +773,7 @@ export const networkAccessFlows: Flow[] = [
           'Já dentro do Windows, abra com o titular Windows + I › Contas › Opções de entrada.',
           'Clique em “PIN (Windows Hello)” e selecione “Esqueci meu PIN” (ou “Alterar PIN”) para recriá-lo validando com senha e MFA.',
           'Se a falha for na digital ou rosto, remova e cadastre novamente a biometria e confira no Gerenciador de Dispositivos se o sensor biométrico está sem alerta amarelo.',
-          'Se surgir código de erro de TPM (como 0x80090016), pressione Windows + R, digite tpm.msc e verifique se o TPM (chip de segurança da placa-mãe) está “Pronto para uso”.',
+          'Se surgir código de erro de TPM (como 0x80090016), pressione Windows + R, digite tpm.msc e veja se o TPM (chip de segurança da placa-mãe) está “Pronto para uso”.',
         ],
         'Peça ao usuário para bloquear a tela (Windows + L) e destravar usando o novo PIN ou biometria.',
         'Se a recriação do PIN falhar com erro de política ou TPM (ex.: 0x80090016), acione N2/Identidade com o código exato, status do tpm.msc e saída do dsregcmd /status.',
@@ -805,10 +805,10 @@ export const networkAccessFlows: Flow[] = [
       'Nunca peça, digite ou anote a senha do usuário. Depois da troca, lembre o titular de atualizar a senha no celular para evitar bloqueio automático.',
     nodes: {
       start: q(
-        'O computador está conectado à rede interna do escritório ou com a VPN ligada?',
+        'O PC está na rede interna ou conectado à VPN?',
         [
           'Confirme se o usuário está presencialmente conectado à rede corporativa (cabo ou Wi-Fi interno) ou em trabalho remoto.',
-          'Se estiver em home office, verifique se a VPN corporativa já está conectada (ou se há botão de VPN pré-logon no canto inferior direito da tela de entrada).',
+          'Se estiver em home office, veja se a VPN corporativa já está conectada (ou se há botão de VPN pré-logon no canto inferior direito da tela de entrada).',
         ],
         'Em computadores no domínio local, a troca de senha precisa alcançar o controlador de domínio (pela rede interna ou VPN) ou o portal web de autoatendimento (SSPR).',
         ['Está na rede corporativa interna ou com VPN conectada.', 'troca'],
@@ -854,7 +854,7 @@ export const networkAccessFlows: Flow[] = [
       'Atenção crítica: NÃO salve arquivos importantes na Área de Trabalho ou em Documentos enquanto estiver em Perfil Temporário — o Windows apaga essa pasta ao reiniciar ou fazer logoff.',
     nodes: {
       start: q(
-        'O Windows exibiu “Não podemos entrar na sua conta” ou carregou a pasta C:\\Users\\TEMP?',
+        'O Windows mostra “Não podemos entrar na sua conta” ou usa C:\\Users\\TEMP?',
         [
           'Observe notificações no canto inferior direito (“Você entrou com um perfil temporário”) e rode o comando abaixo no Prompt de Comando (Windows + R › cmd) para ver se o caminho termina em TEMP.',
           'Peça imediatamente ao usuário para NÃO salvar arquivos novos na Área de Trabalho enquanto estiver nesse modo.',
@@ -881,7 +881,7 @@ export const networkAccessFlows: Flow[] = [
         [
           'Preserve os arquivos criados na sessão temporária em local corporativo autorizado e abra a cópia para conferir. Confirme backup para os dados originais que precisem ser preservados.',
           'Combine com o titular o próximo logon e um canal alternativo de atendimento. Execute um reinício pelo menu Iniciar e peça ao titular para entrar novamente.',
-          'Muitas vezes um reinício limpo libera o travamento e devolve o perfil original; rode echo %USERPROFILE% para confirmar se saiu de TEMP.',
+          'Muitas vezes um reinício limpo libera o travamento e devolve o perfil original; rode echo %USERPROFILE% para ver se saiu de TEMP.',
           'Se voltar novamente em Perfil Temporário, pare de reiniciar e encaminhe ao N2 para reparar a chave ProfileList (.bak) no Registro ou migrar o perfil com backup prévio.',
         ],
         'Após reiniciar e entrar na conta, rode echo %USERPROFILE% e confirme o carregamento da pasta original sem aviso de perfil temporário.',
@@ -936,7 +936,7 @@ export const networkAccessFlows: Flow[] = [
       'Nunca informe credenciais administrativas em instaladores de origem desconhecida ou fora do catálogo aprovado — isso compromete a segurança da estação.',
     nodes: {
       start: q(
-        'O software ou ajuste que pediu senha de administrador (UAC) é homologado pela empresa?',
+        'A empresa autoriza o programa ou ajuste que acionou o UAC?',
         [
           'Leia na janela do Controle de Conta de Usuário (UAC — proteção de elevação do Windows) o nome do programa, o “Editor verificado” e o caminho clicando em “Mostrar mais detalhes”.',
           'Confirme se a solicitação corresponde a um software corporativo ou a uma tarefa de trabalho aprovada.',
@@ -1006,9 +1006,9 @@ export const networkAccessFlows: Flow[] = [
       'Não clique em “Desconectar” em Acessar trabalho ou escola sem orientação do N2 — isso pode remover o PC do Intune/Entra ID e travar o logon.',
     nodes: {
       start: q(
-        'O comando dsregcmd /status mostra o computador vinculado ao Entra ID (AzureAdJoined ou WorkplaceJoined = YES)?',
+        'Em dsregcmd /status, AzureAdJoined ou WorkplaceJoined indica YES?',
         [
-          'Pressione Windows + R, digite cmd e tecle Enter.',
+          'Windows + R › cmd › Enter.',
           'Execute o comando abaixo e leia as linhas AzureAdJoined e WorkplaceJoined (em Device State) — Entra ID é o serviço de identidade e login único (SSO) da conta corporativa Microsoft.',
         ],
         'O dsregcmd /status mostra objetivamente se a máquina mantém vínculo válido com o Entra ID ou se perdeu o registro.',
@@ -1017,7 +1017,7 @@ export const networkAccessFlows: Flow[] = [
         { command: 'dsregcmd /status', visual: 'cmd-net-dsreg' },
       ),
       conta: q(
-        'Na saída do dsregcmd /status, a linha AzureAdPrt está como NO (ou aparece erro de TPM/80090016)?',
+        'Em dsregcmd /status, AzureAdPrt indica NO ou há erro TPM/80090016?',
         [
           'Role o resultado do dsregcmd /status até a seção “SSO State” e confira o valor de AzureAdPrt (token principal de login único).',
           'Veja também se Outlook, Teams ou OneDrive mostram códigos como 80090016, 80090030 ou aviso de falha no TPM.',
@@ -1046,7 +1046,7 @@ export const networkAccessFlows: Flow[] = [
         [
           'Confira primeiro se data, hora e fuso do Windows estão exatos (relógio desajustado invalida tokens SSO).',
           'No Prompt de Comando da sessão do usuário, teste atualizar o token com dsregcmd /refreshprt (ou reinicie o computador por completo para recarregar o serviço AAD.BrokerPlugin).',
-          'Se o erro for 80090016 (TPM), abra Windows + R › tpm.msc e verifique se o chip TPM aparece como “Pronto para uso”.',
+          'Se o erro for 80090016 (TPM), abra Windows + R › tpm.msc e veja se o chip TPM aparece como “Pronto para uso”.',
           'Bloqueie (Windows + L) e entre novamente na sessão, depois rode dsregcmd /status para checar se AzureAdPrt mudou para YES.',
         ],
         'Confirme AzureAdPrt : YES no dsregcmd /status e valide a abertura normal do Outlook e Teams.',
@@ -1084,7 +1084,7 @@ export const networkAccessFlows: Flow[] = [
       'Nunca peça nem anote a senha do usuário para testar o RDP; valide sempre com o próprio titular digitando as credenciais.',
     nodes: {
       start: q(
-        'O computador de destino responde na porta TCP 3389 pelo comando Test-NetConnection?',
+        'O Test-NetConnection alcança o destino na porta TCP 3389?',
         [
           'Confirme se a VPN está conectada (se acesso externo) e se o nome ou IP do computador remoto está correto.',
           'No PowerShell, substitua example.com pelo endereço do destino e execute o comando abaixo (RDP é a Área de Trabalho Remota, que usa a porta 3389).',
@@ -1100,7 +1100,7 @@ export const networkAccessFlows: Flow[] = [
         [
           'Na tela do mstsc, clique em “Mostrar Opções”, limpe credenciais salvas antigas e peça ao titular para informar o usuário no formato completo (DOMINIO\\usuario ou usuario@empresa.com).',
           'Se a mensagem mencionar erro de “CredSSP” (correção de oracle de criptografia), aplique as atualizações pendentes do Windows Update na origem e no destino.',
-          'Se informar falta de permissão de logon remoto, verifique se a conta está incluída no grupo “Usuários da Área de Trabalho Remota” no destino.',
+          'Se informar falta de permissão de logon remoto, veja se a conta está incluída no grupo “Usuários da Área de Trabalho Remota” no destino.',
           'Se indicar excesso de sessões ou tela travada, solicite ao responsável do servidor para encerrar sessões desconectadas pendentes.',
         ],
         'Abra uma nova conexão no mstsc com o titular e confirme o carregamento da área de trabalho remota.',
@@ -1133,7 +1133,7 @@ export const networkAccessFlows: Flow[] = [
       'Interrompa confirmações repetidas com a senha antiga — o cache continua enviando a senha errada em segundo plano e pode bloquear a conta no domínio.',
     nodes: {
       start: q(
-        'O pedido repetido de senha começou logo depois de o usuário alterar a senha corporativa?',
+        'Os pedidos de senha começaram logo após trocar a senha corporativa?',
         [
           'Pergunte ao titular se houve troca de senha da rede ou do e-mail nos últimos dias.',
           'Observe se o pop-up aparece em pasta mapeada, Outlook, Teams, impressora de rede ou navegador.',
@@ -1148,7 +1148,7 @@ export const networkAccessFlows: Flow[] = [
         'O cofre do Windows manteve a senha antiga vinculada a pastas de rede, proxy ou Office e fica reenviando a credencial inválida em loop.',
         [
           'Feche Outlook, Teams, navegadores e janelas do Explorador abertas em pastas compartilhadas.',
-          'Pressione Windows + R, digite control /name Microsoft.CredentialManager e clique em “Credenciais do Windows” (ou liste pelo terminal com cmdkey /list).',
+          'Windows + R › control /name Microsoft.CredentialManager e clique em “Credenciais do Windows” (ou liste pelo terminal com cmdkey /list).',
           'Localize com o titular as entradas antigas do servidor de arquivos, proxy ou MicrosoftOffice16 e clique em Remover.',
           'Bloqueie (Windows + L) e desbloqueie o Windows com a senha nova; depois reabra o recurso para autenticar uma única vez.',
           'Peça ao titular para atualizar também e-mail e Wi-Fi corporativo no celular para evitar novos bloqueios em segundo plano.',
@@ -1181,9 +1181,9 @@ export const networkAccessFlows: Flow[] = [
     icon: 'shield',
     nodes: {
       start: q(
-        'O comando gpresult /r mostra o domínio e lista as diretivas (GPOs) aplicadas ao usuário?',
+        'O gpresult /r mostra o domínio e as GPOs aplicadas ao usuário?',
         [
-          'Pressione Windows + R, digite cmd e tecle Enter.',
+          'Windows + R › cmd › Enter.',
           'Execute o comando abaixo e veja se aparecem as listas “Objetos de Diretiva de Grupo Aplicados” sem erro de domínio (GPO são as Diretivas de Grupo que entregam mapeamentos e regras da empresa).',
         ],
         'O gpresult /r mostra na hora se o computador alcança o domínio e quais diretivas chegaram ou foram filtradas.',
@@ -1195,9 +1195,9 @@ export const networkAccessFlows: Flow[] = [
         'Forçar atualização de GPO e conferir grupo/OU no domínio',
         'A estação fala com o domínio, mas ainda não baixou a diretiva nova — ou o usuário/computador está fora do grupo de segurança ou da Unidade Organizacional (OU) correta.',
         [
-          'No Prompt de Comando, execute gpupdate /force para atualizar imediatamente as políticas de computador e de usuário.',
+          'No cmd, execute gpupdate /force para atualizar imediatamente as políticas de computador e de usuário.',
           'Quando o comando pedir para fazer logoff ou reiniciar (necessário para mapeamentos e várias regras de usuário), salve os arquivos abertos e faça logoff completo.',
-          'Após o novo logon, rode gpresult /r novamente e verifique se a GPO esperada aparece em “Aplicadas” ou se foi barrada em “Filtradas”.',
+          'Após o novo logon, rode gpresult /r novamente e veja se a GPO esperada aparece em “Aplicadas” ou se foi barrada em “Filtradas”.',
           'Confira na seção de grupos de segurança do gpresult /r se um grupo recém-concedido já entrou no token do usuário.',
         ],
         'Confirme no Windows se a pasta mapeada, impressora ou regra corporativa apareceu após o novo logon.',
@@ -1230,7 +1230,7 @@ export const networkAccessFlows: Flow[] = [
       'Nunca use ativadores não oficiais (KMSpico ou scripts da internet) nem chaves encontradas em sites — isso viola compliance e costuma instalar malware.',
     nodes: {
       start: q(
-        'O equipamento passou muitas semanas fora da rede corporativa ou sem ligar a VPN?',
+        'O PC ficou semanas fora da rede corporativa ou sem usar a VPN?',
         [
           'Pressione Windows + I › Sistema › Ativação e anote a mensagem e o código de erro exibido (não altere a chave por conta própria).',
           'Pergunte ao titular se o notebook ficou muito tempo em home office sem VPN (servidores KMS corporativos exigem contato periódico pela rede da empresa para renovar a ativação).',
@@ -1259,7 +1259,7 @@ export const networkAccessFlows: Flow[] = [
         [
           'Em Windows + I › Sistema › Ativação, clique em “Solucionar problemas” caso esteja disponível (resolve ativações digitais vinculadas ao Entra ID/Microsoft 365).',
           'Execute slmgr /dlv no Prompt de Comando para conferir o canal de licença (OEM, Retail, VOLUME_KMSCLIENT ou MAK) e os últimos caracteres da chave.',
-          'Anote a edição exata em Configurações › Sistema › Sobre (Windows 10/11 Pro ou Enterprise) e o código de erro mostrado na tela de Ativação.',
+          'Windows + I › Sistema › Ativação. Anote a edição do Windows 11 e o código de erro, se houver.',
         ],
         'Após o ajuste pela equipe de licenciamento, confirme “Ativo” em Configurações › Sistema › Ativação.',
         'Encaminhe para Gestão de Ativos/Licenciamento (N2) informando patrimônio, edição do Windows, código de erro da ativação e saída do slmgr /dlv.',
@@ -1278,7 +1278,7 @@ export const networkAccessFlows: Flow[] = [
       'Não desligue o computador no botão físico com a sessão de outro colega aberta — arquivos não salvos serão perdidos.',
     nodes: {
       start: q(
-        'O botão “Outro usuário” aparece no canto inferior esquerdo da tela de bloqueio?',
+        'A tela de bloqueio mostra “Outro usuário” no canto inferior esquerdo?',
         [
           'Clique na tela de bloqueio ou pressione Espaço e procure “Outro usuário” no canto inferior esquerdo.',
           'Não force o desligamento no botão físico enquanto houver outra pessoa logada.',
@@ -1327,7 +1327,7 @@ export const networkAccessFlows: Flow[] = [
     icon: 'folderopen',
     nodes: {
       start: q(
-        'O servidor de destino responde na porta configurada (ex.: 22 para SFTP ou 990/21 para FTPS)?',
+        'O servidor responde na porta configurada para SFTP ou FTPS?',
         [
           'Confirme o protocolo correto (SFTP usa porta 22; FTPS usa 990 ou 21), o endereço oficial do host e se o acesso exige VPN ativa.',
           'No PowerShell, substitua example.com pelo endereço do servidor e 22 pela porta autorizada no comando abaixo.',
@@ -1354,10 +1354,10 @@ export const networkAccessFlows: Flow[] = [
         'Porta bloqueada por firewall, IP não liberado ou VPN ausente',
         'O tráfego não alcança a porta do servidor de transferência — normalmente por falta de VPN corporativa, bloqueio de saída no firewall ou IP de origem não liberado no parceiro.',
         [
-          'Execute nslookup no endereço do servidor para confirmar se o DNS resolve para o IP esperado.',
+          'Execute nslookup no endereço do servidor para ver se o DNS resolve para o IP esperado.',
           'Se o usuário estiver fora da empresa, ligue a VPN corporativa (muitos parceiros liberam acesso apenas para o IP público da matriz).',
           'Confirme com o fornecedor se a porta é padrão (22/990/21) ou customizada (ex.: 2222) e repita o Test-NetConnection.',
-          'Em FTPS, se a porta 21 responder mas a listagem travar, verifique se a faixa de portas passivas está liberada no firewall.',
+          'Em FTPS, se a porta 21 responder mas a listagem travar, veja se a faixa de portas passivas está liberada no firewall.',
         ],
         'Repita Test-NetConnection até retornar TcpTestSucceeded : True e conclua a conexão no cliente.',
         'Acione Redes/Segurança informando host, IP resolvido, porta necessária, se usa VPN e a justificativa de negócio para liberação de firewall/allowlist.',

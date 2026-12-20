@@ -2,9 +2,9 @@ import { q, result as r, type Flow } from './model'
 
 const cmdTip = 'Pressione Windows + R, digite cmd e tecle Enter.'
 const printersPath =
-  'Abra Configurações (Windows + I) › Bluetooth e dispositivos › Impressoras e scanners (no Windows 10: Dispositivos › Impressoras e scanners).'
+  'Windows + I › Bluetooth e dispositivos › Impressoras e scanners.'
 const updateHistoryPath =
-  'Abra Configurações (Windows + I) › Windows Update › Histórico de atualizações (no Windows 10: Atualização e Segurança › Windows Update › Exibir histórico de atualizações).'
+  'Windows + I › Windows Update › Histórico de atualizações.'
 const eventViewerTip =
   'Pressione Windows + R, digite eventvwr.msc e tecle Enter. No menu à esquerda, abra Logs do Windows › Sistema.'
 const devMgmtTip =
@@ -18,9 +18,9 @@ export const additional: Flow[] = [
     keywords: 'wifi wi-fi sinal intermitente lentidão conexão latência',
     nodes: {
       start: q(
-        'Mais de um site ou sistema fica lento ao mesmo tempo?',
+        'Vários sites ou sistemas ficam lentos ao mesmo tempo?',
         [
-          'Abra dois serviços diferentes que normalmente funcionam rápido (por exemplo, a intranet e um site externo).',
+          'Abra dois serviços diferentes que normalmente funcionam rápido (intranet e site externo).',
           'Enquanto carrega, abra uma pasta local com Windows + E para confirmar que o próprio PC não está travado.',
         ],
         'Comparar serviços e uma pasta local ajuda a distinguir lentidão de um aplicativo, da conexão ou do próprio computador.',
@@ -114,7 +114,7 @@ export const additional: Flow[] = [
     keywords: 'rede endereço ip duplicado apipa dhcp conflito gateway cabo',
     nodes: {
       start: q(
-        'Apareceu alerta de conflito de IP ou evento 4199 no Windows?',
+        'O Windows indica conflito de IP ou evento 4199?',
         [
           'Veja se o Windows exibiu aviso de “Conflito de endereço IP”.',
           eventViewerTip,
@@ -178,7 +178,7 @@ export const additional: Flow[] = [
         [
           'Confirme no ipconfig /all se o adaptador mostra DHCP habilitado e se o enlace está ativo.',
           'Com acesso presencial ou um canal alternativo, digite ipconfig /renew no Prompt seguido do nome exato do adaptador, entre aspas.',
-          'Rode ipconfig /all novamente e verifique se o IPv4 mudou de 169.254.x.x para a faixa da empresa (ex.: 10.x ou 192.168.x).',
+          'Rode ipconfig /all novamente e veja se o IPv4 mudou de 169.254.x.x para a faixa da empresa (ex.: 10.x ou 192.168.x).',
           'Se continuar 169.254 no cabo, teste outro cabo ou outro ponto de rede da sala para descartar porta de switch sem VLAN/DHCP.',
         ],
         'Confirme no ipconfig que surgiu um IPv4 válido com Gateway Padrão preenchido e abra uma página.',
@@ -206,7 +206,7 @@ export const additional: Flow[] = [
     keywords: 'host servidor compartilhamento impressão rede spooler 0x0000011b',
     nodes: {
       start: q(
-        'A impressora compartilhada aparece com o nome oficial na lista do Windows?',
+        'A impressora compartilhada aparece com o nome oficial no Windows?',
         [
           printersPath,
           'Procure o nome oficial da fila (ex.: HP_Recepcao em srv-print01) e veja se não há filas antigas duplicadas com nome parecido.',
@@ -219,7 +219,7 @@ export const additional: Flow[] = [
       todos: q(
         'A mesma impressora também falha no computador de um colega?',
         [
-          'Peça a outro colega do setor que usa a mesma fila compartilhada para verificar se ela está “Pronta” ou “Offline” no PC dele.',
+          'Peça a outro colega do setor que usa a mesma fila compartilhada para ver se ela está “Pronta” ou “Offline” no PC dele.',
           'Evite enviar várias impressões de teste enquanto verifica.',
         ],
         'Se falha para todo o setor, o problema está no servidor de impressão ou na própria impressora; se só falha aqui, o ajuste é local nesta estação.',
@@ -242,7 +242,7 @@ export const additional: Flow[] = [
         'Impressora compartilhada não mapeada na estação',
         'A fila ainda não foi adicionada neste perfil do Windows ou foi removida após troca de máquina/servidor.',
         [
-          'Pressione Windows + R, digite o caminho oficial do servidor (ex.: \\\\srv-print01) e tecle Enter.',
+          'Windows + R › o caminho oficial do servidor (ex.: \\\\srv-print01) › Enter.',
           'Dê dois cliques na impressora oficial do setor para instalar o mapeamento automaticamente.',
           'Se aparecer erro 0x0000011b ou 0x00000709, anote o código exato — indica restrição de segurança RPC/PrintNightmare que precisa de ajuste administrativo.',
         ],
@@ -254,7 +254,7 @@ export const additional: Flow[] = [
         'Falha local no perfil ou Spooler desta estação',
         'A impressora funciona para o resto do setor, então o travamento está na fila local, no serviço Spooler ou em credenciais antigas deste PC.',
         [
-          'Abra a fila da impressora, clique no menu Impressora e desmarque “Usar impressora offline” e “Pausar impressão”, se estiverem marcados.',
+          'Abra a fila da impressora e confira os trabalhos pendentes. Se estiver offline, confirme a conexão com o servidor de impressão.',
           'Cancele apenas o trabalho travado deste usuário (com erro) na fila.',
           'Se a fila não responder e não houver impressões em andamento nesta estação, peça autorização e reinicie o Spooler local no Prompt como administrador. Encaminhe qualquer ação no servidor ao time de Impressão.',
           'Se continuar falhando só neste PC, remova a impressora em Configurações e adicione novamente pelo caminho \\\\servidor\\fila.',
@@ -279,7 +279,7 @@ export const additional: Flow[] = [
         'Computador ou servidor anfitrião indisponível',
         'A impressora depende de outro computador/servidor ligado para repassar os trabalhos pela rede.',
         [
-          'Se for compartilhamento via PC de colega, ligue o PC anfitrião ou tire-o do modo de suspensão e verifique se a rede dele está conectada.',
+          'Se for compartilhamento via PC de colega, ligue o PC anfitrião ou tire-o do modo de suspensão e veja se a rede dele está conectada.',
           'Aguarde 30 segundos para o serviço Spooler voltar e atualize a fila na estação afetada.',
           'Se for servidor central indisponível, avise os usuários para não reenviarem documentos repetidamente.',
         ],
@@ -298,7 +298,7 @@ export const additional: Flow[] = [
       'Não force novos travamentos para tentar reproduzir a tela azul e salve os arquivos abertos antes de qualquer teste.',
     nodes: {
       start: q(
-        'Apareceu um Código de parada (Stop Code) na tela azul ou no Visualizador de Eventos?',
+        'Há um Stop Code na tela azul ou no Visualizador de Eventos?',
         [
           'Anote o texto do “Código de parada” (ex.: MEMORY_MANAGEMENT, DRIVER_IRQL_NOT_LESS_OR_EQUAL) e, se aparecer, o arquivo “.sys” listado abaixo dele.',
           eventViewerTip + ' Procure eventos críticos “Kernel-Power” (ID 41) ou erros “BugCheck” (ID 1001) no horário exato da queda.',
@@ -323,7 +323,7 @@ export const additional: Flow[] = [
         'Reinício súbito sem tela azul (energia ou temperatura)',
         'Quando o computador desliga ou reinicia instantaneamente sem registrar Stop Code, a causa mais comum é queda de energia, fonte/tomada folgada ou superaquecimento.',
         [
-          'Verifique se o cabo de força está bem firme na fonte e na tomada/estabilizador (em notebooks, confira se o carregador está firme e se o chassi não está muito quente).',
+          'Veja se o cabo de força está bem firme na fonte e na tomada/estabilizador (em notebooks, confira se o carregador está firme e se o chassi não está muito quente).',
           'Confira se as saídas de ventilação não estão tampadas por papéis, poeira ou superfície macia.',
           'Abra o Visualizador de Eventos (eventvwr.msc) › Logs do Windows › Sistema e confira se há eventos “Kernel-Power 41” acompanhados de alerta térmico.',
           'Se houver cheiro de queimado ou calor extremo, desligue imediatamente e retire o equipamento de uso.',
@@ -366,7 +366,7 @@ export const additional: Flow[] = [
     keywords: 'ram memória diagnóstico mdsched travamento consumo',
     nodes: {
       start: q(
-        'Existe erro de memória registrado no Visualizador de Eventos?',
+        'O Visualizador de Eventos registra erro de memória?',
         [
           eventViewerTip,
           'Procure eventos com Origem “MemoryDiagnostics-Results” e abra para ler se houve erro de hardware detectado em algum teste anterior.',
@@ -435,7 +435,7 @@ export const additional: Flow[] = [
       'Se houver ruído mecânico (estalando/raspando) ou erros repetidos de leitura, NÃO rode reparos pesados (chkdsk /r) nem formate — priorize salvar os arquivos do usuário primeiro.',
     nodes: {
       start: q(
-        'Há alerta de falha no disco, erros de leitura ou barulho estranho no HD?',
+        'Há alerta de disco, erro de leitura ou ruído estranho no HD?',
         [
           'Pergunte se o Windows mostrou aviso de falha de disco/SMART, se arquivos pararam de abrir ou se o HD está estalando.',
           eventViewerTip + ' Confira se há erros recentes com Origem “disk” (IDs 7, 11, 51 ou 153) ou “ntfs”.',
@@ -476,7 +476,7 @@ export const additional: Flow[] = [
         'Disco C: sem espaço livre suficiente',
         'Arquivos temporários, lixeira cheia, pasta Downloads acumulada ou cache do Windows Update lotaram o disco do sistema.',
         [
-          'Pressione Windows + R, digite cleanmgr e tecle Enter para abrir a Limpeza de Disco em C: (marque Arquivos Temporários, Lixeira após confirmar com o usuário, e Miniaturas).',
+          'Windows + R › cleanmgr e tecle Enter para abrir a Limpeza de Disco em C: (marque Arquivos Temporários, Lixeira após confirmar com o usuário, e Miniaturas).',
           'Abra Configurações (Windows + I) › Sistema › Armazenamento › Recomendações de limpeza para liberar espaço com segurança.',
           'Se o usuário usa OneDrive, clique no ícone da nuvem › Configurações › Sincronizar e fazer backup › Configurações avançadas › ative “Arquivos Sob Demanda” (libera gigabytes mantendo tudo acessível).',
           'Revise a pasta Downloads junto com o usuário para remover instaladores antigos (nunca apague arquivos pessoais sem permissão).',
@@ -509,7 +509,7 @@ export const additional: Flow[] = [
       'Se houver cheiro de queimado, fumaça ou bateria estufada empurrando o teclado/touchpad, pare tudo, desconecte da tomada se seguro e isole o equipamento.',
     nodes: {
       start: q(
-        'Há sinal de perigo (cheiro de queimado, bateria estufada) ou o PC chegou a desligar por calor?',
+        'Há sinal de perigo ou o PC desligou por excesso de calor?',
         [
           'Olhe o notebook de lado para ver se a carcaça ou o touchpad está estufado e perceba se há cheiro de plástico/componente queimado.',
           'Pergunte se apareceu aviso de temperatura ou se a máquina desligou sozinha enquanto estava quente.',
@@ -579,7 +579,7 @@ export const additional: Flow[] = [
     keywords: 'driver hardware dispositivo código desconhecido usb devmgmt',
     nodes: {
       start: q(
-        'O dispositivo aparece listado no Gerenciador de Dispositivos?',
+        'O item aparece no Gerenciador de Dispositivos?',
         [
           devMgmtTip,
           'Procure na categoria certa (ex.: Adaptadores de rede, Câmeras, Controladores de som) ou em “Outros dispositivos”.',
@@ -607,7 +607,7 @@ export const additional: Flow[] = [
           'Se for periférico externo (USB, fone, webcam, dock), desconecte e teste em outra porta USB direta do computador (evite hubs sem energia).',
           'No Gerenciador de Dispositivos (devmgmt.msc), clique no menu Ação › “Verificar se há alterações de hardware” e marque Exibir › “Mostrar dispositivos ocultos”.',
           'Reinicie o computador de forma completa (Iniciar › Reiniciar) para forçar nova detecção pela placa-mãe.',
-          'Teste o periférico em outro computador para confirmar se o defeito é no acessório ou na estação.',
+          'Teste o periférico em outro computador para ver se o defeito é no acessório ou na estação.',
         ],
         'Confira no Gerenciador de Dispositivos se o item reapareceu e teste sua função principal.',
         'Se não for detectado em outro PC (periférico) ou se for componente interno (Wi-Fi/webcam do notebook) que sumiu após reiniciar, acione Hardware levando o modelo e patrimônio.',
@@ -649,7 +649,7 @@ export const additional: Flow[] = [
       'Nunca peça nem anote a senha do usuário, e não faça várias tentativas erradas seguidas para não bloquear a conta no Active Directory.',
     nodes: {
       start: q(
-        'A tela mostra “Falha na relação de confiança entre esta estação de trabalho e o domínio primário”?',
+        'O aviso indica falha na relação de confiança com o domínio?',
         [
           'Leia exatamente a mensagem exibida na tela de login do Windows.',
           'Essa mensagem específica significa que o PC perdeu a sincronia da conta de máquina com o Active Directory — não é erro de senha do usuário.',
@@ -717,7 +717,7 @@ export const additional: Flow[] = [
       'Nunca peça nem anote a senha ou código de verificação (MFA/token) do usuário durante o teste da VPN.',
     nodes: {
       start: q(
-        'A internet normal funciona no computador antes de ligar a VPN?',
+        'A internet funciona antes de conectar a VPN?',
         [
           'Com a VPN desligada, abra o navegador e tente carregar um site comum externo.',
           'Se a empresa usa VPN obrigatória (Always-On) que bloqueia a internet quando cai, escolha “Não se aplica”.',
@@ -745,7 +745,7 @@ export const additional: Flow[] = [
           'Limpe o cache DNS do Windows executando ipconfig /flushdns no Prompt de Comando.',
           'Teste se o nome do sistema interno traduz para IP usando nslookup <servidor-interno>.',
           'Só reconecte a VPN se tiver acesso presencial ou outro canal para retomar o atendimento. Confira as rotas e o DNS do túnel depois.',
-          'Teste abrir outro sistema interno para confirmar se a falha é só em um serviço ou em toda a rede corporativa.',
+          'Teste abrir outro sistema interno para ver se a falha é só em um serviço ou em toda a rede corporativa.',
         ],
         'Reabra o sistema interno ou pasta de rede que falhou e confirme o acesso normal.',
         'Se o nslookup falhar ou apenas um sistema específico não abrir, acione Redes/VPN informando o cliente de VPN, o IP recebido no túnel (ipconfig) e o endereço que falhou.',
@@ -782,12 +782,12 @@ export const additional: Flow[] = [
     id: 'atualizacao',
     title: 'Windows Update',
     description: 'Atualização travada, código de erro ou reinício pendente.',
-    keywords: 'atualização update kb atualização pendente windows 10 11 0x80070002',
+    keywords: 'atualização update kb atualização pendente windows 11 0x80070002',
     nodes: {
       start: q(
-        'O Windows Update está apenas aguardando reiniciar o computador?',
+        'O Windows Update só aguarda a reinicialização?',
         [
-          'Abra Configurações (Windows + I) › Windows Update (no Windows 10: Atualização e Segurança › Windows Update).',
+          'Windows + I › Windows Update.',
           'Veja se aparece o aviso “Reinicialização pendente” ou o botão “Reiniciar agora”.',
         ],
         'Muitas falhas de drivers, áudio e aplicativos somem assim que o reinício pendente da atualização é concluído.',
@@ -823,7 +823,7 @@ export const additional: Flow[] = [
         'As causas mais comuns são pouco espaço livre no Disco C:, cache corrompido do Windows Update ou arquivos de sistema danificados.',
         [
           'Pressione Windows + E › Este Computador e confirme se há pelo menos 15 GB livres no Disco Local (C:); se estiver cheio, limpe com cleanmgr primeiro.',
-          'Abra Configurações › Sistema › Solução de problemas › Outras soluções de problemas › execute “Windows Update”.',
+          'No aplicativo Obter Ajuda, procure o solucionador de problemas do Windows Update e siga as instruções.',
           'Se tiver permissão administrativa, verifique e repare arquivos do sistema executando o comando abaixo no Prompt elevado, depois clique novamente em “Verificar se há atualizações”.',
         ],
         'Clique em “Verificar se há atualizações” e confira se o pacote KB conclui a instalação sem erro.',
@@ -854,7 +854,7 @@ export const additional: Flow[] = [
       'NUNCA formate o disco nem altere configurações de TPM/Secure Boot na BIOS por tentativa — isso pode tornar os dados irrecuperáveis.',
     nodes: {
       start: q(
-        'Há algum pendrive, HD externo ou dock station conectado ao computador agora?',
+        'Há pendrive, HD externo ou dock conectado?',
         [
           'Olhe todas as portas USB e USB-C do computador.',
           'Pendrives, HDs externos ou docks conectados ao ligar podem alterar a sequência de inicialização e disparar o BitLocker por segurança.',
@@ -939,7 +939,7 @@ export const additional: Flow[] = [
     keywords: 'onedrive sharepoint nuvem sincronização sync conflito pasta',
     nodes: {
       start: q(
-        'Os arquivos abrem normalmente no OneDrive pela internet (navegador)?',
+        'Os arquivos abrem no OneDrive pelo navegador?',
         [
           'Abra o navegador (Edge/Chrome) e peça ao usuário para acessar o OneDrive ou SharePoint corporativo.',
           'Veja se as pastas carregam normalmente sem erro de login ou indisponibilidade.',
@@ -964,7 +964,7 @@ export const additional: Flow[] = [
         'Há espaço livre tanto no Disco C: quanto na cota do OneDrive?',
         [
           'Pressione Windows + E › Este Computador e confira se o Disco C: não está com a barra vermelha.',
-          'No painel do OneDrive (ícone de engrenagem › Configurações), verifique se o armazenamento da nuvem não bateu 100%.',
+          'No painel do OneDrive (ícone de engrenagem › Configurações), veja se o armazenamento da nuvem não bateu 100%.',
         ],
         'Se o disco local ou a nuvem encherem, o OneDrive trava imediatamente toda a fila de sincronização.',
         ['Sim, há espaço livre no PC e na nuvem.', 'conflito'],
@@ -975,7 +975,7 @@ export const additional: Flow[] = [
         'Falha de acesso à nuvem ou conta Microsoft 365',
         'Como nem o navegador abre o OneDrive, a causa é internet/VPN, bloqueio de proxy ou problema na conta/licença do usuário.',
         [
-          'Teste abrir outro site comum para confirmar se a internet está ativa.',
+          'Teste abrir outro site comum para ver se a internet está ativa.',
           'Teste acessar o OneDrive em uma janela anônima (Ctrl + Shift + N) para descartar cookie/sessão corrompida no navegador.',
           'Confira se a data e hora do Windows estão corretas — relógio errado bloqueia login Microsoft 365.',
         ],
@@ -988,7 +988,7 @@ export const additional: Flow[] = [
         'O OneDrive pode estar fechado, travado ou com o ícone oculto. Compare o estado do aplicativo com os arquivos visíveis na web.',
         [
           'Abra o menu Iniciar, digite OneDrive e clique no aplicativo para iniciá-lo.',
-          'Aguarde 30 segundos e confirme se o ícone da nuvem reaparece ao lado do relógio iniciando a sincronização.',
+          'Aguarde 30 segundos e confirme se o ícone da nuvem reaparece perto do relógio iniciando a sincronização.',
           'Antes de redefinir, preserve alterações locais pendentes em local corporativo autorizado e anote as bibliotecas e pastas selecionadas. Depois execute o comando abaixo em Windows + R e reabra o OneDrive pelo menu Iniciar.',
           'Ative o início automático em OneDrive › Configurações › Sincronizar e fazer backup › Iniciar OneDrive ao entrar no Windows.',
         ],
@@ -1032,7 +1032,7 @@ export const additional: Flow[] = [
       'Nunca clique em “Avançar mesmo assim” diante de alerta de certificado HTTPS e nunca peça a senha (PIN) do token ou cartão A3 do usuário.',
     nodes: {
       start: q(
-        'A data, a hora e o fuso horário do Windows estão corretos?',
+        'Data, hora e fuso do Windows estão corretos?',
         [
           'Olhe o relógio no canto inferior direito da barra de tarefas (ou rode Get-Date no PowerShell).',
           'Confira dia, mês, ano e minutos — até 5 minutos de diferença já podem derrubar sites HTTPS e login corporativo.',
@@ -1116,7 +1116,7 @@ export const additional: Flow[] = [
         [
           'Retire o token e plugue diretamente em outra porta USB traseira/nativa do computador (evite hubs ou extensores).',
           'Abra o Gerenciador de Dispositivos (devmgmt.msc) › Leitores de cartão inteligente e veja se há triângulo amarelo.',
-          'Abra o software gerenciador do token instalado (ex.: SafeNet Authentication Client) para confirmar se o token aparece conectado.',
+          'Abra o software gerenciador do token instalado (ex.: SafeNet Authentication Client) para ver se o token aparece conectado.',
           'Se o certificado aparecer em certmgr.msc com data vencida, informe ao titular que não há conserto técnico — é preciso renovar junto à autoridade certificadora.',
         ],
         'Abra certmgr.msc › Pessoal › Certificados e confirme que o certificado válido reapareceu.',
@@ -1132,7 +1132,7 @@ export const additional: Flow[] = [
     keywords: 'teams zoom meet webcam câmera vídeo chamada reunião áudio microfone privacidade',
     nodes: {
       start: q(
-        'O problema é na câmera/áudio ou a reunião inteira trava e cai?',
+        'A falha afeta câmera ou áudio, ou derruba a reunião?',
         [
           'Abra as configurações de dispositivos dentro do Teams, Zoom ou Meet (ou faça uma chamada de teste).',
           'Veja se falta imagem/voz/som ou se o vídeo congela e a chamada desconecta.',
@@ -1149,7 +1149,7 @@ export const additional: Flow[] = [
       periferico: q(
         'A trava física da câmera está aberta e a permissão do Windows está liberada?',
         [
-          'Olhe a lente do notebook (muitos têm uma tampinha deslizante fechada) e verifique se o cabo do headset não está com o botão Mudo aceso.',
+          'Olhe a lente do notebook (muitos têm uma tampinha deslizante fechada) e veja se o cabo do headset não está com o botão Mudo aceso.',
           'Abra Windows + I › Privacidade e segurança › Câmera (e depois Microfone) e confirme que “Acesso à câmera/microfone” e “Permitir que aplicativos da área de trabalho acessem” estão ativados.',
         ],
         'Trava física fechada, tecla Fn de câmera/mic ou permissão de privacidade desligada bloqueia o periférico sem mostrar erro claro.',
@@ -1161,7 +1161,7 @@ export const additional: Flow[] = [
         'A câmera ou o microfone funciona fora da reunião (no app Câmera ou Som do Windows)?',
         [
           'Para câmera: abra o app “Câmera” no menu Iniciar e veja se aparece imagem.',
-          'Para som/microfone: abra Windows + I › Sistema › Som e veja se a barra do microfone sobe quando você fala.',
+          'Para o microfone, abra Sistema › Som › Entrada › microfone. Selecione Iniciar teste, fale, pare o teste e reproduza a amostra.',
         ],
         'Se funciona no Windows, o hardware está 100% bom — o ajuste é apenas dentro do Teams, Zoom ou navegador.',
         ['Sim, funciona normalmente no Windows.', 'app'],
@@ -1198,10 +1198,10 @@ export const additional: Flow[] = [
         [
           'Desconecte e reconecte o headset ou webcam em outra porta USB direta do computador.',
           'Em Windows + I › Sistema › Som, selecione o fone e o microfone corretos como padrão.',
-          'Abra devmgmt.msc e verifique se há triângulo amarelo em Câmeras ou Entradas e saídas de áudio.',
+          'Abra devmgmt.msc e veja se há triângulo amarelo em Câmeras ou Entradas e saídas de áudio.',
           'Se precisar de passos detalhados, abra os roteiros “Sem som”, “Microfone não funciona” ou “Webcam não funciona”.',
         ],
-        'Teste novamente no app Câmera ou na barra de teste em Configurações › Som.',
+        'Teste novamente no app Câmera ou em Configurações › Sistema › Som › Entrada › microfone.',
         'Se o dispositivo não responder nem no Windows após trocar de porta, acione o suporte com o modelo do notebook/headset.',
         { command: 'devmgmt.msc', visual: 'win-teams-devices' },
       ),
@@ -1211,7 +1211,7 @@ export const additional: Flow[] = [
         [
           'Se estiver no Wi-Fi, execute netsh wlan show interfaces — sinal abaixo de 50% derruba chamadas; aproxime-se do ponto de acesso ou plugue cabo de rede.',
           'Feche abas pesadas e programas em segundo plano observando CPU/Memória no Gerenciador de Tarefas (Ctrl + Shift + Esc).',
-          'Durante a chamada, desligue efeitos de fundo desfocado e teste com a câmera desligada por 1 minuto para confirmar se o áudio estabiliza.',
+          'Durante a chamada, desligue efeitos de fundo desfocado e teste com a câmera desligada por 1 minuto para ver se o áudio estabiliza.',
           'Se estiver na VPN sem necessidade para a reunião (ex.: Meet/Zoom), teste se a política permite participar fora da VPN.',
         ],
         'Teste 2 minutos em chamada confirmando voz contínua sem cortes ou congelamento.',
@@ -1227,9 +1227,9 @@ export const additional: Flow[] = [
     keywords: 'bluetooth fone headset mouse teclado sem fio pareamento emparelhar avião',
     nodes: {
       start: q(
-        'O botão de ligar/desligar o Bluetooth aparece nas Configurações do Windows?',
+        'As Configurações do Windows mostram o botão Bluetooth?',
         [
-          'Abra Configurações (Windows + I) › Bluetooth e dispositivos (no Windows 10: Dispositivos › Bluetooth).',
+          'Windows + I › Bluetooth e dispositivos.',
           'Confira também em Windows + A se o Modo Avião está desligado.',
         ],
         'Se o botão de Bluetooth sumiu completamente, o Windows perdeu o adaptador/driver (ou o desktop não tem Bluetooth integrado).',
@@ -1296,7 +1296,7 @@ export const additional: Flow[] = [
     keywords: 'dock station usb-c thunderbolt segundo monitor estender duplicar projeção hdmi displayport',
     nodes: {
       start: q(
-        'O segundo monitor aparece listado em Configurações › Sistema › Tela?',
+        'O segundo monitor aparece em Sistema › Tela?',
         [
           'Pressione Windows + I › Sistema › Tela e veja se aparecem dois ou mais quadrados numerados (1, 2, 3).',
           'Pressione Windows + P e veja se não está marcado “Somente tela do computador”.',
@@ -1336,8 +1336,8 @@ export const additional: Flow[] = [
         [
           'Olhe o desenho ao lado das portas USB-C do notebook e plugue a dock na porta que tem símbolo de raio (Thunderbolt) ou “DP” (DisplayPort).',
           'Faça o reset elétrico da dock: desconecte a dock do notebook, tire a fonte da dock da tomada por 30 segundos, religue na tomada e conecte novamente no notebook.',
-          'Verifique se teclado/mouse/rede ligados na dock funcionam — se nada funcionar, o cabo USB-C ou a fonte da dock falhou.',
-          'Em devmgmt.msc, verifique se há alertas em Adaptadores de vídeo ou Controladores USB.',
+          'Veja se teclado/mouse/rede ligados na dock funcionam — se nada funcionar, o cabo USB-C ou a fonte da dock falhou.',
+          'Em devmgmt.msc, veja se há alertas em Adaptadores de vídeo ou Controladores USB.',
         ],
         'Aguarde 10 segundos após reconectar a dock e confirme se os monitores acendem e aparecem em Windows + P.',
         'Se continuar falhando após o reset elétrico na porta USB-C certa, acione Hardware/N2 levando o modelo do notebook e da dock para atualização de firmware ou troca.',

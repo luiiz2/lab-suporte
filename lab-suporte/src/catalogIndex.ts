@@ -151,7 +151,7 @@ export const flowSummaries: FlowSummary[] = [
     "id": "atualizacao",
     "title": "Windows Update",
     "description": "Atualização travada, código de erro ou reinício pendente.",
-    "keywords": "atualização update kb atualização pendente windows 10 11 0x80070002"
+    "keywords": "atualização update kb atualização pendente windows 11 0x80070002"
   },
   {
     "id": "bitlocker",

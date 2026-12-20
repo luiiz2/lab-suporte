@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type MouseEvent } from 'react'
 import { Image as ImageIcon, Maximize2, X } from 'lucide-react'
 import type { VisualId } from './visuals/types'
 
@@ -1053,9 +1053,13 @@ const visualCatalog: Record<VisualId, GuideMeta> = {
 export default function VisualGuide({
   id,
   compact = false,
+  controls,
+  illustration,
 }: {
   id?: VisualId
   compact?: boolean
+  controls?: ReactNode
+  illustration?: GuideMeta
 }) {
   const [open, setOpen] = useState(false)
   const dialog = useRef<HTMLDialogElement>(null)
@@ -1077,19 +1081,21 @@ export default function VisualGuide({
   }
 
   if (!id) return null
-  const guide = visualCatalog[id]
+  const guide = illustration ?? visualCatalog[id]
   if (!guide) return null
 
   return (
     <>
       <figure className={'visual-card' + (compact ? ' visual-compact' : '')}>
         <div className="visual-head">
-          <span>
-            <ImageIcon aria-hidden="true" />
-            <span className="visual-title">
-              <b>Guia ilustrativo</b> · {guide.title}
+          {controls ?? (
+            <span>
+              <ImageIcon aria-hidden="true" />
+              <span className="visual-title">
+                <b>Guia ilustrativo</b> · {guide.title}
+              </span>
             </span>
-          </span>
+          )}
           <button
             type="button"
             className="visual-zoom-btn"

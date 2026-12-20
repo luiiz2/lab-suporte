@@ -1,0 +1,119 @@
+.session {
+  max-width: 1060px;
+  margin-inline: auto;
+}
+.session .top {
+  margin: 0 0 8px;
+  padding: 5px 0;
+  border: 0;
+}
+.session .top > span { text-align: center }
+.session-work > .panel { padding: clamp(14px, 2.1vw, 26px); border-radius: 8px }
+.session .step-label { font-size: 13px; font-weight: 600; color: var(--blue) }
+.session-work h1 {
+  margin: 4px 0 16px;
+  line-height: 1.25;
+  font-size: clamp(19px, 2vw, 24px);
+  text-wrap: pretty;
+}
+.step-copy ol { margin: 0 }
+.step-copy li {
+  font-size: 15px;
+  line-height: 1.45;
+  gap: 9px;
+  margin-bottom: 10px;
+}
+.step-copy li::before {
+  content: counter(n);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 13px;
+  line-height: 22px;
+  flex: 0 0 22px;
+  height: 22px;
+  text-align: center;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--blue);
+}
+.key-combo { white-space: nowrap; font-size: .92em }
+.key-combo kbd {
+  font-family: inherit;
+  font-weight: 600;
+  font-size: .92em;
+  background: var(--subtle);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 4px;
+  padding: 0 4px;
+}
+.step-answer { padding-top: 6px }
+.step-answer .choices { grid-template-columns: repeat(2,minmax(0,1fr)) }
+.step-answer .choices button {
+  border-radius: 6px;
+  padding: 10px;
+  min-height: 48px;
+  min-width: 0;
+  justify-content: center;
+  overflow-wrap: anywhere;
+}
+.step-answer .choices strong { font-size: 15px; line-height: 1.3 }
+.step-answer .choices button:first-child {
+  border-color: var(--blue);
+  background: var(--soft);
+  color: var(--ink);
+}
+.step-answer .skips { margin: 3px 0 0; gap: 2px }
+.step-answer .skips button { min-height: 38px }
+.step-help { margin-top: 10px }
+.step-help > details, .session-log details {
+  margin: 0;
+  border: none;
+  border-top: 1px solid var(--line);
+  padding: 0;
+  background: transparent;
+}
+.step-help > details[open] { padding-bottom: 12px }
+.step-help > details > summary, .session-log summary {
+  font-size: 13px;
+  color: var(--blue);
+  min-height: 42px;
+  font-weight: 500;
+  gap: 8px;
+}
+.session-log { padding-inline: 6px }
+.session-log details { border: 0 }
+.session-log summary { color: var(--muted) }
+.session-log .row { border-top: 1px solid var(--line); padding-block: 5px }
+.session .solution-cause { margin-top: -6px; color: var(--muted) }
+.step-reference { min-width: 0 }
+@media(min-width: 820px) {
+  .step-layout:has(.step-reference) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    column-gap: 26px;
+  }
+  .step-reference { grid-column: 2; grid-row: 1 / 3 }
+  .step-answer, .step-layout > .cmd-guide { grid-column: 1 }
+}
+@media(max-width: 819px) {
+  .session-work { max-width: 640px; margin: auto }
+  .step-answer .choices .kbd-hint { display: none }
+  .step-copy li { font-size: 14px; margin-bottom: 7px }
+  .session-work h1 { margin-bottom: 12px }
+  .step-answer .skips button { font-size: 12px }
+  .step-answer .choices button { font-size: 12.5px; padding: 8px }
+  .step-answer .choices strong { font-size: 14px }
+}
+@media(max-width: 355px) {
+  .step-answer .choices { grid-template-columns: 1fr }
+  .step-answer .skips svg { display: none }
+}
+
+.session .solution-cause summary { color: var(--blue); min-height: 38px; font-size: 13px; justify-content: flex-start }
+.session .solution-cause summary svg { margin-left: 6px }
+.session .solution-cause { margin-bottom: 0 }
+.session .solution-cause + h2 { margin-top: 6px }

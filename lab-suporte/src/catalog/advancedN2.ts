@@ -15,7 +15,7 @@ export const advancedN2Flows: Flow[] = [
     specialty: 'windows-sistema',
     nodes: {
       start: q(
-        'Você já confirmou o horário exato da falha e filtrou os logs System e Application nessa janela?',
+        'Confirmou a hora da falha e filtrou os logs System e Application nesse período?',
         [
           'Anote o minuto exato em que o sintoma ocorreu (ex.: 14:32) e confira o relógio da estação antes de ler os logs.',
           'Execute o comando abaixo no PowerShell ou abra eventvwr.msc › Logs do Windows › Sistema e Aplicativo, filtrando pelos níveis Crítico e Erro na janela de ±5 minutos do incidente.',
@@ -56,10 +56,10 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       camada_sistema: q(
-        'Os eventos Crítico ou Erro na janela da falha aparecem no log System ligados a disco, driver, rede ou energia?',
+        'No horário da falha, o log System mostra erro crítico ou erro de disco, driver, rede ou energia?',
         [
           'Abra eventvwr.msc › Logs do Windows › Sistema e inspecione os detalhes dos eventos filtrados na aba Geral.',
-          'Observe o ProviderName (origem) e o Event ID: por exemplo, Kernel-Power (41), disk/storahci/nvme (7, 51, 153), DNS Client (1014), Tcpip (4199) ou falhas de driver.',
+          'Observe o ProviderName (origem) e o Event ID, como Kernel-Power (41), disk/storahci/nvme (7, 51, 153), DNS Client (1014), Tcpip (4199) ou falhas de driver.',
         ],
         'Eventos no log System indicam falhas de camada baixa (kernel, driver, armazenamento, energia ou rede), exigindo tratativa diferente de erros de aplicativo em modo usuário.',
         ['Há erros de disco, driver, kernel, energia ou rede no log System no horário da falha.', 'causa_sistema'],
@@ -96,7 +96,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       camada_app: q(
-        'O log Application registra erro de aplicativo ou serviço (como Event ID 1000 ou 1026) com módulo de falha no mesmo minuto?',
+        'No mesmo minuto, o log Application indica falha de app ou serviço e o módulo afetado?',
         [
           'Rode o comando abaixo no PowerShell para listar o log Application ou abra Logs do Windows › Aplicativo no Visualizador de Eventos.',
           'Em eventos 1000 (Application Error), 1002 (Application Hang) ou 1026 (.NET Runtime), anote “Nome do aplicativo com falha”, “Nome do módulo com falha” (DLL) e o código de exceção.',
@@ -189,7 +189,7 @@ export const advancedN2Flows: Flow[] = [
         'Correlacionar logs Security/GPO e escalonar falha externa com evidência temporal',
         'Com os logs System e Application limpos na janela da falha, a causa provável está em autenticação/auditoria (Security), aplicação de Diretiva de Grupo (GPO) ou erro no servidor remoto.',
         [
-          'Rode gpresult /r para confirmar se todas as GPOs esperadas foram aplicadas e se não houve erro de comunicação com o Controlador de Domínio.',
+          'Rode gpresult /r para ver se todas as GPOs esperadas foram aplicadas e se não houve erro de comunicação com o Controlador de Domínio.',
           'Com permissão apropriada, verifique no log Security eventos na mesma janela (como 4625 falha de logon ou 4648 uso de credenciais explícitas) e o log GroupPolicy/Operational.',
           'Confira se o relógio da estação está sincronizado com o domínio e se a falha também ocorre em outra máquina do mesmo perfil, descartando problema exclusivo deste Windows.',
           'Consolide o recorte temporal confirmando que não houve erro local de sistema nem crash de aplicativo durante a reprodução.',
@@ -215,7 +215,7 @@ export const advancedN2Flows: Flow[] = [
     specialty: 'windows-sistema',
     nodes: {
       start: q(
-        'Há arquivos de despejo recentes em C:\\Windows\\Minidump ou evento BugCheck (Event ID 1001) no log System?',
+        'Há dump recente em C:\\Windows\\Minidump ou BugCheck 1001 no log System?',
         [
           'Verifique no Explorador de Arquivos (ou via PowerShell) se existem arquivos .dmp recentes na pasta C:\\Windows\\Minidump com data e hora compatíveis com a tela azul.',
           'Execute o comando abaixo no PowerShell para confirmar eventos BugCheck (1001), WER-SystemErrorReporting ou Kernel-Power (41) no log System.',
@@ -256,7 +256,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       tipo_erro: q(
-        'O código da tela azul ou o log System aponta erro de hardware (como WHEA_UNCORRECTABLE_ERROR, falha de disco ou memória)?',
+        'A tela azul ou o log System aponta falha de hardware, disco ou memória?',
         [
           'Compare o código Stop do evento 1001/tela azul: códigos como WHEA_UNCORRECTABLE_ERROR (0x124), MACHINE_CHECK_EXCEPTION ou erros recorrentes de disk/nvme apontam para hardware físico.',
           'Execute o comando abaixo para checar a saúde física (SMART) do SSD/HD e procure no log System eventos WHEA-Logger (Event ID 17, 18 ou 19) antes da queda.',
@@ -297,7 +297,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       mudanca_recente: q(
-        'As telas azuis começaram logo após uma atualização do Windows (KB), driver recente ou agente de segurança/VPN?',
+        'A tela azul surgiu após atualizar Windows, driver ou agente de segurança ou VPN?',
         [
           'Execute o comando abaixo no PowerShell para listar os últimos KBs instalados e compare as datas com o primeiro episódio de BSOD.',
           'Confira também em Configurações › Windows Update › Histórico de atualizações › Atualizações de driver e no log System se algum driver de vídeo, rede, dock USB-C ou VPN foi atualizado na mesma semana.',
@@ -412,10 +412,10 @@ export const advancedN2Flows: Flow[] = [
       'Nunca exclua pastas em C:\\Users nem chaves de perfil no Registro antes de confirmar backup validado fora do OneDrive e disponibilidade da chave de recuperação BitLocker.',
     nodes: {
       start: q(
-        'O usuário ainda entra no perfil original (sem estar preso em C:\\Users\\TEMP)?',
+        'O usuário consegue entrar no perfil original, fora de C:\\Users\\TEMP?',
         [
           'Execute o comando abaixo no Prompt de Comando da sessão do usuário para confirmar qual pasta de perfil o Windows realmente montou.',
-          'Verifique se aparece o nome esperado do usuário (ex.: C:\\Users\\nome.sobrenome) ou um perfil temporário (C:\\Users\\TEMP ou sufixo .TEMP / .000).',
+          'Veja se aparece o nome esperado do usuário (ex.: C:\\Users\\nome.sobrenome) ou um perfil temporário (C:\\Users\\TEMP ou sufixo .TEMP / .000).',
         ],
         'Quando o Windows entra em perfil temporário, tudo o que for salvo na Área de Trabalho ou Documentos durante essa sessão é apagado no próximo logoff — conter isso vem antes de qualquer migração.',
         ['Perfil original carregado (mesmo com falhas parciais) ou pasta original acessível.', 'inventario_dados'],
@@ -452,7 +452,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       inventario_dados: q(
-        'Arquivos locais fora do OneDrive, assinaturas do Outlook, favoritos e certificados pessoais já foram inventariados e copiados?',
+        'Já listou e copiou arquivos fora do OneDrive, assinaturas do Outlook, favoritos e certificados pessoais?',
         [
           'Verifique pastas fora do backup automático do OneDrive: Downloads, pastas na raiz C:\\, arquivos .PST antigos do Outlook, assinaturas (%appdata%\\Microsoft\\Signatures) e favoritos/perfis de navegadores (Edge/Chrome).',
           'Abra certmgr.msc (comando abaixo) e confira em Pessoal › Certificados se há certificados digitais A1/cliente exportáveis ou token/smartcard que precisam acompanhar o usuário.',
@@ -492,7 +492,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       bitlocker_pronto: q(
-        'A chave de recuperação BitLocker e a lista de impressoras, VPN e unidades de rede mapeadas já foram confirmadas?',
+        'Já confirmou a chave BitLocker e a lista de impressoras, VPN e unidades mapeadas?',
         [
           'Confirme no portal corporativo (Entra ID / Active Directory / Intune) se a chave de recuperação BitLocker de 48 dígitos da estação atual está registrada e acessível.',
           'Execute o comando abaixo para registrar as unidades de rede mapeadas (letras e caminhos UNC) e anote também impressoras, perfis VPN e aplicativos específicos instalados.',
@@ -607,7 +607,7 @@ export const advancedN2Flows: Flow[] = [
       'Nunca desative, pause ou crie exclusões amplas no EDR/Antivírus ou controle de aplicativos sem autorização formal da equipe de Segurança da Informação (SecOps/SOC).',
     nodes: {
       start: q(
-        'O arquivo ou aplicativo bloqueado é uma ferramenta corporativa homologada vinda de fonte oficial da empresa?',
+        'O arquivo ou app é homologado e veio de fonte oficial da empresa?',
         [
           'Confirme com o usuário exatamente o que ele tentou abrir ou executar e de onde o arquivo veio (instalador corporativo oficial, servidor interno, portal homologado ou anexo/download externo).',
           'Verifique o caminho completo exibido no alerta do Defender/EDR (ex.: C:\\Program Files\\... vs C:\\Users\\...\\Downloads ou pasta temporária de anexo).',
@@ -648,7 +648,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       evidencia_bloqueio: q(
-        'Há registro explícito do bloqueio no histórico do Defender/EDR ou no Visualizador de Eventos com caminho e horário exatos?',
+        'O Defender, EDR ou Visualizador de Eventos registra o bloqueio com caminho e hora exatos?',
         [
           'Abra Segurança do Windows › Proteção contra vírus e ameaças › Histórico de proteção (ou o console/notificação do EDR corporativo) e anote o caminho do arquivo, nome da regra/ameaça e horário.',
           'Consulte também os logs do Windows (Application e Logs de Aplicativos e Serviços › Microsoft › Windows › Windows Defender / AppLocker / CodeIntegrity) na janela do erro.',
@@ -689,10 +689,10 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       escopo_politica: q(
-        'O bloqueio atinge vários usuários ao mesmo tempo após atualização recente do sistema, assinatura de EDR ou política GPO?',
+        'Vários usuários foram bloqueados juntos após atualizar sistema, assinatura do EDR ou GPO?',
         [
           'Compare com pelo menos outro colega do mesmo setor que usa o mesmo aplicativo para saber se o bloqueio é coletivo ou isolado nesta estação.',
-          'Rode gpresult /r para verificar se houve aplicação recente de política de controle de aplicativos (AppLocker/WDAC/ASR) ou mudança de escopo de grupo.',
+          'Rode gpresult /r para ver se houve aplicação recente de política de controle de aplicativos (AppLocker/WDAC/ASR) ou mudança de escopo de grupo.',
         ],
         'Um falso positivo em lote após atualização de regra ou nova versão do ERP exige atuação prioritária do SOC na política central; já um bloqueio pontual segue fluxo padrão de validação de hash.',
         ['Bloqueio afeta vários usuários ou começou após atualização global de regra/sistema.', 'escalonar_soc_lote'],
@@ -767,7 +767,7 @@ export const advancedN2Flows: Flow[] = [
         [
           'Mantenha o EDR/antivírus 100% ativo e colete sem alterar o arquivo: caminho completo do executável/DLL, horário exato do bloqueio, usuário, hostname e mensagem/ID do alerta.',
           'Em PowerShell (somente leitura), gere o hash criptográfico com Get-FileHash "<caminho-do-arquivo>" -Algorithm SHA256 e confira também se o arquivo possui assinatura digital válida (Propriedades › Assinaturas Digitais).',
-          'Verifique se o executável está instalado no diretório padrão aprovado (muitas políticas liberam apenas C:\\Program Files e bloqueiam execuções em C:\\Users ou Temp).',
+          'Veja se o executável está instalado no diretório padrão aprovado (muitas políticas liberam apenas C:\\Program Files e bloqueiam execuções em C:\\Users ou Temp).',
           'Abra solicitação formal para SecOps/SOC anexando o hash SHA-256, caminho, fabricante, justificativa de negócio e o recorte do log de bloqueio.',
         ],
         'Após a aprovação e sincronização da regra específica pela Segurança, teste novamente a execução do aplicativo homologado confirmando operação normal com o EDR ativo.',
@@ -804,7 +804,7 @@ export const advancedN2Flows: Flow[] = [
     specialty: 'windows-sistema',
     nodes: {
       start: q(
-        'Durante os picos de lentidão, o Monitor de Recursos (resmon) mostra fila de disco alta ou tempo de resposta elevado no armazenamento?',
+        'Na lentidão, o resmon mostra fila alta ou resposta lenta do disco?',
         [
           'Abra o Gerenciador de Tarefas (taskmgr) › aba Desempenho › “Abrir Monitor de Recursos” (ou pressione Windows + R, digite resmon e tecle Enter) e clique na aba Disco.',
           'Observe durante um episódio de lentidão o gráfico “Tamanho da Fila de Disco” (acima de 2 de forma sustentada indica gargalo) e, em “Atividade de Disco”, a coluna “Tempo de Resposta (ms)” e o processo/arquivo no topo.',
@@ -844,7 +844,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       saude_disco: q(
-        'O volume C: está com pouco espaço livre (< 15%) ou o disco físico apresenta alerta de saúde (Warning/Unhealthy)?',
+        'O C: tem menos de 15% livres ou o disco indica Warning ou Unhealthy?',
         [
           'Rode o comando abaixo no PowerShell para checar se o disco é SSD ou HDD e se o HealthStatus está Healthy ou em alerta (Warning/Unhealthy).',
           'Confira também com Get-Volume quanto espaço livre resta em C: — SSDs quase cheios perdem desempenho de gravação abruptamente e geram alta fila de I/O.',
@@ -885,7 +885,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       vazamento_ram: q(
-        'Um processo específico cresce continuamente na memória RAM ao longo das horas sem liberar uso mesmo em repouso?',
+        'O consumo de RAM de um processo cresce por horas, mesmo em repouso?',
         [
           'Execute o comando abaixo no PowerShell duas ou três vezes com intervalo de 15 a 30 minutos (ou acompanhe em resmon › aba Memória › Conjunto de Trabalho e Falhas Graves/seg).',
           'Compare se o mesmo executável (ex.: navegador, ERP, agente corporativo ou serviço) aumenta WorkingSet64 progressivamente até empurrar a RAM total acima de 85%–90% e disparar paginação.',
@@ -984,7 +984,7 @@ export const advancedN2Flows: Flow[] = [
           'No Gerenciador de Tarefas › Desempenho › CPU, verifique a Velocidade em GHz durante a lentidão: clock travado abaixo de 0,80 GHz indica thermal throttling ou perfil de energia restritivo (cheque powercfg.cpl e carregador original).',
           'Confira “Tempo de atividade” na aba CPU — se o equipamento estiver há muitos dias sem reiniciar (devido à Inicialização Rápida), salve o trabalho e execute Reiniciar.',
           'No resmon › aba Rede, observe se o atraso acontece apenas quando o aplicativo aguarda resposta de um servidor remoto (latência de rede/VPN confundida com lentidão do PC).',
-          'Verifique se há atualização pendente de BIOS/firmware ou driver de chipset homologado pelo fabricante para correção de gerenciamento de energia.',
+          'Veja se há atualização pendente de BIOS/firmware ou driver de chipset homologado pelo fabricante para correção de gerenciamento de energia.',
         ],
         'Repita a operação do usuário acompanhando velocidade da CPU (GHz) e resposta do sistema, confirmando eliminação dos engasgos.',
         'Encaminhe para Hardware (se houver throttling térmico/clock travado mesmo frio e na tomada) ou Redes/Aplicação (se o atraso estiver em resposta remota), anexando as métricas do Gerenciador de Tarefas e resmon.',
@@ -1009,7 +1009,7 @@ export const advancedN2Flows: Flow[] = [
       'Nunca acesse opções avançadas do WinRE sem primeiro validar a chave de recuperação BitLocker de 48 dígitos no portal corporativo e jamais selecione “Remover tudo” sem backup validado.',
     nodes: {
       start: q(
-        'A chave de recuperação BitLocker de 48 dígitos já foi localizada para este equipamento (ou confirmado que o disco não usa BitLocker)?',
+        'Já localizou a chave BitLocker de 48 dígitos ou confirmou que o disco não usa BitLocker?',
         [
           'Antes de reiniciar para o Ambiente de Recuperação (WinRE), consulte o portal corporativo (Entra ID, Active Directory ou Intune) pelo hostname/patrimônio ou pelos 8 primeiros caracteres do ID da chave caso a tela azul do BitLocker já esteja visível.',
           'Confirme que você tem a chave de 48 dígitos em mãos (ou a confirmação oficial de que o equipamento não possui criptografia BitLocker ativa).',
@@ -1048,10 +1048,10 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       pos_update: q(
-        'A falha de inicialização começou logo após uma atualização do Windows Update ou instalação de driver?',
+        'A inicialização falhou após uma atualização do Windows ou instalação de driver?',
         [
           'Pergunte ao usuário se o computador exibiu “Trabalhando nas atualizações” / “Atualizando e reiniciando” antes de parar de subir, ou se houve instalação recente de driver/BIOS.',
-          'No WinRE (Solução de Problemas › Opções Avançadas), verifique se está disponível a opção “Desinstalar Atualizações” (qualidade mais recente ou recursos mais recentes).',
+          'No WinRE (Solução de Problemas › Opções Avançadas), veja se está disponível a opção “Desinstalar Atualizações” (qualidade mais recente ou recursos mais recentes).',
         ],
         'Quando o boot quebra logo após um patch cumulativo ou atualização de recurso, reverter a atualização específica pelo WinRE costuma restaurar o Windows em minutos sem tocar nos arquivos do usuário.',
         ['Falha começou imediatamente após atualização do Windows ou driver recente.', 'desinstalar_update_winre'],
@@ -1087,7 +1087,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       ponto_restauracao: q(
-        'O WinRE oferece um ponto de Restauração do Sistema recente ou permite subir em Modo de Segurança?',
+        'O WinRE tem ponto de restauração recente ou permite iniciar em Modo de Segurança?',
         [
           'Em WinRE › Solução de Problemas › Opções Avançadas, clique em “Restauração do Sistema” para conferir se há um ponto salvo anterior ao início da falha.',
           'Caso não haja ponto de restauração, verifique em “Configurações de Inicialização › Reiniciar” se o Windows consegue subir em Modo de Segurança (opção 4 ou 5 com rede) para diagnóstico e backup.',
@@ -1131,7 +1131,7 @@ export const advancedN2Flows: Flow[] = [
         [
           'Anote o hostname, patrimônio/serial da estação e, se a tela de recuperação já estiver aberta, os 8 primeiros caracteres do “ID da chave de recuperação”.',
           'Solicite ou consulte a chave pelo fluxo oficial de TI (Entra ID, Active Directory ou cofre de chaves Intune/MBAM) confirmando a identidade do solicitante.',
-          'Antes de digitar a chave, remova pendrives, HDs externos e docks USB-C e reinicie uma vez para confirmar se o alerta do TPM não era apenas dispositivo externo no boot.',
+          'Antes de digitar a chave, remova pendrives, HDs externos e docks USB-C e reinicie uma vez para ver se o alerta do TPM não era apenas dispositivo externo no boot.',
           'Somente com a chave em mãos retome o fluxo do WinRE (desinstalar atualização, Restauração do Sistema ou Reparo de Inicialização).',
         ],
         'Confirme que a chave de 48 dígitos desbloqueia o volume C: no WinRE (ou permite o boot normal após remover periféricos externos).',
@@ -1206,10 +1206,10 @@ export const advancedN2Flows: Flow[] = [
     specialty: 'windows-sistema',
     nodes: {
       start: q(
-        'Os usuários afetados compartilham a mesma localidade física, sub-rede/VLAN ou conexão VPN?',
+        'Os afetados usam o mesmo local, sub-rede, VLAN ou VPN?',
         [
           'Compare pelo menos 3 chamados recorrentes ou usuários afetados rodando o comando abaixo em dois deles: confira IPv4, máscara/sub-rede, gateway padrão, servidores DNS e se estão na mesma sala/andar ou na mesma VPN.',
-          'Verifique se usuários em outro andar, outra VLAN ou outra conexão (ex.: cabo vs Wi-Fi ou fora da VPN) passam ilesos pelo mesmo sintoma.',
+          'Veja se usuários em outro andar, outra VLAN ou outra conexão (ex.: cabo vs Wi-Fi ou fora da VPN) passam ilesos pelo mesmo sintoma.',
         ],
         'Mapear o padrão de rede logo no início evita aplicar paliativos individuais em dezenas de PCs quando a causa raiz está em um switch, AP, escopo DHCP, VLAN ou concentrador VPN.',
         ['Todos os afetados estão na mesma sub-rede/VLAN, localidade ou túnel VPN.', 'escopo_rede'],
@@ -1246,7 +1246,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       escopo_gpo_ou_kb: q(
-        'As estações afetadas pertencem à mesma OU/GPO, modelo de imagem ou receberam o mesmo update (KB) recentemente?',
+        'Os PCs compartilham OU, GPO, imagem ou atualização recente (KB)?',
         [
           'Execute gpresult /r em duas estações afetadas e compare com uma estação saudável para checar se o grupo de afetados recebeu uma nova GPO, script de logon ou política de proxy/segurança.',
           'Cruze também com Get-HotFix (últimos KBs instalados) e versão do software corporativo para ver se todas as máquinas afetadas compartilham o mesmo patch recente.',
@@ -1286,9 +1286,9 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       escopo_servidor: q(
-        'A falha recorrente acontece somente ao acessar um mesmo servidor, fila compartilhada ou aplicação centralizada?',
+        'A falha só se repete no mesmo servidor, fila compartilhada ou aplicação central?',
         [
-          'Verifique se os usuários conseguem trabalhar normalmente nos demais recursos enquanto apenas um sistema web, servidor de arquivos SMB, fila de impressão ou banco de dados apresenta erro.',
+          'Veja se os usuários conseguem trabalhar normalmente nos demais recursos enquanto apenas um sistema web, servidor de arquivos SMB, fila de impressão ou banco de dados apresenta erro.',
           'Execute o comando abaixo (trocando host e porta pelo serviço afetado, como 443 HTTPS ou 445 SMB) a partir de duas estações para testar se a porta TCP do servidor responde de forma estável.',
         ],
         'Identificar que o denominador comum é um único servidor ou aplicação central permite unificar chamados em um incidente principal e acionar diretamente a equipe responsável pelo serviço.',
@@ -1401,7 +1401,7 @@ export const advancedN2Flows: Flow[] = [
     specialty: 'windows-sistema',
     nodes: {
       start: q(
-        'O chamado já contém passo a passo reproduzível, mensagem de erro literal, versão do ambiente e escopo de impacto?',
+        'O chamado inclui como reproduzir, erro exato, versão do ambiente e quem foi afetado?',
         [
           'Revise se o relato descreve exatamente o que o usuário fez (passo 1, 2, 3), o resultado esperado, o erro literal exibido e se afeta 1 usuário, um setor ou a empresa inteira.',
           'Confirme também os dados mínimos do ambiente: hostname, usuário afetado, build do Windows (comando abaixo) e versão exata do aplicativo ou firmware envolvido.',
@@ -1441,9 +1441,9 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       evidencias_tecnicas: q(
-        'Os logs com timestamp exato, o estado da rede/serviço e a lista objetiva de testes já executados foram anexados?',
+        'Já anexou logs com horários exatos, estado da rede e serviço e lista de testes?',
         [
-          'Verifique se você anexou evidências datadas (como saída do comando abaixo, Event IDs, Minidump, captura de erro ou teste de porta TCP) com hora e fuso corretos.',
+          'Veja se você anexou evidências datadas (como saída do comando abaixo, Event IDs, Minidump, captura de erro ou teste de porta TCP) com hora e fuso corretos.',
           'Confirme que o histórico lista claramente cada teste já feito e seu resultado objetivo (ex.: “testado em outro perfil: falha persiste; testado em outra rede: falha persiste”), evitando que o N3 repita o que já foi descartado.',
         ],
         'Provar o que já foi testado e anexar logs ancorados no horário exato permite ao N3 começar na camada onde o N2 parou, em vez de recomeçar do zero.',
@@ -1482,7 +1482,7 @@ export const advancedN2Flows: Flow[] = [
         },
       ),
       contingencia_ativa: q(
-        'O usuário ou setor já tem plano de contingência combinado e dados de contato/janela de manutenção definidos para o N3?',
+        'Já combinaram contingência, contato e janela de manutenção com o setor para o N3?',
         [
           'Confirme se o usuário consegue seguir trabalhando por um contorno temporário (ex.: versão web, estação reserva, outra impressora ou processo alternativo) enquanto aguarda o N3 ou fornecedor.',
           'Registre o contato direto do usuário/responsável, melhor horário para acesso remoto ou intervenção e, em chamados de hardware/fornecedor, o serial e versão de BIOS (comando abaixo).',

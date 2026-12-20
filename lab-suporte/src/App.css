@@ -2031,3 +2031,10 @@ header .icon.beginner-active {
     padding: 5px 1px;
   }
 }
+
+@media (max-width: 650px) {
+  :root:not([data-theme="dark"]) .main-tabs button.active { color: #005aab }
+  .session-bar .session-counts { display: none }
+  .session-bar .session-bar-inner { flex-wrap: nowrap; gap: 4px; padding-block: 3px }
+  .session-bar .session-bar-inner > span { gap: 5px }
+}

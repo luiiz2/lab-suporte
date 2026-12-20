@@ -10,7 +10,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'printer',
     nodes: {
       start: q(
-        'Onde o usuário inicia a digitalização que está falhando?',
+        'Onde começa a digitalização que falha?',
         [
           'Confirme se o usuário aperta o botão direto no visor da multifuncional — para enviar a uma pasta de rede (SMB, compartilhamento de pastas) ou por e-mail (SMTP, servidor de envio) — ou se usa um aplicativo no Windows.',
           'Observe se o papel é colocado no vidro plano ou no ADF (alimentador automático de folhas no topo) e anote qualquer mensagem exibida no visor.',
@@ -38,7 +38,7 @@ export const printSystemFlows: Flow[] = [
       pc: q(
         'O scanner aparece sem ícone de alerta no Gerenciador de Dispositivos?',
         [
-          'Confira o cabo USB nas duas pontas (ou confirme que a multifuncional de rede está ligada), pressione Windows + R, digite devmgmt.msc e tecle Enter.',
+          'Confira o cabo USB nas duas pontas (ou confirme que a multifuncional de rede está ligada), pressione Windows + R, digite devmgmt.msc › Enter.',
           'Expanda “Dispositivos de imagem” e “Impressoras” e veja se o modelo do scanner aparece listado sem triângulo amarelo nem ícone de dispositivo desabilitado.',
         ],
         'Se o Windows já reconhece o scanner sem erro, o travamento costuma estar no serviço WIA (Aquisição de Imagens) ou no programa; se não aparece, o foco é cabo ou driver.',
@@ -52,7 +52,7 @@ export const printSystemFlows: Flow[] = [
         [
           'Anote o código e a mensagem exata exibidos no visor da multifuncional (ex.: “Falha de login SMB”, “Erro de autenticação” ou “Pasta não encontrada”).',
           'No computador, confira se a pasta de rede de destino ainda existe e tem espaço livre disponível.',
-          'Teste digitalizar uma folha simples para outro destino cadastrado no painel (por exemplo, outro e-mail corporativo) para descobrir se a falha é geral ou apenas naquela pasta.',
+          'Teste digitalizar uma folha simples para outro destino cadastrado no painel (ex.: outro e-mail corporativo) para descobrir se a falha é geral ou apenas naquela pasta.',
           'Se o usuário tiver urgência, ofereça digitalizar temporariamente pelo aplicativo Scanner do Windows (caso o equipamento esteja instalado no PC) ou em outra multifuncional do setor.',
         ],
         'Após corrigir a conta de serviço ou a permissão da pasta, digitalize uma folha de teste pelo painel e confirme que o PDF chegou completo no destino.',
@@ -66,7 +66,7 @@ export const printSystemFlows: Flow[] = [
           'Verifique no visor físico se há aviso de tampa aberta, atolamento ou luz vermelha piscando.',
           'Confira o cabo de energia e o cabo de rede atrás do equipamento e no ponto de parede, observando se as luzes da porta de rede acendem.',
           'Se o visor estiver travado e ninguém estiver imprimindo, desligue a multifuncional no botão de energia, aguarde 30 segundos e ligue novamente.',
-          'No Windows, abra a fila da impressora e certifique-se de que a opção “Usar impressora offline” está desmarcada.',
+          'Se a impressora estiver offline, confira a conexão. No app Obter Ajuda, procure a solução de problemas da impressora.',
         ],
         'Confirme que o visor mostra “Pronta”, imprima uma página de teste pela rede e conclua uma digitalização simples.',
         'Se continuar sem IP ou sem resposta após conferir cabos e reiniciar, acione infraestrutura de rede (ponto de rede) ou a manutenção de impressão com o patrimônio do equipamento.',
@@ -77,7 +77,7 @@ export const printSystemFlows: Flow[] = [
         'O equipamento está conectado e reconhecido pelo Windows, mas o serviço WIA (Aquisição de Imagens do Windows, processo stisvc) ou o aplicativo de digitalização travou.',
         [
           'Feche todos os programas que possam estar segurando o scanner (aplicativo do fabricante, Adobe Reader, navegador ou outro software de digitalização).',
-          'Pressione Windows + R, digite services.msc e tecle Enter; localize “Aquisição de Imagens do Windows (WIA)”, clique com o botão direito e escolha “Reiniciar” (ou rode o comando abaixo no PowerShell como administrador).',
+          'Windows + R › services.msc e tecle Enter; localize “Aquisição de Imagens do Windows (WIA)”, clique com o botão direito e escolha “Reiniciar” (ou rode o comando abaixo no PowerShell como administrador).',
           'Teste digitalizar uma folha usando o aplicativo nativo “Scanner do Windows” (ou “Fax e Scanner do Windows”) para descartar defeito no programa habitual do usuário.',
           'Se digitalizar pelo vidro mas falhar no alimentador superior (ADF), selecione explicitamente “Alimentador” nas opções do programa e confira se o papel está bem encostado no sensor.',
         ],
@@ -90,7 +90,7 @@ export const printSystemFlows: Flow[] = [
         'O Windows não está detectando o scanner fisicamente ou o pacote completo de driver do fabricante está ausente/corrompido (drivers genéricos costumam instalar só a impressora).',
         [
           'Desconecte e reconecte o cabo USB do scanner diretamente em outra porta USB traseira do computador, evitando hubs ou extensores.',
-          'Se a multifuncional for de rede, confira em Windows + I › Bluetooth e dispositivos (Windows 11) ou Dispositivos (Windows 10) › Impressoras e scanners se ela está instalada pelo IP/driver oficial e não apenas como driver genérico.',
+          'Em Windows + I › Bluetooth e dispositivos › Impressoras e scanners, procure a multifuncional de rede. Confirme o driver e a porta com a TI.',
           'No Gerenciador de Dispositivos (devmgmt.msc), clique em Ação › Verificar se há alterações de hardware para forçar a detecção.',
           'Reinstale o pacote completo (impressora + scanner) homologado pela empresa usando acesso administrativo.',
         ],
@@ -111,7 +111,7 @@ export const printSystemFlows: Flow[] = [
       'A área do fusor (rolo interno aquecido que fixa o toner no papel) pode causar queimaduras. Nunca use tesoura, chave de fenda ou objetos pontiagudos perto de engrenagens e sensores.',
     nodes: {
       start: q(
-        'A folha presa está visível e acessível pela tampa indicada no painel da impressora?',
+        'A folha presa está visível e acessível pela tampa indicada?',
         [
           'Leia o aviso ou diagrama no visor da impressora para identificar exatamente qual tampa abrir (bandeja inferior, tampa traseira, tampa frontal do toner ou alimentador superior ADF).',
           'Se o papel estiver próximo ao fusor (rolo interno muito quente que fixa o toner), desligue o equipamento e aguarde alguns minutos antes de abrir.',
@@ -123,7 +123,7 @@ export const printSystemFlows: Flow[] = [
         { visual: 'hw-printer-sensors-rollers' },
       ),
       retirar: q(
-        'Depois de retirar a folha e conferir a bandeja, a impressora ainda atola ou puxa várias folhas juntas?',
+        'Após retirar o papel e conferir a bandeja, ainda atola ou puxa folhas juntas?',
         [
           'Segure a folha presa com as duas mãos e puxe bem devagar no sentido de passagem do papel, sem dar trancos, conferindo se ela saiu inteira (sem pontas rasgadas).',
           'Retire a pilha da bandeja, folheie as folhas para soltar umidade ou estática, elimine páginas amassadas, grampos e clipes, e encoste as guias laterais sem esmagar o papel.',
@@ -174,7 +174,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'printer',
     nodes: {
       start: q(
-        'A página de status impressa direto pelo painel da impressora também sai manchada, riscada ou clara?',
+        'A página de status impressa pelo painel também sai manchada, riscada ou clara?',
         [
           'Pelo menu físico do próprio equipamento (sem usar o computador), procure “Relatórios”, “Página de configuração” ou “Status de suprimentos” e imprima uma folha.',
           'Compare a qualidade dessa página interna com o documento do usuário e anote os níveis restantes de toner/tinta e unidade de imagem (cilindro) exibidos no relatório.',
@@ -201,7 +201,7 @@ export const printSystemFlows: Flow[] = [
         'Modo rascunho, economia de toner ou ajuste no computador',
         'A impressora física está saudável, mas as preferências no Windows ou no programa estão configuradas em baixa qualidade (Rascunho/Economia de Toner) ou o próprio arquivo original é claro.',
         [
-          'Abra Windows + I › Bluetooth e dispositivos (Windows 11) ou Dispositivos (Windows 10) › Impressoras e scanners, clique na impressora e abra “Preferências de impressão”.',
+          'Windows + I › Bluetooth e dispositivos › Impressoras e scanners › impressora › Preferências de impressão.',
           'Na guia de Qualidade ou Papel, desmarque “Modo Rascunho” ou “Economia de Toner (EconoMode)” e ajuste a resolução para “Normal” ou “600 dpi”.',
           'Na janela de impressão do aplicativo usado (Chrome, Adobe Reader, Word), confira se não há opção de economia de tinta ou escala de cinza ativada sem querer.',
           'Imprima um texto simples do Bloco de Notas ou Word para descartar defeito apenas em um PDF ou imagem escaneada já fraca na origem.',
@@ -221,9 +221,9 @@ export const printSystemFlows: Flow[] = [
     icon: 'printer',
     nodes: {
       start: q(
-        'O comando Get-Service Spooler mostra o Status como Stopped (Parado)?',
+        'O Get-Service Spooler indica Stopped (Parado)?',
         [
-          'Pressione Windows + R, digite powershell e tecle Enter.',
+          'Windows + R › powershell › Enter.',
           'Execute o comando abaixo e leia a coluna Status — Spooler é o serviço do Windows que controla a fila de impressão e conversa com as impressoras.',
         ],
         'Quando o serviço Spooler cai, todas as impressoras somem das Configurações e qualquer programa retorna erro imediato ao tentar imprimir.',
@@ -235,7 +235,7 @@ export const printSystemFlows: Flow[] = [
         'Após iniciar o serviço Spooler manualmente, ele volta a parar sozinho em poucos segundos?',
         [
           'Se for a estação local e o procedimento de TI autorizar iniciar o serviço, use services.msc com permissão administrativa e clique em “Iniciar” no Spooler de Impressão. Para servidor de impressão ou serviço desativado por política, acione o responsável.',
-          'Aguarde cerca de 15 segundos e rode novamente Get-Service Spooler no PowerShell para verificar se o status continua em Running (Em execução).',
+          'Aguarde cerca de 15 segundos e rode novamente Get-Service Spooler no PowerShell para ver se o status continua em Running (Em execução).',
         ],
         'Se o Spooler para novamente ao iniciar, um trabalho, driver, dependência ou política pode estar interferindo. O horário do evento ajuda a investigar.',
         ['Volta para Stopped logo após iniciar ou assim que um documento é enviado.', 'corrompido'],
@@ -259,9 +259,9 @@ export const printSystemFlows: Flow[] = [
         'Spooler reiniciado e estável',
         'O serviço de impressão havia travado pontualmente após um documento parado na fila ou retorno da suspensão do Windows.',
         [
-          'Abra Windows + I › Impressoras e scanners e confirme que a impressora padrão voltou a aparecer na lista.',
+          'Windows + I › Bluetooth e dispositivos › Impressoras e scanners. Veja se a impressora padrão reapareceu.',
           'Abra a fila da impressora. Com o titular, cancele somente o trabalho dele que permanece com status “Erro”.',
-          'No menu da fila, confira se “Usar impressora offline” e “Pausar impressão” estão desmarcadas.',
+          'Abra a fila de impressão e confira o estado dos trabalhos. Se estiver offline, verifique a conexão.',
         ],
         'Imprima uma página de teste simples e confirme que o trabalho sai da fila e imprime corretamente.',
         'Se o Spooler voltar a parar sozinho no mesmo dia, encaminhe ao N2 para atualizar o driver da impressora e revisar os eventos PrintService no Visualizador de Eventos.',
@@ -271,8 +271,8 @@ export const printSystemFlows: Flow[] = [
         'Spooler ativo — verificar a fila, a porta e a impressora',
         'Como o serviço está em execução, verifique o estado da fila, a comunicação com a impressora e os trabalhos. Um serviço em execução também pode falhar ao processar uma tarefa.',
         [
-          'Abra Windows + I › Bluetooth e dispositivos (Windows 11) ou Dispositivos (Windows 10) › Impressoras e scanners, clique na impressora e abra “Abrir fila de impressão”.',
-          'Abra o menu da fila (três pontinhos no Windows 11 ou menu “Impressora” no Windows 10) e desmarque “Usar impressora offline” e “Pausar impressão”.',
+          'Windows + I › Bluetooth e dispositivos › Impressoras e scanners. Escolha a impressora e selecione Abrir fila de impressão.',
+          'Se aparecer offline, verifique a conexão e use a solução de problemas da impressora no aplicativo Obter Ajuda.',
           'Com o titular, cancele somente o trabalho dele que está em “Erro”. Para trabalho de terceiro ou fila compartilhada travada, acione a equipe de Impressão.',
           'Se a falha for só nesta estação e não houver trabalhos em andamento, reinicie o Spooler local em services.msc com autorização e permissão administrativa.',
         ],
@@ -291,7 +291,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'printer',
     nodes: {
       start: q(
-        'Qual sintoma aparece ao imprimir na impressora térmica de etiquetas?',
+        'Qual é a falha ao imprimir etiquetas?',
         [
           'Envie uma etiqueta de teste e observe se o conteúdo sai impresso, mas torto, cortado no meio ou pulando etiquetas em branco entre uma e outra.',
           'Se a etiqueta sair completamente em branco ou o LED ficar vermelho/piscando, abra a tampa para conferir o rolo de etiquetas e o ribbon (fita de tinta usada em modelos de transferência térmica).',
@@ -309,7 +309,7 @@ export const printSystemFlows: Flow[] = [
         'Tamanho da etiqueta ou calibração do sensor desalinhada',
         'As dimensões cadastradas no driver do Windows não batem com o rolo instalado ou o sensor óptico perdeu a referência do espaço (gap) entre uma etiqueta e outra.',
         [
-          'Meça fisicamente com régua a largura e a altura de uma etiqueta do rolo em milímetros (por exemplo, 100 x 50 mm ou 40 x 25 mm).',
+          'Meça fisicamente com régua a largura e a altura de uma etiqueta do rolo em milímetros (ex.: 100 x 50 mm ou 40 x 25 mm).',
           'No Windows, abra Impressoras e scanners › selecione a impressora térmica › Preferências de impressão e ajuste Largura, Altura e Orientação exatamente para o tamanho do rolo.',
           'Nas mesmas Preferências (guia Opções/Estoque), confirme o tipo de sensor de mídia: “Espaço / Gap” (etiquetas com intervalo) ou “Marca preta” (tarja preta no verso).',
           'Faça a calibração física de mídia na impressora (na maioria dos modelos Zebra, com ela ligada e tampa fechada, segure o botão Feed/Avançar até o LED piscar duas vezes e solte; ela avançará algumas etiquetas lendo o gap).',
@@ -325,7 +325,7 @@ export const printSystemFlows: Flow[] = [
         [
           'Abra a tampa e confirme se o lado das etiquetas está voltado para cima (encostado na cabeça térmica) e bem alinhado dentro das guias laterais.',
           'Faça o teste da unha na etiqueta: passe a unha com firmeza sobre o papel — se aparecer um risco escuro, é papel térmico direto (não usa ribbon); se não riscar, exige ribbon instalado com o lado fosco encostado na etiqueta.',
-          'Verifique se o ribbon não está rasgado, frouxo ou no final do rolo, e verifique se não há cola acumulada no rolete.',
+          'Veja se o ribbon não está rasgado, frouxo ou no final do rolo, e veja se não há cola acumulada no rolete.',
           'Feche a tampa pressionando firmemente os dois lados até travar com clique e aperte uma vez o botão Feed (Avançar) para conferir se o LED fica verde fixo.',
         ],
         'Confirme LED verde estável e imprima duas etiquetas de teste conferindo nitidez e leitura do código de barras.',
@@ -343,7 +343,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'printer',
     nodes: {
       start: q(
-        'O leitor da impressora reconhece o crachá ou PIN e abre a conta do usuário na tela?',
+        'O leitor aceita o crachá ou PIN e abre a conta do usuário?',
         [
           'Peça ao titular para aproximar o crachá no leitor (ou digitar o próprio PIN sem revelar a senha) e observe a tela da multifuncional.',
           'Veja se o visor exibe o nome do usuário e o menu de impressão segura ou se mostra erro de leitura/cadastro.',
@@ -368,7 +368,7 @@ export const printSystemFlows: Flow[] = [
         'Documento na fila errada, expirado ou bloqueado por cota',
         'O crachá autenticou normalmente, mas o arquivo foi enviado para outra impressora, expirou na fila segura, ou a conta atingiu limite de cota/restrição de cor.',
         [
-          'No computador do usuário, abra a janela de impressão e confira se foi escolhida a fila segura oficial (Follow-Me / Impressão Segura) e não uma impressora local ou PDF.',
+          'No PC do usuário, abra a janela de impressão e confira se foi escolhida a fila segura oficial (Follow-Me / Impressão Segura) e não uma impressora local ou PDF.',
           'Verifique na fila de impressão do Windows se o trabalho não ficou travado com status “Erro” ou “Pausado” no próprio PC antes de chegar ao servidor.',
           'Confirme se o usuário está logado no Windows com a mesma conta corporativa ligada ao crachá (arquivos enviados há muitas horas também podem expirar automaticamente).',
           'Leia o visor da multifuncional para checar aviso de cota esgotada ou bloqueio de cor — teste enviar uma página simples em preto e branco.',
@@ -393,7 +393,7 @@ export const printSystemFlows: Flow[] = [
         'Leitor de crachá desconectado ou sistema de bilhetagem indisponível',
         'O leitor de aproximação perdeu contato com a multifuncional (cabo USB solto ou travamento local) ou o serviço de bilhetagem está fora de comunicação.',
         [
-          'Verifique se o LED do leitor está aceso e confira visualmente se o cabo USB que liga o leitor à porta da multifuncional está bem encaixado.',
+          'Veja se o LED do leitor está aceso e confira visualmente se o cabo USB que liga o leitor à porta da multifuncional está bem encaixado.',
           'Teste se o login manual/PIN na tela funciona: se retornar erro de conexão com servidor, o problema é no serviço de bilhetagem ou rede da impressora.',
           'Se ninguém estiver imprimindo e o leitor não responder, desligue a multifuncional no botão de energia, aguarde 30 segundos e religue.',
           'Direcione o usuário temporariamente para outra multifuncional do setor para liberar o trabalho da fila Follow-Me.',
@@ -413,7 +413,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'printer',
     nodes: {
       start: q(
-        'Ao salvar o PDF na pasta local Documentos com o nome simples teste.pdf, o arquivo é gerado e abre normalmente?',
+        'O arquivo teste.pdf salvo em Documentos é criado e abre?',
         [
           'Escolha “Microsoft Print to PDF” no programa usado e, na janela de salvar, selecione a pasta local Documentos (em C:) digitando apenas teste.pdf, sem vírgulas, acentos ou símbolos.',
           'Abra o arquivo teste.pdf gerado e confira se ele tem tamanho maior que 0 KB e exibe as páginas corretamente.',
@@ -427,7 +427,7 @@ export const printSystemFlows: Flow[] = [
         'Restrição no nome do arquivo ou no caminho de destino anterior',
         'O Microsoft Print to PDF está funcionando normalmente; a falha ocorreu por vírgula ou caractere inválido no nome do arquivo, caminho de rede muito longo ou falta de permissão na pasta anterior.',
         [
-          'Gere o PDF primeiro na pasta local Documentos com nome curto e sem vírgulas ou símbolos especiais (por exemplo, relatorio_abril.pdf).',
+          'Gere o PDF primeiro na pasta local Documentos com nome curto e sem vírgulas ou símbolos especiais (ex.: relatorio_abril.pdf).',
           'Depois de salvo e conferido, mova ou copie o PDF pronto para a pasta de rede ou OneDrive de destino.',
           'No Word, Excel e PowerPoint, oriente a usar Arquivo › Salvar como › PDF (ou Exportar › Criar PDF), que é mais rápido e não sofre com travas da impressora virtual.',
           'Se o Windows negar colar o PDF na pasta de rede original, anote o caminho completo e a mensagem de erro para verificar permissões.',
@@ -440,7 +440,7 @@ export const printSystemFlows: Flow[] = [
         'Falha no Microsoft Print to PDF, Spooler ou falta de espaço',
         'A impressora virtual Microsoft Print to PDF depende do serviço Spooler (fila de impressão) e de espaço livre em C:; se um deles trava ou o recurso do Windows corrompe, o arquivo sai com 0 KB ou falha.',
         [
-          'Execute Get-Service Spooler; Get-Volume C no PowerShell para confirmar se o serviço Spooler está em Running e se há espaço livre em C:.',
+          'Execute Get-Service Spooler; Get-Volume C no PowerShell para ver se o serviço Spooler está em Running e se há espaço livre em C:.',
           'Se o Spooler local estiver parado ou travado, confira se não há impressões em andamento e use services.msc para reiniciá-lo somente com autorização e permissão administrativa.',
           'Como alternativa imediata para o usuário não ficar parado, use “Salvar como PDF” nativo do navegador (Chrome/Edge) ou “Salvar como › PDF” direto no Office.',
           'Com acesso administrativo, reative o recurso em Painel de Controle › Programas e Recursos › Ativar ou desativar recursos do Windows: desmarque “Imprimir em PDF da Microsoft”, clique em OK, aguarde, marque novamente e clique em OK.',
@@ -461,7 +461,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'printer',
     nodes: {
       start: q(
-        'Onde a impressão sai com frente e verso (duplex), cor ou bandeja errados?',
+        'Onde estão errados o duplex, a cor ou a bandeja?',
         [
           'Compare a janela de impressão do programa usado (ex.: Chrome, Edge ou Adobe Reader) imprimindo uma página simples de teste pelo Bloco de Notas ou Word.',
           'Observe se apenas o programa afetado mostra opções próprias (como “Mais definições” no navegador ou “Configurar página” no leitor de PDF) divergindo do padrão.',
@@ -492,7 +492,7 @@ export const printSystemFlows: Flow[] = [
         'Padrão da fila no Windows ou política corporativa de impressão',
         'As Preferências de Impressão da fila estão gravadas com outro padrão (bandeja, duplex ou monocromático), ou uma política corporativa bloqueia cor e 1 lado para redução de custos.',
         [
-          'Abra Windows + I › Bluetooth e dispositivos (Windows 11) ou Dispositivos (Windows 10) › Impressoras e scanners, selecione a impressora e clique em “Preferências de impressão”.',
+          'Windows + I › Bluetooth e dispositivos › Impressoras e scanners › impressora › Preferências de impressão.',
           'Ajuste o papel padrão para A4, origem do papel para “Seleção automática” (ou a bandeja correta), configure Duplex (frente e verso) e Cor, e clique em Aplicar e OK.',
           'Observe se os campos de Cor ou Duplex estão acinzentados (com cadeado): isso indica travamento proposital definido no servidor de impressão pela política da empresa.',
           'Confira no visor físico da impressora se a bandeja abastecida está configurada como “A4 Comum” — se estiver marcada como “Carta” ou “Etiqueta”, o equipamento puxa da bandeja errada.',
@@ -514,7 +514,7 @@ export const printSystemFlows: Flow[] = [
       'NUNCA clique em “Restaurar o PC › Remover tudo” nem formate o disco sem backup confirmado e autorização. Em equipamentos com BitLocker, não altere TPM ou Secure Boot na BIOS por tentativa.',
     nodes: {
       start: q(
-        'Depois de desconectar pendrives, HDs externos e docks USB e reiniciar uma vez, o Windows iniciou normalmente?',
+        'O Windows iniciou após remover pendrives, HDs externos e docks USB e reiniciar uma vez?',
         [
           'Verifique todas as portas USB do computador e desconecte pendrives, HDs externos, cartões de memória e dock stations antes de tentar ligar novamente.',
           'Na tela azul de “Reparo Automático”, clique uma vez em “Reiniciar” e aguarde sem segurar o botão de energia enquanto o Windows tenta carregar.',
@@ -525,7 +525,7 @@ export const printSystemFlows: Flow[] = [
         { visual: 'win-winre' },
       ),
       winre: q(
-        'A tela de “Opções avançadas” (WinRE) abre normalmente, sem pedir chave de recuperação do BitLocker?',
+        'As Opções avançadas do WinRE abrem sem pedir a chave BitLocker?',
         [
           'Na tela “Reparo Automático”, clique em Opções avançadas › Solução de problemas › Opções avançadas para acessar o WinRE (Ambiente de Recuperação do Windows).',
           'Veja se aparecem opções como “Desinstalar atualizações” e “Configurações de Inicialização”, ou se o equipamento trava pedindo a chave de 48 dígitos do BitLocker (criptografia de disco).',
@@ -540,7 +540,7 @@ export const printSystemFlows: Flow[] = [
         'Um pendrive, HD externo ou dock station conectado durante o boot confundiu a inicialização do Windows.',
         [
           'Com o Windows já aberto na área de trabalho, reconecte os acessórios de trabalho um por vez para identificar qual deles causou o travamento.',
-          'Confira em Windows + I › Windows Update › Histórico de atualizações se há alguma atualização aguardando reinício e finalize com os arquivos salvos.',
+          'Windows + I › Windows Update. Se houver reinicialização pendente, salve o trabalho antes de reiniciar.',
           'Oriente o usuário a manter pendrives e HDs externos desconectados ao ligar ou reiniciar a máquina.',
         ],
         'Reinicie o computador pelo Menu Iniciar › Reiniciar e confirme que sobe direto para a tela de login sem entrar em Reparo Automático.',
@@ -592,9 +592,9 @@ export const printSystemFlows: Flow[] = [
     icon: 'activity',
     nodes: {
       start: q(
-        'Há vários programas dispensáveis habilitados com impacto Alto em Aplicativos de Inicialização?',
+        'Há vários apps dispensáveis com impacto Alto na inicialização?',
         [
-          'Abra o Gerenciador de Tarefas (Ctrl + Shift + Esc) e clique em “Aplicativos de Inicialização” (ou guia “Inicializar” no Windows 10).',
+          'Ctrl + Shift + Esc › Aplicativos de inicialização.',
           'Observe os itens com Status “Habilitado” e “Impacto na inicialização: Alto” (como programas pessoais, players de música ou atualizadores extras), sem mexer em antivírus, VPN ou agentes corporativos da TI.',
         ],
         'Vários programas pesados abrindo ao mesmo tempo no login saturam disco e processador durante os primeiros minutos de uso.',
@@ -603,7 +603,7 @@ export const printSystemFlows: Flow[] = [
         { command: 'taskmgr', visual: 'win-startup' },
       ),
       disco: q(
-        'Na guia Desempenho do Gerenciador de Tarefas, o disco principal é um HD mecânico (HDD) ou fica cravado perto de 100%?',
+        'Em Desempenho, o disco principal é HDD ou fica perto de 100%?',
         [
           'No Gerenciador de Tarefas (Ctrl + Shift + Esc), clique em “Desempenho” e selecione “Disco 0 (C:)”.',
           'Confira o campo “Tipo” no canto inferior direito (HDD = disco mecânico antigo; SSD = disco rápido) e veja se o “Tempo de atividade” fica próximo de 100% mesmo sem abrir programas pesados.',
@@ -628,10 +628,10 @@ export const printSystemFlows: Flow[] = [
       ),
       hardware_disco: r(
         'Gargalo de disco (HDD, espaço crítico ou atualização em segundo plano)',
-        'O armazenamento está no limite de velocidade (comum em HD mecânico com Windows 10/11), quase cheio em C: ou sobrecarregado por atualizações em segundo plano.',
+        'O disco pode estar próximo do limite de velocidade, sem espaço em C: ou ocupado com atualizações.',
         [
           'Rode Get-Volume C no PowerShell para conferir o espaço livre — discos com menos de 10% livres ficam drasticamente mais lentos.',
-          'Abra Windows + I › Windows Update e verifique se há atualizações baixando ou aguardando reinício que expliquem o pico de 100% de disco.',
+          'Abra Windows + I › Windows Update e veja se há atualizações baixando ou aguardando reinício que expliquem o pico de 100% de disco.',
           'Na aba Processos do Gerenciador de Tarefas, clique na coluna “Disco” para identificar e anotar qual processo lidera o consumo.',
           'Em máquinas com HDD mecânico sem espaço crítico nem update pendente, oriente a não forçar desligamentos durante picos e registre o caso para avaliação de saúde do disco ou troca por SSD.',
         ],
@@ -644,9 +644,9 @@ export const printSystemFlows: Flow[] = [
         'O disco está rápido, mas o atraso acontece na tela “Bem-vindo” ao aplicar políticas do domínio, carregar um perfil muito grande ou tentar reconectar pastas de rede inativas.',
         [
           'Confirme se a demora ocorre na tela “Bem-vindo / Aplicando configurações do usuário” e se o PC está na rede cabeada, Wi-Fi corporativo ou em casa (VPN).',
-          'Abra o Explorador de Arquivos (Windows + E) › Este Computador e verifique se existem unidades de rede antigas com “X” vermelho que atrasam o logon tentando reconectar.',
+          'Abra o Explorador de Arquivos (Windows + E) › Este Computador e veja se existem unidades de rede antigas com “X” vermelho que atrasam o logon tentando reconectar.',
           'Abra o Visualizador de Eventos (Windows + R › eventvwr.msc) em Logs de Aplicativos e Serviços › Microsoft › Windows › Diagnostics-Performance › Operacional e anote alertas recentes (ID 100).',
-          'Verifique se a lentidão ocorre apenas para este usuário ou para qualquer conta que faça login nesta máquina.',
+          'Veja se a lentidão ocorre apenas para este usuário ou para qualquer conta que faça login nesta máquina.',
         ],
         'Após remover mapeamentos quebrados ou ajustar políticas com a TI, faça um reinício normal e confirme o tempo até abrir a área de trabalho.',
         'Encaminhe ao suporte N2/AD informando patrimônio, tempo aproximado na tela de login, se ocorre em rede local ou VPN e os eventos ID 100 encontrados.',
@@ -663,7 +663,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'appwindow',
     nodes: {
       start: q(
-        'O Gerenciador de Tarefas (Ctrl + Shift + Esc) abre normalmente?',
+        'O Gerenciador de Tarefas abre com Ctrl + Shift + Esc?',
         [
           'Pressione Ctrl + Shift + Esc e aguarde cerca de 5 segundos (se não abrir, tente Ctrl + Alt + Del e veja se a tela oferece “Gerenciador de Tarefas”).',
           'Observe se o ponteiro do mouse continua se movendo e se os programas que já estavam abertos respondem ao alternar com Alt + Tab.',
@@ -710,7 +710,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'appwindow',
     nodes: {
       start: q(
-        'Outros atalhos com a tecla Windows (como Windows + E e Windows + R) funcionam normalmente?',
+        'Outros atalhos, como Windows + E e Windows + R, funcionam?',
         [
           'Pressione Windows + E (abre o Explorador de Arquivos) e Windows + R (abre a janela Executar).',
           'Teste também clicar com o mouse diretamente sobre o ícone do Menu Iniciar na barra de tarefas para diferenciar falha na tecla física de falha no sistema.',
@@ -721,7 +721,7 @@ export const printSystemFlows: Flow[] = [
         { visual: 'hw-laptop-keys' },
       ),
       busca: q(
-        'O Menu Iniciar abre normalmente, falhando apenas a pesquisa (não aceita digitação ou não exibe resultados)?',
+        'O menu Iniciar abre, mas a pesquisa não aceita texto ou não retorna resultados?',
         [
           'Clique no ícone do Menu Iniciar e observe se a lista de aplicativos aparece normalmente na tela.',
           'Em seguida, clique na lupa ou tente digitar o nome de um programa simples (como “calc”) para ver se o problema está isolado na busca.',
@@ -735,10 +735,10 @@ export const printSystemFlows: Flow[] = [
         'Serviço Windows Search ou processo de pesquisa travado',
         'O serviço Windows Search (WSearch, responsável pela indexação de arquivos e aplicativos) ou o processo da barra de busca (SearchHost.exe) congelou.',
         [
-          'Abra o Gerenciador de Tarefas (Ctrl + Shift + Esc) › aba Detalhes, clique com o botão direito em SearchHost.exe (Windows 11) ou SearchApp.exe (Windows 10) e escolha “Finalizar tarefa” (ele reinicia sozinho).',
-          'Pressione Windows + R, digite services.msc e tecle Enter; localize “Windows Search”, clique com o botão direito e escolha “Reiniciar” (ou rode Restart-Service WSearch no PowerShell como administrador).',
+          'Ctrl + Shift + Esc › Detalhes. Clique com o botão direito em SearchHost.exe e selecione Finalizar tarefa. A pesquisa reinicia quando você a abre novamente.',
+          'Windows + R › services.msc e tecle Enter; localize “Windows Search”, clique com o botão direito e escolha “Reiniciar” (ou rode Restart-Service WSearch no PowerShell como administrador).',
           'Se o campo de busca ainda não aceitar digitação de teclas, pressione Windows + R, digite ctfmon.exe e tecle Enter para reativar o processo de entrada de texto do Windows.',
-          'Se a digitação funcionar mas não achar arquivos antigos, confira em Windows + I › Privacidade e segurança › Pesquisando no Windows se a indexação está ativa.',
+          'Se faltarem arquivos antigos, abra Windows + I › Privacidade e segurança e procure as opções de pesquisa e indexação. Confira os locais incluídos.',
         ],
         'Pressione a tecla Windows, digite “Bloco de Notas” e confirme que as letras aparecem na hora e o aplicativo surge nos resultados.',
         'Se a busca continuar quebrada após reiniciar o Windows Search e reiniciar o PC, encaminhe ao N2 para reconstruir o índice de pesquisa ou reparar arquivos do sistema (DISM/SFC).',
@@ -782,7 +782,7 @@ export const printSystemFlows: Flow[] = [
       'NUNCA desative o antivírus/EDR nem restaure arquivos da quarentena sem autorização expressa da equipe de Segurança da Informação.',
     nodes: {
       start: q(
-        'O alerta veio de e-mail, download externo, pendrive ou comportamento suspeito?',
+        'O alerta veio de e-mail, download externo, pendrive ou atividade suspeita?',
         [
           'Peça ao usuário para NÃO clicar em nada adicional e NÃO fechar o alerta antes de anotar o nome exato da ameaça e o caminho do arquivo.',
           'Pergunte o que acabou de ser aberto e observe sinais de risco: janelas pretas abrindo sozinhas, arquivos renomeados, lentidão repentina ou telas suspeitas.',
@@ -841,7 +841,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'refreshcw',
     nodes: {
       start: q(
-        'O fuso horário configurado no Windows corresponde ao fuso correto da região (ex.: UTC-03:00 Brasília)?',
+        'O fuso do Windows corresponde ao da região?',
         [
           'Abra Windows + I › Hora e idioma › Data e hora e confira o campo “Fuso horário” (você também pode rodar Get-Date no PowerShell para ver data e hora atuais).',
           'Compare o fuso selecionado com a localidade real do equipamento — atenção para máquinas que trocam de fuso automaticamente ao conectar VPN.',
@@ -891,7 +891,7 @@ export const printSystemFlows: Flow[] = [
       'Nunca exclua arquivos pessoais, pastas de trabalho ou itens de Downloads/Documentos sem o consentimento explícito do usuário.',
     nodes: {
       start: q(
-        'Em Armazenamento, o maior uso está em temporários/Lixeira/OneDrive ou no Sistema?',
+        'O Sistema ocupa mais espaço ou são temporários, Lixeira e OneDrive?',
         [
           'Abra Windows + I › Sistema › Armazenamento (ou execute Get-Volume no PowerShell para confirmar o espaço real em C:).',
           'Veja em segundos se o maior peso está em “Arquivos temporários / Lixeira / Downloads / OneDrive local” ou em “Sistema / Perfis antigos / Outra unidade”.',
@@ -910,7 +910,7 @@ export const printSystemFlows: Flow[] = [
         'Limpeza segura de espaço em C: (cleanmgr e Sensor de Armazenamento)',
         'O disco encheu por acúmulo de arquivos temporários, Lixeira cheia, instaladores antigos em Downloads ou arquivos grandes do OneDrive baixados localmente.',
         [
-          'Pressione Windows + R, digite cleanmgr e tecle Enter (Limpeza de Disco); escolha a unidade C:, marque “Arquivos de programa baixados”, “Arquivos de Internet Temporários”, “Miniaturas” e “Arquivos temporários” e clique em OK.',
+          'Windows + R › cleanmgr e tecle Enter (Limpeza de Disco); escolha a unidade C:, marque “Arquivos de programa baixados”, “Arquivos de Internet Temporários”, “Miniaturas” e “Arquivos temporários” e clique em OK.',
           'Em Windows + I › Sistema › Armazenamento › Arquivos temporários, valide com o usuário se a Lixeira pode ser esvaziada (checando se nada precisa ser restaurado) e clique em “Remover arquivos”.',
           'Se o usuário usa OneDrive, abra as configurações do OneDrive › Sincronização e backup › Configurações avançadas e ative “Arquivos sob demanda”; depois clique com botão direito em pastas antigas pesadas e escolha “Liberar espaço” (mantém tudo salvo na nuvem).',
           'Revise com o usuário apenas arquivos dispensáveis que ele autorizar remover (como instaladores .exe/.msi antigos em Downloads).',
@@ -924,7 +924,7 @@ export const printSystemFlows: Flow[] = [
         'Consumo em pastas de sistema, perfis antigos ou componentes do Windows',
         'O espaço está preso em perfis de usuários anteriores, restos de atualizações (Windows.old / WinSxS), logs ou programas corporativos que exigem análise administrativa.',
         [
-          'Com acesso de administrador, abra cleanmgr › clique em “Limpar arquivos do sistema” para verificar se “Limpeza do Windows Update” ou “Instalações anteriores do Windows” consome vários gigabytes.',
+          'Com acesso de administrador, abra cleanmgr › clique em “Limpar arquivos do sistema” para ver se “Limpeza do Windows Update” ou “Instalações anteriores do Windows” consome vários gigabytes.',
           'Confira em sysdm.cpl (Windows + R › sysdm.cpl › Avançado › Perfis de Usuário › Configurações) se há perfis antigos de outros usuários ocupando o disco.',
           'Com permissão administrativa, execute Dism.exe /online /Cleanup-Image /StartComponentCleanup para limpar com segurança versões antigas de componentes do Windows.',
           'Não exclua pastas dentro de C:\\Windows ou C:\\ProgramData manualmente; anote o espaço livre e as maiores pastas/categorias identificadas.',
@@ -947,10 +947,10 @@ export const printSystemFlows: Flow[] = [
     icon: 'activity',
     nodes: {
       start: q(
-        'O modo “Não perturbe” (Assistente de Foco) está ativo ou as notificações do aplicativo estão desligadas no Windows?',
+        'O modo “Não perturbe” está ativo ou o Windows bloqueia as notificações do app?',
         [
-          'Clique na data/hora no canto inferior direito da barra de tarefas e veja se há um ícone de sino com “Zz” (Windows 11) ou aviso de “Assistente de Foco” (Windows 10).',
-          'Abra Windows + I › Sistema › Notificações e verifique se a chave geral “Notificações” e a chave do aplicativo específico (ex.: Teams, Outlook) estão ativadas.',
+          'Windows + I › Sistema › Notificações. Confira se o modo Não perturbe está ativo.',
+          'Confira se as notificações gerais e as do aplicativo estão ativadas.',
         ],
         'O Windows liga “Não perturbe” automaticamente ao duplicar tela ou projetar monitor, silenciando chamadas e mensagens sem que o usuário perceba.',
         ['Sim, o Não perturbe estava ligado ou o app estava silenciado no Windows.', 'ajustar'],
@@ -959,11 +959,11 @@ export const printSystemFlows: Flow[] = [
       ),
       ajustar: r(
         'Notificações bloqueadas pelo Não perturbe ou Configurações do Windows',
-        'O modo Não perturbe / Assistente de Foco estava ativo ou as permissões de banner e som daquele aplicativo foram desativadas no Windows.',
+        'O modo Não perturbe pode estar ativo ou o aplicativo pode estar sem permissão para mostrar notificações ou tocar sons.',
         [
-          'Clique na data/hora no canto inferior direito e clique no ícone do sino para desativar “Não perturbe”.',
-          'Em Windows + I › Sistema › Notificações, expanda “Ativar o modo não perturbe automaticamente” e desmarque regras indesejadas (como “Ao duplicar a exibição” se o usuário trabalha com dois monitores).',
-          'Clique sobre o aplicativo desejado na lista de notificações e garanta que “Mostrar faixas de notificação” e “Tocar um som” estejam marcados.',
+          'Se o usuário quiser receber alertas, abra Windows + I › Sistema › Notificações e desative Não perturbe.',
+          'Revise com o usuário as regras automáticas, especialmente ao duplicar a tela. Desative apenas as indesejadas.',
+          'Abra as notificações do aplicativo e confira se banners e sons estão permitidos.',
           'Clique com o botão direito no ícone de alto-falante › Abrir mixer de volume e confirme que “Sons do Sistema” e o aplicativo não estão mutados ou no volume zero.',
         ],
         'Envie uma mensagem ou e-mail de teste autorizado e confirme que o banner visual e o som tocam normalmente.',
@@ -994,7 +994,7 @@ export const printSystemFlows: Flow[] = [
     icon: 'appwindow',
     nodes: {
       start: q(
-        'Copiar e colar funciona normalmente no Bloco de Notas local do computador?',
+        'Copiar e colar funciona no Bloco de Notas local?',
         [
           'Abra o Bloco de Notas, digite uma palavra qualquer, selecione, aperte Ctrl + C e depois Ctrl + V na linha abaixo.',
           'Se o atalho falhar, teste também clicando com o botão direito do mouse › Copiar e Colar para separar defeito na tecla Ctrl de falha no Windows.',
@@ -1042,9 +1042,9 @@ export const printSystemFlows: Flow[] = [
     icon: 'keyboard',
     nodes: {
       start: q(
-        'O indicador de idioma perto do relógio mostra um layout diferente do teclado físico (ex.: ENG em vez de POR / PTB2)?',
+        'O idioma perto do relógio difere do layout do teclado físico?',
         [
-          'Observe o canto inferior direito da barra de tarefas, ao lado do relógio, e veja qual sigla aparece (ENG, POR, PTB ou PTB2).',
+          'Observe o canto inferior direito da barra de tarefas, perto do relógio, e veja qual sigla aparece (ENG, POR, PTB ou PTB2).',
           'Confira no teclado físico se há a tecla dedicada Ç — teclados brasileiros com Ç usam o padrão ABNT2 (Português Brasil ABNT2); teclados importados sem Ç usam Estados Unidos (Internacional).',
         ],
         'Apertar Windows + Espaço ou Alt + Shift sem querer troca o layout do teclado no meio da digitação e muda de lugar o ç, a interrogação e os acentos.',
@@ -1056,7 +1056,7 @@ export const printSystemFlows: Flow[] = [
         'Layout de teclado trocado — ajustar para ABNT2 (ou EUA Internacional)',
         'Um atalho acidental trocou o idioma de entrada do Windows para um layout diferente do teclado físico.',
         [
-          'Pressione Windows + Espaço (ou clique na sigla ao lado do relógio) e selecione “Português (Brasil ABNT2)” se o teclado tiver a tecla Ç, ou “Estados Unidos (Internacional)” se não tiver Ç.',
+          'Pressione Windows + Espaço (ou clique na sigla perto do relógio) e selecione “Português (Brasil ABNT2)” se o teclado tiver a tecla Ç, ou “Estados Unidos (Internacional)” se não tiver Ç.',
           'Se o layout “Português (Brasil ABNT2)” não estiver na lista, abra Windows + I › Hora e idioma › Idioma e região › Português (Brasil) › Opções de idioma › Adicionar um teclado e adicione ABNT2.',
           'Na mesma tela de Opções de idioma, remova layouts extras que o usuário não utiliza (como Inglês ou ABNT antigo sem “2”) para evitar novas trocas acidentais.',
           'Teste no Bloco de Notas as teclas de acento (á, ã), ç, barra (/) e interrogação (?).',
@@ -1089,10 +1089,10 @@ export const printSystemFlows: Flow[] = [
     icon: 'monitor',
     nodes: {
       start: q(
-        'Há algum recurso em Acessibilidade (Lupa, Narrador, Contraste, Teclas) ligado?',
+        'Há alguma opção de Acessibilidade ativa, como Lupa ou Narrador?',
         [
           'Confirme com o usuário se ele usa o recurso (nunca desligue acessibilidade sem perguntar) e abra Windows + I › Acessibilidade.',
-          'Verifique se Lupa, Narrador, Temas de contraste ou Teclas de Aderência/Filtro estão ativados; se estiverem todos desligados, o sintoma vem de vídeo ou teclado.',
+          'Veja se Lupa, Narrador, Temas de contraste ou Teclas de Aderência/Filtro estão ativados; se estiverem todos desligados, o sintoma vem de vídeo ou teclado.',
         ],
         'Ir direto à aba Acessibilidade separa em um único passo atalhos acionados por engano de falhas reais de escala de vídeo ou teclado.',
         ['Há recurso de acessibilidade ligado por engano e o usuário quer desativar.', 'desativar'],
@@ -1110,7 +1110,7 @@ export const printSystemFlows: Flow[] = [
           'Lupa (tela com zoom seguindo o mouse): pressione Windows + Esc para fechar imediatamente ou desligue em Configurações › Acessibilidade › Lupa.',
           'Narrador (voz lendo cada item da tela): pressione Windows + Ctrl + Enter para desligar na hora.',
           'Alto Contraste (tela preta/amarela com contornos fortes): pressione Alt esquerdo + Shift esquerdo + Print Screen ou abra Windows + I › Acessibilidade › Temas de contraste e selecione “Nenhum”.',
-          'Teclas de Aderência / Teclas de Filtro (bipes ao apertar Shift ou letras só saem se segurar a tecla): abra Windows + I › Acessibilidade › Teclado e desative “Teclas de Aderência” e “Teclas de Filtro”.',
+          'Em Windows + I › Acessibilidade › Teclado, desative as teclas de aderência ou filtro somente se o usuário confirmar que não precisa delas.',
           'Dentro das opções de Lupa, Teclas de Aderência e Teclas de Filtro, desmarque a opção de atalho de teclado para evitar que o usuário acione sem querer novamente.',
         ],
         'Confirme com o usuário que a tela, as cores, o som e a digitação voltaram ao padrão confortável.',
@@ -1140,10 +1140,10 @@ export const printSystemFlows: Flow[] = [
     icon: 'appwindow',
     nodes: {
       start: q(
-        'O programa desejado (como Adobe Reader, Outlook ou Chrome) já está instalado e abre normalmente pelo Menu Iniciar?',
+        'O programa já está instalado e abre pelo menu Iniciar?',
         [
           'Clique no Menu Iniciar, digite o nome do aplicativo desejado (ex.: Adobe Acrobat Reader, Outlook, Word) e abra-o para confirmar que está instalado e funcionando.',
-          'No Explorador de Arquivos (Windows + E), observe qual ícone aparece nos arquivos afetados (por exemplo, arquivos .pdf com ícone do Edge em vez do Adobe).',
+          'No Explorador de Arquivos (Windows + E), observe qual ícone aparece nos arquivos afetados (ex.: arquivos .pdf com ícone do Edge em vez do Adobe).',
         ],
         'Atualizações do Windows ou navegadores costumam reassumir extensões como .pdf e links de e-mail; antes de reassociar, confirmamos se o aplicativo certo está íntegro na máquina.',
         ['Sim, o programa corporativo está instalado e abre normalmente.', 'associar'],
@@ -1154,9 +1154,9 @@ export const printSystemFlows: Flow[] = [
         'Redefinir aplicativo padrão para o tipo de arquivo',
         'Uma atualização do Windows, do navegador ou escolha anterior alterou a associação padrão da extensão (como .pdf, .docx, .jpg ou links mailto:).',
         [
-          'Clique com o botão direito em um arquivo do tipo afetado (ex.: um .pdf) › Abrir com › Escolher outro aplicativo.',
-          'Selecione o programa desejado na lista (ex.: Adobe Acrobat Reader) e clique em “Sempre” (Windows 11) ou marque “Sempre usar este aplicativo para abrir arquivos .pdf” e clique em OK (Windows 10).',
-          'Para definir vários formatos de uma vez ou trocar navegador/e-mail padrão, abra Windows + I › Aplicativos › Aplicativos padrão, busque o programa (ex.: Chrome, Outlook ou Adobe) e clique em “Definir padrão” ou ajuste cada extensão (.pdf, .htm, MAILTO).',
+          'Windows + I › Aplicativos › Aplicativos padrão.',
+          'Pesquise a extensão, como .pdf. Selecione o aplicativo atual e escolha o programa desejado.',
+          'Para outros formatos, pesquise pelo nome do programa e revise as extensões ou protocolos associados, como .htm e MAILTO.',
           'Observe se o ícone dos arquivos muda imediatamente para o ícone do programa escolhido.',
         ],
         'Dê um clique duplo em dois arquivos diferentes daquela extensão e confirme que abrem direto no programa homologado.',
@@ -1168,7 +1168,7 @@ export const printSystemFlows: Flow[] = [
         'O programa desejado não está instalado nesta estação ou apresentou corrupção, fazendo o Windows abrir os arquivos no navegador ou em outro aplicativo genérico.',
         [
           'Confira se o aplicativo aparece disponível no catálogo interno da empresa (Portal da Empresa / Central de Software) para instalação autorizada.',
-          'Se o software constar em Windows + I › Aplicativos › Aplicativos instalados mas falhar ao abrir, clique nos três pontinhos › Modificar ou Opções avançadas › Reparar.',
+          'Windows + I › Aplicativos › Aplicativos instalados. Ao lado do app, abra Mais opções (…) › Opções avançadas › Reparar, se disponível.',
           'Não baixe instaladores de sites externos nem utilize versões pessoais sem homologação da TI.',
           'Enquanto o programa é instalado ou reparado, confirme se o usuário pode abrir o arquivo temporariamente pelo navegador ou versão web (ex.: Office Web ou visualizador PDF do Edge) para não parar o trabalho.',
         ],
@@ -1270,7 +1270,7 @@ export const printSystemExamples: Record<string, [string, string]> = {
     'Marque Sim quando C: estiver com barra vermelha ou abaixo de 10 GB livres.',
   ],
   'notificacao.start': [
-    'Canto inferior direito da barra de tarefas: ícone de sino com “Zz” (Não perturbe ligado)',
+    'Configurações › Sistema › Notificações. Modo Não perturbe ativado.',
     'Marque Sim se o modo Não perturbe estiver ativo ou se o app estiver desativado em Configurações › Notificações.',
   ],
   'area_transf.start': [

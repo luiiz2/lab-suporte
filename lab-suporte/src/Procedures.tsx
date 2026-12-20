@@ -1,3 +1,6 @@
+import ProcedureVisual from './ProcedureVisual'
+import StepText from './StepText'
+import './reference.css'
 import { useMemo, useState } from 'react'
 import {
   AlertTriangle,
@@ -53,6 +56,7 @@ export default function Procedures({
   const [term, setTerm] = useState(initial)
   const [specialty, setSpecialty] = useState<ProcedureSpecialty>('Todas')
   const [tier, setTier] = useState<'Todos' | 'N1' | 'N2'>('Todos')
+  const [activeStep, setActiveStep] = useState(0)
   const [openId, setOpenId] = useState<string | null>(null)
 
   const words = useMemo(() => queryWords(term), [term])
@@ -95,45 +99,49 @@ export default function Procedures({
   return (
     <>
       <h1>Biblioteca de procedimentos</h1>
-      <p>
-        Procedimentos operacionais padrão (SOPs / Runbooks) organizados por especialidade, com
-        pré-requisitos, privilégios, validação e plano de reversão. O progresso marcado fica apenas
-        na memória desta sessão.
-      </p>
+      <p className="small">As marcações ficam só nesta sessão.</p>
 
       <div className="panel">
         <SearchBox
           value={term}
           onChange={setTerm}
-          placeholder="Buscar procedimento, especialidade ou comando (ex.: BitLocker, GPO, CUPS)"
+          placeholder="Buscar procedimento ou comando"
         />
-        <div className="pills pills-spaced mt-sm" role="group" aria-label="Filtrar por especialidade">
-          {procedureSpecialties.map((s, i) => (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={specialty === s}
-              onClick={() => setSpecialty(s)}
-            >
-              {s}
-              <span className="pill-count" aria-hidden="true">
-                {specialtyCounts[i]}
-              </span>
-            </button>
-          ))}
-        </div>
-        <div className="pills pills-spaced" role="group" aria-label="Filtrar por nível">
-          {(['Todos', 'N1', 'N2'] as const).map((lv) => (
-            <button
-              key={lv}
-              type="button"
-              aria-pressed={tier === lv}
-              onClick={() => setTier(lv)}
-            >
-              {lv === 'Todos' ? 'Todos os níveis' : 'Nível ' + lv}
-            </button>
-          ))}
-        </div>
+        <details className="reference-filters">
+          <summary>
+            {specialty === 'Todas' && tier === 'Todos'
+              ? 'Filtrar por especialidade e nível'
+              : [specialty, tier].join(' · ')}
+            <ChevronDown />
+          </summary>
+          <div className="pills pills-spaced mt-sm" role="group" aria-label="Filtrar por especialidade">
+            {procedureSpecialties.map((s, i) => (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={specialty === s}
+                onClick={() => setSpecialty(s)}
+              >
+                {s}
+                <span className="pill-count" aria-hidden="true">
+                  {specialtyCounts[i]}
+                </span>
+              </button>
+            ))}
+          </div>
+          <div className="pills pills-spaced" role="group" aria-label="Filtrar por nível">
+            {(['Todos', 'N1', 'N2'] as const).map((lv) => (
+              <button
+                key={lv}
+                type="button"
+                aria-pressed={tier === lv}
+                onClick={() => setTier(lv)}
+              >
+                {lv === 'Todos' ? 'Todos os níveis' : 'Nível ' + lv}
+              </button>
+            ))}
+          </div>
+        </details>
         <p className="small">
           Exibindo {filtered.length} de {procedures.length} procedimentos.
         </p>
@@ -166,15 +174,19 @@ export default function Procedures({
                 type="button"
                 className="proc-toggle"
                 aria-expanded={isOpen}
-                onClick={() => setOpenId(isOpen ? null : proc.id)}
+                onClick={() => {
+                  setOpenId(isOpen ? null : proc.id)
+                  const next = proc.steps.findIndex((_, j) => !db.checks.includes('proc-' + proc.id + '-' + j))
+                  setActiveStep(Math.max(0, next))
+                }}
               >
                 <div className="proc-head-main">
                   <div className="sim-meta">
-                    <span className="badge">{proc.specialty}</span>
+                    {isOpen && <span className="badge">{proc.specialty}</span>}
                     <span className="badge" data-state={proc.tier === 'N2' ? 'wrong' : 'ok'}>
                       {proc.tier}
                     </span>
-                    <span className="badge">{proc.platform}</span>
+                    {isOpen && <span className="badge">{proc.platform}</span>}
                     <span className="badge">
                       <Clock aria-hidden="true" /> ~{proc.estimatedMin} min
                     </span>
@@ -185,7 +197,7 @@ export default function Procedures({
                     )}
                   </div>
                   <strong>{proc.title}</strong>
-                  <span>{proc.summary}</span>
+                  {isOpen && <span>{proc.summary}</span>}
                 </div>
                 <ChevronDown className={isOpen ? 'rotated' : ''} aria-hidden="true" />
               </button>
@@ -211,7 +223,7 @@ export default function Procedures({
                   </div>
 
                   <div className="learn-section">
-                    <b>Pré-requisitos e segurança antes de começar</b>
+                    <b>Antes de começar</b>
                     <ul className="plain-list">
                       {proc.prerequisites.map((pre) => (
                         <li key={pre}>{pre}</li>
@@ -220,32 +232,47 @@ export default function Procedures({
                   </div>
 
                   <div className="learn-section">
-                    <b>Execução passo a passo ({doneCount}/{proc.steps.length})</b>
+                    <b>Etapas ({doneCount}/{proc.steps.length})</b>
                     {proc.steps.map((st, idx) => {
                       const checked = db.checks.includes('proc-' + proc.id + '-' + idx)
                       return (
                         <div key={st.title} className="proc-step">
-                          <label className="check">
+                          <div className="step-header">
                             <input
                               type="checkbox"
+                              aria-label={'Concluir etapa ' + (idx + 1) + ' · ' + st.title}
                               checked={checked}
-                              onChange={(e) => toggleStep(proc, idx, e.target.checked)}
+                              onChange={(e) => {
+                                toggleStep(proc, idx, e.target.checked)
+                                if (e.target.checked && activeStep === idx && idx + 1 < proc.steps.length)
+                                  setActiveStep(idx + 1)
+                              }}
                             />
-                            <span>
-                              <b>
-                                {idx + 1}. {st.title}
-                              </b>
-                            </span>
-                          </label>
-                          <p>{st.detail}</p>
-                          {st.command && (
-                            <>
-                              <div className="command">
-                                <code>{st.command}</code>
-                                <CopyButton text={st.command} />
+                            <button
+                              type="button"
+                              aria-expanded={activeStep === idx}
+                              onClick={() => setActiveStep(activeStep === idx ? -1 : idx)}
+                            >
+                              {idx + 1}. {st.title}
+                              <ChevronDown aria-hidden="true" />
+                            </button>
+                          </div>
+                          {activeStep === idx && (
+                            <div className="proc-instruction">
+                              <div>
+                                <p><StepText text={st.detail} /></p>
+                                {st.command && (
+                                  <>
+                                    <div className="command">
+                                      <code>{st.command}</code>
+                                      <CopyButton text={st.command} />
+                                    </div>
+                                    <CommandInterpreter command={st.command} />
+                                  </>
+                                )}
                               </div>
-                              <CommandInterpreter command={st.command} />
-                            </>
+                              {st.visual && <ProcedureVisual id={st.visual} />}
+                            </div>
                           )}
                         </div>
                       )
@@ -254,7 +281,7 @@ export default function Procedures({
                       <button
                         type="button"
                         className="link"
-                        onClick={() => clearProcedure(proc)}
+                        onClick={() => { clearProcedure(proc); setActiveStep(0) }}
                       >
                         <RotateCcw />
                         Limpar marcações deste procedimento
@@ -265,7 +292,7 @@ export default function Procedures({
                   <div className="verify-box">
                     <CheckCircle2 aria-hidden="true" />
                     <div>
-                      <b>Critérios de validação</b>
+                      <b>Confirme o resultado</b>
                       <ul className="plain-list">
                         {proc.validation.map((v) => (
                           <li key={v}>{v}</li>
@@ -277,7 +304,7 @@ export default function Procedures({
                   <div className="escalate-box">
                     <BookCheck aria-hidden="true" />
                     <div>
-                      <b>Plano de reversão / se falhar (rollback)</b>
+                      <b>Se falhar ou precisar desfazer</b>
                       <ul className="plain-list">
                         {proc.rollback.map((rb) => (
                           <li key={rb}>{rb}</li>

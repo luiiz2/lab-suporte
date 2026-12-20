@@ -17,9 +17,9 @@ export const corpNetworkFlows: Flow[] = [
       'Não altere manualmente perfis 802.1X gerenciados por GPO nem remova certificados de máquina sem confirmar a política de Segurança/NAC. Em atendimento remoto, garanta um canal alternativo antes de reiniciar o serviço dot3svc ou reconectar a interface.',
     nodes: {
       start: q(
-        'O serviço Configuração Automática de Rede com Fio (dot3svc) e a autenticação 802.1X estão ativos na estação?',
+        'O serviço de rede e a autenticação 802.1X estão ativos?',
         [
-          'Abra o PowerShell e execute Get-Service dot3svc para confirmar se o serviço Wired AutoConfig (suplicante 802.1X para cabo) está em execução (Running). Em Wi-Fi Enterprise, confirme se o serviço WlanSvc está ativo.',
+          'No PowerShell, execute Get-Service dot3svc para ver se o serviço Wired AutoConfig (suplicante 802.1X para cabo) está em execução (Running). Em Wi-Fi Enterprise, confirme se o serviço WlanSvc está ativo.',
           'Em ncpa.cpl (Windows + R), abra Propriedades do adaptador Ethernet e confira se a aba “Autenticação” aparece com “Habilitar autenticação IEEE 802.1X” marcada conforme o padrão da empresa.',
         ],
         'Sem o serviço dot3svc rodando (ou com a aba 802.1X desabilitada), o Windows nunca responde aos desafios EAPOL do switch e a porta permanece bloqueada ou cai em VLAN restrita.',
@@ -57,9 +57,9 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       quarentena: q(
-        'O computador recebeu IP de uma VLAN de quarentena/remediação ou ficou sem IP válido (APIPA / falha de autenticação)?',
+        'O PC recebeu IP de quarentena ou ficou sem IP válido (APIPA)?',
         [
-          'No Prompt de Comando, execute ipconfig /all e observe o bloco da placa ativa: anote Endereço IPv4, Máscara de Sub-rede, Gateway Padrão e Sufixo DNS específico de conexão.',
+          'No cmd, execute ipconfig /all e observe o bloco da placa ativa: anote Endereço IPv4, Máscara de Sub-rede, Gateway Padrão e Sufixo DNS específico de conexão.',
           'Compare a faixa IPv4 com a VLAN padrão do setor: em ambientes NAC, uma faixa diferente (ex.: 10.250.x.x ou 172.31.x.x) com acesso restrito só ao portal de conformidade indica VLAN de quarentena; já 169.254.x.x ou “Falha na autenticação” indica recusa total no 802.1X.',
         ],
         'Diferenciar quarentena de falha dura no 802.1X separa um problema de postura (antivírus, patch, agente NAC) de uma rejeição na autenticação EAP/certificado.',
@@ -99,7 +99,7 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       certificado: q(
-        'O certificado de computador exigido pelo 802.1X está válido na máquina e sem erro de cadeia nos logs de autenticação?',
+        'O certificado 802.1X do PC está válido e sem erros de cadeia nos logs?',
         [
           'Pressione Windows + R, abra certlm.msc › Pessoal › Certificados e confirme se existe certificado emitido pela CA interna da empresa com data válida, chave privada presente e finalidade “Autenticação de Cliente”.',
           'Abra eventvwr.msc › Logs de Aplicativos e Serviços › Microsoft › Windows › Wired-AutoConfig › Operational (ou WLAN-AutoConfig › Operational) e procure eventos de falha EAP recentes (ex.: IDs 15505, 15514 ou erro de certificado/credencial).',
@@ -143,7 +143,7 @@ export const corpNetworkFlows: Flow[] = [
         'O serviço Configuração Automática de Rede com Fio (dot3svc) está parado ou a configuração 802.1X da placa foi perdida/desativada, impedindo a estação de responder ao switch.',
         [
           'Abra Serviços (services.msc) como administrador, localize “Configuração Automática de Rede com Fio” (dot3svc), defina o Tipo de Inicialização como Automático e inicie o serviço (combine canal alternativo se estiver em atendimento remoto).',
-          'Verifique se a política corporativa de rede cabeada/sem fio foi aplicada rodando gpupdate /force assim que a estação tiver conectividade temporária ou via rede autorizada de provisionamento.',
+          'Veja se a política corporativa de rede cabeada/sem fio foi aplicada rodando gpupdate /force assim que a estação tiver conectividade temporária ou via rede autorizada de provisionamento.',
           'Em ncpa.cpl › Propriedades da Ethernet › aba Autenticação, confirme que IEEE 802.1X e o método EAP homologado pela empresa (ex.: EAP-TLS ou PEAP) voltaram a aparecer.',
           'Desconecte e reconecte o cabo de rede (ou aguarde a renegociação da porta) para disparar uma nova sessão EAPOL junto ao switch.',
         ],
@@ -155,9 +155,9 @@ export const corpNetworkFlows: Flow[] = [
         'Corrigir postura ou conformidade que enviou a estação à VLAN de quarentena',
         'A autenticação 802.1X foi aceita, mas o NAC moveu a estação para uma VLAN de quarentena/remediação por não atender critérios de conformidade (antivírus/EDR parado, patch crítico pendente, agente NAC offline ou objeto fora do grupo autorizado).',
         [
-          'Anote o IPv4, o sufixo DNS e a VLAN exibidos em ipconfig /all e verifique se o navegador exibe uma página de remediação do NAC explicando exatamente qual regra falhou.',
+          'Anote o IPv4, o sufixo DNS e a VLAN exibidos em ipconfig /all e veja se o navegador exibe uma página de remediação do NAC explicando exatamente qual regra falhou.',
           'Confirme se o antivírus/EDR corporativo, o agente NAC (ex.: Cisco ISE Posture, ClearPass OnGuard, Forescout) e o serviço de Firewall do Windows estão em execução e atualizados.',
-          'Verifique se o computador está com data/hora corretas e se há atualizações críticas pendentes que o agente de postura exige para liberar a VLAN produtiva.',
+          'Veja se o computador está com data/hora corretas e se há atualizações críticas pendentes que o agente de postura exige para liberar a VLAN produtiva.',
           'Após regularizar o agente de segurança ou atualizar a postura, aguarde a reavaliação automática (CoA — Change of Authorization) ou reconecte o cabo com canal alternativo combinado.',
         ],
         'Rode ipconfig /all e confirme que o IPv4 migrou da faixa de quarentena para a VLAN produtiva do setor e que os sistemas internos voltaram a abrir.',
@@ -208,7 +208,7 @@ export const corpNetworkFlows: Flow[] = [
       'Nunca configure IP estático de outra sub-rede na placa para tentar “mudar de VLAN”: o isolamento de camada 2 é aplicado na porta do switch ou no SSID/NAC, e um IP fora da VLAN interrompe a comunicação e pode provocar conflito de IP.',
     nodes: {
       start: q(
-        'O endereço IPv4, a máscara de sub-rede e o gateway em ipconfig /all pertencem à VLAN esperada para este setor?',
+        'Em ipconfig /all, IPv4, máscara e gateway correspondem à VLAN do setor?',
         [
           'Abra o Prompt de Comando e execute ipconfig /all na estação afetada, anotando Endereço IPv4, Máscara de Sub-rede e Gateway Padrão do adaptador ativo.',
           'Compare o prefixo de rede (ex.: 10.20.12.x / 255.255.255.0 / 10.20.12.1) com uma estação funcional do mesmo setor ou com a documentação de VLANs da localidade.',
@@ -290,7 +290,7 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       gateway_local: q(
-        'A estação alcança o próprio Gateway Padrão, mas falha ao acessar recursos em outra VLAN ou segmento?',
+        'O PC alcança o gateway, mas falha em outra VLAN ou segmento?',
         [
           'Confirme se a estação comunica dentro da própria VLAN (testando ping ao Gateway Padrão ou acesso a outro recurso da mesma sub-rede).',
           'No PowerShell, rode Test-NetConnection -ComputerName example.com -Port 443 (trocando example.com pelo IP/nome do servidor de outra VLAN e 443 pela porta real do serviço, como 445, 3389 ou 9100) e observe se o tráfego falha apenas ao cruzar para o outro segmento.',
@@ -335,7 +335,7 @@ export const corpNetworkFlows: Flow[] = [
         [
           'Anote integralmente o IPv4, a máscara, o gateway e os DNS atualmente configurados antes de alterar qualquer campo, confirmando se o equipamento não possui reserva ou IP fixo documentado.',
           'Em atendimento remoto, combine antes um canal alternativo com o usuário para não perder acesso durante a troca do endereçamento.',
-          'Pressione Windows + R, digite ncpa.cpl, abra Propriedades da interface ativa › Protocolo IP Versão 4 (TCP/IPv4) e restaure para “Obter um endereço IP automaticamente” e DNS automático (ou ajuste exatamente ao padrão documentado da VLAN).',
+          'Windows + R › ncpa.cpl, abra Propriedades da interface ativa › Protocolo IP Versão 4 (TCP/IPv4) e restaure para “Obter um endereço IP automaticamente” e DNS automático (ou ajuste exatamente ao padrão documentado da VLAN).',
           'Execute ipconfig /all após salvar para confirmar que a placa recebeu IP, máscara, gateway e DNS coerentes com o setor.',
         ],
         'Confirme IPv4/gateway da VLAN correta em ipconfig /all e valide o acesso aos sistemas internos e impressoras do setor.',
@@ -347,7 +347,7 @@ export const corpNetworkFlows: Flow[] = [
         'Com DHCP ativo, a estação recebeu automaticamente um IP de outra sub-rede — sinal clássico de tomada conectada em porta de switch configurada na VLAN errada (ex.: Voz, Visitantes, Impressoras ou outro setor), cabo plugado na porta errada do telefone IP ou perfil NAC/SSID divergente.',
         [
           'Anote de ipconfig /all: Endereço IPv4 recebido, Máscara, Gateway, Servidor DHCP, Sufixo DNS e Endereço Físico (MAC) da interface.',
-          'Confira fisicamente se o cabo sai direto da tomada de parede correta (anote a etiqueta do ponto/patch panel) ou se passa por um telefone IP (verifique se está na porta PC e não na porta LAN invertida).',
+          'Confira fisicamente se o cabo sai direto da tomada de parede correta (anote a etiqueta do ponto/patch panel) ou se passa por um telefone IP (veja se está na porta PC e não na porta LAN invertida).',
           'Se estiver no Wi-Fi, confirme se o notebook não se associou ao SSID de visitantes ou a uma rede secundária de outro andar.',
           'Se disponível e autorizado, teste outra tomada vizinha apenas para confirmar que a máquina recebe a VLAN produtiva correta em outro ponto.',
         ],
@@ -372,9 +372,9 @@ export const corpNetworkFlows: Flow[] = [
         'Isolar bloqueio intra-VLAN, perfil de firewall local ou erro de máscara/porta',
         'Mesmo com IP aparente da faixa correta, a estação não comunica nem com o gateway nem com vizinhos da mesma VLAN — comum em perfil de Firewall do Windows caído para Public, bloqueio de Port Security/Private VLAN, erro sutil de máscara ou antivírus bloqueando tráfego LAN.',
         [
-          'Execute Get-NetConnectionProfile no PowerShell para confirmar se a interface está em DomainAuthenticated (ou Private em workgroup) e não presa em Public bloqueando o tráfego local.',
+          'Execute Get-NetConnectionProfile no PowerShell para ver se a interface está em DomainAuthenticated (ou Private em workgroup) e não presa em Public bloqueando o tráfego local.',
           'Confronte Endereço IPv4, Máscara de Sub-rede e Gateway Padrão na calculadora CIDR/Sub-rede para ter certeza de que o gateway pertence à mesma sub-rede lógica.',
-          'Verifique se o firewall do antivírus/EDR corporativo não ativou modo de contenção/isolamento de rede na estação.',
+          'Veja se o firewall do antivírus/EDR corporativo não ativou modo de contenção/isolamento de rede na estação.',
           'Compare com outra máquina conectada no mesmo switch do andar; se outra máquina na mesma VLAN também perdeu o gateway, o incidente é coletivo no switch/L3.',
         ],
         'Confirme resposta ao gateway ou acesso a um serviço interno da própria VLAN e verifique NetworkCategory saudável em Get-NetConnectionProfile.',
@@ -397,7 +397,7 @@ export const corpNetworkFlows: Flow[] = [
     specialty: 'rede-infra',
     nodes: {
       start: q(
-        'O nome completo (FQDN) resolve para o IP interno esperado quando consultado diretamente no DNS corporativo?',
+        'No DNS corporativo, o nome completo (FQDN) retorna o IP interno esperado?',
         [
           'Rode ipconfig /all para anotar o IP do servidor DNS corporativo configurado na interface ativa (ou VPN).',
           'No PowerShell, execute Resolve-DnsName example.com (trocando example.com pelo FQDN completo do sistema, ex.: erp.empresa.com.br ou intranet.empresa.local) e confira se o campo IPAddress retorna o IP interno esperado — em ambientes split-horizon, receber um IP público para um sistema interno indica que a consulta saiu pela visão externa.',
@@ -437,9 +437,9 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       sufixo_cache: q(
-        'O acesso falha apenas ao digitar o nome curto (sem domínio) ou o cache local (displaydns) retém resposta negativa/antiga?',
+        'Só o nome curto falha ou o cache DNS guarda resposta antiga ou negativa?',
         [
-          'No Prompt de Comando, execute ipconfig /all e verifique “Sufixo DNS específico de conexão” e “Lista de Pesquisa de Sufixo DNS” (ex.: empresa.local, corp.empresa.com.br).',
+          'No cmd, execute ipconfig /all e verifique “Sufixo DNS específico de conexão” e “Lista de Pesquisa de Sufixo DNS” (ex.: empresa.local, corp.empresa.com.br).',
           'Rode ipconfig /displaydns (você pode filtrar com | findstr /i "nome" no CMD) para checar se existe cache negativo (“O nome não existe”) ou um registro A com IP antigo diferente do retornado pelo servidor DNS.',
         ],
         'Quando o FQDN funciona mas o nome curto falha (ex.: \\\\srv-arq ou http://intranet), o culpado costuma ser lista de sufixos DNS incompleta (DHCP Opção 15/119 ou GPO) ou entrada vencida no cache local.',
@@ -479,10 +479,10 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       srv_ad: q(
-        'Os registros SRV do Active Directory (_ldap._tcp e _kerberos._tcp) respondem ao consultar o domínio interno?',
+        'O DNS interno retorna os registros SRV _ldap._tcp e _kerberos._tcp do AD?',
         [
-          'No Prompt de Comando, rode nslookup -type=srv _ldap._tcp.dc._msdcs.example.com (trocando example.com pelo domínio AD interno da empresa) e repita para _kerberos._tcp.example.com.',
-          'Observe primeiro o bloco superior (“Servidor:” e “Address:”) para confirmar se a resposta veio de um DNS interno do AD — e não de um DNS público (8.8.8.8, 1.1.1.1 ou roteador doméstico) — e depois verifique se há linhas “svr hostname = dc...” abaixo.',
+          'No cmd, rode nslookup -type=srv _ldap._tcp.dc._msdcs.example.com (trocando example.com pelo domínio AD interno da empresa) e repita para _kerberos._tcp.example.com.',
+          'Observe primeiro o bloco superior (“Servidor:” e “Address:”) para ver se a resposta veio de um DNS interno do AD — e não de um DNS público (8.8.8.8, 1.1.1.1 ou roteador doméstico) — e depois veja se há linhas “svr hostname = dc...” abaixo.',
         ],
         'Registros SRV são a espinha dorsal do domínio: se eles respondem, o PC alcança o DNS interno do AD e a falha é isolada na zona split-horizon/encaminhador; se falham, a estação está apontando para o servidor DNS errado ou a zona do AD está inacessível.',
         ['Os registros SRV (_ldap._tcp / _kerberos._tcp) resolvem no DNS interno, mas a zona específica falha.', 'split_horizon'],
@@ -525,7 +525,7 @@ export const corpNetworkFlows: Flow[] = [
           'Execute ipconfig /flushdns no Prompt de Comando para descartar imediatamente entradas negativas e IPs vencidos da memória do Cliente DNS.',
           'Em ipconfig /all, compare “Sufixo DNS específico de conexão” e “Lista de Pesquisa de Sufixo DNS” com uma estação funcional do setor (ou confirme a GPO com gpresult /r).',
           'Se a lista de sufixos estiver desatualizada por política do domínio, rode gpupdate /force e teste novamente o nome curto e o FQDN.',
-          'Verifique se a Opção 15 (Domain Name) ou Opção 119 (Domain Search List) do DHCP está chegando corretamente na VLAN ou no perfil da VPN.',
+          'Veja se a Opção 15 (Domain Name) ou Opção 119 (Domain Search List) do DHCP está chegando corretamente na VLAN ou no perfil da VPN.',
         ],
         'Execute Resolve-DnsName usando o nome curto e o FQDN e confirme abertura do sistema sem precisar digitar o domínio completo.',
         'Se o sufixo continuar ausente após gpupdate /force (afetando várias máquinas na VLAN ou VPN), acione Redes/AD informando a VLAN/perfil VPN, o ipconfig /all e o sufixo ausente.',
@@ -588,7 +588,7 @@ export const corpNetworkFlows: Flow[] = [
       'Nunca oriente o usuário a ignorar alertas SSL/TLS (“Avançar mesmo assim”) nem instale certificados raiz obtidos fora do repositório oficial da TI. Diante de erro 407, pare após 2 tentativas de senha para evitar bloqueio da conta no domínio.',
     nodes: {
       start: q(
-        'O navegador ou aplicativo exibe alerta de certificado (emissor do proxy / CA não confiável) em sites HTTPS?',
+        'Há alerta de certificado do proxy ou de CA não confiável em sites HTTPS?',
         [
           'Clique no cadeado ou nos detalhes do erro HTTPS no navegador (ex.: NET::ERR_CERT_AUTHORITY_INVALID) e verifique o campo “Emitido por”: em redes com inspeção SSL/TLS corporativa, o certificado do site é reemitido pela CA interna do proxy/firewall.',
           'Pressione Windows + R, abra certmgr.msc › Autoridades de Certificação Raiz Confiáveis › Certificados e confira se o certificado raiz da inspeção SSL corporativa aparece instalado e dentro da validade (confira também se a falha ocorre só em ferramentas como Python, Git, Node ou Java, que usam cofre próprio de certificados).',
@@ -628,10 +628,10 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       erro_407: q(
-        'O erro exibido é HTTP 407 (Proxy Authentication Required) ou há pedido repetido de usuário e senha do proxy?',
+        'Há erro HTTP 407 ou pedidos repetidos de credenciais do proxy?',
         [
-          'Abra as Ferramentas do Desenvolvedor do navegador (F12 › aba Rede) ou leia a mensagem do aplicativo para confirmar se o retorno do proxy é “HTTP 407 Proxy Authentication Required”.',
-          'No Prompt de Comando, rode cmdkey /list para verificar se há credenciais antigas salvas para o endereço do proxy após troca recente de senha e observe se o loop ocorre em navegadores (Kerberos/NTLM SSO) ou apenas em apps que não suportam autenticação integrada.',
+          'Abra as Ferramentas do Desenvolvedor do navegador (F12 › aba Rede) ou leia a mensagem do aplicativo para ver se o retorno do proxy é “HTTP 407 Proxy Authentication Required”.',
+          'No cmd, rode cmdkey /list para ver se há credenciais antigas salvas para o endereço do proxy após troca recente de senha e observe se o loop ocorre em navegadores (Kerberos/NTLM SSO) ou apenas em apps que não suportam autenticação integrada.',
         ],
         'O código HTTP 407 confirma que o cliente encontrou o proxy corretamente, isolando o incidente na etapa de autenticação (credencial em cache, ticket Kerberos/relógio ou app incompatível com SSO).',
         ['Retorna HTTP 407 ou exibe pop-up contínuo de autenticação do proxy.', 'auth_407'],
@@ -670,10 +670,10 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       pac_bypass: q(
-        'O script PAC está acessível e os endereços internos constam na lista de exceção (bypass) do proxy?',
+        'O PAC abre e os endereços internos estão nas exceções do proxy?',
         [
           'Abra Windows + I › Rede e Internet › Proxy (e inetcpl.cpl › Conexões › Configurações da LAN) para conferir a URL do script PAC, a opção WPAD (“Detectar configurações automaticamente”) e a lista de exceções de intranet (ex.: *.empresa.local;10.*;<local>).',
-          'Cole a URL do arquivo .pac na barra do navegador para testar se baixa com sucesso (HTTP 200) e verifique se os domínios internos retornam DIRECT — confira também se serviços do sistema usam proxy divergente em “netsh winhttp show proxy” no CMD.',
+          'Cole a URL do arquivo .pac na barra do navegador para testar se baixa com sucesso (HTTP 200) e veja se os domínios internos retornam DIRECT — confira também se serviços do sistema usam proxy divergente em “netsh winhttp show proxy” no CMD.',
         ],
         'Se o servidor PAC está fora, devolve sintaxe inválida ou esquece de colocar a intranet em DIRECT/bypass, o navegador envia servidores internos para o proxy externo e falha ao carregar sistemas da empresa.',
         ['O script PAC carrega corretamente e os domínios internos estão no bypass/DIRECT.', 'pac_politica'],
@@ -712,7 +712,7 @@ export const corpNetworkFlows: Flow[] = [
         'Corrigir cadeia da CA raiz de inspeção SSL/TLS ou solicitar bypass SSL para aplicativo',
         'A inspeção HTTPS do proxy corporativo está reemitindo o certificado do site, mas o Windows ainda não recebeu a CA raiz corporativa por GPO/Intune, ou um aplicativo específico (Java/Python/Git/cliente com certificate pinning) não lê o repositório de certificados do Windows.',
         [
-          'Verifique data e hora da estação (Get-Date) e abra certmgr.msc › Autoridades de Certificação Raiz Confiáveis para confirmar se a CA raiz de inspeção SSL da empresa está presente e válida.',
+          'Verifique data e hora da estação (Get-Date) e abra certmgr.msc › Autoridades de Certificação Raiz Confiáveis para ver se a CA raiz de inspeção SSL da empresa está presente e válida.',
           'Se a CA corporativa estiver ausente no Windows de uma estação do domínio, rode gpupdate /force (na rede interna/VPN) para puxar a distribuição oficial de certificados por GPO — nunca baixe certificados de fontes não oficiais.',
           'Se o site abre normalmente no Edge/Chrome mas falha em Firefox, Git, Python, Node ou cliente bancário/fiscal, identifique se o aplicativo usa repositório próprio de CAs ou proteção de certificate pinning.',
           'Para aplicativos corporativos homologados com certificate pinning (que rejeitam qualquer inspeção SSL por design), não desative a verificação TLS no código; solicite exceção de descriptografia SSL (SSL Bypass) à equipe de Segurança.',
@@ -778,7 +778,7 @@ export const corpNetworkFlows: Flow[] = [
       'Em atendimento remoto sobre a própria VPN, combine um canal alternativo (telefone ou Teams no celular) antes de desconectar o túnel, trocar o perfil de VPN ou alternar a rede do usuário para não perder o controle da sessão.',
     nodes: {
       start: q(
-        'A rede local do usuário (ex.: 192.168.0.x ou 192.168.1.x) entra em conflito com alguma faixa interna anunciada pela VPN?',
+        'A rede local usa uma faixa de IP que coincide com a da VPN?',
         [
           'Com a VPN conectada, abra o Prompt de Comando e execute ipconfig /all seguido de route print -4.',
           'Compare a sub-rede da placa local (Wi-Fi/Ethernet de casa, ex.: 192.168.1.0/24) com as sub-redes corporativas alcançadas pelo túnel VPN: se coincidirem (ou se o destino corporativo cair dentro da faixa doméstica), o Windows enviará os pacotes para o roteador de casa em vez do túnel.',
@@ -818,10 +818,10 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       rota_split: q(
-        'Na tabela route print -4, existe rota explícita enviando a sub-rede do servidor corporativo pelo túnel da VPN?',
+        'Em route print -4, há rota explícita para a sub-rede do servidor pelo túnel VPN?',
         [
           'Ainda em route print -4, procure na tabela de Rotas Ativas se existe uma rota padrão 0.0.0.0/0 com menor métrica apontando para o adaptador VPN (Full-Tunnel) ou uma rota específica cobrindo o prefixo do servidor (Split-Tunnel, ex.: 10.20.0.0 máscara 255.255.0.0).',
-          'Se souber o IP do servidor interno, rode tracert -d <IP> para confirmar se o primeiro salto entra no gateway do túnel VPN ou sai direto pelo roteador doméstico.',
+          'Se souber o IP do servidor interno, rode tracert -d <IP> para ver se o primeiro salto entra no gateway do túnel VPN ou sai direto pelo roteador doméstico.',
         ],
         'Em VPNs com Split-Tunnel, somente as sub-redes explicitamente empurradas pelo gateway VPN entram no túnel; qualquer sub-rede nova ou esquecida no perfil sai pela internet de casa e nunca alcança a empresa.',
         ['A sub-rede do servidor aparece roteada corretamente pelo gateway/interface da VPN.', 'dns_tunel'],
@@ -858,7 +858,7 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       dns_tunel: q(
-        'Com a rota ativa pelo túnel, o DNS corporativo da VPN traduz corretamente os nomes internos?',
+        'Com a rota ativa, o DNS da VPN resolve os nomes internos?',
         [
           'Rode ipconfig /all para conferir se o adaptador virtual da VPN recebeu os servidores DNS corporativos e o sufixo DNS interno.',
           'Execute nslookup example.com (trocando example.com pelo FQDN interno corporativo) e confira se a linha “Servidor:” mostra o DNS interno da empresa e se o IP retornado é o IP privado esperado — verifique também se o acesso funciona pelo IP mas falha pelo nome no navegador (típico de DoH ou ordem de interface DNS).',
@@ -915,8 +915,8 @@ export const corpNetworkFlows: Flow[] = [
         'O túnel fechou sem conflito de faixa, mas a tabela de roteamento do Windows não recebeu a rota da sub-rede de destino — por omissão na lista de Split-Tunnel do grupo, seleção de perfil VPN errado ou falha na atualização de rotas do cliente VPN.',
         [
           'Confirme no cliente VPN se o usuário selecionou o perfil/portal/grupo correto para o setor (alguns perfis de acesso básico não incluem sub-redes administrativas ou de filiais).',
-          'Com canal alternativo combinado, desconecte e reconecte a VPN uma única vez e compare a saída de route print -4 antes e depois para confirmar se a rota surge.',
-          'Verifique se o cliente VPN está na versão homologada pela TI (versões desatualizadas podem falhar ao instalar rotas no Windows 11).',
+          'Com canal alternativo combinado, desconecte e reconecte a VPN uma única vez e compare a saída de route print -4 antes e depois para ver se a rota surge.',
+          'Veja se o cliente VPN está na versão homologada pela TI (versões desatualizadas podem falhar ao instalar rotas no Windows 11).',
           'Anote o IP/sub-rede exata que falta na tabela e compare com outro colega do mesmo setor usando o mesmo perfil VPN.',
         ],
         'Após ajuste do perfil ou inclusão da sub-rede no Split-Tunnel, reconecte a VPN e confirme a nova rota em route print -4 e o acesso ao sistema.',
@@ -929,7 +929,7 @@ export const corpNetworkFlows: Flow[] = [
         [
           'Execute ipconfig /flushdns no Prompt de Comando para descartar respostas negativas antigas armazenadas antes de a VPN conectar.',
           'Confira em ipconfig /all se o adaptador da VPN realmente recebeu os servidores DNS corporativos e o sufixo DNS; compare também se o Wi-Fi doméstico entregou servidores DNS IPv6 que estejam interceptando consultas.',
-          'No navegador (Edge/Chrome), verifique se “Usar DNS seguro (DoH)” está configurado para usar o DNS do sistema operacional em vez de um provedor público fixo.',
+          'No navegador (Edge/Chrome), veja se “Usar DNS seguro (DoH)” está configurado para usar o DNS do sistema operacional em vez de um provedor público fixo.',
           'Com canal alternativo combinado, reconecte a VPN e repita nslookup <fqdn_interno> para confirmar que o campo “Servidor:” voltou a apontar para o DNS interno.',
         ],
         'Confirme resposta do DNS corporativo no nslookup e abertura normal da intranet e pastas SMB pelo nome oficial.',
@@ -940,7 +940,7 @@ export const corpNetworkFlows: Flow[] = [
         'Validar porta TCP pelo túnel e escalonar regra de firewall/grupo VPN',
         'Não há conflito de faixa, a rota entra pelo túnel e o DNS interno resolve corretamente — o bloqueio restante está na política de firewall da VPN, permissão do grupo de usuário no concentrador ou firewall do servidor de destino.',
         [
-          'Execute Test-NetConnection -ComputerName example.com -Port 443 (substituindo pelo FQDN/IP real e pela porta exata do serviço, como 445 SMB, 3389 RDP ou porta do ERP) para confirmar se a porta TCP é bloqueada pelo túnel.',
+          'Execute Test-NetConnection -ComputerName example.com -Port 443 (substituindo pelo FQDN/IP real e pela porta exata do serviço, como 445 SMB, 3389 RDP ou porta do ERP) para ver se a porta TCP é bloqueada pelo túnel.',
           'Teste outro recurso corporativo já liberado pela VPN para provar que o túnel transporta dados normalmente e o bloqueio é seletivo para este destino ou porta.',
           'Confirme se a conta do usuário pertence ao grupo de segurança do AD/Entra ID exigido para acessar aquele servidor via VPN.',
           'Registre também o IP virtual recebido no adaptador da VPN (pool VPN), pois regras de firewall no servidor de destino frequentemente filtram pela faixa do pool VPN.',
@@ -965,7 +965,7 @@ export const corpNetworkFlows: Flow[] = [
     specialty: 'rede-infra',
     nodes: {
       start: q(
-        'O ping prolongado (-n 10) até o Gateway Padrão já apresenta perda de pacotes ou picos altos de latência (jitter)?',
+        'O ping -n 10 ao gateway mostra perda de pacotes ou picos de latência?',
         [
           'Descubra o Gateway Padrão real da interface ativa com ipconfig e execute ping 192.168.1.1 -n 10 (trocando 192.168.1.1 pelo gateway real; em falhas intermitentes de voz/ERP, pode usar -n 20).',
           'Analise duas métricas no resumo final: “Perdidos” (qualquer perda > 0% na LAN é anormal) e a variação entre Mínimo e Máximo (jitter) — em cabo saudável espera-se < 3 ms constantes; picos acima de 30–50 ms ou perda já no gateway indicam problema local.',
@@ -1005,7 +1005,7 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       enlace_local: q(
-        'O adaptador em Get-NetAdapter negociou velocidade reduzida (10/100 Mbps) ou o Wi-Fi está com sinal fraco / banda 2,4 GHz saturada?',
+        'O link caiu para 10/100 Mbps ou há sinal Wi-Fi fraco ou saturação em 2,4 GHz?',
         [
           'No PowerShell, execute Get-NetAdapter e verifique a coluna LinkSpeed da interface Ethernet (o padrão corporativo Gigabit é 1 Gbps; cair para 100 Mbps ou 10 Mbps indica cabo degradado, par partido ou porta limitada).',
           'Se a estação usar Wi-Fi, execute netsh wlan show interfaces no CMD e confira Sinal (< 60% é crítico para voz/ERP), tipo de rádio (802.11n em 2,4 GHz sofre forte interferência) e taxa de enlace.',
@@ -1045,9 +1045,9 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       rota_salto: q(
-        'No tracert -d até o servidor de ERP/Voz, a latência dispara em um salto intermediário (WAN/VPN) ou permanece baixa até o destino?',
+        'No tracert -d até ERP ou Voz, a latência sobe no caminho ou segue baixa até o fim?',
         [
-          'No Prompt de Comando, execute tracert -d 192.168.1.1 (trocando pelo IP real do servidor de ERP, PBX/VoIP ou gateway de voz) e repita ping <destino> -n 10.',
+          'No cmd, execute tracert -d 192.168.1.1 (trocando pelo IP real do servidor de ERP, PBX/VoIP ou gateway de voz) e repita ping <destino> -n 10.',
           'Observe em qual salto o tempo em ms salta abruptamente e permanece alto nos saltos seguintes até o final (ignore um único salto com “* * *” se o salto seguinte voltar a responder rápido).',
         ],
         'O rastreamento salto a salto (tracert -d) prova com evidência técnica se o gargalo está na WAN/MPLS/VPN/ISP ou se a rede entrega o pacote rápido e o atraso nasce dentro do servidor do sistema.',
@@ -1156,9 +1156,9 @@ export const corpNetworkFlows: Flow[] = [
       'Nunca configure um IP fixo “provisório” dentro de um escopo DHCP para contornar falta de IP — isso cria conflitos silenciosos (Evento 4199) e derruba outras estações quando o servidor renovar concessões.',
     nodes: {
       start: q(
-        'A estação está recebendo endereço APIPA (169.254.x.x) sem concessão DHCP ou apresenta conflito de IPv4 duplicado?',
+        'Há IP 169.254.x.x sem concessão DHCP ou conflito de IPv4?',
         [
-          'No Prompt de Comando, execute ipconfig /all e observe a placa ativa: confira se o Endereço IPv4 caiu em 169.254.x.x (sem Servidor DHCP e sem Gateway) ou se recebeu/possui um IP da rede que oscila com alertas de endereço duplicado.',
+          'No cmd, execute ipconfig /all e observe a placa ativa: confira se o Endereço IPv4 caiu em 169.254.x.x (sem Servidor DHCP e sem Gateway) ou se recebeu/possui um IP da rede que oscila com alertas de endereço duplicado.',
           'Em casos de queda intermitente com IP preenchido, observe também se aparece “(Duplicado)” ao lado do IPv4 no ipconfig /all ou se o Windows registrou conflito no log Sistema.',
         ],
         'Separar ausência de concessão DHCP (APIPA) de conflito de IP duplicado direciona para trilhas completamente distintas: escopo/Relay de um lado e duplicidade MAC/IP ou Rogue DHCP do outro.',
@@ -1198,7 +1198,7 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       escopo_vlan: q(
-        'O APIPA (169.254.x.x) ocorre para novos equipamentos em uma VLAN/setor específico enquanto outras VLANs recebem IP normalmente?',
+        'Só os novos aparelhos de uma VLAN ou setor recebem APIPA, com as demais VLANs normais?',
         [
           'Compare conectando outra máquina (ou verificando colegas que acabaram de ligar o PC/entrar no Wi-Fi) nessa mesma VLAN/andar: observe se quem já estava conectado com lease ativo segue trabalhando enquanto qualquer estação nova cai em 169.254.x.x.',
           'Confirme se equipamentos em outra VLAN ou andar diferente continuam recebendo IP normalmente pelo DHCP — APIPA seletivo em uma única VLAN é o sintoma clássico de escopo DHCP esgotado (100% ocupado) ou falha de DHCP Relay (ip helper-address) no gateway daquela VLAN.',
@@ -1240,7 +1240,7 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       conflito_arp: q(
-        'O log Sistema (Evento 4199) ou a tabela arp -a revela outro endereço MAC respondendo pelo mesmo IP na sub-rede?',
+        'O evento 4199 ou arp -a mostra outro MAC com o mesmo IP na sub-rede?',
         [
           'No PowerShell, execute o comando abaixo (Get-WinEvent) e procure o Evento ID 4199 (origem Tcpip), que registra o endereço IP em conflito e o endereço físico (MAC) do equipamento concorrente.',
           'Em uma estação vizinha da mesma VLAN, execute ping no IP disputado seguido de arp -a no Prompt de Comando: compare o endereço físico listado ao lado desse IP com o MAC real da estação afetada (em ipconfig /all) — e confira também se o campo “Servidor DHCP” em ipconfig /all é realmente o servidor oficial da empresa.',
@@ -1349,9 +1349,9 @@ export const corpNetworkFlows: Flow[] = [
       'Não altere manualmente o MTU da interface com netsh sem validar o valor exato com a equipe de Redes e garantir um canal alternativo em atendimentos remotos — um ajuste incorreto pode derrubar a sessão.',
     nodes: {
       start: q(
-        'O ping comum responde, mas ping -f -l 1400 falha com pedido de fragmentação ou esgota o tempo limite?',
+        'O ping normal funciona, mas ping -f -l 1400 pede fragmentação ou expira?',
         [
-          'No Prompt de Comando, execute primeiro um ping comum de 32 bytes para o IP do servidor interno (ou gateway VPN/destino afetado) para confirmar que ICMP responde nesse endereço.',
+          'No cmd, execute primeiro um ping comum de 32 bytes para o IP do servidor interno (ou gateway VPN/destino afetado) para confirmar que ICMP responde nesse endereço.',
           'Em seguida, execute ping -f -l 1400 192.168.1.1 (trocando 192.168.1.1 pelo destino real; -f impede fragmentação e -l 1400 envia 1400 bytes de dados, somando 1428 bytes com cabeçalhos IP+ICMP). Se o ping pequeno responde mas o de 1400 bytes falha com “O pacote precisa ser fragmentado” ou timeout silencioso, há restrição de MTU/PMTU.',
         ],
         'Esse teste comprova de forma objetiva o clássico “PMTU Black Hole”: pacotes pequenos (login, menus, ping padrão) passam normalmente, mas quadros grandes (anexos, PDFs, telas pesadas de ERP e handshake TLS grande) são descartados no caminho.',
@@ -1389,7 +1389,7 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       escopo_rede: q(
-        'O travamento em anexos/telas grandes desaparece ao testar o mesmo notebook em outra rede (ex.: 4G/5G corporativo ou LAN direta)?',
+        'No mesmo notebook em outra rede, anexos e telas grandes voltam a funcionar?',
         [
           'Com o mesmo notebook e o mesmo anexo/tela de ERP, reduza o valor de -l no comando abaixo (testando 1360, 1300 e 1260) para anotar o maior tamanho que passa na rede atual.',
           'Em seguida, teste a mesma operação em uma rede diferente (ex.: roteamento 4G/5G corporativo ou direto na LAN do escritório sem PPPoE/VPN residencial) e compare se o limite de MTU sobe e o anexo envia sem travar.',
@@ -1431,7 +1431,7 @@ export const corpNetworkFlows: Flow[] = [
         },
       ),
       mtu_normal: q(
-        'Mesmo passando pacotes grandes no ping, o travamento ocorre apenas em um sistema/upload específico ou envolve proxy/antivírus?',
+        'Com ping grande funcionando, só um sistema ou envio trava ou há proxy ou antivírus envolvido?',
         [
           'No PowerShell, valide a conectividade TCP da porta do serviço com Test-NetConnection -ComputerName example.com -Port 443 e teste o envio do mesmo anexo em outro navegador homologado ou a partir de outra estação na mesma rede.',
           'Observe no navegador (F12 › Rede) se o servidor devolve erro explícito em arquivos grandes (como HTTP 413 Payload Too Large, 504 Gateway Timeout ou ERR_CONNECTION_RESET após vários segundos de upload).',
@@ -1489,7 +1489,7 @@ export const corpNetworkFlows: Flow[] = [
         'Corrigir MTU local reduzido, offload de placa de rede ou driver nesta estação',
         'A estação falha ao transmitir pacotes grandes mesmo em redes limpas onde outros computadores passam 1472 bytes sem erro — normalmente por MTU manual reduzido na interface do Windows, bug de Large Send Offload (LSO)/Checksum Offload no driver ou software de segurança interferindo nos quadros.',
         [
-          'No CMD, consulte o MTU atual de cada interface com “netsh interface ipv4 show subinterfaces” (somente leitura) para confirmar se Ethernet/Wi-Fi está no padrão 1500 e não reduzido indevidamente.',
+          'No CMD, consulte o MTU atual de cada interface com “netsh interface ipv4 show subinterfaces” (somente leitura) para ver se Ethernet/Wi-Fi está no padrão 1500 e não reduzido indevidamente.',
           'Execute Get-NetAdapter no PowerShell para conferir o modelo da placa, versão do driver e se há adaptador USB-Ethernet/dock intermediando a conexão (teste direto sem a dock quando possível).',
           'Verifique no Gerenciador de Dispositivos se o driver de rede homologado pelo fabricante está atualizado — drivers antigos de placas Intel/Realtek frequentemente corrompem pacotes grandes com LSO (Large Send Offload) ativo.',
           'Não altere o MTU local nem propriedades avançadas de offload sem canal alternativo em suporte remoto e sem registrar os valores originais.',
@@ -1503,7 +1503,7 @@ export const corpNetworkFlows: Flow[] = [
         'A rede transporta quadros grandes sem fragmentação, indicando que o corte ao enviar anexos ou abrir telas densas ocorre por limite de tamanho (HTTP 413), timeout do servidor/proxy (HTTP 504), regra de WAF ou varredura de upload do antivírus/DLP.',
         [
           'Capture no DevTools do navegador (F12 › Rede) o código HTTP exato, a URL do endpoint e o tempo decorrido até a falha ao enviar o anexo.',
-          'Teste enviar um arquivo pequeno (ex.: 100 KB) versus o arquivo original para confirmar se existe um teto de tamanho em MB ou bloqueio por extensão/conteúdo (DLP).',
+          'Teste enviar um arquivo pequeno (ex.: 100 KB) versus o arquivo original para ver se existe um teto de tamanho em MB ou bloqueio por extensão/conteúdo (DLP).',
           'Compare o mesmo envio em outra estação do setor com o mesmo usuário: se falhar igual, o limite está no servidor da aplicação, WAF ou proxy corporativo.',
           'Se o problema for só nesta máquina, confira alertas recentes do antivírus/EDR ou extensão do navegador interceptando requisições.',
         ],
