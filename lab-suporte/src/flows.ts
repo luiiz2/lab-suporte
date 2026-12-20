@@ -243,10 +243,10 @@ const printer: Flow = {
       { visual: 'hw-printer-body' },
     ),
     instalada: q(
-      'Em Impressoras e scanners, ela aparece como “Pronta”?',
+      'A impressora instalada está pronta?',
       [
-        'Windows + I › Bluetooth e dispositivos › Impressoras e scanners. Localize a impressora pelo nome. Ignore Print to PDF e OneNote.',
-        'Observe se o status está normal (“Pronta”/“Ociosa”) ou se ela sumiu da lista / aparece como “Offline” ou “Pausada”.',
+        'Windows + I › Bluetooth e dispositivos › Impressoras e scanners. Selecione a impressora do atendimento pelo nome.',
+        'Na tela da impressora, confira o status. Marque a segunda opção se estiver offline, pausada ou ausente da lista.',
       ],
       'Conferir presença e status Online/Offline na mesma tela já separa impressora desconectada/ausente de uma fila ativa que não imprime.',
       ['Está instalada e com status Pronta/Ociosa.', 'fila'],
@@ -267,7 +267,7 @@ const printer: Flow = {
     fila: q(
       'Há documento preso em “Erro” ou “Excluindo”?',
       [
-        'Abra a fila da impressora e confira o primeiro documento.',
+        'Em Impressoras e scanners, selecione a impressora e clique em Abrir fila de impressão. Confira o primeiro documento.',
         'Se a fila estiver vazia ou sem bloqueio, marque Não.',
       ],
       'Um único documento corrompido parado no topo trava todos os demais; identificar isso primeiro evita mexer em driver ou aplicativo à toa.',
@@ -278,7 +278,7 @@ const printer: Flow = {
     teste: q(
       'A página de teste do Windows imprime normalmente?',
       [
-        'Em Propriedades da impressora › aba Geral, clique em “Imprimir página de teste” para testar o Windows diretamente, fora do Word, navegador ou ERP.',
+        'Em Impressoras e scanners, selecione a impressora e use Imprimir página de teste. Se a opção estiver nas propriedades, abra Propriedades da impressora › Geral.',
         'Observe se o papel sai legível na bandeja ou se o envio falha / sai com caracteres estranhos.',
       ],
       'Se a página de teste do Windows sai normal, impressora, cabo e driver estão bons — o ajuste é só dentro do programa do usuário.',
@@ -1335,7 +1335,7 @@ const mic: Flow = {
       'Liberar a permissão de microfone no Windows',
       'A configuração de Privacidade do Windows estava bloqueando o uso do microfone para os aplicativos da máquina.',
       [
-        'Em Windows + I › Privacidade e segurança › Microfone, ative “Acesso ao microfone”.',
+        'Abra Windows + I › Privacidade e segurança › Microfone. Confira o acesso do microfone antes de revisar as permissões do aplicativo.',
         'Na mesma tela, ative “Permitir que os aplicativos acessem seu microfone” e role para baixo para ver se “Permitir que aplicativos da área de trabalho acessem seu microfone” também está ligado.',
         'Feche completamente o Teams/Zoom/navegador e abra novamente para que o aplicativo enxergue a nova permissão.',
       ],

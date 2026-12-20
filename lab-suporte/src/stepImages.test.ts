@@ -24,7 +24,7 @@ it('oferece imagens rastreáveis e omite telas Windows fora do contexto', () => 
       expect(new Set(refs.map(ref => ref.src)).size).toBe(refs.length)
       for (const ref of refs) {
         if (ref.source) {
-          expect(ref.source).toMatch(/^https:\/\/(support|learn)\.microsoft\.com\//)
+          expect(ref.source).toMatch(/^https:\/\/((support|learn)\.microsoft\.com\/|winscp\.net\/eng\/docs\/)/)
           expect(flow.id).not.toMatch(/^linux_|^mac_corporativo$/)
           sources.add(ref.src)
         } else {
@@ -35,4 +35,24 @@ it('oferece imagens rastreáveis e omite telas Windows fora do contexto', () => 
   }
   expect(sources.size).toBeGreaterThan(20)
   expect(stepReferences({ flowId: 'rede', nodeId: '', steps: [] })).toEqual([])
+})
+
+it('liga caminhos do Windows 11 à tela correspondente e identifica a origem', () => {
+  const forStep = (flowId: string, nodeId: string) => {
+    const flow = flowById.get(flowId)!
+    return stepReferences({ ...flow.nodes[nodeId], flowId, nodeId })
+  }
+  expect(forStep('impressora', 'instalada')).toContainEqual(expect.objectContaining({
+    title: 'Impressoras e scanners',
+    sourceLabel: 'Documentação oficial',
+  }))
+  expect(forStep('microfone', 'privacidade')).toContainEqual(expect.objectContaining({
+    title: 'Permissões do microfone',
+  }))
+  expect(forStep('pdfprint', 'falha')).toContainEqual(expect.objectContaining({
+    title: 'Impressora selecionada',
+  }))
+  expect(forStep('ftp', 'auth')).toContainEqual(expect.objectContaining({
+    title: 'WinSCP · Login',
+  }))
 })

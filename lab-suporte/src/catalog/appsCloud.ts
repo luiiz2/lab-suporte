@@ -98,7 +98,7 @@ export const appsCloudFlows: Flow[] = [
         [
           'Verifique rapidamente se a impressora padrão do Windows está offline ou em rede inacessível — troque temporariamente para “Microsoft Print to PDF” e reabra o Excel (o Excel consulta a impressora ao montar a página).',
           'Confira se há atualizações pendentes em qualquer app do Office que abra (Arquivo › Conta › Opções de Atualização › Atualizar Agora).',
-          'Salve o trabalho e feche o Office. Com autorização, abra Aplicativos instalados (Windows 11) ou Aplicativos e recursos (10). Em Microsoft 365, escolha Modificar › Reparo Rápido, se disponível.',
+          'Salve o trabalho e feche o Office. Com autorização, abra Windows + I › Aplicativos › Aplicativos instalados. Ao lado de Microsoft 365, abra Mais opções (…) › Modificar. Se o instalador oferecer Reparo Rápido, use essa opção.',
           'Verifique também se o disco C: não está lotado (menos de 2 GB livres impede o Excel de criar arquivos temporários).',
         ],
         'Reabra o Excel em uma pasta de trabalho em branco, digite e salve um arquivo de teste para validar a recuperação.',
@@ -177,8 +177,8 @@ export const appsCloudFlows: Flow[] = [
         'Licença Microsoft 365 sem aplicativos desktop ou expirada',
         'A conta está autenticada, mas o plano atribuído no Microsoft 365 pode ser somente Web (ex.: F1/E1) ou a licença foi removida/expirada.',
         [
-          'Em Arquivo › Conta, clique em Atualizar Licença e aguarde cerca de 30 segundos para forçar uma nova checagem nos servidores da Microsoft.',
-          'Peça ao titular para abrir o navegador em portal.office.com (ou m365.cloud.microsoft), clicar no avatar › Exibir conta › Assinaturas para ver se consta “A versão mais recente da área de trabalho do Office”.',
+          'No Word ou Excel, abra Arquivo › Conta. Confira as Informações do Produto e use Atualizar Licença se essa opção estiver disponível.',
+          'Peça ao titular para abrir Minha Conta do Microsoft 365 e conferir as assinaturas. Se o portal não mostrar a licença esperada, peça à equipe de Microsoft 365 para confirmar a atribuição.',
           'Anote o e-mail corporativo, o nome exato do produto exibido em Arquivo › Conta e um print da barra de erro.',
           'Enquanto a TI ajusta o licenciamento, oriente o titular a abrir e editar os arquivos pelo Word/Excel Web no navegador para não parar o trabalho.',
         ],
@@ -458,7 +458,7 @@ export const appsCloudFlows: Flow[] = [
           'Veja se o OneDrive está em execução: abra o Menu Iniciar, digite OneDrive e abra o aplicativo caso a nuvem azul tenha sumido da bandeja.',
           'Clique na nuvem do OneDrive › Engrenagem (Configurações) › aba Conta e confirme se a biblioteca do SharePoint aparece listada; nunca apague a pasta local manualmente sem conferir se existem arquivos ainda não enviados à nuvem.',
           'Se ficar preso em “Processando alterações”, preserve as alterações locais pendentes em local corporativo autorizado e registre as bibliotecas sincronizadas antes de redefinir. Se o cliente não reabrir, inicie OneDrive pelo menu Iniciar.',
-          'Se a biblioteca não constar em Conta, confirme se já há um atalho para a mesma pasta no OneDrive e restaure o método de acesso aprovado pela equipe de Colaboração.',
+          'Se a biblioteca não constar em Conta, confira se a pasta já tem um atalho em Meus arquivos do OneDrive. Se faltar, siga o método aprovado pela TI. Use Adicionar atalho ao OneDrive ou o botão Sincronizar na biblioteca, conforme o padrão.',
         ],
         'Aguarde a reindexação terminar, crie ou altere um arquivo de teste na pasta e confirme a atualização no portal web do SharePoint.',
         'Se o OneDrive não reabrir após o reset ou acusar erro de sincronização na conta corporativa, encaminhe ao N2 de Colaboração/Estações com o print de Configurações › Conta.',

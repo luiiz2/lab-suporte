@@ -26,6 +26,7 @@ export type OfficialGuide = {
   caption: string
   points: string[]
   source?: string
+  sourceLabel?: string
   tabLabel?: string
 }
 

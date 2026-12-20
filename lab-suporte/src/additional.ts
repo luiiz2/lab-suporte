@@ -675,6 +675,7 @@ export const additional: Flow[] = [
         'A mensagem indica falha no canal seguro entre a estação e o domínio. Conectividade, DNS e conta de computador precisam ser verificados.',
         [
           'Confirme se a estação está na rede corporativa ou na VPN homologada e registre os DNS usados por ela.',
+          'Se houver acesso ao Windows, abra o Visualizador de Eventos › Logs do Windows › Sistema. Procure o evento 3210 do Netlogon no horário da falha.',
           'Se o procedimento da organização autorizar diagnóstico local, execute o teste abaixo no PowerShell elevado de uma estação membro do domínio e registre o resultado.',
           'Se retornar False ou erro, preserve o vínculo atual e solicite ao time de AD o reparo com conta delegada e método de recuperação validados.',
         ],
@@ -1150,7 +1151,7 @@ export const additional: Flow[] = [
         'A trava física da câmera está aberta e a permissão do Windows está liberada?',
         [
           'Olhe a lente do notebook (muitos têm uma tampinha deslizante fechada) e veja se o cabo do headset não está com o botão Mudo aceso.',
-          'Abra Windows + I › Privacidade e segurança › Câmera (e depois Microfone) e confirme que “Acesso à câmera/microfone” e “Permitir que aplicativos da área de trabalho acessem” estão ativados.',
+          'Abra Windows + I › Privacidade e segurança › Câmera. Confira o acesso e a permissão para aplicativos da área de trabalho. Repita em Microfone.',
         ],
         'Trava física fechada, tecla Fn de câmera/mic ou permissão de privacidade desligada bloqueia o periférico sem mostrar erro claro.',
         ['Sim, sem bloqueio físico e permissões liberadas.', 'selecao'],

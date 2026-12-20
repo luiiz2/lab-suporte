@@ -1,3 +1,12 @@
+import winScpLogin from '../assets/support/winScpLogin.png'
+import netlogon3210 from '../assets/support/netlogon3210.png'
+import officeProtected from '../assets/support/officeProtected.png'
+import explorerMenu from '../assets/support/explorerMenu.png'
+import officeAccount from '../assets/support/officeAccount.png'
+import oneDriveAccount from '../assets/support/oneDriveAccount.png'
+import sharePointShortcut from '../assets/support/sharePointShortcut.png'
+import sharePointSync from '../assets/support/sharePointSync.png'
+import teamsPresent from '../assets/support/teamsPresent.png'
 import update from '../assets/support/update.png'
 import batterySaver from '../assets/support/batterySaver.png'
 import displayBrightness from '../assets/support/displayBrightness.png'
@@ -35,6 +44,24 @@ import headers from '../assets/support/headers.webp'
 import timing from '../assets/support/timing.webp'
 
 export const support = {
+  winScpLogin: { src: winScpLogin, title: "WinSCP · Login", alt: "Tela de login do WinSCP com SFTP, nome de host e número da porta.", publisher: "WinSCP",
+    source: "https://winscp.net/eng/docs/guide_connect" },
+  netlogon3210: { src: netlogon3210, title: "Evento 3210 do Netlogon", alt: "Propriedades do evento 3210 no log Sistema com erro de autenticação da máquina no domínio fictício da documentação.", publisher: "Microsoft",
+    source: "https://learn.microsoft.com/en-us/troubleshoot/windows-server/windows-security/broken-trust-relationship-domain-joined-device-its-domain-secure-channel-issues" },
+  officeProtected: { src: officeProtected, title: "Modo de Exibição Protegido", alt: "Faixa amarela do Office que identifica o Modo de Exibição Protegido.", publisher: "Microsoft",
+    source: "https://support.microsoft.com/en-us/office/collab-files/what-is-protected-view" },
+  explorerMenu: { src: explorerMenu, title: "Menu de contexto do Explorador", alt: "Recortar, copiar e renomear no menu de contexto do Windows 11", publisher: 'Microsoft',
+    source: "https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/inside-this-update" },
+  officeAccount: { src: officeAccount, title: "Office · Conta", alt: "Informações do produto e opções de atualização do Office", publisher: 'Microsoft',
+    source: "https://support.microsoft.com/pt-br/office/lifecycle/lc-account/about-office-what-version-of-office-am-i-using" },
+  oneDriveAccount: { src: oneDriveAccount, title: "OneDrive · Conta", alt: "A seção Conta mostra as bibliotecas sincronizadas e a ação Escolher pastas", publisher: 'Microsoft',
+    source: "https://support.microsoft.com/pt-br/sharepoint/sync/sync-sharepoint-and-teams-files-with-your-computer" },
+  sharePointShortcut: { src: sharePointShortcut, title: "Adicionar atalho ao OneDrive", alt: "Comando Adicionar atalho ao OneDrive em uma biblioteca do SharePoint", publisher: 'Microsoft',
+    source: "https://support.microsoft.com/pt-br/onedrive/sync/documents-and-library/view-sharepoint-files-in-file-explorer" },
+  sharePointSync: { src: sharePointSync, title: "SharePoint · Sincronizar", alt: "Botão Sincronizar na barra de comandos de uma biblioteca do SharePoint", publisher: 'Microsoft',
+    source: "https://support.microsoft.com/pt-br/onedrive/sync/documents-and-library/view-sharepoint-files-in-file-explorer" },
+  teamsPresent: { src: teamsPresent, title: "Barra do apresentador no Teams", alt: "Controles de compartilhamento, incluindo Parar de partilhar", publisher: 'Microsoft',
+    source: "https://support.microsoft.com/pt-br/teams/meetings/present-content-in-microsoft-teams-meetings" },
   update: { src: update, title: 'Configurações · Windows Update', alt: 'Configurações · Windows Update', publisher: 'Microsoft',
     source: 'https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/inside-this-update' },
   batterySaver: { src: batterySaver, title: 'Sistema · Energia e bateria', alt: 'Sistema · Energia e bateria', publisher: 'Microsoft',

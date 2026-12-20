@@ -11,7 +11,6 @@
 .step-image-options {
   display: flex;
   flex-wrap: wrap;
-  flex-wrap: wrap;
   min-width: 0;
   gap: 2px;
 }
@@ -42,7 +41,8 @@
 .step-images .visual-zoom-btn {
   border: 0;
   background: transparent;
-  padding: 4px;
+  padding: 4px 6px;
+  min-height: 40px;
 }
 .step-images .visual-frame img {
   object-fit: contain;

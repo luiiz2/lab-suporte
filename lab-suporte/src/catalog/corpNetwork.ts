@@ -780,7 +780,7 @@ export const corpNetworkFlows: Flow[] = [
       start: q(
         'A rede local usa uma faixa de IP que coincide com a da VPN?',
         [
-          'Com a VPN conectada, abra o Prompt de Comando e execute ipconfig /all seguido de route print -4.',
+          'Confirme o perfil conectado no cliente homologado. Se usar a conexão nativa do Windows, abra Windows + I › Rede e Internet › VPN. No Prompt de Comando, execute ipconfig /all e route print -4.',
           'Compare a sub-rede da placa local (Wi-Fi/Ethernet de casa, ex.: 192.168.1.0/24) com as sub-redes corporativas alcançadas pelo túnel VPN: se coincidirem (ou se o destino corporativo cair dentro da faixa doméstica), o Windows enviará os pacotes para o roteador de casa em vez do túnel.',
         ],
         'O conflito de faixa privada (especialmente 192.168.0.x e 192.168.1.x) faz o Windows preferir a rota diretamente conectada na LAN doméstica pela menor métrica, bloqueando servidores internos mesmo com a VPN conectada.',

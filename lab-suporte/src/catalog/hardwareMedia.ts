@@ -1175,7 +1175,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Abra a reunião diretamente no aplicativo desktop oficial (Teams/Zoom), que tem captura de tela muito mais estável que o navegador.',
           'Se precisar continuar no navegador, escolha compartilhar uma janela específica (não minimizada) ou uma guia em vez da tela inteira.',
-          'Se a tela continuar preta no Chrome/Edge, abra Configurações do navegador › Sistema, desative “Usar aceleração gráfica quando disponível” e reinicie o navegador.',
+          'Se o problema ocorrer só no navegador, teste uma janela sem conteúdo protegido ou use o aplicativo autorizado. Anote o navegador e a versão antes de alterar configurações da estação.',
           'Clique no ícone de cadeado/ajustes ao lado da URL e veja se nenhuma permissão do site foi negada.',
         ],
         'Compartilhe uma janela de teste sem dados sensíveis e confirme com outro participante que ela aparece nítida e atualizando.',
@@ -1186,7 +1186,7 @@ export const hardwareMediaFlows: Flow[] = [
         'Falha de renderização, driver de vídeo ou escala entre monitores',
         'O aplicativo desktop não consegue capturar o quadro devido a conflito no driver de vídeo, aceleração de hardware, escala diferente entre monitores ou conteúdo protegido (DRM).',
         [
-          'Teste compartilhar apenas a janela do aplicativo desejado (sem estar minimizada) em vez da tela inteira.',
+          'Teste compartilhar apenas a janela do aplicativo desejado. No Teams, confira a barra do apresentador e finalize o teste em Parar de compartilhar.',
           'Se usar dois monitores com escalas diferentes (ex.: notebook em 150% e monitor em 100%), mova a janela para o monitor principal e compartilhe de lá.',
           'Pressione Windows + Ctrl + Shift + B para reiniciar o driver de vídeo rapidamente (a tela pisca 1 segundo sem derrubar a chamada).',
           'Nas configurações do Teams/Zoom, desative a Aceleração de hardware (quando disponível) ou feche completamente o app pela bandeja do sistema e reabra.',

@@ -71,7 +71,7 @@ export default function VisualGuide({
         </button>
         <figcaption className="visual-caption">
           <p id={captionId}>{guide.caption}</p>
-          {!compact && guide.source && <a href={guide.source} target="_blank" rel="noreferrer">Fonte oficial</a>}
+          {!compact && guide.source && <a href={guide.source} target="_blank" rel="noreferrer">{guide.sourceLabel ?? 'Fonte oficial'}</a>}
           {!compact && guide.points.length > 0 && (
             <ol className="visual-points" role="list">
               {guide.points.map((pt, idx) => (
@@ -115,7 +115,7 @@ export default function VisualGuide({
             </div>
             <p className="small">
               {guide.caption}
-              {guide.source && <> · <a href={guide.source} target="_blank" rel="noreferrer">Fonte oficial</a></>}
+              {guide.source && <> · <a href={guide.source} target="_blank" rel="noreferrer">{guide.sourceLabel ?? 'Fonte oficial'}</a></>}
             </p>
             <img src={guide.src} alt={guide.alt} className="lightbox-img" />
             {guide.points.length > 0 && (

@@ -415,7 +415,7 @@ export const printSystemFlows: Flow[] = [
       start: q(
         'O arquivo teste.pdf salvo em Documentos é criado e abre?',
         [
-          'Escolha “Microsoft Print to PDF” no programa usado e, na janela de salvar, selecione a pasta local Documentos (em C:) digitando apenas teste.pdf, sem vírgulas, acentos ou símbolos.',
+          'No programa, abra Imprimir (Ctrl + P, se houver). Selecione Microsoft Print to PDF, clique em Imprimir e salve teste.pdf em uma pasta local autorizada.',
           'Abra o arquivo teste.pdf gerado e confira se ele tem tamanho maior que 0 KB e exibe as páginas corretamente.',
         ],
         'A impressora virtual Microsoft Print to PDF falha ou gera arquivos de 0 KB com frequência quando há vírgulas no nome, caminho de rede longo demais ou falta de permissão na pasta.',
@@ -440,7 +440,7 @@ export const printSystemFlows: Flow[] = [
         'Falha no Microsoft Print to PDF, Spooler ou falta de espaço',
         'A impressora virtual Microsoft Print to PDF depende do serviço Spooler (fila de impressão) e de espaço livre em C:; se um deles trava ou o recurso do Windows corrompe, o arquivo sai com 0 KB ou falha.',
         [
-          'Execute Get-Service Spooler; Get-Volume C no PowerShell para ver se o serviço Spooler está em Running e se há espaço livre em C:.',
+          'Abra Windows + I › Bluetooth e dispositivos › Impressoras e scanners. Selecione Microsoft Print to PDF, se estiver instalada. Confira o status e selecione Abrir fila de impressão para ver trabalhos pendentes. Em seguida, use o comando abaixo para conferir o Spooler e o espaço em C:.',
           'Se o Spooler local estiver parado ou travado, confira se não há impressões em andamento e use services.msc para reiniciá-lo somente com autorização e permissão administrativa.',
           'Como alternativa imediata para o usuário não ficar parado, use “Salvar como PDF” nativo do navegador (Chrome/Edge) ou “Salvar como › PDF” direto no Office.',
           'Com acesso administrativo, reative o recurso em Painel de Controle › Programas e Recursos › Ativar ou desativar recursos do Windows: desmarque “Imprimir em PDF da Microsoft”, clique em OK, aguarde, marque novamente e clique em OK.',
@@ -738,7 +738,7 @@ export const printSystemFlows: Flow[] = [
           'Ctrl + Shift + Esc › Detalhes. Clique com o botão direito em SearchHost.exe e selecione Finalizar tarefa. A pesquisa reinicia quando você a abre novamente.',
           'Windows + R › services.msc e tecle Enter; localize “Windows Search”, clique com o botão direito e escolha “Reiniciar” (ou rode Restart-Service WSearch no PowerShell como administrador).',
           'Se o campo de busca ainda não aceitar digitação de teclas, pressione Windows + R, digite ctfmon.exe e tecle Enter para reativar o processo de entrada de texto do Windows.',
-          'Se faltarem arquivos antigos, abra Windows + I › Privacidade e segurança e procure as opções de pesquisa e indexação. Confira os locais incluídos.',
+          'Se faltarem arquivos nos resultados, abra Windows + I › Privacidade e segurança › Pesquisar (ou Pesquisa do Windows, conforme a compilação). Confira o status de indexação e os locais incluídos.',
         ],
         'Pressione a tecla Windows, digite “Bloco de Notas” e confirme que as letras aparecem na hora e o aplicativo surge nos resultados.',
         'Se a busca continuar quebrada após reiniciar o Windows Search e reiniciar o PC, encaminhe ao N2 para reconstruir o índice de pesquisa ou reparar arquivos do sistema (DISM/SFC).',
@@ -1022,7 +1022,7 @@ export const printSystemFlows: Flow[] = [
         'A tecla Ctrl do teclado deixou de responder ou o cache/serviço da área de transferência do Windows congelou.',
         [
           'Teste o botão direito › Copiar/Colar no Bloco de Notas e teste a outra tecla Ctrl (esquerda e direita): se o mouse colar e uma das teclas Ctrl não, o defeito é físico no teclado.',
-          'Limpe a área de transferência travada em Windows + I › Sistema › Área de transferência › Limpar dados da área de transferência (ou execute o comando abaixo no Windows + R).',
+          'Se o usuário não precisar do conteúdo copiado, abra Windows + I › Sistema › Área de transferência. Em Limpar dados da área de transferência, selecione Limpar. Confira os itens fixados separadamente.',
           'No Gerenciador de Tarefas (Ctrl + Shift + Esc) › Processos, clique com o botão direito em “Windows Explorer” e selecione “Reiniciar”.',
           'Pressione Windows + V e, se o Histórico da Área de Transferência estiver ativado, limpe itens antigos que possam ter travado o serviço.',
           'Persistindo, salve os documentos abertos e faça logoff e novo login (ou reinicie o computador).',

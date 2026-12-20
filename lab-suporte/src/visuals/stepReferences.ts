@@ -1,6 +1,8 @@
+import { windowsReferences } from './windowsScreens'
 import { referencesForStep, supportReference, visualReference, type OfficialGuide } from './official'
 import { stepImageIds, type StepImageProps } from './stepImages'
 import type { VisualId } from './types'
+import type { SupportId } from './support'
 
 export type StepReferenceProps = StepImageProps & { previousSource?: string }
 
@@ -32,11 +34,29 @@ const screenTopics: Partial<Record<VisualId, RegExp>> = {
   'win-display-settings': /brilho|luz noturna/i,
 }
 
+const applicationScreens: [RegExp, SupportId][] = [
+  [/rede e internet\s*›\s*vpn/i, 'vpnSettings'],
+  [/arquivo\s*›\s*conta/i, 'officeAccount'],
+  [/onedrive.{0,90}(?:aba conta|configurações\s*›\s*conta)/i, 'oneDriveAccount'],
+  [/adicionar atalho (?:ao|para) (?:o )?onedrive/i, 'sharePointShortcut'],
+  [/botão [“"]?sincronizar[”"]? (?:na|no) (?:biblioteca|sharepoint)/i, 'sharePointSync'],
+  [/barra do apresentador|parar de compartilhar/i, 'teamsPresent'],
+  [/botão direito.{0,40}(?:copiar|colar)/i, 'explorerMenu'],
+  [/winscp.{0,135}(?:protocolo|porta)|(?:protocolo|porta).{0,135}winscp/i, 'winScpLogin'],
+  [/evento (?:id )?3210.{0,25}netlogon/i, 'netlogon3210'],
+  [/modo de exibição protegido/i, 'officeProtected'],
+]
+
 export function stepReferences(props: StepReferenceProps): OfficialGuide[] {
   if (!props.nodeId) return []
   const text = props.steps.join(' ')
   const windows = !props.flowId.startsWith('linux_') && props.flowId !== 'mac_corporativo'
-  const guides = windows ? referencesForStep(props.flowId, props.nodeId) : []
+  const guides = windows ? [...referencesForStep(props.flowId, props.nodeId), ...windowsReferences(text)] : []
+  if (windows) {
+    for (const [topic, id] of applicationScreens) {
+      if (topic.test(text)) guides.push(supportReference(id))
+    }
+  }
   if (windows && /microsoft edge|devtools|ferramentas do desenvolvedor/i.test(text)) {
     if (/cabeçalhos|headers/i.test(text)) guides.push(supportReference('headers'))
     if (/ttfb|timing|tempo de resposta/i.test(text)) guides.push(supportReference('timing'))

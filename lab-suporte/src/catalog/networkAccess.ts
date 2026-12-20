@@ -491,7 +491,7 @@ export const networkAccessFlows: Flow[] = [
       start: q(
         'Com a VPN ativa, o nslookup retorna um IP corporativo para o servidor interno?',
         [
-          'Confirme no cliente oficial de VPN que o estado é realmente “Conectado”.',
+          'Confira o status no cliente homologado. Se usar a conexão nativa do Windows, abra Windows + I › Rede e Internet › VPN e confira o perfil conectado.',
           'No cmd, execute nslookup trocando example.com pelo nome interno autorizado e confira se a linha “Servidor:” mostra o DNS corporativo (e não o roteador de casa).',
         ],
         'Em VPNs com Split Tunnel (túnel dividido, onde só o tráfego da empresa vai pela VPN), se o DNS interno não subir junto com o túnel, nenhum nome corporativo é encontrado.',
@@ -1257,7 +1257,7 @@ export const networkAccessFlows: Flow[] = [
         'Regularização de licença pela gestão de ativos',
         'O computador acessa a rede normalmente mas não ativa — comum após instalação de edição incorreta (Pro vs. Enterprise), troca de placa-mãe ou licença de assinatura não atribuída.',
         [
-          'Em Windows + I › Sistema › Ativação, clique em “Solucionar problemas” caso esteja disponível (resolve ativações digitais vinculadas ao Entra ID/Microsoft 365).',
+          'Abra Windows + I › Sistema › Ativação. Se aparecer Solucionar problemas, siga o solucionador. Em um dispositivo corporativo, confirme a edição e a licença com a TI.',
           'Execute slmgr /dlv no Prompt de Comando para conferir o canal de licença (OEM, Retail, VOLUME_KMSCLIENT ou MAK) e os últimos caracteres da chave.',
           'Windows + I › Sistema › Ativação. Anote a edição do Windows 11 e o código de erro, se houver.',
         ],
