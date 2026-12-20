@@ -1062,7 +1062,7 @@ export const learningBatch3: Record<string, QuestionLearningEntry> = {
         label: 'HD mecânico (HDD) ou uso cravado em 95%–100%',
         output:
           'Desempenho › Disco 0 (C:)\nTipo: HDD · Tempo de atividade: 100% constante · Tempo médio de resposta: 480 ms',
-        cue: 'O disco é o gargalo principal da estação (seja por limitação de HDD no Windows 10/11, disco cheio, atualização intensa ou início de degradação física).',
+        cue: 'O disco é o gargalo principal da estação (seja por limitação de HDD no Windows 11, disco cheio, atualização intensa ou início de degradação física).',
       },
       tip: 'Se o uso em 100% acontecer em um SSD, confira também o espaço livre em C: e se o Windows Update ou o antivírus não estão no meio de uma varredura agendada antes de suspeitar de defeito físico.',
     },

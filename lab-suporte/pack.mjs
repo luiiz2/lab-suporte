@@ -71,25 +71,25 @@ try {
       () =>
         '<script type="module">' + js.replace(/<\/script/gi, '<\\/script') + '</script></body>',
     )
-  const expectedWebp = pFiles.filter((f) => f.endsWith('.webp')).length
-  const embeddedWebp = [...html.matchAll(/data:image\/webp;base64,/g)].length
+  const expectedImages = pFiles.filter((f) => f.startsWith('assets/') && /\.(?:webp|png|jpe?g)$/i.test(f)).length
+  const embeddedImages = new Set(html.match(/data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+/g)).size
   if (
     html.includes('url(./assets/') ||
-    embeddedWebp !== expectedWebp ||
+    embeddedImages !== expectedImages ||
     !sw.includes('index.html"') ||
     !html.includes('Content-Security-Policy') ||
     !html.includes('no-referrer') ||
     /<script[^>]+src=/i.test(html)
   )
     throw Error(
-      `Verifique os arquivos de produção e as políticas de segurança (webp: ${embeddedWebp}/${expectedWebp})`,
+      `Verifique os arquivos de produção e as políticas de segurança (imagens: ${embeddedImages}/${expectedImages})`,
     )
   writeFileSync(
     'Lab-de-Suporte.html',
     html + '\n<!--\n' + notices.replaceAll('-->', '-- >') + '\n-->',
   )
   console.log(
-    `Pack OK: PWA (${files.filter((f) => f.endsWith('.js')).length} chunks JS) + Lab-de-Suporte.html (${embeddedWebp}/${expectedWebp} webp)`,
+    `Pack OK: PWA (${files.filter((f) => f.endsWith('.js')).length} chunks JS) + Lab-de-Suporte.html (${embeddedImages}/${expectedImages} imagens)`,
   )
 } finally {
   try {

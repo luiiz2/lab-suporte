@@ -770,7 +770,7 @@ export const learningBatch4: Record<string, QuestionLearningEntry> = {
       abnormal: {
         label: 'Som baixo ou unilateral em todo o computador',
         output:
-          'Mixer de Volume: Sistema 90% · aplicativos entre 85% e 100%\nBotão [Testar] em Configurações › Som sai muito fraco ou só de um lado',
+          'Mixer de Volume: Sistema 90% · aplicativos entre 85% e 100%\nBotão [Testar] em Configurações › Sistema › Som sai muito fraco ou só de um lado',
         cue: 'Como o áudio nativo do Windows também apresenta a falha, o diagnóstico avança para conferir balanço Esquerdo/Direito, controle físico do cabo e encaixe do conector P2.',
       },
       tip: 'Se o volume de música ou navegador cai sozinho toda vez que o usuário entra em uma chamada, o culpado costuma ser mmsys.cpl › guia Comunicações (ajuste para “Não fazer nada”).',

@@ -15,7 +15,7 @@ export const procedureSpecialties = [
 export type ProcedureSpecialty = (typeof procedureSpecialties)[number]
 
 export interface ProcedureStep {
-  visual?: VisualId | 'privacy' | 'identity' | 'disk' | 'handoff'
+  visual?: VisualId
   title: string
   detail: string
   command?: string
@@ -694,7 +694,7 @@ export const procedures: Procedure[] = [
         title: 'Abrir o gerenciador de perfis do Outlook',
         visual: 'win-outlook-office',
         detail:
-          'Acesse o módulo Mail do Painel de Controle e clique em "Mostrar Perfis" para visualizar o perfil atual sem excluí-lo.',
+          'Feche o Outlook clássico. No Painel de Controle, abra Correio e selecione Mostrar Perfis. Preserve o perfil existente.',
         command: 'control mlcfg32.cpl',
       },
       {
@@ -746,7 +746,7 @@ export const procedures: Procedure[] = [
       {
         title: 'Reparar ou redefinir o aplicativo pelo recurso oficial do Windows',
         detail:
-          'Abra Configurações → Aplicativos → Aplicativos instalados → Microsoft Teams → Opções avançadas; execute primeiro "Reparar" e, se o sintoma persistir, use "Redefinir" para recriar o cache com segurança.',
+          'No Windows 11, abra Configurações › Aplicativos › Aplicativos instalados. Ao lado do novo Teams, abra Mais opções › Opções avançadas. Se Redefinir estiver disponível e a TI autorizar, avise que as preferências locais serão apagadas e selecione Redefinir.',
       },
       {
         title: 'Conferir permissões de privacidade de câmera e microfone',
@@ -757,13 +757,13 @@ export const procedures: Procedure[] = [
       {
         title: 'Reautenticar e configurar dispositivos de áudio e vídeo',
         detail:
-          'Reabra o Teams, faça login com a conta corporativa e, em Configurações → Dispositivos, selecione explicitamente alto-falante, microfone e câmera corretos.',
+          'Reabra o Teams com a conta corporativa. Em Configurações e mais › Configurações › Dispositivos, confira o alto-falante, microfone e câmera selecionados.',
       },
       {
         title: 'Validar qualidade em chamada de teste',
         visual: 'win-teams-devices',
         detail:
-          'Acione "Fazer uma chamada de teste" nas configurações de dispositivos do Teams para confirmar captura de voz, retorno de som e estabilidade do vídeo.',
+          'Em Dispositivos, use Fazer uma chamada de teste se a opção estiver disponível. Caso contrário, confirme áudio e vídeo em uma reunião de teste autorizada.',
       },
     ],
     validation: [
@@ -930,7 +930,7 @@ export const procedures: Procedure[] = [
         title: 'Forçar sincronização MDM pelo Windows ou Portal da Empresa',
         visual: 'n2-intune-compliance',
         detail:
-          'Acesse Configurações → Contas → Acessar trabalho ou escola → conta corporativa → Informações → clique em "Sincronizar" (ou "Verificar acesso" no Portal da Empresa) e aguarde a atualização.',
+          'Acesse Configurações → Contas → Acessar trabalho ou escola → conta corporativa → Informações → selecione Sincronizar. No Portal da Empresa, use Configurações › Sincronizar.',
       },
       {
         title: 'Coletar pacote de diagnóstico MDM se a falha persistir',
@@ -1289,7 +1289,7 @@ export const procedures: Procedure[] = [
         title: 'Acessar o diagnóstico pré-boot do fabricante',
         visual: 'n2-vendor-bios-epsa',
         detail:
-          'Reinicie o equipamento e pressione a tecla correspondente na tela do logotipo: Dell (F12 → Diagnostics / ePSA), Lenovo (F10 ou F12 → Lenovo Diagnostics) ou HP (Esc → F2 → System Diagnostics).',
+          'Consulte a documentação do modelo antes de reiniciar. Nas linhas compatíveis, Dell usa F12 › Diagnostics, ThinkPad/ThinkBook usa F10 e HP usa Esc › F2.',
       },
       {
         title: 'Executar o teste rápido e aprofundar no componente suspeito',
@@ -1698,7 +1698,6 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Conferir ocupação de espaço e esgotamento de inodes',
-        visual: 'disk',
         detail:
           'Analise tanto o percentual de blocos livres quanto o uso de inodes, pois partições com inodes em 100% impedem gravação mesmo com GB livres.',
         command: 'df -hT && df -ih',
@@ -1890,7 +1889,6 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Escalar ao SOC com dados completos e links desarmados',
-        visual: 'handoff',
         detail:
           'Registre incidente prioritário informando hostname, IP, usuário, timestamp, nome/caminho do arquivo, URL desarmada (ex.: hxxps://) e medidas de contenção já aplicadas.',
       },
@@ -1928,7 +1926,6 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Nunca solicitar nem digitar a senha pessoal do usuário',
-        visual: 'privacy',
         detail:
           'Sempre ceda o teclado ou o controle da sessão para que o próprio usuário digite sua senha e valide o MFA; jamais peça senhas por telefone, chat ou bilhete.',
       },
@@ -2060,7 +2057,6 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Submeter pacote técnico completo ao SOC para análise de exceção',
-        visual: 'handoff',
         detail:
           'Encaminhe chamado à Segurança contendo hash SHA-256, assinatura, caminho completo, justificativa de negócio e quantidade de usuários afetados, aguardando ajuste centralizado e aprovado.',
       },
@@ -2094,7 +2090,6 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Registrar escopo, impacto e linha do tempo do incidente',
-        visual: 'handoff',
         detail:
           'Informe objetivamente quantos usuários ou setores são afetados, o impacto na operação, quando o sintoma começou e se o recurso funcionava anteriormente.',
       },
@@ -2265,12 +2260,12 @@ export const procedures: Procedure[] = [
         title: 'Identificar qual cliente está aberto (Clássico vs. Novo)',
         visual: 'win-outlook-office',
         detail:
-          'Observe o canto superior esquerdo e direito: o Outlook Clássico possui a guia “Arquivo” e arquivos .ost/.pst locais; o Novo Outlook não tem guia “Arquivo” e exibe a chave “Novo Outlook” ativada.',
+          'Confira o aplicativo no menu Iniciar. O Outlook clássico tem a guia Arquivo. O novo Outlook usa Configurações. A disponibilidade para alternar depende da versão e da política da organização.',
       },
       {
         title: 'Confirmar se a troca ocorreu por engano e validar assinaturas/PST',
         detail:
-          'Se assinaturas, regras locais ou arquivos .pst sumiram logo após o visual mudar e a TI ainda usa o Clássico, desligue a chave “Novo Outlook” (ou abra “Outlook (classic)”) para recuperar o ambiente imediatamente.',
+          'Se assinaturas, regras locais ou arquivos .pst sumiram logo após o visual mudar e a TI ainda usa o Clássico, abra Outlook (clássico) pelo menu Iniciar, se instalado e autorizado.',
       },
       {
         title: 'Isolar suplementos COM no Outlook Clássico com Modo Seguro',
@@ -2442,7 +2437,6 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Checar espaço livre nas partições /, /var e /boot',
-        visual: 'disk',
         detail:
           'Confirme se há espaço disponível em todas as partições críticas (especialmente /boot cheia por kernels antigos ou /var cheia por cache de pacotes) antes de retentar instalações.',
         command: 'df -h',
@@ -2504,7 +2498,6 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Executar o retorno ativo (callback) por canal corporativo pré-cadastrado',
-        visual: 'identity',
         detail:
           'Valide a identidade ligando de volta para o telefone corporativo registrado no cadastro oficial (RH/AD), por chamada de vídeo com conferência visual ou mediante aprovação formal do gestor direto conforme a norma interna.',
       },

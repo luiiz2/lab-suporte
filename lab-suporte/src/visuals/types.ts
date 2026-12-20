@@ -1,5 +1,5 @@
 export const visualIds = [
-  // Telas do Windows 10/11 (base)
+  // Referências para Windows
   'win-taskbar',
   'win-network',
   'win-taskmgr',

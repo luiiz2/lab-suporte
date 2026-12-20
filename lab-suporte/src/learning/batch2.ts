@@ -617,7 +617,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
       riskIfSkipped:
         'Investigar erros ou resetar componentes do Windows Update quando basta concluir uma reinicialização pendente complica desnecessariamente um caso simples.',
       beginnerTip:
-        'No Windows 10/11, usar “Desligar” nem sempre conclui atualizações por causa da Inicialização Rápida; use sempre “Reiniciar agora” após o usuário salvar os arquivos.',
+        'No Windows 11, usar “Desligar” nem sempre conclui atualizações por causa da Inicialização Rápida; use sempre “Reiniciar agora” após o usuário salvar os arquivos.',
       beginnerTerms: ['Driver'],
     },
     example: {
@@ -1059,7 +1059,7 @@ export const learningBatch2: Record<string, QuestionLearningEntry> = {
         label: 'Conectado (ajuste de saída/perfil)',
         output:
           'Bluetooth e dispositivos:\n• Headset Corp — Conectado (voz, música)\n(Enlace Bluetooth ativo, porém som ou mic não sai no fone)',
-        cue: 'Status “Conectado” sem som costuma apontar dispositivo padrão errado em Configurações › Som ou conflito entre perfil Estéreo e Hands-Free.',
+        cue: 'Status “Conectado” sem som costuma apontar dispositivo padrão errado em Configurações › Sistema › Som ou conflito entre perfil Estéreo e Hands-Free.',
       },
       abnormal: {
         label: 'Apenas Emparelhado ou desconectado',

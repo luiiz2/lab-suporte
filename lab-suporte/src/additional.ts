@@ -492,7 +492,7 @@ export const additional: Flow[] = [
           'Abra o Gerenciador de Tarefas (Ctrl + Shift + Esc) › Processos e clique na coluna “Disco” para descobrir qual processo está lendo/gravando pesado.',
           'Na aba Desempenho › Disco, confira o tipo (HDD ou SSD) e o “Tempo de resposta médio”: valores constantes acima de 100 ms em HDD explicam lentidão severa.',
           'Se for Windows Update ou Microsoft Defender em varredura, aguarde concluir ou agende fora do horário de pico.',
-          'Confira a saúde rápida do disco executando o comando abaixo no PowerShell.',
+          'Confira a saúde pelo comando abaixo. Para uma unidade NVMe compatível, use Configurações › Sistema › Armazenamento › Configurações avançadas de armazenamento › Discos e volumes. Abra as propriedades da unidade para ver a integridade.',
         ],
         'Aguarde 2 minutos e confira no Gerenciador de Tarefas se o uso de Disco caiu abaixo de 30% em repouso.',
         'Se o equipamento ainda usar HD mecânico com tempo de resposta muito alto ou o PowerShell indicar status diferente de Healthy/OK, solicite troca para SSD.',

@@ -1,3 +1,20 @@
+import update from '../assets/support/update.png'
+import batterySaver from '../assets/support/batterySaver.png'
+import displayBrightness from '../assets/support/displayBrightness.png'
+import dnd from '../assets/support/dnd.png'
+import recoverySettings from '../assets/support/recoverySettings.png'
+import ethernet from '../assets/support/ethernet.png'
+import vpnSettings from '../assets/support/vpnSettings.png'
+import vpnProfile from '../assets/support/vpnProfile.png'
+import eapTls from '../assets/support/eapTls.png'
+import securityHome from '../assets/support/securityHome.png'
+import outlookToggle from '../assets/support/outlookToggle.png'
+import outlookAccount from '../assets/support/outlookAccount.png'
+import intuneSettings from '../assets/support/intuneSettings.png'
+import intuneSync from '../assets/support/intuneSync.png'
+import outlookDisconnect from '../assets/support/outlookDisconnect.png'
+import outlookOffline from '../assets/official/win-outlook-office.webp'
+import onedriveShare from '../assets/official/win-onedrive-web.webp'
 import stop from '../assets/support/stop.webp'
 import choose from '../assets/support/choose.webp'
 import troubleshoot from '../assets/support/troubleshoot.webp'
@@ -11,15 +28,47 @@ import discovery from '../assets/support/discovery.webp'
 import display from '../assets/support/display.webp'
 import startup from '../assets/support/startup.webp'
 import wifi from '../assets/official/win-network.webp'
-import add from '../assets/support/add.webp'
 import nps from '../assets/support/nps.webp'
 import wlan from '../assets/support/wlan.webp'
-import eap from '../assets/support/eap.webp'
 import cert from '../assets/support/cert.webp'
 import headers from '../assets/support/headers.webp'
 import timing from '../assets/support/timing.webp'
 
 export const support = {
+  update: { src: update, title: 'Configurações · Windows Update', alt: 'Configurações · Windows Update', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/inside-this-update' },
+  batterySaver: { src: batterySaver, title: 'Sistema · Energia e bateria', alt: 'Sistema · Energia e bateria', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/inside-this-update' },
+  displayBrightness: { src: displayBrightness, title: 'Sistema · Tela e brilho', alt: 'Sistema · Tela e brilho', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/en-us/windows/deployment/updates-lifecycle/inside-this-update' },
+  dnd: { src: dnd, title: 'Central de notificações · Não incomodar', alt: 'Central de notificações · Não incomodar', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows' },
+  recoverySettings: { src: recoverySettings, title: 'Sistema · Recuperação', alt: 'Sistema · Recuperação', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/experience/backup-recovery/reset-your-pc' },
+  ethernet: { src: ethernet, title: 'Rede e Internet · Ethernet', alt: 'Rede e Internet · Ethernet', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/configure-eap-profiles' },
+  vpnSettings: { src: vpnSettings, title: 'Rede e Internet · VPN', alt: 'Rede e Internet · VPN', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/configure-eap-profiles' },
+  vpnProfile: { src: vpnProfile, title: 'Detalhes do perfil VPN', alt: 'Detalhes do perfil VPN', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/configure-eap-profiles' },
+  eapTls: { src: eapTls, title: 'Propriedades de EAP-TLS', alt: 'Propriedades de EAP-TLS', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/configure-eap-profiles' },
+  securityHome: { src: securityHome, title: 'Proteção contra vírus e ameaças', alt: 'Proteção contra vírus e ameaças', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/windows/security/threat-malware-protection/virus-and-threat-protection-in-the-windows-security-app' },
+  outlookToggle: { src: outlookToggle, title: 'Alternância para o novo Outlook no Outlook clássico', alt: 'Alternância para o novo Outlook no Outlook clássico', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/outlook/getstarted/getting-started-with-the-new-outlook-for-windows' },
+  outlookAccount: { src: outlookAccount, title: 'Adicionar conta no novo Outlook', alt: 'Adicionar conta no novo Outlook', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/outlook/getstarted/getting-started-with-the-new-outlook-for-windows' },
+  intuneSettings: { src: intuneSettings, title: 'Portal da Empresa · Configurações', alt: 'Portal da Empresa · Configurações', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/en-us/intune/user-help/device-actions/sync-device-windows' },
+  intuneSync: { src: intuneSync, title: 'Portal da Empresa · Sincronizar', alt: 'Portal da Empresa · Sincronizar', publisher: 'Microsoft',
+    source: 'https://learn.microsoft.com/en-us/intune/user-help/device-actions/sync-device-windows' },
+  outlookDisconnect: { src: outlookDisconnect, title: 'Outlook clássico · Desconectado', alt: 'Outlook clássico · Desconectado', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/outlook/getstarted/how-to-work-offline-in-outlook-for-windows' },
+  outlookOffline: { src: outlookOffline, title: 'Outlook clássico · Trabalhar Offline', alt: 'Outlook clássico · Trabalhar Offline', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/outlook/getstarted/how-to-work-offline-in-outlook-for-windows' },
+  onedriveShare: { src: onedriveShare, title: 'OneDrive · Configuração do link de compartilhamento', alt: 'OneDrive · Configuração do link de compartilhamento', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/en-us/onedrive/share-files-and-folders-in-microsoft-onedrive?wt.mc_id=otc_onedrive' },
   stop: { src: stop, title: 'Erro de parada do Windows 11', alt: 'Erro de parada do Windows 11', publisher: 'Microsoft',
     source: 'https://support.microsoft.com/pt-br/windows/experience/performance-optimization/troubleshooting-windows-unexpected-restarts-and-stop-code-errors' },
   choose: { src: choose, title: 'Recuperação · escolha de uma opção', alt: 'Recuperação · escolha de uma opção', publisher: 'Microsoft',
@@ -46,13 +95,9 @@ export const support = {
     source: 'https://support.microsoft.com/pt-br/windows/experience/startup-boot/windows-startup-settings' },
   wifi: { src: wifi, title: 'Lista de redes Wi-Fi nas configurações rápidas', alt: 'Lista de redes Wi-Fi nas configurações rápidas', publisher: 'Microsoft',
     source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/connect-to-a-wi-fi-network-in-windows' },
-  add: { src: add, title: 'Adicionar rede Wi-Fi', alt: 'Adicionar rede Wi-Fi', publisher: 'Microsoft',
-    source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/connect-to-a-wi-fi-network-in-windows' },
   nps: { src: nps, title: 'Evento 6273 no servidor NPS', alt: 'Evento 6273 no servidor NPS', publisher: 'Microsoft',
     source: 'https://learn.microsoft.com/ro-ro/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting' },
   wlan: { src: wlan, title: 'Log de eventos de rede sem fio', alt: 'Log de eventos de rede sem fio', publisher: 'Microsoft',
-    source: 'https://learn.microsoft.com/ro-ro/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting' },
-  eap: { src: eap, title: 'Detalhes do método de autenticação EAP', alt: 'Detalhes do método de autenticação EAP', publisher: 'Microsoft',
     source: 'https://learn.microsoft.com/ro-ro/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting' },
   cert: { src: cert, title: 'Log de diagnóstico CAPI2', alt: 'Log de diagnóstico CAPI2', publisher: 'Microsoft',
     source: 'https://learn.microsoft.com/ro-ro/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting' },

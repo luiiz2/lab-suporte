@@ -169,7 +169,7 @@ export const corpNetworkFlows: Flow[] = [
         'O certificado exigido pelo método EAP-TLS está ausente, expirado, revogado ou sem cadeia de confiança válida da CA corporativa — comum em notebooks que passaram semanas fora do escritório sem renovar via autoenrollment.',
         [
           'Confira data, hora e fuso horário do Windows (Get-Date): desvios grandes invalidam a janela de validade do certificado imediatamente.',
-          'Em certlm.msc › Autoridades de Certificação Raiz Confiáveis, confirme se a CA raiz e a CA emissora corporativas estão instaladas (exigidas para validar o certificado do servidor RADIUS).',
+          'Em certlm.msc, confira a CA raiz em Autoridades de Certificação Raiz Confiáveis. Se houver CA intermediária, confira-a em Autoridades de Certificação Intermediárias. Compare a cadeia com a homologada pela TI.',
           'Conecte o equipamento em uma rede autorizada de provisionamento (ou via VPN/rede de suporte aprovada pela TI) para alcançar o Controlador de Domínio e a CA interna, validando as políticas com gpresult /r e reaplicando com gpupdate /force.',
           'Com permissão administrativa, solicite a renovação do certificado de máquina (certutil -pulse ou fluxo oficial de reemissão/Intune SCEP) e confira em certlm.msc se o novo certificado aparece com chave privada.',
         ],
@@ -540,7 +540,7 @@ export const corpNetworkFlows: Flow[] = [
           'Inspecione C:\\Windows\\System32\\drivers\\etc\\hosts (somente leitura primeiro) para garantir que não existe um mapeamento manual obsoleto sobrepondo o IP atual.',
           'Se o acesso passa por proxy corporativo, lembre-se de que em conexões via proxy quem resolve o nome é o próprio servidor proxy (confira se o domínio interno está na lista de bypass).',
         ],
-        'Recarregue o sistema pelo FQDN no navegador padrão e confirme no DevTools (F12 › Rede › Cabeçalhos › Endereço Remoto) que o IP acessado é o interno.',
+        'Recarregue o sistema pelo nome completo. No Microsoft Edge, abra DevTools › Rede. Selecione a requisição e veja Endereço remoto em Cabeçalhos › Geral. Confira se o IP é o interno.',
         'Se o navegador estiver bloqueado por política com DoH ou o proxy corporativo estiver resolvendo o IP externo errado, acione Segurança/Redes informando a URL, o IP retornado pelo Windows e o IP exibido no navegador.',
         { command: 'ipconfig /displaydns', visual: 'cmd-ipconfig' },
       ),
@@ -727,7 +727,7 @@ export const corpNetworkFlows: Flow[] = [
         [
           'Feche todos os navegadores, execute cmdkey /list e remova no Gerenciador de Credenciais apenas a entrada antiga vinculada ao host do proxy (peça ao titular para autenticar no máximo uma vez após reabrir).',
           'Confira se o relógio do computador está sincronizado com o domínio (w32tm /query /status) e se o usuário não está com a conta bloqueada no AD.',
-          'No navegador, valide se o FQDN do proxy está na zona Intranet Local (inetcpl.cpl › Segurança › Intranet Local) quando a política exigir login automático integrado (SSO).',
+          'Se houver autenticação integrada, confira com a TI a política efetiva de autenticação do navegador e do proxy.',
           'Se o erro 407 acontecer apenas em um aplicativo de sistema, agente de atualização ou CLI sem suporte a autenticação Kerberos/NTLM, não salve senhas em texto claro em variáveis de ambiente; solicite regra de bypass autenticado/por host à equipe de Proxy.',
         ],
         'Abra um site externo permitido no navegador homologado e confirme carregamento direto sem pop-up de credenciais nem código HTTP 407.',
@@ -1130,7 +1130,7 @@ export const corpNetworkFlows: Flow[] = [
         'Tanto o gateway local quanto a rota completa até o servidor de destino apresentam baixa latência e 0% de perda, indicando que a lentidão ou travamento ocorre na camada de aplicação (CPU/banco do ERP, fila de API ou codec/dispositivo de áudio no cliente).',
         [
           'Valide a abertura imediata da porta TCP do serviço com Test-NetConnection -ComputerName example.com -Port 443 (ajustando host e porta do ERP/Voz) e confirme que não há bloqueio ou retransmissão na camada de transporte.',
-          'No caso de ERP/sistema web, abra o DevTools do navegador (F12 › Rede) e observe a barra “Waiting for server response (TTFB)”: tempo alto de resposta do servidor com rede rápida comprova lentidão no backend/banco.',
+          'No caso de ERP/sistema web, abra o DevTools do navegador (F12 › Rede) e observe a barra “Waiting for server response (TTFB)”: tempo alto de resposta do servidor com rede estável justifica investigar o serviço. O teste sozinho não identifica a causa no servidor.',
           'No caso de Voz/Teams com rede limpa, verifique no Gerenciador de Tarefas se CPU ou memória RAM da estação não está em 100% (gargalo de CPU também faz áudio robotizar) e teste outro headset.',
           'Confirme se a lentidão acontece apenas em relatórios pesados ou consultas específicas do sistema, e se ocorre igual em outras filiais.',
         ],

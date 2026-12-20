@@ -1,5 +1,7 @@
 # Validação do Lab de Suporte 5.0
 
+A [revisão posterior da v5](VALIDACAO-V5.md) registra o acervo e as instruções atuais. Os números abaixo descrevem a publicação original.
+
 19 de dezembro de 2026 · Windows · Node.js 24 · Chrome em modo de teste
 
 A versão 5.0.0 consolida, sobre a base da versão 4.0.2 (`04ee68e`), o redesign de interface das cinco abas, o sistema de imagens contextuais por etapa (**86 guias `.webp` + 43 capturas oficiais Microsoft `.webp` + 72 exemplos SVG ilustrativos** sem repetição consecutiva), os visuais e o modo acordeão nos 42 procedimentos, a normalização de hifens Unicode na busca e as revisões documentais de Windows 11 ([VALIDACAO-WINDOWS.md](VALIDACAO-WINDOWS.md)) e de Aplicativos/M365/AD/Linux ([VALIDACAO-APPS.md](VALIDACAO-APPS.md)). Mantém execução 100% offline, privacidade estritamente em memória e acessibilidade por teclado.

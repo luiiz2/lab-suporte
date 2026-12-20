@@ -862,8 +862,7 @@ details[open] > summary > svg:last-child {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 16 / 9;
-  object-fit: cover;
+  object-fit: contain;
 }
 .visual-caption {
   padding: 9px 11px 10px;

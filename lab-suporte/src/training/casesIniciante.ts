@@ -526,7 +526,7 @@ Adaptador Ethernet Ethernet:
         'Nunca exclua `WinSxS` (quebra o Windows) nem apague `Downloads`/`Lixeira` sem confirmação prévia do usuário — muitos guardam documentos ali.',
       ],
       [
-        'Abrir Configurações › Armazenamento (e `Get-Volume`) para identificar onde está o maior consumo, limpar arquivos temporários seguros, confirmar com o usuário antes de limpar Lixeira/Downloads e usar “Liberar espaço” em pastas já sincronizadas do OneDrive.',
+        'Abrir Configurações › Sistema › Armazenamento (e `Get-Volume`) para identificar onde está o maior consumo, limpar arquivos temporários seguros, confirmar com o usuário antes de limpar Lixeira/Downloads e usar “Liberar espaço” em pastas já sincronizadas do OneDrive.',
         'Mapear o consumo real antes de apagar evita perda de arquivos pessoais e resolve rápido com recursos seguros como Arquivos Sob Demanda do OneDrive.',
       ],
       [
@@ -592,7 +592,7 @@ Adaptador Ethernet Ethernet:
     relatedFlowId: 'headset',
     answers: [
       [
-        'O driver de áudio do Windows desativou o microfone automaticamente por segurança — basta ativar em Privacidade › Microfone.',
+        'O driver de áudio do Windows desativou o microfone automaticamente por segurança — basta ativar em Privacidade e segurança › Microfone.',
         'Na porta verde (TRS), fisicamente não há contato elétrico conectado ao pino de microfone; nenhuma permissão de software faz o sinal entrar.',
       ],
       [

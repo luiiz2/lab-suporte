@@ -77,13 +77,13 @@ fs.mkdirSync(capture, { recursive: true })
       await p.screenshot({ path: require('node:path').join(capture, s + '.png') })
     }
 
-    // 1. HTML portátil (file://) — 150 roteiros, direto na Pergunta 1, 129 visuais (86 guias + 43 oficiais), lightbox, solução prática
+    // 1. HTML portátil, acervo publicado, zoom e solução prática
     await p.goto(pathToFileURL('Lab-de-Suporte.html').href)
     await p.locator('.card').first().waitFor()
     assert.match(await p.locator('footer').textContent(), /v5\.0/)
     // Decodificar os arquivos reais embutidos no HTML, inclusive os de rotas pouco usadas.
     const portableImages = await p.evaluate(async () => {
-      const images = new Set(document.querySelector('script[type=module]').textContent.match(/data:image\/webp;base64,[A-Za-z0-9+/=]+/g))
+      const images = new Set(document.querySelector('script[type=module]').textContent.match(/data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+/g))
       for (const uri of images) {
         const img = new Image()
         img.src = uri
@@ -92,7 +92,9 @@ fs.mkdirSync(capture, { recursive: true })
       }
       return images.size
     })
-    assert.equal(portableImages, 129)
+    const diskImages = fs.readdirSync('dist/assets').filter(name => /\.(?:png|webp)$/.test(name))
+    assert.equal(portableImages, diskImages.length)
+    assert(portableImages > 20)
     assert.equal(await p.locator('.card').count(), 150)
     assert.equal(await p.getByRole('button', { name: 'Histórico', exact: true }).count(), 0)
     for (const w of [320, 360, 375, 390, 412, 430, 768, 900, 1024, 1366]) {
@@ -110,20 +112,19 @@ fs.mkdirSync(capture, { recursive: true })
     assert.equal(await p.getByText(/Se você observar/i).count(), 0)
     await assertVisualLoaded()
 
-    // Testa alternância para captura oficial Microsoft na etapa
-    const beforeOfficialSrc = await p.locator('.visual-frame img').first().getAttribute('src')
-    await click('Oficial')
+    // Testa a troca de capturas da etapa e confirma a fonte no zoom.
+    const initialSource = await p.locator('.visual-frame img').first().getAttribute('src')
+    await p.locator('.step-image-options button').nth(1).click()
     await assertVisualLoaded()
-    const officialSrc = await p.locator('.visual-frame img').first().getAttribute('src')
-    assert.notEqual(officialSrc, beforeOfficialSrc)
+    assert.notEqual(await p.locator('.visual-frame img').first().getAttribute('src'), initialSource)
     await p.locator('.step-image-options button').first().click()
-    await assertVisualLoaded()
 
     // Testa zoom (lightbox) no guia visual
     await click(/Ampliar imagem/)
     await p.locator('.lightbox-img').waitFor()
     const zoom = p.getByRole('dialog')
     await zoom.waitFor()
+    assert.match(await zoom.getByRole('link', { name: 'Fonte oficial' }).getAttribute('href'), /learn\.microsoft\.com/)
     await width()
     assert(await zoom.getByRole('button', { name: /Fechar imagem/ }).evaluate(el => el === document.activeElement))
     await p.keyboard.press('1')
@@ -139,6 +140,7 @@ fs.mkdirSync(capture, { recursive: true })
 
     // Testa botões diretos (Wi-Fi / Cabo de rede) e exemplo real na tela
     await button(/Cabo de rede/).tap()
+    await assertVisualLoaded()
     await button(/^Sim/).tap()
     await shot('diagnostico')
     await p.locator('.sample summary').click()
@@ -161,7 +163,7 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('Como resolver passo a passo')
     await contains('Como confirmar se resolveu')
     await contains('Se ainda não resolveu')
-    await assertVisualLoaded()
+    assert.equal(await p.locator('.step-images img').count(), 0)
     await shot('solucao')
 
     // Chamado é 100% opcional (só abre ao clicar) e não inventa protocolo
@@ -194,7 +196,7 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('Diagnóstico pausado')
     await p.reload()
     assert.equal(await p.getByText('Diagnóstico pausado').count(), 0)
-    console.log('HTML portátil, 10 larguras, 129 visuais (86 guias + 43 oficiais), lightbox, solução prática, chamado opcional e reload OK')
+    console.log('HTML portátil, 10 larguras, imagens verificadas, lightbox, solução prática, chamado opcional e reload OK')
 
     // 2. PWA offline, limpeza de legado, 12 categorias, filtros N1/N2 e plataforma, Procedimentos, Inventário e Ferramentas
     const base = 'http://127.0.0.1:4389/'
@@ -222,7 +224,7 @@ fs.mkdirSync(capture, { recursive: true })
       const cacheNames = (await caches.keys()).filter(name => name.startsWith('lab-suporte-' + location.href + '-'))
       if (cacheNames.length !== 1) throw Error('Cache da instalação não encontrado ou duplicado')
       const cache = await caches.open(cacheNames[0])
-      const files = (await cache.keys()).filter(req => req.url.endsWith('.webp'))
+      const files = (await cache.keys()).filter(req => new URL(req.url).pathname.includes('/assets/') && /\.(png|webp)$/.test(req.url))
       for (const file of files) {
         const img = new Image()
         img.src = file.url
@@ -274,11 +276,7 @@ fs.mkdirSync(capture, { recursive: true })
     await width()
     await shot('procedimentos')
     await p.locator('.proc-toggle').first().click()
-    const firstImage = p.locator('.proc-instruction img')
-    await firstImage.waitFor()
-    const initialImage = await firstImage.getAttribute('src')
     await p.locator('.proc-step input').first().check()
-    assert.notEqual(await firstImage.getAttribute('src'), initialImage)
     assert.equal(await p.locator('.proc-instruction').count(), 1)
     await click('Limpar marcações deste procedimento')
     await p.locator('.proc-toggle').first().click()
@@ -390,7 +388,7 @@ fs.mkdirSync(capture, { recursive: true })
     await assertVisualLoaded()
     await click('Multi-fabricante')
     await contains('ePSA')
-    await assertVisualLoaded()
+    assert(await p.getByRole('link', { name: 'Suporte do fabricante' }).count() > 0)
     await click('Hardware')
     await assertVisualLoaded()
     await click('Memória e armazenamento')
@@ -468,12 +466,13 @@ fs.mkdirSync(capture, { recursive: true })
       }
       let paths = 0,
         skips = 0
-      const examples = new Set()
-      async function walk(previous) {
+      const references = new Set()
+      async function walk() {
         const image = document.querySelector('.step-images img')?.src
-        if (!image || image === previous)
-          throw Error('Guia ausente ou repetido em ' + document.querySelector('h1')?.textContent)
-        if (image.startsWith('data:image/svg+xml')) examples.add(image)
+        if (image) {
+          if (image.startsWith('data:image/svg+xml')) throw Error('Ilustração de interface simulada')
+          references.add(image)
+        }
         const q = document.querySelector('.choices')
         if (!q) {
           if (!document.querySelector('.solution-view')) throw Error('Solução ausente')
@@ -482,7 +481,7 @@ fs.mkdirSync(capture, { recursive: true })
         }
         for (let i = 0; i < 4; i++) {
           await tap(document.querySelectorAll('.choices button,.skips button')[i])
-          if (i < 2) await walk(image)
+          if (i < 2) await walk()
           else {
             if (!document.querySelector('.solution-view')) throw Error('Pulo sem solução')
             skips++
@@ -496,16 +495,11 @@ fs.mkdirSync(capture, { recursive: true })
         await walk()
         await tap(byName('Descartar diagnóstico'))
       }
-      for (const uri of examples) {
-        const img = new Image()
-        img.src = uri
-        await img.decode()
-      }
-      return { count, paths, skips, examples: examples.size }
+      return { count, paths, skips, references: references.size }
     })
     console.log('Navegação nos roteiros', totals)
     assert.equal(totals.count, 150)
-    assert(totals.examples >= 72)
+    assert(totals.references >= 20)
     assert.equal(totals.paths, 514)
     assert.equal(totals.skips, 728)
 

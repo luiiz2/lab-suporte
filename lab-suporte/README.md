@@ -18,7 +18,7 @@ Para experimentar a distribuição portátil, abra **Lab-de-Suporte.html** em um
 4. Na solução, siga os passos autorizados e confirme o resultado com o usuário. **Entender a causa** abre a explicação. Para registrar o atendimento, gere e copie o texto do chamado.
 5. Em **Procedimentos**, confira os pré-requisitos antes de começar. Marque cada etapa concluída para abrir a próxima. Toque no título para rever as instruções.
 
-Os 150 roteiros usam 86 guias anotados WebP, 43 capturas oficiais Microsoft em WebP (acessíveis pelo botão **Oficial** quando disponíveis) e 72 exemplos SVG com dados fictícios. A imagem inicial acompanha cada resposta de diagnóstico. As saídas parciais orientam como obter a informação que faltou ou encaminhar o caso.
+O aplicativo prioriza imagens da documentação do fabricante. Na ampliação, use **Fonte oficial** para conferir a origem. Os guias físicos são identificados como referências de hardware. Veja os caminhos conferidos na [revisão da v5](docs/VALIDACAO-V5.md).
 
 O aplicativo não inventa números de protocolo, não transmite dados externos e não mantém histórico salvo.
 
@@ -63,7 +63,7 @@ A aplicação não exige chave de API nem arquivo .env. A variável opcional BRO
 
 Para hospedagem estática, publique **o conteúdo de dist/** com index.html e sw.js na raiz do endereço HTTPS do app. Use uma origem exclusiva para dados reais. Não publique backups, CSV, arquivos pessoais ou a pasta node_modules. O aplicativo usa caminhos relativos.
 
-Para GitHub Pages, use o código-fonte com a pasta oculta .github incluída. No GitHub, abra Settings → Pages, selecione GitHub Actions como origem e execute o fluxo Publicar no GitHub Pages ou envie uma atualização para main. O fluxo instala dependências, verifica o código e o [relatório de cobertura](docs/COBERTURA.md), compila e testa a navegação no Chromium antes de enviar dist.
+A hospedagem principal usa **Vercel** em origem exclusiva ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)), configurada via `vercel.json` na raiz do repositório (`installCommand`, `buildCommand`, `outputDirectory: lab-suporte/dist`, headers HTTP de segurança e `Cache-Control` dedicado para `/`, `/sw.js`, `/manifest.webmanifest` e `/assets/*`). A publicação ocorre automaticamente a cada atualização na branch `main` (ou via `npx vercel deploy --prod`). Como alternativa, o fluxo `.github/workflows/deploy.yml` também permite validar o projeto (lint, testes, [COBERTURA.md](docs/COBERTURA.md), build e Playwright E2E) e publicar no GitHub Pages.
 
 - **Android (Chrome ou Edge)** — abra o endereço HTTPS, toque no menu (**⋮**) e escolha **Instalar aplicativo** ou **Adicionar à tela inicial › Instalar**.
 - **iPhone / iPad (Safari)** — abra o endereço HTTPS no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**. Ative **Abrir como App da Web** se disponível e toque em **Adicionar**.
@@ -77,7 +77,7 @@ Para GitHub Pages, use o código-fonte com a pasta oculta .github incluída. No 
 | src/App.tsx, ErrorBoundary.tsx, App.css, Home.css e index.css | Navegação de 5 abas, diretório em problemas comuns + categorias, filtros retráteis, recuperação segura de erros, temas e modo iniciante |
 | src/model.ts, flows.ts, additional.ts, catalog/ e catalogIndex.ts | 150 roteiros (N1/N2 Windows 11, Redes, Infra, AD, M365, Multi-fabricante e Linux) e índice sincronizado (`sync-catalog.mjs`) |
 | src/learning/, Examples.tsx, commandGuides.ts e CommandInterpreter.tsx | Explicações didáticas (358/358), exemplos Normal vs. Anormal, Modo Iniciante e 71 guias de interpretação de comandos |
-| src/Session.tsx, StepImages.tsx, StepText.tsx, VisualGuide.tsx, sessionLayout.css, stepImages.css, visuals/ e assets/ | Diagnóstico em 2 colunas, destaque de atalhos `<kbd>`, 504 soluções práticas, 86 guias `.webp` + 43 capturas oficiais Microsoft `.webp` + 72 exemplos SVG por etapa e chamado opcional |
+| src/Session.tsx, StepImages.tsx, StepText.tsx, VisualGuide.tsx, sessionLayout.css, stepImages.css, visuals/ e assets/ | Diagnóstico em 2 colunas, destaque de atalhos `<kbd>`, 504 soluções práticas, capturas oficiais e referências de hardware por etapa e chamado opcional |
 | src/procedures/data.ts, Procedures.tsx, ProcedureVisual.tsx e reference.css | Biblioteca com 42 procedimentos (SOPs) em 7 especialidades, etapas em acordeão com visuais e progresso apenas em memória |
 | src/tickets.ts, storage.ts e Inventory.tsx | Busca tolerante a hifens Unicode, formatação do chamado (completo/compacto), inventário temporário e memória da sessão |
 | src/Training.tsx e src/training/ | 75 situações práticas (25/25/25) com filtro por tema e explicações recolhíveis + 18 simulações corporativas multi-etapa (12 N1 + 6 N2) |
@@ -107,7 +107,7 @@ Execute `npm run sync:catalog` após alterar metadados de roteiros e `npm run au
 | Privacidade (somente sessão em memória) | Implementado (v3.2+) | Validar comportamento de segundo plano em Android e iPhone físicos |
 | Aprendizado técnico (v3.3) | Concluído | Expandir conforme dúvidas reais de onboarding N1 |
 | Expansão profissional N2, AD, M365, Infra, Linux e SOPs (v4.0) | Concluído | Revisar aderência às políticas específicas de cada organização |
-| Redesign UX/UI, 72 exemplos SVG, 43 capturas oficiais WebP e revisão documental Windows 11/Apps (v5.0) | Concluído e validado (build + E2E) | Homologação em equipamentos e celulares físicos |
+| Interface, imagens por etapa e revisão documental Windows 11 e aplicativos (v5.0) | Concluído e validado (build + E2E) | Homologação em equipamentos e celulares físicos |
 | Teste em Android e iPhone físicos | Pendente | Seguir o [roteiro de homologação](docs/RELATORIO.md#roteiro-de-homologação) com o app instalado |
 | Validação em equipamentos reais | Pendente | Executar os roteiros em estações Windows/Linux/macOS reais |
 | Acessibilidade | Foco, contraste e navegação por teclado validados | Testar navegação completa com NVDA, VoiceOver e TalkBack reais |

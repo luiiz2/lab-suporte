@@ -13,16 +13,10 @@
 .step-header button[aria-expanded='true'] svg { transform: rotate(180deg) }
 .proc-instruction { padding: 0 0 10px; font-size: 14px }
 .proc-instruction p { margin: 0 0 8px; color: var(--ink) }
-.proc-instruction .visual-card, .disk-example { margin: 0 auto; width: 100%; max-width: 460px }
+.proc-instruction .visual-card { margin: 0 auto; width: 100%; max-width: 460px }
 .proc-instruction .visual-caption { display: none }
 .proc-instruction .command { flex-wrap: wrap }
 .proc-instruction code { overflow-wrap: anywhere; white-space: pre-wrap }
-.proc-sequence, .disk-example { background: var(--soft); padding: 12px; border-radius: 6px }
-.proc-sequence, .proc-sequence > div { display: flex; align-items: center; justify-content: space-evenly }
-.proc-sequence span { display: grid; justify-items: center; gap: 8px; font-size: 12px; text-align: center }
-.proc-sequence span svg { color: var(--blue); width: 24px; height: 24px }
-.disk-example > div { display: grid; grid-template-columns: 50px 1fr 44px; align-items: center; gap: 8px }
-.disk-example meter { width: 100% }
 @media(min-width: 780px) {
   .proc-instruction:has(> :nth-child(2)) {
     display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start;

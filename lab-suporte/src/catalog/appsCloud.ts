@@ -882,7 +882,7 @@ export const appsCloudFlows: Flow[] = [
           'Abra o Explorador (Windows + E), ative Exibir › Mostrar › Extensões de nomes de arquivos e confira o final do nome (.zip, .rar, .7z ou dividido em .part1.rar).',
           'Verifique também em botão direito › Propriedades se o arquivo tem tamanho maior que 0 KB (0 KB indica download incompleto).',
         ],
-        'O Windows extrai .zip nativamente, mas caminhos acima de 260 caracteres travam a extração; já arquivos .rar/.7z com senha ou no Windows 10 exigem compactador homologado.',
+        'O Windows 11 extrai formatos de arquivo comuns. Para arquivos criptografados, use um compactador homologado. Se houver erro de caminho, teste uma pasta de destino mais curta.',
         ['Termina em .zip, mas dá erro ao abrir ou extrair o conteúdo.', 'errozip'],
         ['Termina em .rar, .7z ou está protegido por senha / dividido em partes.', 'formato'],
         {
@@ -906,7 +906,7 @@ export const appsCloudFlows: Flow[] = [
       ),
       formato: r(
         'Formato .rar / .7z ou arquivo com senha exige compactador homologado',
-        'O Windows 10 não abre .rar/.7z nativamente, e mesmo no Windows 11 arquivos com senha, compressão avançada ou divididos em várias partes falham no extrator nativo.',
+        'O Windows 11 24H2 suporta ZIP, RAR, 7z e TAR. Operações em arquivos criptografados exigem um compactador homologado.',
         [
           'Se for um arquivo dividido em várias partes (ex.: backup.part1.rar, backup.part2.rar ou .z01/.zip), confirme que todas as partes foram baixadas para a mesma pasta.',
           'Clique com o botão direito no arquivo e procure no menu o compactador homologado pela organização (ex.: 7-Zip › Extrair aqui ou Extrair para C:\\Temp\\...).',

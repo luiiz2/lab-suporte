@@ -1,4 +1,5 @@
-import ProcedureVisual from './ProcedureVisual'
+import VisualGuide from './VisualGuide'
+import { stepReferences } from './visuals/stepReferences'
 import StepText from './StepText'
 import './reference.css'
 import { useMemo, useState } from 'react'
@@ -235,6 +236,13 @@ export default function Procedures({
                     <b>Etapas ({doneCount}/{proc.steps.length})</b>
                     {proc.steps.map((st, idx) => {
                       const checked = db.checks.includes('proc-' + proc.id + '-' + idx)
+                      const reference = activeStep === idx ? stepReferences({
+                        visual: st.visual,
+                        steps: [st.title, st.detail],
+                        command: st.command,
+                        flowId: proc.platform === 'Linux' ? 'linux_procedure' : proc.id,
+                        nodeId: String(idx),
+                      })[0] : undefined
                       return (
                         <div key={st.title} className="proc-step">
                           <div className="step-header">
@@ -271,7 +279,7 @@ export default function Procedures({
                                   </>
                                 )}
                               </div>
-                              {st.visual && <ProcedureVisual id={st.visual} />}
+                              {reference && <VisualGuide reference={reference} compact />}
                             </div>
                           )}
                         </div>

@@ -525,7 +525,7 @@ export const corporateSimulations: CorporateSimulation[] = [
           },
           {
             label:
-              'Abrir o seletor de saída de som (Win + A ou Configurações › Som), selecionar a saída HDMI da TV/sistema de áudio da sala e confirmar volume desmutado no Windows e na TV.',
+              'Abrir o seletor de saída de som (Win + A ou Configurações › Sistema › Som), selecionar a saída HDMI da TV/sistema de áudio da sala e confirmar volume desmutado no Windows e na TV.',
             quality: 'best',
             points: { triagem: 2, seguranca: 2, resolucao: 2 },
             response:
@@ -576,7 +576,7 @@ export const corporateSimulations: CorporateSimulation[] = [
           },
           {
             label:
-              'Mudar para "Estender" (Win + P), configurar a resolução recomendada (1920×1080) em Configurações › Tela e fazer um teste completo com a Helena passando slides no Modo de Apresentador e reproduzindo o vídeo com áudio.',
+              'Mudar para "Estender" (Win + P), configurar a resolução recomendada (1920×1080) em Configurações › Sistema › Tela e fazer um teste completo com a Helena passando slides no Modo de Apresentador e reproduzindo o vídeo com áudio.',
             quality: 'best',
             points: { triagem: 1, seguranca: 2, resolucao: 2 },
             response:
@@ -589,7 +589,7 @@ export const corporateSimulations: CorporateSimulation[] = [
     ],
     takeaways: [
       'Siga a ordem lógica em salas de reunião: cabo/porta compatível -> entrada (Input/Source) da TV -> modo de projeção (Win + P).',
-      'Conexões HDMI frequentemente alteram a saída padrão de som no Windows — confirme sempre o dispositivo selecionado em Configurações › Som.',
+      'Conexões HDMI frequentemente alteram a saída padrão de som no Windows — confirme sempre o dispositivo selecionado em Configurações › Sistema › Som.',
       'Valide resolução recomendada, Modo de Apresentador ("Estender") e áudio real antes de encerrar o apoio presencial.',
     ],
   },

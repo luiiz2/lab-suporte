@@ -1,31 +1,23 @@
 import type { VisualId } from './types'
+import { hardwareReferences } from './hardware'
 import { support, type SupportId } from './support'
 
-import hwAudioWebcam from '../assets/official/hw-audio-webcam.webp'
 import n2AdKerberos from '../assets/official/n2-ad-kerberos.webp'
 import n2IntuneCompliance from '../assets/official/n2-intune-compliance.webp'
 import n2M365Ndr from '../assets/official/n2-m365-ndr.webp'
 import winBitlocker from '../assets/official/win-bitlocker.webp'
 import winBluetooth from '../assets/official/win-bluetooth.webp'
-import winBsod from '../assets/official/win-bsod.webp'
 import winDefender from '../assets/official/win-defender.webp'
 import winDevmgmt from '../assets/official/win-devmgmt.webp'
-import winEventvwr from '../assets/official/win-eventvwr.webp'
 import winExplorer from '../assets/official/win-explorer.webp'
 import winHelloPin from '../assets/official/win-hello-pin.webp'
-import winNetwork from '../assets/official/win-network.webp'
 import winOnedriveTray from '../assets/official/win-onedrive-tray.webp'
-import winOnedriveWeb from '../assets/official/win-onedrive-web.webp'
-import winOutlookOffice from '../assets/official/win-outlook-office.webp'
-import winPrivacyCam from '../assets/official/win-privacy-cam.webp'
 import winSound from '../assets/official/win-sound.webp'
 import winStorageClean from '../assets/official/win-storage-clean.webp'
 import winTaskbar from '../assets/official/win-taskbar.webp'
 import winTaskmgr from '../assets/official/win-taskmgr.webp'
 import winTeamsDevices from '../assets/official/win-teams-devices.webp'
 import winUac from '../assets/official/win-uac.webp'
-import winVpn from '../assets/official/win-vpn.webp'
-import winWinre from '../assets/official/win-winre.webp'
 
 export type OfficialGuide = {
   src: string
@@ -33,225 +25,195 @@ export type OfficialGuide = {
   alt: string
   caption: string
   points: string[]
+  source?: string
+  tabLabel?: string
 }
 
 const officialCaption = (publisher = 'Microsoft') =>
   `Captura oficial · ${publisher}. Telas e rótulos podem variar conforme versão e idioma.`
 
-const item = (src: string, title: string, alt: string): OfficialGuide => ({
+const item = (src: string, title: string, alt: string, source: string): OfficialGuide => ({
   src,
   title,
   alt,
+  source,
   caption: officialCaption('Microsoft'),
   points: [],
 })
 
 export const officialByVisual: Partial<Record<VisualId, OfficialGuide>> = {
-  'hw-audio-webcam': item(
-    hwAudioWebcam,
-    'Entradas de fone e microfone (Microsoft)',
-    'Referência oficial Microsoft mostrando os conectores P2 de fone de ouvido e microfone',
-  ),
   'n2-ad-kerberos': item(
     n2AdKerberos,
     'Evento 4740 de bloqueio de conta no Active Directory',
     'Captura oficial Microsoft do Visualizador de Eventos exibindo o Evento 4740 com Caller Computer Name',
+    'https://learn.microsoft.com/en-us/windows/security/threat-protection/auditing/event-4740',
   ),
   'n2-intune-compliance': item(
     n2IntuneCompliance,
     'Portal da Empresa (Microsoft Intune)',
     'Captura oficial Microsoft do Portal da Empresa destacando o botão Check access e última sincronização',
+    'https://learn.microsoft.com/en-us/intune/user-help/device-actions/sync-device-windows',
   ),
   'n2-m365-ndr': item(
     n2M365Ndr,
     'Relatório de não entrega (NDR) no Microsoft 365',
     'Captura oficial Microsoft de um relatório de devolução NDR com causa, solução e detalhes técnicos',
+    'https://learn.microsoft.com/en-us/exchange/mail-flow/non-delivery-reports-and-bounce-messages/non-delivery-reports-and-bounce-messages',
   ),
   'win-bitlocker': item(
     winBitlocker,
     'Tela de recuperação do BitLocker',
     'Captura oficial Microsoft da tela de recuperação do BitLocker exibindo o Recovery key ID',
+    'https://support.microsoft.com/pt-br/windows/security/encryption/find-your-bitlocker-recovery-key',
   ),
   'win-bluetooth': item(
     winBluetooth,
     'Bluetooth nas Configurações Rápidas do Windows 11',
     'Captura oficial Microsoft das Configurações Rápidas do Windows 11 destacando o menu de Bluetooth',
-  ),
-  'win-bsod': item(
-    winBsod,
-    'Tela Azul com Código de Parada (BSOD)',
-    'Captura oficial Microsoft da tela de erro com Stop code CRITICAL_PROCESS_DIED',
+    'https://support.microsoft.com/pt-br/windows/hardware/bluetooth/turn-bluetooth-on-or-off-in-windows',
   ),
   'win-defender': item(
     winDefender,
     'Segurança do Windows · Histórico de proteção',
     'Captura oficial Microsoft do aplicativo Segurança do Windows na tela Histórico de proteção',
+    'https://support.microsoft.com/pt-br/windows/security/windows-security/protection-history-in-the-windows-security-app',
   ),
   'win-devmgmt': item(
     winDevmgmt,
     'Gerenciador de Dispositivos · Atualizar driver',
     'Captura oficial Microsoft do Gerenciador de Dispositivos com o menu de contexto Atualizar driver',
-  ),
-  'win-eventvwr': item(
-    winEventvwr,
-    'Visualizador de Eventos · Log do Sistema',
-    'Captura oficial Microsoft do Visualizador de Eventos exibindo registros de erro e aviso no System Log',
+    'https://support.microsoft.com/pt-br/windows/hardware/drivers/update-drivers-through-device-manager-in-windows',
   ),
   'win-explorer': item(
     winExplorer,
     'Explorador de Arquivos do Windows 11',
     'Captura oficial Microsoft do Explorador de Arquivos do Windows 11 mostrando Acesso Rápido e Disco Local C:',
+    'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/file-sharing-over-a-network-in-windows',
   ),
   'win-hello-pin': item(
     winHelloPin,
     'Contas · Opções de entrada (Windows Hello)',
     'Captura oficial Microsoft das Opções de entrada do Windows 11 destacando reconhecimento facial, digital e PIN',
-  ),
-  'win-network': item(
-    winNetwork,
-    'Wi-Fi nas Configurações Rápidas do Windows 11',
-    'Captura oficial Microsoft das Configurações Rápidas do Windows 11 destacando a lista de redes Wi-Fi',
+    'https://support.microsoft.com/pt-br/windows/security/configure-windows-hello',
   ),
   'win-onedrive-tray': item(
     winOnedriveTray,
     'Configurações do Microsoft OneDrive',
     'Captura oficial Microsoft das configurações do OneDrive em Sync and back up e uso de armazenamento',
-  ),
-  'win-onedrive-web': item(
-    winOnedriveWeb,
-    'Compartilhamento e permissões no Microsoft 365',
-    'Captura oficial Microsoft da caixa Compartilhar exibindo destinatários e configurações de link',
-  ),
-  'win-outlook-office': item(
-    winOutlookOffice,
-    'Outlook · Botão Trabalhar Offline',
-    'Captura oficial Microsoft da faixa Enviar/Receber do Outlook destacando o botão Trabalhar Offline',
-  ),
-  'win-privacy-cam': item(
-    winPrivacyCam,
-    'Privacidade · Permissões de microfone',
-    'Captura oficial Microsoft das configurações de privacidade permitindo acesso de aplicativos ao microfone',
+    'https://support.microsoft.com/en-us/onedrive/how-to-access-onedrive-settings',
   ),
   'win-sound': item(
     winSound,
     'Sistema › Som › Mixer de volume (Windows 11)',
     'Captura oficial Microsoft do Mixer de volume do Windows 11 mostrando dispositivo de saída, entrada e volume por app',
+    'https://support.microsoft.com/pt-br/windows/hardware/audio/fix-low-or-quiet-sound-in-windows',
   ),
   'win-storage-clean': item(
     winStorageClean,
     'Sistema › Armazenamento (Windows 11)',
     'Captura oficial Microsoft da tela de Armazenamento do Windows 11 exibindo Disco Local C: e Arquivos temporários',
+    'https://support.microsoft.com/pt-br/windows/experience/storage-filemanagement/storage-settings-in-windows',
   ),
   'win-taskbar': item(
     winTaskbar,
     'Configurações Rápidas da Barra de Tarefas',
     'Captura oficial Microsoft das Configurações Rápidas do Windows 11 com Modo avião, volume e bateria',
+    'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/connect-to-a-wi-fi-network-in-windows',
   ),
   'win-taskmgr': item(
     winTaskmgr,
     'Gerenciador de Tarefas · Desempenho (Windows 11)',
     'Captura oficial Microsoft do Gerenciador de Tarefas do Windows 11 exibindo CPU, memória, disco e Wi-Fi',
+    'https://learn.microsoft.com/en-us/troubleshoot/windows-server/support-tools/support-tools-task-manager',
   ),
   'win-teams-devices': item(
     winTeamsDevices,
     'Microsoft Teams · Dispositivos de áudio e câmera',
     'Captura oficial Microsoft da tela pré-reunião do Teams destacando Áudio do computador, microfone e câmera',
+    'https://support.microsoft.com/pt-br/teams/calls-devices/manage-your-call-settings-in-microsoft-teams',
   ),
   'win-uac': item(
     winUac,
     'Controle de Conta de Usuário (UAC)',
     'Captura oficial Microsoft da janela de Controle de Conta de Usuário destacando o publicador verificado',
-  ),
-  'win-vpn': item(
-    winVpn,
-    'Configurações de VPN no Windows',
-    'Captura oficial Microsoft da tela de configurações de VPN com conexões configuradas e opções de roaming',
-  ),
-  'win-winre': item(
-    winWinre,
-    'WinRE · Opções avançadas de recuperação',
-    'Captura oficial Microsoft da tela Opções avançadas do Ambiente de Recuperação do Windows',
+    'https://learn.microsoft.com/en-us/windows/security/identity-protection/user-account-control/how-user-account-control-works',
   ),
 }
 
-export const supportByStep: Record<string, SupportId> = {
-  'azul.start': 'stop',
-  'n2_bsod_dump.start': 'stop',
+const supportByVisual: Partial<Record<VisualId, SupportId>> = {
+  'win-bsod': 'stop',
+  'win-update': 'update',
+  'win-display-settings': 'displayBrightness',
+  'win-network': 'wifi',
+  'win-onedrive-web': 'onedriveShare',
+  'win-outlook-office': 'outlookOffline',
+  'win-vpn': 'vpnSettings',
+  'win-winre': 'advanced',
+}
+
+export const supportByStep: Partial<Record<string, SupportId | SupportId[]>> = {
   'bootloop.start': 'choose',
-  'bootloop.winre': 'troubleshoot',
-  'bootloop.reparo_seguro': 'troubleshoot',
+  'bootloop.winre': ['troubleshoot', 'advanced'],
   'n2_winre_boot.pos_update': 'advanced',
   'n2_winre_boot.desinstalar_update_winre': 'advanced',
-  'bootloop.recuperacao': 'advanced',
-  'n2_winre_boot.ponto_restauracao': 'startup',
-  'n2_winre_boot.restauracao_ou_safemode': 'startup',
-  'bootloop.ok': 'startup',
-  'vpn.start': 'vpn',
-  'vpn.falha': 'vpn',
-  'roteamento.rota': 'vpn',
-  'vpn_avancada.start': 'vpn',
+  'n2_winre_boot.ponto_restauracao': ['advanced', 'startup'],
+  'n2_winre_boot.restauracao_ou_safemode': ['startup', 'advanced'],
+  'vpn.estado': ['vpnProfile', 'vpnSettings'],
+  'compartilhada.local': 'share',
+  'pasta.mapa': 'map',
+  'rede.start': ['ethernet', 'wifi'],
+  'rede.wifi': 'wifi',
+  'rede.cabo': 'ethernet',
   'disco.start': 'diskAlert',
   'disco.risco': 'diskAlert',
-  'disco.livre': 'drive',
   'disco.uso': 'drive',
-  'c_cheio.start': 'drive',
-  'compartilhada.start': 'share',
-  'compartilhada.todos': 'share',
-  'compartilhada.local': 'share',
-  'pasta.atalho': 'map',
-  'pasta.mapa': 'map',
-  'pasta.start': 'discovery',
-  'pasta.rede': 'discovery',
-  'redepublica.privada': 'discovery',
-  'video.segundaTela': 'display',
-  'video.projecao': 'display',
-  'dock.start': 'display',
-  'video_trava.app_gpu': 'display',
-  'rede.start': 'wifi',
-  'rede.wifi': 'wifi',
-  'wifisinal.local': 'wifi',
-  'rede.comparar': 'add',
-  'macnac.start': 'add',
-  'cativo.start': 'add',
   'nac8021x.radius_switch': 'nps',
-  'macnac.seguranca': 'nps',
-  'wifisinal.start': 'wlan',
-  'wifisinal.cobertura': 'wlan',
-  'wifi_corporativo.roaming_interferencia': 'wlan',
-  'nac8021x.start': 'eap',
-  'nac8021x.suplicante': 'eap',
-  'macnac.nac': 'eap',
-  'nac8021x.certificado': 'cert',
-  'nac8021x.cert_falha': 'cert',
-  'certificado_adcs.start': 'cert',
-  'certificado_adcs.cadeia_aplicacao': 'cert',
-  'certificado.tipo': 'cert',
-  'proxy_ssl.start': 'headers',
-  'proxy.start': 'headers',
-  'sistema.start': 'headers',
-  'sistema.outro': 'headers',
-  'navegador.start': 'timing',
-  'navegador.desempenho': 'timing',
-  'instavel.site': 'timing',
-  'latencia_jitter.servidor_app': 'timing',
+  'nac8021x.suplicante': ['ethernet', 'eapTls'],
+  'nac8021x.cert_falha': ['cert', 'eapTls'],
+  'n2_edr_conflito.start': 'securityHome',
+  'outlook_novo_classico.start': 'outlookToggle',
 }
 
-export function officialVisual(
-  flowId: string,
-  nodeId: string,
-  visualId?: VisualId,
-): OfficialGuide | undefined {
-  if (flowId.startsWith('linux_') || flowId === 'mac_corporativo') return undefined
-  const supportKey = supportByStep[flowId + '.' + nodeId]
-  if (supportKey) {
-    const s = support[supportKey]
-    return {
-      src: s.src,
-      title: s.title,
-      alt: s.alt,
-      caption: officialCaption(s.publisher),
-      points: [],
-    }
+const tabLabels: Partial<Record<SupportId, string>> = {
+  ethernet: 'Ethernet',
+  wifi: 'Wi-Fi',
+  nps: 'Evento NPS',
+  eapTls: 'EAP-TLS',
+  vpnSettings: 'VPN',
+  vpnProfile: 'Perfil VPN',
+  intuneSettings: 'Configurações',
+  intuneSync: 'Sincronizar',
+  outlookToggle: 'Novo Outlook',
+  outlookAccount: 'Nova conta',
+  outlookOffline: 'Modo offline',
+  startup: 'Inicialização',
+  advanced: 'Opções avançadas',
+  choose: 'Menu do WinRE',
+  troubleshoot: 'Solução de problemas',
+  headers: 'Cabeçalhos',
+  timing: 'Tempos',
+}
+
+export function supportReference(id: SupportId): OfficialGuide {
+  const guide = support[id]
+  return { ...guide, tabLabel: tabLabels[id], caption: officialCaption(guide.publisher), points: [] }
+}
+
+export function visualReference(id: VisualId): OfficialGuide | undefined {
+  const supportId = supportByVisual[id]
+  if (supportId) return supportReference(supportId)
+  const official = officialByVisual[id]
+  if (official) return official
+  const hardware = hardwareReferences[id]
+  return hardware && {
+    ...hardware,
+    tabLabel: id === 'hw-rj45-leds' ? 'Cabo RJ-45' : undefined,
+    caption: 'Referência de hardware. Confira o manual do modelo.',
   }
-  return visualId ? officialByVisual[visualId] : undefined
+}
+
+export function referencesForStep(flowId: string, nodeId: string): OfficialGuide[] {
+  const ids = supportByStep[flowId + '.' + nodeId]
+  if (!ids) return []
+  return (Array.isArray(ids) ? ids : [ids]).map(supportReference)
 }

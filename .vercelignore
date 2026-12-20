@@ -1,0 +1,10 @@
+.git
+.github
+.vercel
+lab-suporte/node_modules
+lab-suporte/dist
+lab-suporte/test-results
+lab-suporte/Lab-de-Suporte.html
+lab-suporte/docs
+*.zip
+.env*

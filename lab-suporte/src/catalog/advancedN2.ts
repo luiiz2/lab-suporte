@@ -341,7 +341,7 @@ export const advancedN2Flows: Flow[] = [
         'O computador reiniciou ou travou sem gerar arquivo em C:\\Windows\\Minidump, geralmente por falta de espaço em C:, arquivo de paginação desativado, falha de energia ou travamento instantâneo do SSD.',
         [
           'Confira o espaço livre em C: (Get-Volume) e verifique em sysdm.cpl › Avançado › Inicialização e Recuperação › Configurações se “Gravar um evento no log do sistema” está marcado e o despejo está em “Despejo de memória pequeno (256 KB)”.',
-          'Verifique em Configurações de Desempenho › Memória Virtual se existe arquivo de paginação ativo na unidade do sistema (sem paginação o Windows não consegue gravar Minidump).',
+          'Em sysdm.cpl › Avançado › Desempenho › Configurações › Avançado › Memória virtual, confira se existe arquivo de paginação ativo na unidade do sistema (sem paginação o Windows não consegue gravar Minidump).',
           'Inspecione no log System (eventvwr.msc) os eventos imediatamente anteriores ao Kernel-Power 41 buscando desligamento térmico, falha de bateria/fonte ou perda de comunicação com o disco.',
           'Confirme com o usuário se a tela realmente exibiu tela azul ou apagou direto (tela preta abrupta indica energia, superaquecimento ou placa-mãe).',
         ],
@@ -806,7 +806,7 @@ export const advancedN2Flows: Flow[] = [
       start: q(
         'Na lentidão, o resmon mostra fila alta ou resposta lenta do disco?',
         [
-          'Abra o Gerenciador de Tarefas (taskmgr) › aba Desempenho › “Abrir Monitor de Recursos” (ou pressione Windows + R, digite resmon e tecle Enter) e clique na aba Disco.',
+          'Pressione Windows + R, digite resmon e pressione Enter. No Monitor de Recursos, abra a guia Disco.',
           'Observe durante um episódio de lentidão o gráfico “Tamanho da Fila de Disco” (acima de 2 de forma sustentada indica gargalo) e, em “Atividade de Disco”, a coluna “Tempo de Resposta (ms)” e o processo/arquivo no topo.',
         ],
         'O uso de disco no Gerenciador de Tarefas só mostra percentual bruto; o Monitor de Recursos revela fila de I/O, latência em milissegundos e exatamente qual processo e arquivo estão travando o disco.',
@@ -931,7 +931,7 @@ export const advancedN2Flows: Flow[] = [
         [
           'Rode Get-Volume para registrar exatamente quanto espaço livre resta em C: e confirme se o alerta do Get-PhysicalDisk foi Warning/Unhealthy.',
           'Se houver alerta físico (Warning/Unhealthy), interrompa limpezas pesadas e priorize imediatamente o backup/sincronização dos arquivos locais do usuário para a nuvem ou rede.',
-          'Se o disco estiver Healthy mas com menos de 15% livres, use cleanmgr ou Configurações › Armazenamento para remover apenas arquivos temporários e cache antigo do Windows Update (nunca apague dados do usuário sem confirmação).',
+          'Se o disco estiver Healthy mas com menos de 15% livres, use cleanmgr ou Configurações › Sistema › Armazenamento para remover apenas arquivos temporários e cache antigo do Windows Update (nunca apague dados do usuário sem confirmação).',
           'Se a estação corporativa ainda operar em HDD mecânico com gargalo constante de I/O mesmo após limpeza, documente o impacto para solicitação de troca por SSD.',
         ],
         'Após liberar espaço (acima de 20% livres) ou substituir o disco, reabra o resmon e confirme Tempo de Resposta estável abaixo de 20 ms e fila de disco próxima de zero.',
@@ -1278,7 +1278,7 @@ export const advancedN2Flows: Flow[] = [
             abnormal: {
               label: 'Estações de OUs e níveis de patch diferentes falham igual',
               output:
-                'PC-01 (Windows 10, OU Compras) e PC-02 (Windows 11, OU RH) falham no mesmo sistema no mesmo minuto',
+                'PC-01 (Windows 11, OU Compras) e PC-02 (Windows 11, OU RH) falham no mesmo sistema no mesmo minuto',
               cue: 'A falha independe de GPO, sistema operacional ou KB local, apontando para serviço compartilhado ou servidor central.',
             },
             tip: 'Pergunte sempre na equipe de TI se houve janela de mudança (GMUD), atualização de WSUS/Intune ou edição de GPO nas últimas 48 horas.',

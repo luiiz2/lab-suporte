@@ -6,10 +6,11 @@
   gap: 4px;
 }
 .step-images .visual-head > span {
-  padding-left: 8px;
+  padding: 6px 0 6px 8px;
 }
 .step-image-options {
   display: flex;
+  flex-wrap: wrap;
   flex-wrap: wrap;
   min-width: 0;
   gap: 2px;

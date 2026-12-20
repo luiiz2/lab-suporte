@@ -16,8 +16,7 @@ import {
 } from 'lucide-react'
 import Examples from './Examples'
 import StepImages from './StepImages'
-import { stepImageIds } from './visuals/stepImages'
-import type { VisualId } from './visuals/types'
+import { stepReferences } from './visuals/stepReferences'
 import StepText from './StepText'
 import './sessionLayout.css'
 import CommandInterpreter from './CommandInterpreter'
@@ -192,22 +191,24 @@ export default function Session({
       )}
     </div>
   )
-  const previousVisual = steps.reduce<VisualId | undefined>((previous, step) =>
-    stepImageIds({ ...flow.nodes[step.id], nodeId: step.id, flowId: flow.id, previousVisual: previous })[0],
-    undefined,
+  const previousSource = steps.reduce<string | undefined>((previous, step) =>
+    stepReferences({
+      ...flow.nodes[step.id],
+      nodeId: step.id,
+      flowId: flow.id,
+      previousSource: previous,
+    })[0]?.src, undefined,
   )
   const images = id && (
-    <div className="step-reference">
-      <StepImages
-        key={flow.id + '.' + id}
-        previousVisual={previousVisual}
-        visual={node.visual}
-        steps={node.steps}
-        command={node.command}
-        flowId={flow.id}
-        nodeId={id}
-      />
-    </div>
+    <StepImages
+      key={flow.id + '.' + id}
+      previousSource={previousSource}
+      visual={node.visual}
+      steps={node.steps}
+      command={node.command}
+      flowId={flow.id}
+      nodeId={id}
+    />
   )
 
   return (
@@ -481,7 +482,6 @@ export default function Session({
                         {[
                           'Não identificado',
                           'Windows 11',
-                          'Windows 10',
                           'Ubuntu / Debian (Linux)',
                           'Fedora / RHEL (Linux)',
                           'Outro Linux',

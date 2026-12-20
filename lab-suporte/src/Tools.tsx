@@ -58,9 +58,6 @@ const errorAreas = [
 const cableViews = [
   ['Conector', 'hw-rj45-leds'],
   ['Ponto de rede', 'hw-network-physical'],
-  ['Rack', 'n2-infra-rack-switch'],
-  ['VLAN', 'n2-network-osi-vlan'],
-  ['Dock', 'hw-safety-dock'],
 ] as const satisfies readonly (readonly [string, VisualId])[]
 
 function CableViews() {
@@ -834,13 +831,6 @@ export default function Tools({
                 ))}
               </div>
               {!filteredVendors.length && <p>Nenhum fabricante encontrado.</p>}
-              {filteredVendors.length > 0 && (
-                <div className="tool-reference">
-                  <VisualGuide compact id={filteredVendors[0].kind === 'Impressoras'
-                    ? 'hw-printer-body'
-                    : filteredVendors[0].id === 'apple-mac' ? 'n2-macos-network' : 'n2-vendor-bios-epsa'} />
-                </div>
-              )}
               {filteredVendors.map((v) => (
                 <article key={v.id} className="hw-atlas-card">
                   <div className="error-head">
@@ -868,6 +858,9 @@ export default function Tools({
                     <span>Ferramenta oficial</span>
                     <b>{v.managementTool}</b>
                   </div>
+                  {v.source && (
+                    <a href={v.source} target="_blank" rel="noreferrer">Suporte do fabricante</a>
+                  )}
                   <details className="why">
                     <summary>
                       Luzes, bipes e dicas

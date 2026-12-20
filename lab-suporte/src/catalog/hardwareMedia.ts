@@ -1322,7 +1322,7 @@ export const hardwareMediaFlows: Flow[] = [
         [
           'Com o usuário, salve e feche aplicativos pesados e dezenas de abas dispensáveis do navegador durante a reunião.',
           'Nas configurações do Teams/Zoom/Meet, desative efeitos de fundo virtual, desfoque de fundo e vídeo em HD.',
-          'Desabilite a Aceleração de hardware/GPU nas configurações do Teams/Zoom ou do navegador (Chrome/Edge › Sistema) e reabra o app.',
+          'Compare a mesma reunião no aplicativo e em um navegador compatível. Anote em qual ambiente o vídeo trava antes de pedir ajuste à TI.',
           'Em notebooks fora da tomada, conecte o carregador e use o modo de energia Equilibrado (o modo Economia de Bateria reduz o desempenho da CPU).',
         ],
         'Acompanhe 2 minutos de chamada de teste confirmando CPU e Memória abaixo de 80% no Gerenciador de Tarefas e áudio/vídeo fluidos.',
@@ -1346,7 +1346,7 @@ export const hardwareMediaFlows: Flow[] = [
         'Aceleração de hardware ou driver gráfico congelando o vídeo',
         'Com CPU/RAM folgadas e rede saudável, o congelamento de imagem costuma vir de conflito de aceleração de hardware (GPU), cache do app ou driver de vídeo/webcam desatualizado.',
         [
-          'Desabilite a Aceleração de hardware/GPU nas configurações do Teams/Zoom ou do navegador (Chrome/Edge › Sistema) e reinicie completamente o aplicativo.',
+          'Compare o vídeo no aplicativo e no navegador compatível. Se a falha ocorrer no Teams, registre a qualidade da chamada e confira atualizações do aplicativo e do driver de vídeo com a TI.',
           'Pressione Windows + Ctrl + Shift + B para reiniciar o driver de vídeo sem precisar reiniciar o Windows.',
           'Teste entrar na mesma reunião pela versão web (navegador) ou pelo aplicativo desktop oficial para comparar se o travamento ocorre só em um deles.',
           'Se congelar apenas a sua câmera, teste no app nativo Câmera do Windows e confira se há driver de vídeo/webcam pendente em Windows Update › Atualizações opcionais.',

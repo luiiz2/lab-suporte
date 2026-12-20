@@ -90,7 +90,7 @@ export default function Guide({
             Em Ferramentas, use as setas para trocar de categoria, <kbd>Home</kbd> para ir à primeira
             e <kbd>End</kbd> para ir à última.
           </p>
-          <p>No Windows 10 e 11, pressione a tecla do logotipo do Windows junto com as teclas indicadas.</p>
+          <p>No Windows 11, pressione a tecla do logotipo do Windows junto com as teclas indicadas.</p>
           <DataTable heads={['Atalho', 'Função']} rows={shortcuts} />
         </details>
         <details>

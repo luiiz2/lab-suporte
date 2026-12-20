@@ -19,7 +19,7 @@ export const multiVendorFlows: Flow[] = [
         [
           'Antes de forçar o desligamento, observe os LEDs de energia, carga ou Caps Lock e ouça eventuais bipes curtos/musicais logo após pressionar o botão Power.',
           'Se houver padrão repetitivo (ex.: Dell 2 âmbar + 4 brancos; HP Caps Lock piscando longas + curtas; Lenovo melodia de bipe), anote a contagem exata e o Service Tag/Serial da etiqueta externa.',
-          'Se a tela acender e exibir o logo, teste a tecla de diagnóstico/boot do fabricante: Dell F12 (ou Fn + Power), Lenovo F10 (ou Enter › F10) e HP F2 (ou Esc › F2).',
+          'Se aparecer o logotipo, confira a tecla no manual do modelo. Nas linhas compatíveis, Dell usa F12 › Diagnostics, ThinkPad/ThinkBook usa F10 e HP usa Esc › F2.',
         ],
         'Separar falha de POST antes do vídeo (placa-mãe, RAM, fonte ou BIOS) de falhas que permitem abrir o diagnóstico UEFI evita abrir a carcaça ou trocar peça sem evidência.',
         ['Exibe o logo e permite entrar no menu UEFI ou diagnóstico embarcado.', 'diag_uefi'],
@@ -101,7 +101,7 @@ export const multiVendorFlows: Flow[] = [
       led_post: q(
         'Após drenagem elétrica e teste com carregador original, o código de LED/bipe continua?',
         [
-          'Desconecte dock, monitores externos, pendrives e cabo de rede; retire o carregador da tomada e faça o reset elétrico sem abrir a carcaça (Dell/HP: segure Power por 25–30s; Lenovo/Acer com pinhole na base: pressione 5–10s com clipe).',
+          'Desconecte acessórios e alimentação. Se a TI autorizar, siga o procedimento de reinicialização elétrica do manual do modelo.',
           'Conecte apenas o carregador original compatível diretamente na tomada da parede e ligue o equipamento observando se o padrão de LED/bipe mudou ou se o logo apareceu.',
           'Se continuar sem vídeo, registre o código de piscadas/bipe e o Service Tag / Serial Number da etiqueta na tampa inferior.',
         ],
@@ -127,7 +127,7 @@ export const multiVendorFlows: Flow[] = [
             normal: {
               label: 'Equipamento recuperado após drenagem elétrica',
               output:
-                'Sem periféricos + reset elétrico (25–30s ou pinhole)\nAo religar: LED Power branco fixo, logo do fabricante aparece e inicia normalmente',
+                'Sem periféricos após reinício conforme o manual\nAo religar: LED Power branco fixo, logo do fabricante aparece e inicia normalmente',
               cue: 'O padrão de piscadas de erro desaparece e o equipamento volta a exibir vídeo no POST.',
             },
             abnormal: {
@@ -261,7 +261,7 @@ export const multiVendorFlows: Flow[] = [
       drenagem: q(
         'Após drenar energia da dock (30s) e reiniciar o notebook, monitores e portas voltam?',
         [
-          'Desconecte o cabo USB-C do notebook, retire a fonte da dock da tomada por 30 segundos e pressione o botão Power da dock (quando houver) por 10 segundos para resetar o controlador USB-C/PD.',
+          'Desconecte a dock do notebook. Reinicie a alimentação da dock conforme o manual do modelo.',
           'Desligue completamente o notebook (evite apenas suspender/fechar a tampa) e aguarde 15 segundos antes de religar.',
           'Ligue a fonte da dock novamente na tomada, reconecte o cabo USB-C na porta Thunderbolt/PD do notebook e pressione Win + P para conferir detecção dos monitores, teclado/mouse e rede Ethernet.',
         ],
@@ -280,7 +280,7 @@ export const multiVendorFlows: Flow[] = [
             riskIfSkipped:
               'Condenar a dock ou iniciar flash de firmware quando o controlador estava apenas travado eletricamente desperdiça tempo e aumenta risco de erro durante a atualização.',
             beginnerTip:
-              'Só desconectar o cabo USB-C do notebook não reinicia a dock porque ela continua energizada pela própria fonte. Tirar a fonte da dock da tomada por 30 segundos é a parte decisiva do reset.',
+              'Só desconectar o cabo USB-C do notebook não reinicia a dock porque ela continua energizada pela própria fonte. Confirme a sequência de reinicialização no manual da dock.',
             beginnerTerms: ['Driver', 'LAN'],
           },
           example: {
@@ -591,7 +591,7 @@ export const multiVendorFlows: Flow[] = [
         'A fila no macOS está usando descoberta instável, protocolo incompatível ou carece de driver homologado do fabricante para recursos corporativos (frente e verso, bandeja ou código de usuário).',
         [
           'Obtenha o IP fixo ou FQDN da impressora (pela Página de Configuração ou catálogo de TI) e abra Ajustes do Sistema › Impressoras e Scanners › Adicionar Impressora.',
-          'Na aba IP (ícone globo), informe o IP/FQDN, selecione o protocolo IPP (Internet Printing Protocol — porta 631) ou AirPrint e deixe o macOS detectar o modelo; para Ricoh/Kyocera/HP com código de conta ou acabamento avançado, selecione o driver oficial do fabricante homologado para a versão do macOS.',
+          'Na guia IP (ícone de globo), informe o IP ou nome, selecione o protocolo homologado (AirPrint ou IPP, se compatível) e confira o modelo no campo Usar; para Ricoh/Kyocera/HP com código de conta ou acabamento avançado, selecione o driver oficial do fabricante homologado para a versão do macOS.',
           'Se a fila mostrar “Retida para autenticação” (Hold for Authentication), atualize a credencial corporativa salva para a fila no Acesso às Chaves (Keychain Access) em vez de recriar várias filas duplicadas.',
           'Remova filas antigas duplicadas da mesma impressora para evitar que o usuário envie documentos para um IP desativado.',
         ],
@@ -618,7 +618,7 @@ export const multiVendorFlows: Flow[] = [
         'A Página de Configuração sai pelo painel sem erro crítico?',
         [
           'Verifique o visor e os LEDs no corpo da impressora em busca de alertas bloqueantes: HP 49.xx/50.xx, Ricoh SC 54x/3xx, Kyocera C6000/WT cheia, Epson Maintenance Box cheia ou Brother “Substituir Cilindro/Fusor”.',
-          'Imprima o relatório interno pelo painel físico (HP: Relatórios › Configuração; Brother: Configuração de Rede ou 3× botão Go; Epson: Folha de Status de Rede; Ricoh: Página de Configuração; Kyocera: Menu Sistema › Página de Status).',
+          'Identifique o modelo exato. Siga o manual do fabricante para imprimir o relatório de configuração ou de rede no painel físico.',
           'Na folha impressa, localize e anote o endereço IPv4 atual, o endereço MAC, o status do link de rede e o percentual/contador de toner, cilindro, fusor ou caixa de resíduos.',
         ],
         'Imprimir a página interna pelo próprio painel prova na hora se o mecanismo físico (papel, fusor, cilindro, cabeça de impressão) está operacional e entrega o IP real configurado no equipamento.',

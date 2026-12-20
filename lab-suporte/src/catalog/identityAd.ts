@@ -747,7 +747,7 @@ export const identityAdFlows: Flow[] = [
         [
           'Quando o motivo for “Negado (Segurança)”, confira no gpresult /r se o usuário/computador já carrega o grupo alvo no token atual; se o grupo foi adicionado hoje, faça logoff/logon (ou reinício para grupo de computador) antes de repetir gpupdate /force.',
           'Solicite à equipe de AD conferir na aba Delegação da GPO se “Authenticated Users” ou “Domain Computers” mantém permissão de Leitura (sem isso, mesmo políticas de Usuário falham no download desde o MS16-072).',
-          'Quando o motivo for “Negado (Filtro WMI)”, valide a versão do sistema (ex.: filtro antigo restrito a Windows 10 bloqueando Windows 11) ou teste a consulta WMI localmente no PowerShell.',
+          'Quando o motivo for “Negado (Filtro WMI)”, valide a versão do sistema (ex.: filtro restrito a uma compilação diferente da instalada) ou teste a consulta WMI localmente no PowerShell.',
           'Confirme no GPMC se a metade correta da GPO (Configurações do Computador ou do Usuário) não está marcada como desabilitada.',
         ],
         'Após ajustar o filtro ou renovar o token, rode gpupdate /force e gpresult /r confirmando a GPO na lista de Aplicados.',

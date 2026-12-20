@@ -1,3 +1,5 @@
 /*.zip
 # Pacotes de vers?o e capturas antigas (fora do versionamento)
 /arquivo/
+.vercel
+.env*
