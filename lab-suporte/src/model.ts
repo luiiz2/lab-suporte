@@ -32,10 +32,12 @@ export interface Question {
   yesLabel?: string
   noLabel?: string
   command?: string
+  commandId?: string
   visual?: VisualId
   learn?: QuestionLearn
   example?: VerificationExample
   fallback?: QuestionFallback
+  skipTo?: string
 }
 
 export interface Finding {
@@ -45,6 +47,7 @@ export interface Finding {
   verify: string
   escalate: string
   command?: string
+  commandId?: string
   visual?: VisualId
   danger?: string
 }
@@ -69,12 +72,14 @@ export type QuestionOptions =
   | string
   | {
       command?: string
+      commandId?: string
       visual?: VisualId
       yesLabel?: string
       noLabel?: string
       learn?: QuestionLearn
       example?: VerificationExample
       fallback?: QuestionFallback
+      skipTo?: string
     }
 
 export const q = (
@@ -95,7 +100,7 @@ export const result = (
   steps: string[],
   verify: string,
   escalate: string,
-  opts?: { command?: string; visual?: VisualId; danger?: string },
+  opts?: { command?: string; commandId?: string; visual?: VisualId; danger?: string },
 ): Finding => ({ title, cause, steps, verify, escalate, ...opts })
 
 export function isQuestion(node: Question | Finding): node is Question {
@@ -114,6 +119,10 @@ export function current(f: Flow, steps: Step[]): Question | Finding {
     const node = f.nodes[id]
     if (!node || !isQuestion(node) || id !== s.id || !answers.includes(s.answer))
       throw Error('Etapa incompatível')
+    if (s.answer === 'Não se aplica' && node.skipTo) {
+      id = node.skipTo
+      continue
+    }
     if (s.answer === 'Não consegui verificar' || s.answer === 'Não se aplica') {
       if (i !== steps.length - 1) throw Error('Há respostas após o encerramento')
       return s.answer === 'Não se aplica'

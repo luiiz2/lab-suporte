@@ -59,7 +59,19 @@ describe('Diagnóstico guiado e soluções práticas', () => {
           expect(node.question.endsWith('?')).toBe(true)
           expect(node.question).not.toMatch(rawMarkdownRe)
           expect(node.steps.length).toBeGreaterThanOrEqual(2)
-          for (const st of node.steps) expect(st).not.toMatch(rawMarkdownRe)
+          for (const st of node.steps) {
+            expect(st).not.toMatch(rawMarkdownRe)
+            if (node.noLabel) {
+              expect(st, `Rótulo desalinhado (noLabel) em ${flow.id}.${id}`).not.toMatch(
+                /\b(?:marque|escolha|clique em|responda)\s+N[aã]o\b/i,
+              )
+            }
+            if (node.yesLabel) {
+              expect(st, `Rótulo desalinhado (yesLabel) em ${flow.id}.${id}`).not.toMatch(
+                /\b(?:marque|escolha|clique em|responda)\s+Sim\b/i,
+              )
+            }
+          }
           expect(node.why.length).toBeGreaterThan(15)
           expect(node.why).not.toMatch(rawMarkdownRe)
           expect(node.yes[0]).not.toBe(node.no[0])
@@ -70,10 +82,17 @@ describe('Diagnóstico guiado e soluções práticas', () => {
             'title',
             'Não foi possível concluir a verificação',
           )
-          expect(current(flow, [...steps, { id, answer: 'Não se aplica' }])).toHaveProperty(
-            'title',
-            'Esta etapa não se aplica ao caso',
-          )
+          if (node.skipTo) {
+            expect(flow.nodes[node.skipTo], `skipTo inválido em ${flow.id}.${id}`).toBeDefined()
+            expect(current(flow, [...steps, { id, answer: 'Não se aplica' }])).toBe(
+              flow.nodes[node.skipTo],
+            )
+          } else {
+            expect(current(flow, [...steps, { id, answer: 'Não se aplica' }])).toHaveProperty(
+              'title',
+              'Esta etapa não se aplica ao caso',
+            )
+          }
           walk(node.yes[1], [...steps, { id, answer: 'Sim' }])
           walk(node.no[1], [...steps, { id, answer: 'Não' }])
         } else {

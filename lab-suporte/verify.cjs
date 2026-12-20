@@ -162,7 +162,7 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('derruba a conexão na hora')
 
     // Tela de solução prática
-    await contains('2/2 · Solução prática')
+    await contains('Solução prática')
     await contains('Como resolver passo a passo')
     await contains('Como confirmar se resolveu')
     await contains('Se ainda não resolveu')
@@ -307,7 +307,7 @@ fs.mkdirSync(capture, { recursive: true })
     assert.equal(await p.getByText(/expira em/i).count(), 0)
     await click('Retomar')
     await p.keyboard.press('1')
-    await contains('2/2 · Solução prática')
+    await contains('Solução prática')
     await click('Concluir e voltar')
 
     const noDisk = await p.evaluate(() => ({
@@ -464,8 +464,12 @@ fs.mkdirSync(capture, { recursive: true })
             if (i === 2 && document.querySelector('.fallback-box')) {
               await tap(document.querySelector('.fallback-box .danger'))
             }
-            if (!document.querySelector('.solution-view')) throw Error('Pulo sem solução')
-            skips++
+            if (i === 3 && document.querySelector('.choices')) {
+              skips++
+            } else {
+              if (!document.querySelector('.solution-view')) throw Error('Pulo sem solução')
+              skips++
+            }
           }
           await tap(byName('Voltar'))
         }

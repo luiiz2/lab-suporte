@@ -464,7 +464,7 @@ export const multiVendorFlows: Flow[] = [
         [
           'Observe se o equipamento exibe a tela inicial de desbloqueio de disco FileVault, pede a Chave de Recuperação (sequência de blocos de 4 caracteres) ou cai no Recovery sem aceitar a senha.',
           'Antes de esgotar tentativas, confira o indicador de teclado no canto superior direito da tela (ex.: Brasileiro vs. EUA) e se o Caps Lock não está ligado.',
-          'Se o usuário consegue abrir a mesa do macOS normalmente e a falha está apenas no Wi-Fi corporativo, certificado, proxy ou DNS, responda Não.',
+          'Se o usuário consegue abrir a mesa do macOS normalmente e a falha está apenas no Wi-Fi corporativo, certificado, proxy ou DNS, marque “Não, erro de Wi-Fi / cert”.',
         ],
         'Separar bloqueio de criptografia de disco (FileVault) de problemas de Wi-Fi/certificado protege os dados do usuário contra formatação indevida e aciona o fluxo certo de custódia no MDM.',
         ['Está bloqueado no FileVault / recuperação de disco antes de abrir o sistema.', 'recuperar_filevault'],

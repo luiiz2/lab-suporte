@@ -49,7 +49,15 @@ import {
   flowSummarySearch,
   type FlowSummary,
 } from './catalogIndex'
-import { match, matchFlowQuery, matchNormalized, queryWords, begin, type Draft } from './tickets'
+import {
+  match,
+  matchNormalized,
+  queryWords,
+  scoreFlowQuery,
+  suggestSearchTerms,
+  begin,
+  type Draft,
+} from './tickets'
 import { SearchBox } from './shared'
 import ErrorBoundary from './ErrorBoundary'
 import './App.css'
@@ -220,20 +228,38 @@ function Home({
       ),
     [],
   )
-  const items = useMemo(
+  const items = useMemo(() => {
+    const filtered = flowSummaries.filter((f) => {
+      const flowTier = f.tier ?? 'N1'
+      const flowPlatform = f.platform ?? 'Windows'
+      return (
+        (!group || flowMeta(f)[1] === group) &&
+        (tier === 'Todos' || flowTier === tier) &&
+        (platform === 'Todas' || flowPlatform === platform)
+      )
+    })
+    if (!q) return filtered
+    return filtered
+      .map((f, index) => ({
+        f,
+        index,
+        score: scoreFlowQuery(flowSummarySearch.get(f.id) ?? '', q, { id: f.id, title: f.title }),
+      }))
+      .filter((entry) => entry.score > 0)
+      .sort((a, b) => b.score - a.score || a.index - b.index)
+      .map((entry) => entry.f)
+  }, [group, tier, platform, q])
+  const unfilteredHits = useMemo(
     () =>
-      flowSummaries.filter((f) => {
-        const flowTier = f.tier ?? 'N1'
-        const flowPlatform = f.platform ?? 'Windows'
-        return (
-          (!group || flowMeta(f)[1] === group) &&
-          (tier === 'Todos' || flowTier === tier) &&
-          (platform === 'Todas' || flowPlatform === platform) &&
-          (!q || matchFlowQuery(flowSummarySearch.get(f.id) ?? '', q))
-        )
-      }),
-    [group, tier, platform, q],
+      !items.length && q && (group !== 0 || tier !== 'Todos' || platform !== 'Todas')
+        ? flowSummaries.filter(
+            (f) => scoreFlowQuery(flowSummarySearch.get(f.id) ?? '', q, { id: f.id, title: f.title }) > 0,
+          ).length
+        : 0,
+    [items.length, q, group, tier, platform],
   )
+  const searchSuggestions = useMemo(() => (!items.length && q ? suggestSearchTerms(q) : []), [items.length, q])
+  const commonShortcuts = useMemo(() => flowSummaries.slice(0, 12), [])
   const manualTierLabel = effectiveOverride && effectiveOverride !== 'Todos' ? effectiveOverride : ''
   const filters = [group ? categories[group] : '', manualTierLabel, platform === 'Todas' ? '' : platform].filter(Boolean)
   const searching = !!q || filters.length > 0
@@ -380,6 +406,13 @@ function Home({
             ))}
           </div>
         </div>
+        <div className="filter-legend" role="note">
+          <span><b>N1</b>: atendimento inicial seguro</span>
+          <span><b>N2</b>: avançado / escalonado</span>
+          <span><b>AD</b>: Active Directory (domínio e contas)</span>
+          <span><b>M365</b>: Microsoft 365 (Outlook, Teams, OneDrive)</span>
+          <span><b>Rede/Infra</b>: Wi-Fi, VPN, DNS, DHCP, VLAN e switches</span>
+        </div>
       </div>
       {q && (
         <div className="actions">
@@ -424,7 +457,7 @@ function Home({
                     <Icon className="home-symbol" aria-hidden="true" />
                     <span className="home-label">
                       <strong>{flow.title}</strong>
-                      {q && <span>{flow.description}</span>}
+                      {(q || title === 'Problemas comuns') && <span>{flow.description}</span>}
                     </span>
                     {flow.tier === 'N2' && <span className="badge card-tier">N2</span>}
                     <ChevronRight className="go" aria-hidden="true" />
@@ -439,15 +472,64 @@ function Home({
         <div className="empty panel">
           <SearchX />
           <h3>Nenhum roteiro encontrado</h3>
-          <button
-            className="link"
-            onClick={() => {
-              find('')
-              clearFilters()
-            }}
-          >
-            Limpar busca e filtros
-          </button>
+          <p className="small">
+            {unfilteredHits > 0
+              ? `Existem ${unfilteredHits} roteiro(s) compatíveis fora dos filtros ativos.`
+              : 'Tente termos mais simples (como “internet caiu”, “esqueci a senha” ou “impressora travada”) ou escolha um atalho abaixo.'}
+          </p>
+          <div className="actions empty-actions">
+            {unfilteredHits > 0 && (
+              <button type="button" className="primary" onClick={clearFilters}>
+                Mostrar nos filtros completos ({unfilteredHits})
+              </button>
+            )}
+            <button
+              type="button"
+              className="link"
+              onClick={() => {
+                find('')
+                clearFilters()
+              }}
+            >
+              Limpar busca e filtros
+            </button>
+          </div>
+          {searchSuggestions.length > 0 && (
+            <div className="empty-suggestions">
+              <b>Sugestões próximas</b>
+              <div className="empty-chips">
+                {searchSuggestions.map((label) => (
+                  <button
+                    key={label}
+                    type="button"
+                    className="secondary"
+                    onClick={() => find(label)}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="empty-common">
+            <b>Problemas comuns</b>
+            <div className="empty-common-grid">
+              {commonShortcuts.map((flow) => {
+                const [Icon] = flowMeta(flow)
+                return (
+                  <button
+                    key={flow.id}
+                    type="button"
+                    className="empty-common-btn"
+                    onClick={() => start(flow)}
+                  >
+                    <Icon aria-hidden="true" />
+                    <span>{flow.title}</span>
+                  </button>
+                )
+              })}
+            </div>
+          </div>
         </div>
       )}
     </>

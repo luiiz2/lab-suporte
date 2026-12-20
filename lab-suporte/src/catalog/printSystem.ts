@@ -918,7 +918,7 @@ export const printSystemFlows: Flow[] = [
         ],
         'Execute Get-Volume no PowerShell (ou atualize Este Computador com F5) e confirme que C: ganhou espaço livre saudável e a tarefa original funciona.',
         'Se após a limpeza segura ainda restar menos de 10 GB livres em C:, encaminhe ao N2 para avaliar caixa local do Outlook (.ost), perfis antigos ou necessidade de upgrade de disco.',
-        { command: 'cleanmgr', visual: 'win-storage-clean' },
+        { command: 'cleanmgr', commandId: 'cleanmgr', visual: 'win-storage-clean' },
       ),
       admin: r(
         'Consumo em pastas de sistema, perfis antigos ou componentes do Windows',

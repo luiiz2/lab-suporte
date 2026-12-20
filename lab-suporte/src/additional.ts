@@ -261,7 +261,7 @@ export const additional: Flow[] = [
         ],
         'Envie uma página de teste pelo Windows e confirme que saiu na impressora correta.',
         'Se pedir permissão de administrador ou falhar ao reinstalar o driver, acione o N2 informando o patrimônio, o nome da fila e a mensagem de erro.',
-        { command: 'net stop spooler && net start spooler', visual: 'win-services-spooler' },
+        { command: 'net stop spooler && net start spooler', commandId: 'net-spooler-restart', visual: 'win-services-spooler' },
       ),
       fila: r(
         'Fila travada no servidor ou alerta físico na impressora',
@@ -483,7 +483,7 @@ export const additional: Flow[] = [
         ],
         'Pressione Windows + E › Este Computador e confirme que a barra de C: saiu do vermelho (ideal > 15% ou 20 GB livres).',
         'Se o disco continuar cheio mesmo após limpeza (ex.: SSD de 128 GB pequeno para a função ou perfil gigante em C:\\Users), acione o N2 para análise de espaço ou upgrade de SSD.',
-        { command: 'cleanmgr', visual: 'win-storage-clean' },
+        { command: 'cleanmgr', commandId: 'cleanmgr', visual: 'win-storage-clean' },
       ),
       uso: r(
         'Disco com espaço livre, mas com alta atividade (100%)',

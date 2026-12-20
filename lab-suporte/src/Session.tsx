@@ -12,6 +12,7 @@ import {
   ArrowUpRight,
   GraduationCap,
   RotateCcw,
+  ShieldAlert,
 } from 'lucide-react'
 import Examples from './Examples'
 import StepImages from './StepImages'
@@ -21,9 +22,11 @@ import './sessionLayout.css'
 import CommandInterpreter from './CommandInterpreter'
 import { findCommandGuide } from './commandGuides'
 import {
+  extractOperationalTerms,
   sensitiveCommandWarning,
   solutionBeginnerGuides,
   solutionOperationalTerms,
+  type InlineOperationalTerm,
 } from './beginnerGuides'
 import { questionLearning } from './learning'
 import { glossaryByTerm } from './library'
@@ -51,10 +54,18 @@ type Props = {
 }
 
 function identify(f: Flow, steps: Step[]) {
-  const last = steps.at(-1)
-  if (!last) return 'start'
-  if (last.answer !== 'Sim' && last.answer !== 'Não') return ''
-  return (f.nodes[last.id] as Question)[last.answer === 'Sim' ? 'yes' : 'no'][1]
+  let id = 'start'
+  for (const s of steps) {
+    const node = f.nodes[id] as Question | undefined
+    if (!node || !isQuestion(node)) return ''
+    if (s.answer === 'Não se aplica' && node.skipTo) {
+      id = node.skipTo
+      continue
+    }
+    if (s.answer !== 'Sim' && s.answer !== 'Não') return ''
+    id = node[s.answer === 'Sim' ? 'yes' : 'no'][1]
+  }
+  return id
 }
 
 export default function Session({
@@ -67,6 +78,7 @@ export default function Session({
   finish,
 }: Props) {
   const [notes, remember] = useState<Record<string, string>>({})
+  const [noteOpen, setNoteOpen] = useState<Record<string, boolean>>({})
   const [openTerm, setOpenTerm] = useState<{ step: string; term: string } | null>(null)
   const [fallbackStep, setFallbackStep] = useState<string | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
@@ -89,12 +101,17 @@ export default function Session({
     if (changed) remember({})
     const next = changed ? [] : d.previous.slice(1)
     const path = [...d.steps, step]
+    const nextId = identify(f, path)
+    const restoredNextNote = changed ? '' : (notes[nextId] ?? next[0]?.note ?? '')
+    if (restoredNextNote.trim() && nextId) {
+      setNoteOpen((prev) => ({ ...prev, [nextId]: true }))
+    }
     setFallbackStep(null)
     change({
       ...d,
       steps: path,
       previous: next,
-      pending: next[0]?.note ?? (changed ? '' : (notes[identify(f, path)] ?? '')),
+      pending: restoredNextNote,
     })
   }
 
@@ -123,16 +140,21 @@ export default function Session({
     const last = steps.at(-1)
     if (!last) return pause()
     if (onQuestion) remember({ ...notes, [id]: d.pending })
+    const savedNote = last.note ?? ''
+    if (savedNote.trim()) {
+      setNoteOpen((prev) => ({ ...prev, [last.id]: true }))
+    }
     setFallbackStep(null)
     patch({
       steps: steps.slice(0, -1),
-      pending: last.note ?? '',
+      pending: savedNote,
       previous: [last, ...previous],
     })
   }
 
   function restart() {
     setFallbackStep(null)
+    setNoteOpen({})
     remember({})
     patch({ steps: [], previous: [], pending: '' })
   }
@@ -144,9 +166,36 @@ export default function Session({
   const learn = isQuestion(node)
     ? (node.learn ?? questionLearning[flow.id + '.' + id]?.learn)
     : undefined
-  const activeGlossaryTerm = openTerm?.step === id ? openTerm.term : null
+  const questionTerms: InlineOperationalTerm[] = isQuestion(node) && beginner
+    ? (() => {
+        const seen = new Set<string>()
+        const merged: InlineOperationalTerm[] = []
+        for (const t of learn?.beginnerTerms ?? []) {
+          const def = glossaryByTerm.get(t)
+          if (def && !seen.has(t)) {
+            seen.add(t)
+            merged.push({ term: t, definition: def })
+          }
+        }
+        const detected = extractOperationalTerms(
+          [node.question, ...node.steps, node.why, learn?.beginnerTip ?? '', learn?.eliminates ?? ''].join(' '),
+          6,
+        )
+        for (const entry of detected) {
+          if (!seen.has(entry.term)) {
+            seen.add(entry.term)
+            merged.push(entry)
+          }
+        }
+        return merged.slice(0, 7)
+      })()
+    : []
+  const activeQuestionTerm =
+    isQuestion(node) && openTerm?.step === id
+      ? questionTerms.find((t) => t.term === openTerm.term)
+      : undefined
   const solutionGuides = !isQuestion(node) && beginner
-    ? solutionBeginnerGuides(node, findCommandGuide(node.command))
+    ? solutionBeginnerGuides(node, findCommandGuide(node.command, node.commandId))
     : []
   const solutionTerms = !isQuestion(node) && beginner ? solutionOperationalTerms(node) : []
   const activeSolutionTerm =
@@ -208,13 +257,25 @@ export default function Session({
           <ArrowLeft />
           {steps.length ? 'Voltar' : 'Início'}
         </button>
-        <span>{flow.title}</span>
+        <span className="session-title">
+          {flow.title}
+          {flow.tier === 'N2' && <span className="badge card-tier">N2</span>}
+        </span>
         <button className="link" onClick={pause}>
           Pausar
         </button>
       </div>
       <div className="session-work">
         <div className="panel">
+          {flow.tier === 'N2' && (
+            <div className="n2-banner" role="note">
+              <ShieldAlert aria-hidden="true" />
+              <span>
+                <b>Roteiro avançado (N2)</b> — pode exigir permissão de administrador ou validação
+                prévia da TI.
+              </span>
+            </div>
+          )}
           {realDanger && (
             <div className="danger-box" role="alert">
               <AlertTriangle aria-hidden="true" />
@@ -227,7 +288,11 @@ export default function Session({
 
           {isQuestion(node) ? (
             <div key={id}>
-              <div className="step-label">Pergunta {steps.length + 1}</div>
+              <div className="step-label">
+                <span>{steps.length === 0 ? 'Triagem' : 'Verificação'}</span>
+                <span aria-hidden="true"> · </span>
+                <span>Pergunta {steps.length + 1}</span>
+              </div>
               <h1 ref={heading} tabIndex={-1}>{node.question}</h1>
               <div className="step-layout">
                 {instructions}
@@ -277,8 +342,17 @@ export default function Session({
                       <HelpCircle />
                       Não consegui verificar
                     </button>
-                    <button type="button" className="link" onClick={() => answer('Não se aplica')}>
-                      Não se aplica
+                    <button
+                      type="button"
+                      className="link"
+                      title={
+                        node.skipTo
+                          ? 'Pula esta verificação e segue para a próxima etapa do roteiro'
+                          : 'Encerra este roteiro caso a etapa não corresponda ao problema'
+                      }
+                      onClick={() => answer('Não se aplica')}
+                    >
+                      {node.skipTo ? 'Não se aplica · pular etapa' : 'Não se aplica (encerrar)'}
                     </button>
                   </div>
                   {showFallback && stepFallback && (
@@ -322,8 +396,8 @@ export default function Session({
                 </div>
               </div>
               <div className="step-help">
-                {node.command && <CommandInterpreter command={node.command} />}
-                <Examples name={flow.id + '.' + id} inline={node.example} />
+                {node.command && <CommandInterpreter command={node.command} commandId={node.commandId} />}
+                <Examples name={flow.id + '.' + id} inline={node.example} beginner={beginner} />
                 {beginner && learn && (
                   <div className="beginner-box">
                     <div className="beginner-head">
@@ -331,27 +405,29 @@ export default function Session({
                       Para técnicos iniciantes
                     </div>
                     <p>{learn.beginnerTip}</p>
-                    {learn.beginnerTerms && learn.beginnerTerms.length > 0 && (
+                    {questionTerms.length > 0 && (
                       <>
                         <div className="term-chips">
-                          {learn.beginnerTerms.map((t) => {
-                            const activeTerm = activeGlossaryTerm === t
+                          {questionTerms.map((entry) => {
+                            const activeTerm = activeQuestionTerm?.term === entry.term
                             return (
                               <button
-                                key={t}
+                                key={entry.term}
                                 type="button"
                                 className="term-chip"
                                 aria-expanded={activeTerm}
-                                onClick={() => setOpenTerm(activeTerm ? null : { step: id, term: t })}
+                                onClick={() =>
+                                  setOpenTerm(activeTerm ? null : { step: id, term: entry.term })
+                                }
                               >
-                                O que é {t}?
+                                O que é {entry.term}?
                               </button>
                             )
                           })}
                         </div>
-                        {activeGlossaryTerm && glossaryByTerm.has(activeGlossaryTerm) && (
+                        {activeQuestionTerm && (
                           <div className="term-def" role="status">
-                            <b>{activeGlossaryTerm}:</b> {glossaryByTerm.get(activeGlossaryTerm)}
+                            <b>{activeQuestionTerm.term}:</b> {activeQuestionTerm.definition}
                           </div>
                         )}
                       </>
@@ -390,9 +466,19 @@ export default function Session({
                     </>
                   )}
                 </details>
-                <details open={!!d.pending || undefined} className="observation">
+                <details
+                  open={noteOpen[id] ?? d.pending.length > 0}
+                  onToggle={(e) => {
+                    const openNow = e.currentTarget.open
+                    setNoteOpen((prev) => (prev[id] === openNow ? prev : { ...prev, [id]: openNow }))
+                  }}
+                  className="observation"
+                >
                   <summary>
                     Anotar nesta etapa
+                    {d.pending.trim().length > 0 && (
+                      <span className="note-saved-badge"> · anotação salva</span>
+                    )}
                     <ChevronDown />
                   </summary>
                   <textarea
@@ -408,7 +494,18 @@ export default function Session({
             </div>
           ) : (
             <div className="solution-view" key={id}>
-              <div className="step-label">2/2 · Solução prática</div>
+              <div className="step-label step-phases">
+                <span>Triagem</span>
+                <span aria-hidden="true">→</span>
+                <span>Verificação</span>
+                <span aria-hidden="true">→</span>
+                <strong>Solução prática</strong>
+                {steps.length > 0 && (
+                  <span className="step-phase-count">
+                    · {steps.length} {steps.length === 1 ? 'verificação' : 'verificações'}
+                  </span>
+                )}
+              </div>
               <h1 ref={heading} tabIndex={-1}>{node.title}</h1>
               <details
                 className={beginner ? 'solution-cause solution-cause-beginner' : 'solution-cause'}
@@ -421,7 +518,7 @@ export default function Session({
               <div className="step-layout">
                 {instructions}
                 {images}
-                {node.command && <CommandInterpreter command={node.command} />}
+                {node.command && <CommandInterpreter command={node.command} commandId={node.commandId} />}
               </div>
 
               {beginner && (
@@ -450,10 +547,15 @@ export default function Session({
                         </details>
                       ))}
                     </div>
+                  ) : solutionTerms.length > 0 ? (
+                    <p>
+                      Toque nos termos abaixo se algum conceito técnico desta solução não estiver
+                      claro antes de aplicar os passos com o usuário.
+                    </p>
                   ) : (
                     <p>
-                      Siga os passos na ordem, valide o resultado junto com o usuário e só execute
-                      ações autorizadas pela TI.
+                      Execute os passos na ordem acima, valide com o usuário usando o bloco “Como
+                      confirmar se resolveu” e escale ao N2 se pedir senha de administrador.
                     </p>
                   )}
                   {solutionTerms.length > 0 && (

@@ -368,7 +368,7 @@ export const hardwareMediaFlows: Flow[] = [
         'O Gerenciador de Tarefas fica estável enquanto a tela ou um app pisca?',
         [
           'Pressione Ctrl + Shift + Esc para abrir o Gerenciador de Tarefas e observe por 20 segundos se a própria janela dele pisca junto ou permanece firme.',
-          'Se o problema for apenas o controle de brilho travado (sem piscar), responda Não para ir direto ao diagnóstico do driver de vídeo.',
+          'Se o problema for apenas o controle de brilho travado (sem piscar), marque “Não, tela toda pisca ou brilho travou” para ir direto ao diagnóstico do driver de vídeo.',
         ],
         'Se o Gerenciador de Tarefas fica firme, o driver de vídeo e o painel estão saudáveis e a falha é de um aplicativo ou do Explorer; se ele pisca junto, envolve vídeo, cabo ou tela.',
         ['O Gerenciador de Tarefas fica firme; só um programa ou a barra de tarefas pisca.', 'app'],
@@ -973,7 +973,7 @@ export const hardwareMediaFlows: Flow[] = [
         'O headset tem um único plugue P2 (TRRS) e o PC tem entradas verde e rosa separadas?',
         [
           'Observe o plugue metálico do headset: um único pino redondo P2 TRRS (3,5 mm com 3 anéis pretos) junta fone e microfone no mesmo conector — funciona direto em entradas combinadas de notebooks, mas desktops com entrada verde (fone) e rosa (microfone) separadas leem só uma função por vez.',
-          'Se o headset for USB, Bluetooth ou estiver em um notebook com entrada única (ícone de headset), responda Não.',
+          'Se o headset for USB, Bluetooth ou estiver em um notebook com entrada única (ícone de headset), marque “Não, é USB ou entrada única”.',
         ],
         'Plugar um conector único P2 TRRS na porta verde do desktop faz o som tocar, mas deixa o microfone fisicamente desconectado.',
         ['Sim, plugue único P2 TRRS em desktop de duas entradas.', 'divisor'],

@@ -135,13 +135,96 @@ export const commandGuides: CommandGuide[] = [
     match: /^ipconfig$/i,
   },
   {
+    id: 'ping-external',
+    shell: 'CMD',
+    command: 'ping 8.8.8.8',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Testa conectividade direta com um IP externo na internet (sem depender do DNS) para saber se o computador realmente sai da rede local.',
+    syntaxParts: [
+      ['ping', 'Envia 4 pacotes de teste ICMP para medir resposta, tempo (ms) e perda.'],
+      ['8.8.8.8', 'Endereço IPv4 público usado como destino externo puro — não consulta servidor DNS.'],
+    ],
+    lookFor: [
+      ['Resposta de 8.8.8.8', 'Confirma que gateway, roteamento e saída para a internet funcionam (se sites não abrem por nome, o foco passa a ser DNS).'],
+      ['tempo=...ms e Perdidos = 0 (0%)', 'Na internet, 10–60 ms com 0% de perda é normal; perdas frequentes apontam link instável.'],
+    ],
+    normalSample:
+      'Disparando 8.8.8.8 com 32 bytes de dados:\nResposta de 8.8.8.8: bytes=32 tempo=14ms TTL=117\nPacotes: Enviados = 4, Recebidos = 4, Perdidos = 0 (0% de perda)',
+    abnormalSample:
+      'Esgotado o tempo limite do pedido.\nPacotes: Enviados = 4, Recebidos = 0, Perdidos = 4 (100% de perda)',
+    pitfalls: [
+      'Algumas redes corporativas bloqueiam ICMP (ping) para fora, mas liberam navegação HTTPS — se der tempo esgotado, valide também abrindo dois sites em janela anônima.',
+      'Se ping 8.8.8.8 responder e nslookup falhar, a saída de internet está OK e a falha é especificamente de DNS.',
+    ],
+    visual: 'cmd-ping',
+    relatedFlows: ['rede', 'dns', 'instavel'],
+    match: /^ping\s+(?:8\.8\.8\.8|1\.1\.1\.1|8\.8\.4\.4)\b/i,
+  },
+  {
+    id: 'ping-mtu',
+    shell: 'CMD',
+    command: 'ping -f -l 1400 192.168.1.1',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Envia pacotes ICMP com tamanho fixo sem fragmentação (-f -l) para detectar bloqueio de MTU em túneis VPN, PPPoE ou links corporativos.',
+    syntaxParts: [
+      ['-f', 'Ativa a flag Don’t Fragment (impede roteadores de dividir o pacote).'],
+      ['-l 1400', 'Define o tamanho da carga em bytes (some +28 bytes de cabeçalho IP+ICMP = 1428 bytes reais).'],
+      ['192.168.1.1', 'IP do destino ou gateway através do túnel/link sendo testado.'],
+    ],
+    lookFor: [
+      ['O pacote precisa ser fragmentado, mas a desfragmentação está ativa', 'Confirma que o tamanho excede o MTU do caminho — reduza o valor (ex.: 1300) até responder.'],
+      ['Resposta normal em tamanho menor', 'Ajuda a identificar o maior MTU estável suportado pelo túnel VPN/WAN.'],
+    ],
+    normalSample:
+      'Resposta de 192.168.1.1: bytes=1300 tempo=18ms TTL=62\nPacotes: Enviados = 4, Recebidos = 4, Perdidos = 0 (0% de perda)',
+    abnormalSample:
+      'O pacote precisa ser fragmentado, mas a desfragmentação está ativa.\n(ou Esgotado o tempo limite apenas em pacotes maiores que 1350 bytes)',
+    pitfalls: [
+      'O valor informado em -l é só o payload ICMP: some 28 bytes (20 IP + 8 ICMP) para obter o MTU efetivo.',
+    ],
+    visual: 'cmd-ping',
+    relatedFlows: ['mtu_fragmentacao', 'vpn'],
+    match: /^ping\s+-f\s+-l\s+\d+\b/i,
+  },
+  {
+    id: 'ping-linux',
+    shell: 'Bash',
+    command: 'ping -c 4 192.168.1.1',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Envia exatamente 4 pacotes ICMP no Linux para testar alcance ao gateway, impressora ou servidor sem ficar rodando indefinidamente.',
+    syntaxParts: [
+      ['ping', 'Utilitário ICMP no terminal Linux (sem -c, roda em loop infinito até Ctrl + C).'],
+      ['-c 4', 'Limita o teste a 4 pacotes (equivalente ao padrão do Windows).'],
+    ],
+    lookFor: [
+      ['4 packets transmitted, 4 received, 0% packet loss', 'Confirma conectividade limpa na rede local.'],
+      ['time=... ms', 'Latência ida e volta até o destino.'],
+    ],
+    normalSample:
+      '64 bytes from 192.168.1.1: icmp_seq=1 ttl=64 time=1.42 ms\n4 packets transmitted, 4 received, 0% packet loss',
+    abnormalSample:
+      'From 10.20.4.90 icmp_seq=1 Destination Host Unreachable\n4 packets transmitted, 0 received, 100% packet loss',
+    pitfalls: [
+      'No Linux, nunca rode ping sem -c em scripts ou sem lembrar de parar com Ctrl + C.',
+    ],
+    visual: 'cmd-ping',
+    relatedFlows: ['linux_rede', 'linux_impressao'],
+    match: /^ping\s+-c\s+\d+\b/i,
+  },
+  {
     id: 'ping',
     shell: 'CMD',
     command: 'ping 192.168.1.1',
     inLibrary: true,
     privilege: 'Padrão',
     summary:
-      'Envia pacotes ICMP de teste para confirmar se o computador alcança o destino, medir latência (ms) e detectar perda de pacotes.',
+      'Envia pacotes ICMP de teste para confirmar se o computador alcança o gateway local, impressora ou servidor, medindo latência (ms) e perda de pacotes.',
     syntaxParts: [
       ['ping', 'Envia 4 solicitações de eco ICMP por padrão.'],
       ['192.168.1.1', 'IP ou nome do destino (troque pelo gateway, impressora ou servidor autorizado).'],
@@ -746,6 +829,32 @@ export const commandGuides: CommandGuide[] = [
     match: /^Resolve-DnsName\b/i,
   },
   {
+    id: 'get-process-teams',
+    shell: 'PowerShell',
+    command: 'Get-Process ms-teams -ErrorAction SilentlyContinue | Select-Object Name, Id',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Confirma se o aplicativo Microsoft Teams (novo cliente) ainda possui processos abertos em segundo plano antes de limpar o cache local.',
+    syntaxParts: [
+      ['Get-Process ms-teams', 'Procura processos em execução do novo Microsoft Teams.'],
+      ['-ErrorAction SilentlyContinue', 'Evita mensagem vermelha caso o Teams já esteja completamente fechado.'],
+      ['Select-Object Name, Id', 'Mostra nome e PID caso ainda exista alguma instância rodando.'],
+    ],
+    lookFor: [
+      ['Saída vazia', 'Confirma que o Teams foi encerrado completamente e o cache pode ser limpo sem erro de arquivo em uso.'],
+      ['Linha com ms-teams e Id', 'Indica que o app ainda está aberto na bandeja perto do relógio — feche antes de continuar.'],
+    ],
+    normalSample: '(sem saída — nenhum processo ms-teams em execução)',
+    abnormalSample: 'Name      Id\nms-teams  14820  (Teams ainda aberto em segundo plano)',
+    pitfalls: [
+      'Fechar a janela no X apenas minimiza o Teams para a bandeja; clique com o botão direito no ícone perto do relógio › Sair.',
+    ],
+    visual: 'win-taskmgr',
+    relatedFlows: ['teamsmsg', 'teams_corporativo'],
+    match: /^Get-Process\s+ms-teams\b/i,
+  },
+  {
     id: 'get-process-ram',
     shell: 'PowerShell',
     command:
@@ -772,7 +881,7 @@ export const commandGuides: CommandGuide[] = [
     ],
     visual: 'win-taskmgr',
     relatedFlows: ['lento', 'ram'],
-    match: /^Get-Process\b/i,
+    match: /^Get-Process\s*\|\s*Sort-Object\b/i,
   },
   {
     id: 'get-volume',
@@ -909,7 +1018,61 @@ export const commandGuides: CommandGuide[] = [
     ],
     visual: 'cmd-services',
     relatedFlows: ['impressora', 'spooler', 'compartilhada'],
-    match: /^net\s+(?:stop|start)\b/i,
+    match: /^net\s+stop\s+spooler\s*&&\s*net\s+start\s+spooler$/i,
+  },
+  {
+    id: 'net-audiosrv-restart',
+    shell: 'CMD',
+    command: 'net stop audiosrv && net start audiosrv',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Reinicia o serviço Áudio do Windows (audiosrv) pelo Prompt de Comando para destravar saída de som ou captura de microfone sem reiniciar o computador.',
+    syntaxParts: [
+      ['net stop audiosrv', 'Interrompe o serviço Áudio do Windows na estação atual.'],
+      ['&&', 'No Prompt de Comando (CMD), executa o segundo comando apenas após o primeiro concluir com êxito.'],
+      ['net start audiosrv', 'Inicia novamente o serviço Áudio do Windows.'],
+    ],
+    lookFor: [
+      ['Foi finalizado com êxito / Foi iniciado com êxito', 'Confirma que o serviço de áudio reiniciou normalmente.'],
+      ['Erro de sistema 5 · Acesso negado', 'Indica que o CMD não foi aberto como Administrador.'],
+    ],
+    normalSample:
+      'O serviço de Áudio do Windows foi finalizado com êxito.\nO serviço de Áudio do Windows foi iniciado com êxito.',
+    abnormalSample: 'Erro de sistema 5.\nAcesso negado.',
+    pitfalls: [
+      'Se o usuário estiver em chamada no Teams/Meet, o áudio cairá por alguns segundos — avise antes de executar.',
+      'No PowerShell 5.1 o operador && gera erro de sintaxe; execute no Prompt de Comando (Administrador) ou rode um comando por linha.',
+    ],
+    visual: 'cmd-services',
+    relatedFlows: ['som', 'microfone'],
+    match: /^net\s+stop\s+audiosrv\s*&&\s*net\s+start\s+audiosrv$/i,
+  },
+  {
+    id: 'restart-service',
+    shell: 'PowerShell',
+    command: 'Restart-Service WSearch',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Reinicia um serviço específico do Windows pelo PowerShell (ex.: WSearch para pesquisa do Menu Iniciar ou stisvc para scanner WIA) sem precisar reiniciar o PC.',
+    syntaxParts: [
+      ['Restart-Service', 'Para e inicia novamente o serviço informado no PowerShell.'],
+      ['WSearch / stisvc', 'Nome interno do serviço alvo (ex.: WSearch = Windows Search; stisvc = Aquisição de Imagens WIA).'],
+    ],
+    lookFor: [
+      ['Retorno sem mensagem de erro', 'No PowerShell, concluir sem texto vermelho confirma que o serviço reiniciou.'],
+      ['Cannot open service / Access is denied', 'O PowerShell não foi aberto como Administrador.'],
+    ],
+    normalSample: '(conclui silenciosamente e retorna ao prompt PS C:\\>)',
+    abnormalSample: 'Restart-Service : O serviço não pode ser aberto no computador "." (Acesso negado).',
+    pitfalls: [
+      'Sempre requer PowerShell aberto como Administrador e autorização caso o serviço afete outros recursos.',
+      'Depois de reiniciar, confira o estado com Get-Service <NomeDoServico> para garantir status Running.',
+    ],
+    visual: 'cmd-services',
+    relatedFlows: ['scanner', 'menupesq'],
+    match: /^Restart-Service\b/i,
   },
   {
     id: 'get-service',
@@ -918,10 +1081,10 @@ export const commandGuides: CommandGuide[] = [
     inLibrary: true,
     privilege: 'Padrão',
     summary:
-      'Verifica rapidamente se um serviço do Windows (como o Spooler de impressão) está em execução (Running) ou parado (Stopped).',
+      'Verifica em modo somente leitura se um serviço do Windows (como Spooler, Dhcp, dot3svc, W32Time ou IntuneManagementExtension) está em execução (Running) ou parado (Stopped).',
     syntaxParts: [
       ['Get-Service', 'Consulta o estado atual de um serviço sem alterá-lo.'],
-      ['Spooler', 'Nome interno do serviço de fila de impressão (troque por audiosrv, WSearch, stisvc etc.).'],
+      ['Spooler', 'Nome interno do serviço consultado (pode variar conforme a etapa: Dhcp, dot3svc, W32Time etc.).'],
     ],
     lookFor: [
       ['Status', 'Running = ativo; Stopped = parado; StartPending/StopPending travado indica serviço preso.'],
@@ -929,11 +1092,11 @@ export const commandGuides: CommandGuide[] = [
     normalSample: 'Status   Name    DisplayName\nRunning  Spooler Spooler de Impressão',
     abnormalSample: 'Status   Name    DisplayName\nStopped  Spooler Spooler de Impressão',
     pitfalls: [
-      'Reiniciar o Spooler interrompe TODAS as impressões em andamento naquela máquina ou servidor compartilhado — confirme autorização antes.',
+      'Get-Service apenas consulta o status; reiniciar um serviço exige permissão de Administrador e atenção a impactos na máquina.',
     ],
     visual: 'cmd-services',
-    relatedFlows: ['spooler', 'impressora', 'som'],
-    match: /^(?:Get-Service|Restart-Service)\b/i,
+    relatedFlows: ['spooler', 'impressora', 'dhcp_escopo', 'nac8021x'],
+    match: /^Get-Service\b/i,
   },
   {
     id: 'get-hotfix',
@@ -1009,7 +1172,31 @@ export const commandGuides: CommandGuide[] = [
     ],
     visual: 'win-datetime',
     relatedFlows: ['relogio', 'certificado', 'mfa'],
-    match: /^(?:Get-Date|tzutil)\b/i,
+    match: /^Get-Date\b/i,
+  },
+  {
+    id: 'tzutil',
+    shell: 'CMD',
+    command: 'tzutil /g',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Exibe o identificador oficial do fuso horário configurado no Windows para explicar reuniões deslocadas no Outlook/Teams ou erro de UTC.',
+    syntaxParts: [
+      ['tzutil', 'Utilitário de fuso horário (Time Zone Utility) do Windows.'],
+      ['/g', 'Get: apenas consulta e imprime o fuso horário atual sem modificar nada.'],
+    ],
+    lookFor: [
+      ['Nome do fuso esperado', 'No horário de Brasília deve mostrar “E. South America Standard Time”.'],
+    ],
+    normalSample: 'E. South America Standard Time',
+    abnormalSample: 'Pacific Standard Time (fuso incorreto deslocando compromissos e horário UTC)',
+    pitfalls: [
+      'Mesmo com o relógio ajustado manualmente para a hora certa, o fuso errado desloca convites de calendário em 1 ou mais horas.',
+    ],
+    visual: 'win-datetime',
+    relatedFlows: ['calendario', 'relogio'],
+    match: /^tzutil\b/i,
   },
   {
     id: 'test-securechannel',
@@ -1061,28 +1248,389 @@ export const commandGuides: CommandGuide[] = [
     match: /^slmgr\b/i,
   },
   {
-    id: 'windows-consoles',
+    id: 'cleanmgr',
     shell: 'Atalho',
-    command: 'devmgmt.msc / eventvwr.msc / services.msc / certmgr.msc',
+    command: 'cleanmgr',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre a Limpeza de Disco nativa do Windows para liberar espaço na unidade C: removendo arquivos temporários e cache seguro, sem tocar em documentos pessoais.',
+    syntaxParts: [
+      ['cleanmgr', 'Atalho do utilitário Limpeza de Disco (Disk Cleanup) — abra via Windows + R › cleanmgr.'],
+    ],
+    lookFor: [
+      ['Itens seguros para marcar', 'Arquivos Temporários, Arquivos de Internet Temporários, Miniaturas, Cache do DirectX e Lixeira (somente após confirmar com o usuário).'],
+      ['Itens que exigem cautela', 'NUNCA marque “Downloads” sem o usuário revisar; “Instalações anteriores do Windows” (Windows.old) impede reverter uma atualização recente.'],
+      ['Botão “Limpar arquivos do sistema”', 'Com privilégio de Administrador, exibe também “Limpeza do Windows Update” que costuma liberar vários GB.'],
+    ],
+    normalSample:
+      'Limpeza de Disco para OS (C:)\nTotal de espaço em disco ganho: 4,82 GB\n(Arquivos Temporários + Cache + Lixeira confirmada)',
+    abnormalSample:
+      'Espaço recuperável quase zero (< 200 MB) com disco C: em vermelho — indica arquivos grandes do usuário, perfil PST/OST ou pastas fora da limpeza padrão.',
+    pitfalls: [
+      'Sempre pergunte ao usuário antes de marcar “Lixeira” — muitas pessoas deixam arquivos lá caso precisem recuperar.',
+      'Não rode limpeza de arquivos temporários do sistema antes de copiar evidências de C:\\Windows\\Minidump em casos de tela azul.',
+    ],
+    visual: 'win-storage-clean',
+    relatedFlows: ['lento', 'disco', 'c_cheio'],
+    match: /^cleanmgr\b/i,
+  },
+  {
+    id: 'sndvol',
+    shell: 'Atalho',
+    command: 'sndvol',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre o Mixer de Volume clássico do Windows para conferir e ajustar o volume individual de cada aplicativo aberto (navegador, Teams, Zoom, player).',
+    syntaxParts: [
+      ['sndvol', 'Atalho executável do Mixer de Volume — abra via Windows + R › sndvol.'],
+    ],
+    lookFor: [
+      ['Coluna do aplicativo específico', 'Confirme se o controle deslizante do navegador, Teams ou Zoom não está no zero nem com o ícone de alto-falante riscado (mudo).'],
+      ['Dispositivo no canto esquerdo', 'Mostra em qual saída (Alto-falantes, Headset USB, Monitor HDMI) o mixer está exibindo os controles.'],
+    ],
+    normalSample:
+      'Dispositivo: Fone de Ouvido USB (80%)\nMicrosoft Teams: 100% · Chrome: 100% (nenhum ícone de mudo ativado)',
+    abnormalSample:
+      'Dispositivo principal em 80%, mas Microsoft Teams ou Chrome em 0% ou com ícone vermelho de mudo.',
+    pitfalls: [
+      'Um aplicativo só aparece no Mixer de Volume enquanto estiver aberto (e, em alguns apps, somente enquanto reproduz áudio).',
+      'Se o dispositivo errado estiver selecionado na coluna da esquerda, mude a saída padrão em Sistema › Som ou mmsys.cpl.',
+    ],
+    visual: 'win-sound',
+    relatedFlows: ['som'],
+    match: /^sndvol\b/i,
+  },
+  {
+    id: 'ncpa-cpl',
+    shell: 'Atalho',
+    command: 'ncpa.cpl',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre diretamente a janela Conexões de Rede clássica para inspecionar placas Ethernet/Wi-Fi, verificar se estão desabilitadas e conferir propriedades TCP/IPv4.',
+    syntaxParts: [
+      ['ncpa.cpl', 'Atalho do Painel de Controle para Conexões de Rede (Windows + R › ncpa.cpl).'],
+    ],
+    lookFor: [
+      ['Estado do adaptador', 'Ícone cinza = Desabilitado; “Cabo de rede desconectado” = sem sinal físico; nome da rede = ativo.'],
+      ['Propriedades › Protocolo IP Versão 4 (TCP/IPv4)', 'Mostra se está em DHCP automático ou com IP fixo manual.'],
+    ],
+    normalSample: 'Ethernet · empresa.local (ícone colorido, sem X vermelho nem texto Desabilitado)',
+    abnormalSample: 'Ethernet · Desabilitado (cinza) ou “Cabo de rede desconectado” com X vermelho.',
+    pitfalls: [
+      'Apenas consulte TCP/IPv4; não altere IP fixo corporativo nem desative placas remotamente sem canal alternativo.',
+    ],
+    visual: 'win-network',
+    relatedFlows: ['rede', 'vlan_segmento'],
+    match: /^ncpa\.cpl\b/i,
+  },
+  {
+    id: 'mmsys-cpl',
+    shell: 'Atalho',
+    command: 'mmsys.cpl',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre a janela clássica de Som do Windows com as abas Reprodução (saídas) e Gravação (microfones) para conferir dispositivo padrão, níveis e itens desabilitados.',
+    syntaxParts: [
+      ['mmsys.cpl', 'Atalho do Painel de Controle de Som (Windows + R › mmsys.cpl).'],
+    ],
+    lookFor: [
+      ['Selo verde (Dispositivo Padrão)', 'Confirma qual fone/alto-falante ou microfone está recebendo o áudio principal e de comunicações.'],
+      ['Barrinhas verdes ao lado do microfone', 'Na aba Gravação, devem subir ao falar; clique direito › Mostrar dispositivos desabilitados se o fone sumiu.'],
+    ],
+    normalSample: 'Aba Reprodução / Gravação exibindo o headset como Dispositivo Padrão e medidor verde ativo.',
+    abnormalSample: 'Dispositivo correto marcado como Desabilitado/Desconectado ou saída presa no monitor HDMI sem caixa de som.',
+    pitfalls: [
+      'Aba Reprodução controla o que você ouve; aba Gravação controla o microfone — sempre confira a aba correta.',
+    ],
+    visual: 'win-sound',
+    relatedFlows: ['som', 'microfone', 'eco'],
+    match: /^mmsys\.cpl\b/i,
+  },
+  {
+    id: 'powercfg-cpl',
+    shell: 'Atalho',
+    command: 'powercfg.cpl',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre Opções de Energia do Painel de Controle para conferir plano ativo (Equilibrado / Alto desempenho), tempo de suspensão e ação da tampa/botão ligar.',
+    syntaxParts: [
+      ['powercfg.cpl', 'Atalho clássico para Opções de Energia (Windows + R › powercfg.cpl).'],
+    ],
+    lookFor: [
+      ['Plano selecionado', 'Confirme se não está em “Economia de energia” limitando CPU ou desligando tela/rede cedo demais.'],
+      ['Configurações avançadas', 'Mostra suspensão seletiva USB e gerenciamento de energia do processador.'],
+    ],
+    normalSample: 'Plano Equilibrado ativo, com tempos adequados de tela e suspensão na tomada.',
+    abnormalSample: 'Economia de energia forçada na tomada travando desempenho ou suspensão agressiva derrubando sessão.',
+    pitfalls: [
+      'Em máquinas corporativas, o tempo de bloqueio de tela pode ser controlado por GPO de segurança e não deve ser desativado.',
+    ],
+    visual: 'win-touchpad-power',
+    relatedFlows: ['suspensao', 'n2_gargalo_io'],
+    match: /^powercfg\.cpl\b/i,
+  },
+  {
+    id: 'devmgmt-msc',
+    shell: 'Atalho',
+    command: 'devmgmt.msc',
     inLibrary: false,
     privilege: 'Depende da política',
     summary:
-      'Abre diretamente consoles nativos de diagnóstico do Windows (Gerenciador de Dispositivos, Visualizador de Eventos, Serviços, Certificados, Som, Rede ou Impressoras) sem navegar por menus.',
+      'Abre o Gerenciador de Dispositivos para verificar drivers com erro (triângulo amarelo), dispositivos desconhecidos ou hardware desabilitado.',
     syntaxParts: [
-      ['.msc', 'Console de gerenciamento do Windows (ex.: devmgmt.msc, eventvwr.msc, services.msc, certmgr.msc).'],
-      ['.cpl / control', 'Painel clássico de configuração (ex.: ncpa.cpl rede, mmsys.cpl som, powercfg.cpl energia).'],
+      ['devmgmt.msc', 'Console MMC do Gerenciador de Dispositivos (Windows + R › devmgmt.msc).'],
     ],
     lookFor: [
-      ['Alertas visuais', 'Procure triângulos amarelos (devmgmt.msc), ícones de erro vermelho (eventvwr.msc), serviços parados (services.msc) ou certificados expirados (certmgr.msc).'],
+      ['Triângulo amarelo ou seta para baixo', 'Triângulo = falha de driver (Código 10/28/43); seta para baixo = dispositivo desabilitado.'],
+      ['Aba Driver nas Propriedades', 'Mostra fabricante, data e versão exata do driver instalado para anotar no chamado.'],
     ],
-    normalSample: 'Console abre exibindo dispositivos sem alerta, eventos informativos ou adaptadores ativos.',
-    abnormalSample: 'Dispositivo com Código 10/28/43, certificado raiz ausente ou serviço de áudio/impressão parado.',
+    normalSample: 'Árvore de dispositivos limpa, sem seção “Outros dispositivos” nem ícones de alerta.',
+    abnormalSample: 'Dispositivo com triângulo amarelo (ex.: Código 43 em USB/vídeo ou Código 28 driver ausente).',
     pitfalls: [
-      'Contas sem privilégio administrativo conseguem abrir a maioria dos consoles em modo somente leitura, o que já basta para diagnosticar.',
+      'Contas comuns abrem em modo somente leitura (suficiente para diagnosticar); atualizar ou reverter driver exige Administrador.',
     ],
-    relatedFlows: ['driver', 'azul', 'certificado', 'som'],
-    match:
-      /^(?:devmgmt\.msc|eventvwr\.msc|services\.msc|certmgr\.msc|mmsys\.cpl|ncpa\.cpl|powercfg\.cpl|control\b|cleanmgr\b|mdsched\.exe|mstsc\b|sndvol\b|ms-settings:)/i,
+    visual: 'win-devmgmt',
+    relatedFlows: ['driver', 'usb', 'azul', 'som'],
+    match: /^devmgmt\.msc\b/i,
+  },
+  {
+    id: 'eventvwr-msc',
+    shell: 'Atalho',
+    command: 'eventvwr.msc',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Abre o Visualizador de Eventos do Windows para consultar erros críticos nos logs Sistema (System) e Aplicativo (Application) no horário exato do incidente.',
+    syntaxParts: [
+      ['eventvwr.msc', 'Console MMC do Visualizador de Eventos (Windows + R › eventvwr.msc).'],
+    ],
+    lookFor: [
+      ['Logs do Windows › Sistema e Aplicativo', 'Filtre por Crítico e Erro exatamente no horário (timestamp) em que o problema ocorreu.'],
+      ['ID do Evento e Origem', 'Ex.: Event ID 41 (Kernel-Power), 1001 (BugCheck), 1000 (Application Error) ou 7/153 (disk).'],
+    ],
+    normalSample: 'Apenas eventos Informativos no horário do teste, sem sequência de erros repetidos.',
+    abnormalSample: 'Erros vermelhos ou Críticos recorrentes exatamente no minuto da queda ou travamento do app.',
+    pitfalls: [
+      'Ignore ruído comum de fundo (como avisos isolados de DCOM 10016) que não coincidem com o horário nem com o sintoma do usuário.',
+    ],
+    visual: 'win-eventvwr',
+    relatedFlows: ['n2_eventviewer', 'azul', 'lento', 'sistema'],
+    match: /^eventvwr\.msc\b/i,
+  },
+  {
+    id: 'services-msc',
+    shell: 'Atalho',
+    command: 'services.msc',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Abre o console de Serviços do Windows para verificar o estado (Em execução / Parado) e o Tipo de Inicialização de serviços locais como Spooler, Áudio ou Windows Update.',
+    syntaxParts: [
+      ['services.msc', 'Console MMC de Serviços do Windows (Windows + R › services.msc).'],
+    ],
+    lookFor: [
+      ['Status e Tipo de Inicialização', 'Confirme se o serviço esperado está “Em execução” e com inicialização “Automático” (não Desabilitado).'],
+    ],
+    normalSample: 'Spooler de Impressão · Status: Em execução · Inicialização: Automático',
+    abnormalSample: 'Serviço essencial com Status em branco (Parado) ou Tipo de Inicialização alterado para Desabilitado.',
+    pitfalls: [
+      'Usuários padrão conseguem consultar o console; iniciar, parar ou reiniciar serviços exige privilégio de Administrador.',
+    ],
+    visual: 'cmd-services',
+    relatedFlows: ['spooler', 'impressora', 'som'],
+    match: /^services\.msc\b/i,
+  },
+  {
+    id: 'certmgr-msc',
+    shell: 'Atalho',
+    command: 'certmgr.msc',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre o gerenciador de Certificados do Usuário Atual para conferir validade de certificados pessoais (token A3, e-mail, VPN) e autoridades raiz confiáveis.',
+    syntaxParts: [
+      ['certmgr.msc', 'Console MMC de Certificados do Usuário Atual (Windows + R › certmgr.msc).'],
+    ],
+    lookFor: [
+      ['Pessoal › Certificados', 'Verifique a coluna “Data de Validade” e se o certificado emitido para o usuário aparece na lista.'],
+      ['Autoridades de Certificação Raiz Confiáveis', 'Confirma presença da CA corporativa quando há erro de proxy HTTPS/SSL.'],
+    ],
+    normalSample: 'Certificado corporativo ou e-CPF listado em Pessoal com data de validade futura.',
+    abnormalSample: 'Certificado vencido, ausente (token não lido) ou CA corporativa faltando na cadeia.',
+    pitfalls: [
+      'certmgr.msc mostra certificados do USUÁRIO; certificados do COMPUTADOR (ex.: 802.1X de máquina) ficam em certlm.msc.',
+    ],
+    visual: 'win-cert-proxy-profile',
+    relatedFlows: ['certificado', 'proxy_ssl'],
+    match: /^certmgr\.msc\b/i,
+  },
+  {
+    id: 'mdsched',
+    shell: 'Atalho',
+    command: 'mdsched.exe',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Abre o Diagnóstico de Memória do Windows para agendar uma varredura física dos pentes de RAM na próxima reinicialização do computador.',
+    syntaxParts: [
+      ['mdsched.exe', 'Utilitário nativo de teste de memória RAM (Windows + R › mdsched.exe).'],
+    ],
+    lookFor: [
+      ['Reiniciar agora vs. Verificar na próxima inicialização', 'Sempre peça para salvar todos os arquivos abertos antes de reiniciar o PC.'],
+      ['Resultado no Visualizador de Eventos', 'Após reiniciar, procure por “MemoryDiagnostics-Results” no log Sistema.'],
+    ],
+    normalSample: 'O Diagnóstico de Memória do Windows testou a memória do computador e não detectou erros.',
+    abnormalSample: 'Foram detectados problemas de hardware na memória — exige encaminhamento para troca física de módulo RAM.',
+    pitfalls: [
+      'O teste tira a estação do ar por vários minutos durante o boot; agende com o usuário e priorize backup se houver erro WHEA.',
+    ],
+    visual: 'hw-ram-modules',
+    relatedFlows: ['ram', 'n2_bsod_dump'],
+    match: /^mdsched\.exe\b/i,
+  },
+  {
+    id: 'mstsc',
+    shell: 'Atalho',
+    command: 'mstsc',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre o cliente nativo de Conexão de Área de Trabalho Remota (RDP) para testar acesso a servidores ou estações remotas na porta TCP 3389.',
+    syntaxParts: [
+      ['mstsc', 'Microsoft Terminal Services Client (Windows + R › mstsc).'],
+    ],
+    lookFor: [
+      ['Computador e Usuário (Mostrar Opções)', 'Confirme o hostname/IP exato e o formato DOMINIO\\usuario ou e-mail corporativo.'],
+      ['Mensagem de erro exata', 'Diferencia falha de rede/porta 3389, erro de CredSSP/NLA, certificado ou permissão de grupo RDP.'],
+    ],
+    normalSample: 'Solicita credenciais corporativas e abre a sessão remota normalmente.',
+    abnormalSample: '“A Área de Trabalho Remota não pode se conectar ao computador remoto” ou “O usuário não tem permissão”.',
+    pitfalls: [
+      'Se precisar conectar de fora do escritório, confirme primeiro se a VPN corporativa está ativa.',
+    ],
+    visual: 'win-network',
+    relatedFlows: ['rdp'],
+    match: /^mstsc\b/i,
+  },
+  {
+    id: 'credman',
+    shell: 'Atalho',
+    command: 'control /name Microsoft.CredentialManager',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre diretamente o Gerenciador de Credenciais do Windows para revisar ou remover senhas antigas salvas para pastas de rede (SMB), RDP ou Office.',
+    syntaxParts: [
+      ['control /name Microsoft.CredentialManager', 'Atalho do Painel de Controle que vai direto para Credenciais do Windows e Credenciais da Web.'],
+    ],
+    lookFor: [
+      ['Aba Credenciais do Windows', 'Procure entradas com o nome do servidor de arquivos, IP ou MicrosoftOffice16 após troca de senha.'],
+    ],
+    normalSample: 'Credencial atualizada ou removida permitindo novo login limpo no servidor/pasta.',
+    abnormalSample: 'Senha antiga guardada provocando erro de acesso negado ou bloqueio repetido da conta no AD.',
+    pitfalls: [
+      'Nunca remova credenciais sem confirmar com o usuário qual destino está falhando (evite apagar acessos de VPN/Wi-Fi).',
+    ],
+    visual: 'win-credman',
+    relatedFlows: ['pasta', 'login', 'email'],
+    match: /^control\s+\/name\s+Microsoft\.CredentialManager\b/i,
+  },
+  {
+    id: 'mlcfg32',
+    shell: 'Atalho',
+    command: 'control mlcfg32.cpl',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre a janela Configurar Email (Mail) do Painel de Controle para criar um novo perfil limpo do Outlook Clássico sem apagar o perfil anterior.',
+    syntaxParts: [
+      ['control mlcfg32.cpl', 'Abre diretamente o applet de perfis de e-mail do Microsoft Outlook Clássico.'],
+    ],
+    lookFor: [
+      ['Botão Mostrar Perfis', 'Permite clicar em Adicionar para criar um perfil novo e marcar “Sempre usar este perfil” preservando o antigo como backup.'],
+    ],
+    normalSample: 'Janela Configurar Email exibindo os perfis existentes e opção para criar novo perfil.',
+    abnormalSample: 'Applet não abre quando o PC tem apenas o Novo Outlook (web/UWP) sem o Outlook Clássico instalado.',
+    pitfalls: [
+      'Não exclua o perfil antigo antes de confirmar que o novo perfil sincronizou toda a caixa e que não havia arquivos PST locais.',
+    ],
+    visual: 'win-outlook-office',
+    relatedFlows: ['email', 'outlook_novo_classico'],
+    match: /^control\s+mlcfg32\.cpl\b/i,
+  },
+  {
+    id: 'ms-settings-apps',
+    shell: 'Atalho',
+    command: 'ms-settings:appsfeatures',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre Configurações › Aplicativos › Aplicativos instalados no Windows para reparar, redefinir ou conferir a versão de apps como Teams e Outlook.',
+    syntaxParts: [
+      ['ms-settings:appsfeatures', 'URI nativa do Windows (execute via Windows + R) para a lista de aplicativos instalados.'],
+    ],
+    lookFor: [
+      ['Menu ⋯ › Opções avançadas', 'Oferece os botões Reparar (preserva dados) e Redefinir (limpa cache local do app).'],
+    ],
+    normalSample: 'Lista de aplicativos instalados carrega exibindo versão e Opções avançadas do app alvo.',
+    abnormalSample: 'Opções de reparo/desinstalação cinzas (bloqueadas por política da organização — exige N2/Intune).',
+    pitfalls: [
+      'Prefira sempre “Reparar” antes de “Redefinir”; ao redefinir, o usuário precisará entrar novamente na conta.',
+    ],
+    visual: 'win-outlook-office',
+    relatedFlows: ['teamsmsg', 'teams_corporativo', 'outlook_novo_classico'],
+    match: /^ms-settings:appsfeatures\b/i,
+  },
+  {
+    id: 'ms-settings-workplace',
+    shell: 'Atalho',
+    command: 'ms-settings:workplace',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre Configurações › Contas › Acessar trabalho ou escola para conferir a conta corporativa Entra ID/Intune e acionar a sincronização manual de políticas.',
+    syntaxParts: [
+      ['ms-settings:workplace', 'URI nativa do Windows (Windows + R) para gerenciar conta corporativa e MDM/Intune.'],
+    ],
+    lookFor: [
+      ['Conta corporativa › Informações › Sincronizar', 'Mostra a data/hora da última sincronização bem-sucedida com o Intune e permite forçar nova sincronização.'],
+    ],
+    normalSample: 'Conectado ao Entra ID / MDM com última sincronização concluída com êxito hoje.',
+    abnormalSample: 'Erro de sincronização MDM ou conta desconectada impedindo conformidade no Acesso Condicional.',
+    pitfalls: [
+      'Nunca clique em “Desconectar” da conta corporativa sem orientação do N2 — isso pode remover políticas e acesso a recursos.',
+    ],
+    visual: 'cmd-net-dsreg',
+    relatedFlows: ['intune_conformidade', 'entraid'],
+    match: /^ms-settings:workplace\b/i,
+  },
+  {
+    id: 'ms-settings-update',
+    shell: 'Atalho',
+    command: 'ms-settings:windowsupdate',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre diretamente Configurações › Windows Update para checar atualizações pendentes, reinício aguardando ou histórico de falhas de atualização.',
+    syntaxParts: [
+      ['ms-settings:windowsupdate', 'URI nativa do Windows (Windows + R) que abre a tela do Windows Update.'],
+    ],
+    lookFor: [
+      ['Status e Histórico de atualizações', 'Confirma se há patch de segurança pendente bloqueando conformidade ou reinício pendente.'],
+    ],
+    normalSample: '“Você está atualizado” com verificação recente e sem códigos de erro.',
+    abnormalSample: 'Atualização travada com erro 0x8007xxxx ou aguardando reinicialização há vários dias.',
+    pitfalls: [
+      'Combine o reinício com o usuário após salvar todos os arquivos — atualizações cumulativas podem levar alguns minutos.',
+    ],
+    visual: 'win-update',
+    relatedFlows: ['intune_conformidade', 'atualizacao'],
+    match: /^ms-settings:windowsupdate\b/i,
   },
   {
     id: 'app-safe-mode',
@@ -1135,29 +1683,122 @@ export const commandGuides: CommandGuide[] = [
     match: /onedrive\.exe\s+\/reset/i,
   },
   {
-    id: 'session-helpers',
+    id: 'echo-userprofile',
     shell: 'CMD',
-    command: 'echo %USERPROFILE%  |  taskkill /f /im explorer.exe & start explorer.exe',
+    command: 'echo %USERPROFILE%',
     inLibrary: false,
     privilege: 'Padrão',
     summary:
-      'Comandos rápidos de sessão local: verificar se o Windows carregou um perfil temporário (TEMP), reiniciar a barra de tarefas/Explorer ou destravar a área de transferência do RDP.',
+      'Mostra qual pasta de perfil o Windows realmente montou na sessão atual — confirma na hora se o usuário entrou no perfil definitivo ou em um perfil temporário (TEMP).',
     syntaxParts: [
-      ['echo %USERPROFILE%', 'Mostra a pasta real do perfil carregado no login atual.'],
-      ['taskkill /f /im <proc> & start <proc>', 'Encerra e reabre apenas o processo travado (explorer.exe ou rdpclip.exe) sem reiniciar o PC.'],
+      ['echo', 'Imprime texto ou variável de ambiente no Prompt de Comando.'],
+      ['%USERPROFILE%', 'Variável do Windows que aponta para a pasta raiz do perfil carregado no login atual.'],
     ],
     lookFor: [
-      ['Caminho do perfil', 'Normal: C:\\Users\\nome.usuario. Anormal: C:\\Users\\TEMP (indica perfil temporário).'],
-      ['Barra de tarefas / cópia RDP', 'Após reiniciar explorer.exe ou rdpclip.exe, a interface ou o Ctrl+C/V remoto volta sem fechar apps.'],
+      ['Caminho retornado', 'Normal: C:\\Users\\nome.usuario. Anormal: C:\\Users\\TEMP ou sufixo .TEMP/.000.'],
     ],
     normalSample: 'C:\\Users\\maria.silva',
-    abnormalSample: 'C:\\Users\\TEMP (arquivos criados nessa sessão serão perdidos ao fazer logoff!)',
+    abnormalSample: 'C:\\Users\\TEMP (arquivos criados nessa sessão serão apagados no próximo logoff!)',
     pitfalls: [
-      'Se echo %USERPROFILE% mostrar TEMP, NÃO salve arquivos importantes na Área de Trabalho antes de corrigir o perfil.',
+      'Se aparecer TEMP, NÃO reinicie imediatamente se o usuário salvou arquivos durante a sessão — copie primeiro o que foi criado para um local seguro.',
     ],
     visual: 'win-temp-profile',
-    relatedFlows: ['perfil_temporario', 'barra_tarefas', 'rdp'],
-    match: /^(?:echo\s+%USERPROFILE%|explorer\s+%appdata%|taskkill\b|cmd\s+\/c\s+"echo off \| clip")/i,
+    relatedFlows: ['perfiltemp', 'n2_migracao_perfil'],
+    match: /^echo\s+%USERPROFILE%(?:\s|$)/i,
+  },
+  {
+    id: 'restart-explorer',
+    shell: 'CMD',
+    command: 'taskkill /f /im explorer.exe & start explorer.exe',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Encerra e reabre apenas o processo da interface gráfica do Windows (barra de tarefas, Menu Iniciar e pastas abertas) sem fechar os programas de trabalho nem reiniciar o PC.',
+    syntaxParts: [
+      ['taskkill /f /im explorer.exe', 'Encerra à força (/f) o processo travado explorer.exe pelo nome (/im).'],
+      ['& start explorer.exe', 'Inicia novamente a barra de tarefas e a área de trabalho logo em seguida.'],
+    ],
+    lookFor: [
+      ['Retorno da barra de tarefas', 'A tela pisca por 2 segundos e a barra de tarefas e ícones voltam a responder.'],
+    ],
+    normalSample: 'ÊXITO: o processo "explorer.exe" foi finalizado.\n(Barra de tarefas reaparece em seguida)',
+    abnormalSample: 'Barra continua travada após reabrir — indica falha de perfil, aplicativo travando shell ou sistema corrompido.',
+    pitfalls: [
+      'Janelas do Explorador de Arquivos (pastas abertas) fecham, mas Word, Excel e navegador permanecem abertos.',
+    ],
+    visual: 'win-taskmgr',
+    relatedFlows: ['explorer'],
+    match: /^taskkill\s+\/f\s+\/im\s+explorer\.exe\b/i,
+  },
+  {
+    id: 'restart-rdpclip',
+    shell: 'CMD',
+    command: 'taskkill /f /im rdpclip.exe & start rdpclip.exe',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Reinicia o monitor da área de transferência do RDP (rdpclip.exe) dentro da sessão remota para voltar a funcionar Ctrl + C / Ctrl + V entre o PC local e o servidor.',
+    syntaxParts: [
+      ['taskkill /f /im rdpclip.exe', 'Finaliza o processo travado de área de transferência do RDP.'],
+      ['& start rdpclip.exe', 'Reabre o sincronizador de cópia/colagem da sessão remota.'],
+    ],
+    lookFor: [
+      ['Teste de copiar e colar', 'Copie um texto simples após rodar o comando e valide se cola normalmente entre local e remoto.'],
+    ],
+    normalSample: 'ÊXITO: o processo "rdpclip.exe" foi finalizado.\n(Ctrl + C / Ctrl + V volta a funcionar na sessão)',
+    abnormalSample: 'Continua bloqueado — geralmente indica redirecionamento de área de transferência desabilitado por GPO de segurança.',
+    pitfalls: [
+      'Rode este comando DENTRO da sessão remota (RDP), não apenas na máquina local.',
+    ],
+    visual: 'win-taskmgr',
+    relatedFlows: ['area_transf', 'rdp'],
+    match: /^taskkill\s+\/f\s+\/im\s+rdpclip\.exe\b/i,
+  },
+  {
+    id: 'clear-clipboard-cmd',
+    shell: 'CMD',
+    command: 'cmd /c "echo off | clip"',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Limpa imediatamente o conteúdo preso na área de transferência do Windows quando o Ctrl + C / Ctrl + V trava com um objeto grande ou corrompido.',
+    syntaxParts: [
+      ['echo off | clip', 'Envia saída vazia para o utilitário clip, zerando a área de transferência do Windows.'],
+    ],
+    lookFor: [
+      ['Execução limpa', 'O comando termina sem saída e libera a área de transferência para novas cópias.'],
+    ],
+    normalSample: '(conclui silenciosamente e a área de transferência fica limpa)',
+    abnormalSample: 'Falha ao copiar/colar continua — verifique se há política de segurança ou trava no aplicativo específico.',
+    pitfalls: [
+      'Apaga o último item copiado na área de transferência (avise o usuário antes caso tenha texto importante apenas no Ctrl + C).',
+    ],
+    relatedFlows: ['area_transf'],
+    match: /^cmd\s+\/c\s+"echo off \| clip"/i,
+  },
+  {
+    id: 'open-outlook-signatures',
+    shell: 'Atalho',
+    command: 'explorer %appdata%\\Microsoft\\Signatures',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Abre diretamente no Explorador de Arquivos a pasta local onde o Outlook Clássico armazena os arquivos de assinatura (.htm, .rtf e .txt).',
+    syntaxParts: [
+      ['explorer', 'Abre o Explorador de Arquivos diretamente no caminho informado.'],
+      ['%appdata%\\Microsoft\\Signatures', 'Pasta padrão de assinaturas do Outlook no perfil atual do usuário.'],
+    ],
+    lookFor: [
+      ['Arquivos .htm / .rtf / .txt', 'Confirma se as assinaturas existem no perfil local (útil para conferir ou fazer backup antes de migração).'],
+    ],
+    normalSample: 'Pasta Signatures abre listando arquivos como “Assinatura-Corp.htm” e pasta de imagens.',
+    abnormalSample: 'Pasta vazia (assinatura salva na nuvem no Novo Outlook ou perdida em perfil anterior).',
+    pitfalls: [
+      'No Novo Outlook / Microsoft 365 com roaming signatures, as assinaturas ficam na nuvem da caixa postal e podem não aparecer nessa pasta local.',
+    ],
+    visual: 'win-outlook-office',
+    relatedFlows: ['assinatura'],
+    match: /^explorer\s+%appdata%\\Microsoft\\Signatures\b/i,
   },
   // --- v4.0: Comandos N2 Windows / AD / Infra ---
   {
@@ -1638,7 +2279,33 @@ export const commandGuides: CommandGuide[] = [
     normalSample: 'debug1: Connection established.\ndebug1: Authentication succeeded (publickey).',
     abnormalSample: 'ssh: connect to host servidor port 22: Connection timed out\n(ou Permission denied (publickey))',
     pitfalls: ['Nunca aceite alerta “REMOTE HOST IDENTIFICATION HAS CHANGED” sem confirmar com Infra se o servidor foi reinstalado.'],
-    match: /^(?:ssh|pactl|echo\s+\$XDG_SESSION_TYPE)\b/i,
+    match: /^ssh\b/i,
+  },
+  {
+    id: 'linux-pactl',
+    shell: 'Bash',
+    command: 'pactl info',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Consulta o servidor de áudio ativo no Linux (PipeWire ou PulseAudio) e mostra qual saída (Default Sink) e microfone (Default Source) estão selecionados.',
+    syntaxParts: [
+      ['pactl', 'Utilitário de controle e diagnóstico de áudio compatível com PipeWire e PulseAudio.'],
+      ['info', 'Exibe estado do servidor de som e dispositivos padrão sem alterar nada.'],
+    ],
+    lookFor: [
+      ['Server Name', 'Confirma se PipeWire/PulseAudio está rodando.'],
+      ['Default Sink / Default Source', 'Mostra a saída e o microfone padrão — se aparecer “auto_null” (Dummy Output), o driver de som não foi detectado.'],
+    ],
+    normalSample:
+      'Server Name: PulseAudio (on PipeWire 1.0.5)\nDefault Sink: alsa_output.usb-Headset\nDefault Source: alsa_input.usb-Headset',
+    abnormalSample:
+      'Connection failure: Connection refused (serviço de áudio do usuário parado) ou Default Sink: auto_null.',
+    pitfalls: [
+      'Execute na sessão do próprio usuário (sem sudo), pois o PipeWire/PulseAudio roda por sessão de usuário.',
+    ],
+    relatedFlows: ['linux_ssh_desktop'],
+    match: /^pactl\b/i,
   },
   {
     id: 'linux-logs-grep',
@@ -1737,52 +2404,338 @@ export const commandGuides: CommandGuide[] = [
     match: /^manage-bde\b/i,
   },
   {
-    id: 'n2-windows-diag',
-    shell: 'PowerShell',
-    command: 'perfmon /rel  |  bcdedit /enum osloader  |  Get-ChildItem C:\\Windows\\Minidump',
+    id: 'perfmon-rel',
+    shell: 'Atalho',
+    command: 'perfmon /rel',
     inLibrary: false,
-    privilege: 'Depende da política',
+    privilege: 'Padrão',
     summary:
-      'Comandos N2 de coleta somente leitura: Monitor de Confiabilidade (perfmon /rel), inventário de arquivos Minidump/Signatures/SrtTrail, espaço PSDrive, hardware CIM/PnP, diagnóstico MDM Intune e limpeza de área de transferência.',
+      'Abre o Monitor de Confiabilidade do Windows com uma linha do tempo visual de travamentos de apps, telas azuis e atualizações instaladas nos últimos dias.',
     syntaxParts: [
-      ['perfmon /rel', 'Abre a linha do tempo gráfica de falhas críticas e atualizações do Windows.'],
-      ['Get-ChildItem / Get-PSDrive / Get-CimInstance / Get-PnpDevice', 'Coleta estruturada somente leitura de arquivos, memória física, serial e dispositivos com erro.'],
-      ['bcdedit /enum osloader', 'Inspeciona entradas de boot UEFI/Windows sem modificar nada.'],
+      ['perfmon /rel', 'Abre diretamente o Histórico de Confiabilidade do sistema (Windows + R › perfmon /rel).'],
     ],
     lookFor: [
-      ['Arquivos .dmp / Status != OK', 'Confirme horário exato das falhas, tamanho dos dumps e status dos dispositivos.'],
+      ['Ícones vermelhos (X)', 'Clique no dia do incidente para ver o horário exato, o aplicativo/driver que falhou e o código de erro.'],
     ],
-    normalSample: 'Coleta concluída sem erros críticos recentes e dispositivos com Status OK.',
-    abnormalSample: 'Arquivos .dmp recentes em C:\\Windows\\Minidump, dispositivos em Error ou eventos críticos no perfmon /rel.',
-    pitfalls: ['Execute apenas os parâmetros de leitura; não altere entradas do bcdedit sem backup e chave BitLocker em mãos.'],
+    normalSample: 'Índice de estabilidade estável próximo de 10, sem eventos críticos recentes.',
+    abnormalSample: 'Sequência de eventos críticos (X vermelho) coincidindo com o dia de uma atualização ou driver.',
+    pitfalls: ['Ótimo para cruzar visualmente data de instalação de atualização com início de falhas sem precisar filtrar XML de logs.'],
     visual: 'win-eventvwr',
-    match:
-      /^(?:perfmon\b|bcdedit\b|dir\s+C:\\Windows|Get-ChildItem\b|Get-PSDrive\b|Get-CimInstance\b|Get-PnpDevice\b|mdmdiagnosticstool\.exe\b|Set-Clipboard\b|Get-FileHash\b|Get-MpThreatDetection\b)/i,
+    match: /^perfmon\s+\/rel\b/i,
   },
   {
-    id: 'unix-extra-diag',
-    shell: 'Bash',
-    command: 'sudo du -xh --max-depth=1 /var  |  namei -l <caminho>  |  scutil --dns',
+    id: 'bcdedit-enum',
+    shell: 'CMD',
+    command: 'bcdedit /enum osloader',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Inspeciona em modo somente leitura as entradas de inicialização do Windows (BCD) para diagnosticar falhas de boot UEFI/WinRE sem alterar o carregador.',
+    syntaxParts: [
+      ['bcdedit /enum osloader', 'Lista as entradas de carregador do sistema operacional (device, osdevice, path) sem modificar nada.'],
+    ],
+    lookFor: [
+      ['device / osdevice', 'Deve apontar para a partição do Windows (ex.: partition=C:) e não para “unknown”.'],
+    ],
+    normalSample: 'device                  partition=C:\npath                    \\WINDOWS\\system32\\winload.efi\nosdevice                partition=C:',
+    abnormalSample: 'device                  unknown (indica referência de partição de boot corrompida).',
+    pitfalls: ['Execute apenas leitura (/enum); não altere o BCD sem backup e chave BitLocker em mãos.'],
+    visual: 'win-eventvwr',
+    match: /^bcdedit\b/i,
+  },
+  {
+    id: 'srttrail-check',
+    shell: 'CMD',
+    command: 'dir C:\\Windows\\System32\\Logfiles\\Srt\\SrtTrail.txt',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Verifica se o Reparo de Inicialização (WinRE) gravou o log SrtTrail.txt indicando qual arquivo ou driver impediu o Windows de iniciar.',
+    syntaxParts: [
+      ['dir ...\\SrtTrail.txt', 'Confere a existência e a data do log de diagnóstico de inicialização do WinRE.'],
+    ],
+    lookFor: [
+      ['Data do arquivo e causa raiz', 'Se existir, leia o final do arquivo (type ou Bloco de Notas) procurando “Causa raiz encontrada”.'],
+    ],
+    normalSample: 'SrtTrail.txt encontrado com registro recente apontando o arquivo/volume diagnosticado.',
+    abnormalSample: 'Arquivo ausente ou apontando falha de disco/arquivo crítico corrompido.',
+    pitfalls: ['Em ambiente WinRE, a letra do disco do Windows pode mudar temporariamente (ex.: D: em vez de C:).'],
+    visual: 'win-eventvwr',
+    match: /^dir\s+C:\\Windows\\System32\\Logfiles\\Srt\\SrtTrail\.txt/i,
+  },
+  {
+    id: 'get-minidump',
+    shell: 'PowerShell',
+    command: 'Get-ChildItem C:\\Windows\\Minidump -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object Name, Length, LastWriteTime',
     inLibrary: false,
     privilege: 'Depende da política',
     summary:
-      'Utilitários de diagnóstico avançado em Linux e macOS para rastrear consumo de disco (du), cadeia completa de permissões por diretório (namei -l) e pilha DNS no macOS (scutil --dns).',
+      'Lista os arquivos de despejo de memória (.dmp) gravados após telas azuis (BSOD), ordenados do mais recente para o mais antigo.',
     syntaxParts: [
-      ['du -xh --max-depth=1', 'Mede uso real de disco na mesma partição (-x) até 1 nível de profundidade.'],
-      ['namei -l <caminho>', 'Mostra as permissões de cada pasta desde / até o arquivo alvo.'],
-      ['scutil --dns', 'Exibe todos os resolvedores DNS ativos no macOS (incluindo VPN).'],
+      ['Get-ChildItem C:\\Windows\\Minidump', 'Lê o conteúdo da pasta de Minidumps do Windows.'],
+      ['Sort-Object LastWriteTime -Descending', 'Coloca as quedas mais recentes no topo da lista.'],
     ],
     lookFor: [
-      ['Permissão faltante em pasta pai / DNS interno', 'No Linux, faltar +x em uma pasta pai bloqueia acesso mesmo com permissão no arquivo.'],
+      ['Arquivos .dmp com horário da queda', 'Confirma que há evidência pronta para anexar ao chamado N3/WinDbg.'],
     ],
-    normalSample: 'Cadeia de diretórios com permissão adequada e resolvedor DNS corporativo listado.',
-    abnormalSample: 'Pasta intermediária sem bit x para o grupo ou DNS corporativo ausente no macOS.',
-    pitfalls: ['Use sempre em modo somente leitura para coletar evidências antes de alterar permissões.'],
-    match: /^(?:sudo\s+du\b|namei\b|scutil\b)/i,
+    normalSample: 'Name                  Length LastWriteTime\n121426-11234-01.dmp   2458112 14/12/2026 09:41',
+    abnormalSample: 'Saída vazia (despejo pequeno desativado, disco cheio ou queda abrupta de energia).',
+    pitfalls: ['Preserve os arquivos .dmp antes de rodar qualquer limpeza de disco.'],
+    visual: 'win-bsod',
+    match: /^Get-ChildItem\s+C:\\Windows\\Minidump\b/i,
+  },
+  {
+    id: 'get-signatures',
+    shell: 'PowerShell',
+    command: 'Get-ChildItem "$env:APPDATA\\Microsoft\\Signatures" -ErrorAction SilentlyContinue | Select-Object Name, LastWriteTime',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Lista os arquivos de assinatura local do Outlook Clássico para confirmar existência e backup antes de recriar perfil ou migrar estação.',
+    syntaxParts: [
+      ['Get-ChildItem "$env:APPDATA\\Microsoft\\Signatures"', 'Lista arquivos de assinatura do perfil atual sem modificar nada.'],
+    ],
+    lookFor: [
+      ['Arquivos .htm/.rtf/.txt', 'Confirma quais assinaturas locais precisam ser copiadas antes da migração.'],
+    ],
+    normalSample: 'Name                  LastWriteTime\nAssinatura-Corp.htm   10/11/2026 14:20',
+    abnormalSample: 'Saída vazia (usuário usa assinatura na nuvem do Novo Outlook ou ainda não possui assinatura local).',
+    pitfalls: ['Copie também a subpasta “_arquivos” associada ao .htm para não perder imagens/logotipos.'],
+    visual: 'win-outlook-office',
+    match: /^Get-ChildItem\s+"\$env:APPDATA\\Microsoft\\Signatures"/i,
+  },
+  {
+    id: 'get-psdrive',
+    shell: 'PowerShell',
+    command: "Get-PSDrive C | Select-Object Name, @{N='LivreGB';E={[math]::Round($_.Free/1GB,2)}}",
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Consulta rapidamente em gigabytes (GB) o espaço livre real na unidade C: antes de rodar reparos DISM/SFC ou atualizações.',
+    syntaxParts: [
+      ['Get-PSDrive C', 'Lê os dados de espaço usado e livre da unidade C:.'],
+      ['LivreGB', 'Converte o valor de bytes livres para GB arredondado com 2 casas decimais.'],
+    ],
+    lookFor: [
+      ['LivreGB', 'Mantenha ao menos 15 GB livres antes de rodar DISM /RestoreHealth ou atualizações grandes.'],
+    ],
+    normalSample: 'Name LivreGB\nC      84.52',
+    abnormalSample: 'Name LivreGB\nC       2.14 (espaço crítico — limpe temporários antes de atualizar)',
+    pitfalls: ['Não execute reparos pesados de imagem com menos de 10 GB livres em C:.'],
+    visual: 'win-storage-clean',
+    match: /^Get-PSDrive\b/i,
+  },
+  {
+    id: 'get-cim-system',
+    shell: 'PowerShell',
+    command: 'Get-CimInstance Win32_ComputerSystemProduct | Select-Object Vendor, Name, IdentifyingNumber',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Consulta fabricante, modelo exato e número de série/Service Tag do computador para acionar diagnóstico oficial do fabricante ou garantia.',
+    syntaxParts: [
+      ['Get-CimInstance Win32_ComputerSystemProduct', 'Lê os dados de identificação de hardware gravados na placa-mãe.'],
+    ],
+    lookFor: [
+      ['Vendor / Name / IdentifyingNumber', 'Modelo exato e serial para registrar no chamado de hardware/garantia.'],
+    ],
+    normalSample: 'Vendor    Name             IdentifyingNumber\nDell Inc. Latitude 5440    7X9K2L3',
+    abnormalSample: 'IdentifyingNumber vazio ou genérico após troca de placa sem gravação de serial.',
+    pitfalls: ['Use o serial exato no portal de suporte do fabricante para baixar apenas drivers homologados.'],
+    match: /^Get-CimInstance\s+Win32_ComputerSystemProduct\b/i,
+  },
+  {
+    id: 'get-cim-ram',
+    shell: 'PowerShell',
+    command: "Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Manufacturer, @{N='GB';E={[math]::Round($_.Capacity/1GB,0)}}, Speed",
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Lista cada módulo físico de memória RAM instalado (slot, fabricante, capacidade em GB e frequência em MHz) sem abrir o gabinete.',
+    syntaxParts: [
+      ['Get-CimInstance Win32_PhysicalMemory', 'Consulta os pentes de RAM reconhecidos pela placa-mãe/BIOS.'],
+    ],
+    lookFor: [
+      ['Quantidade de linhas e GB', 'Confere se todos os pentes físicos esperados estão sendo reconhecidos pelo sistema.'],
+    ],
+    normalSample: 'DeviceLocator Manufacturer GB Speed\nDIMM A        Samsung       8  3200\nDIMM B        Samsung       8  3200',
+    abnormalSample: 'Um pente ausente (ex.: PC de 16 GB reconhecendo só 8 GB) apontando mau encaixe ou defeito de slot/módulo.',
+    pitfalls: ['Se faltar RAM reconhecida, encaminhe para inspeção física (não abra equipamento em garantia sem autorização).'],
+    visual: 'hw-ram-modules',
+    match: /^Get-CimInstance\s+Win32_PhysicalMemory\b/i,
+  },
+  {
+    id: 'get-pnpdevice',
+    shell: 'PowerShell',
+    command: "Get-PnpDevice -Class Display,USB,Monitor | Where-Object Status -ne 'OK' | Select-Object Class, FriendlyName, Status",
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Filtra apenas dispositivos de vídeo, USB e monitor que NÃO estão com status OK — equivalente rápido a procurar triângulos amarelos no Gerenciador de Dispositivos.',
+    syntaxParts: [
+      ['Get-PnpDevice -Class Display,USB,Monitor', 'Inspeciona dispositivos Plug and Play de vídeo, USB e telas.'],
+      ["Where-Object Status -ne 'OK'", 'Mostra somente dispositivos em erro, degradados ou desconhecidos.'],
+    ],
+    lookFor: [
+      ['Saída vazia vs. Status Error', 'Saída vazia significa que todos os dispositivos dessas classes estão OK; linhas exibidas indicam o dispositivo com falha.'],
+    ],
+    normalSample: '(sem saída — todos os dispositivos Display, USB e Monitor estão com Status OK)',
+    abnormalSample: 'Class   FriendlyName                    Status\nUSB     Unknown USB Device (Descriptor) Error',
+    pitfalls: ['Se a dock USB-C estiver desconectada no momento, o dispositivo não aparecerá na lista ativa.'],
+    visual: 'win-devmgmt',
+    match: /^Get-PnpDevice\b/i,
+  },
+  {
+    id: 'mdmdiagnosticstool',
+    shell: 'CMD',
+    command: 'mdmdiagnosticstool.exe -area DeviceEnrollment;DeviceProvisioning;Autopilot -zip "$env:TEMP\\mdm-diag.zip"',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Gera um pacote .zip oficial de diagnóstico MDM/Intune/Autopilot na pasta temporária para escalonamento N2/N3 de falhas de registro ou conformidade.',
+    syntaxParts: [
+      ['mdmdiagnosticstool.exe', 'Ferramenta nativa do Windows para coletar logs de gerenciamento MDM/Intune.'],
+      ['-area ... -zip ...', 'Seleciona as áreas de registro/Autopilot e compacta os logs no caminho indicado.'],
+    ],
+    lookFor: [
+      ['Arquivo mdm-diag.zip criado', 'Confirme que o .zip foi gerado em %TEMP% para anexar ao chamado N2/N3.'],
+    ],
+    normalSample: 'Pacote mdm-diag.zip gerado com sucesso em C:\\Users\\...\\AppData\\Local\\Temp\\mdm-diag.zip.',
+    abnormalSample: 'Acesso negado (execute como Administrador) ou área indisponível em máquina sem MDM.',
+    pitfalls: ['O pacote contém metadados da estação — envie apenas pelo canal interno autorizado de suporte.'],
+    visual: 'cmd-net-dsreg',
+    match: /^mdmdiagnosticstool\.exe\b/i,
+  },
+  {
+    id: 'set-clipboard-clear',
+    shell: 'PowerShell',
+    command: 'Set-Clipboard -Value $null',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Limpa com segurança a área de transferência do Windows ao encerrar um atendimento presencial ou remoto para não deixar dados sensíveis copiados.',
+    syntaxParts: [
+      ['Set-Clipboard -Value $null', 'Substitui o conteúdo da área de transferência por vazio.'],
+    ],
+    lookFor: [
+      ['Execução limpa', 'Retorna imediatamente ao prompt deixando o Ctrl + V vazio.'],
+    ],
+    normalSample: '(conclui silenciosamente e a área de transferência fica vazia)',
+    abnormalSample: 'Se o usuário ativou Histórico da Área de Transferência (Win + V), limpe também itens fixados manualmente.',
+    pitfalls: ['Confirme que o usuário não precisa do texto que estava copiado antes de limpar.'],
+    match: /^Set-Clipboard\b/i,
+  },
+  {
+    id: 'get-filehash-signature',
+    shell: 'PowerShell',
+    command: 'Get-FileHash -Path "<caminho-do-arquivo>" -Algorithm SHA256; Get-AuthenticodeSignature -FilePath "<caminho-do-arquivo>" | Select-Object Status, SignerCertificate',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Coleta o hash SHA-256 e verifica a assinatura digital de um executável bloqueado pelo antivírus/EDR para análise segura pela equipe de Segurança (SOC).',
+    syntaxParts: [
+      ['Get-FileHash ... -Algorithm SHA256', 'Calcula a impressão digital única do arquivo sem executá-lo.'],
+      ['Get-AuthenticodeSignature', 'Mostra se o arquivo possui assinatura digital válida e quem o assinou.'],
+    ],
+    lookFor: [
+      ['Hash (SHA256) e Status da assinatura', 'Envie o hash e o status (Valid / NotSigned) ao SOC antes de solicitar qualquer exceção.'],
+    ],
+    normalSample: 'Hash: A3F1...9C20\nStatus: Valid · SignerCertificate: CN=Fornecedor Oficial',
+    abnormalSample: 'Status: NotSigned ou HashMismatch (nunca crie exceção local — encaminhe ao SOC).',
+    pitfalls: ['Jamais desative o EDR/antivírus nem abra o arquivo suspeito para testar.'],
+    match: /^Get-FileHash\b/i,
+  },
+  {
+    id: 'get-mpthreatdetection',
+    shell: 'PowerShell',
+    command: 'Get-MpThreatDetection | Select-Object -First 10 InitialDetectionTime, ProcessName, Resources, ActionSuccess',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Lista em modo somente leitura as últimas detecções registradas pelo Microsoft Defender para coletar horário, processo e caminho de arquivo bloqueado.',
+    syntaxParts: [
+      ['Get-MpThreatDetection', 'Consulta o histórico de detecções do Microsoft Defender Antivirus.'],
+      ['Select-Object -First 10 ...', 'Mostra horário, processo envolvido, arquivo afetado e se a ação de proteção funcionou.'],
+    ],
+    lookFor: [
+      ['InitialDetectionTime e Resources', 'Cruze o horário com o bloqueio relatado pelo usuário para documentar ao SOC.'],
+    ],
+    normalSample: 'Saída vazia (sem detecções) ou registro claro do caminho bloqueado para análise do SOC.',
+    abnormalSample: 'Detecção recorrente com ActionSuccess: False — escale imediatamente para Segurança da Informação.',
+    pitfalls: ['Não restaure arquivos da quarentena sem aprovação expressa da equipe de Segurança.'],
+    match: /^Get-MpThreatDetection\b/i,
+  },
+  {
+    id: 'macos-scutil-dns',
+    shell: 'Bash',
+    command: 'scutil --dns | head -n 40',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Exibe os servidores DNS e domínios de pesquisa ativos no macOS (incluindo DNS dividido de VPN corporativa) sem alterar configurações.',
+    syntaxParts: [
+      ['scutil --dns', 'Utilitário nativo do macOS para consultar a configuração atual de DNS do sistema.'],
+      ['| head -n 40', 'Mostra apenas as 40 primeiras linhas (resolvedores principais).'],
+    ],
+    lookFor: [
+      ['nameserver[0] e search domain', 'Confirma se o DNS interno corporativo foi recebido via DHCP ou VPN.'],
+    ],
+    normalSample: 'resolver #1\n  search domain[0] : empresa.local\n  nameserver[0] : 10.20.1.10',
+    abnormalSample: 'Apenas DNS doméstico listado sem o domínio corporativo quando a VPN deveria estar ativa.',
+    pitfalls: ['Comando exclusivo do macOS (no Linux use resolvectl status; no Windows use ipconfig /all).'],
+    match: /^scutil\s+--dns\b/i,
+  },
+  {
+    id: 'linux-du-var',
+    shell: 'Bash',
+    command: 'sudo du -xh --max-depth=1 /var | sort -hr | head -n 15',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Mede no Linux quais subpastas dentro de /var estão ocupando mais espaço na partição atual, ordenadas da maior para a menor.',
+    syntaxParts: [
+      ['du -xh --max-depth=1 /var', 'Soma o tamanho de 1 nível dentro de /var sem cruzar outros discos (-x) em formato legível (-h).'],
+      ['sort -hr | head -n 15', 'Ordena da maior para a menor pasta e exibe as 15 primeiras.'],
+    ],
+    lookFor: [
+      ['Pastas gigantes (ex.: /var/log, /var/lib/docker)', 'Aponta exatamente o diretório responsável por lotar o disco raiz.'],
+    ],
+    normalSample: '420M  /var/lib\n180M  /var/log\n95M   /var/cache',
+    abnormalSample: '38G   /var/log  (logs crescendo sem rotação e lotando a partição)',
+    pitfalls: ['Apenas mede espaço; nunca apague arquivos de /var com rm sem verificar qual serviço os mantém abertos.'],
+    match: /^sudo\s+du\b/i,
+  },
+  {
+    id: 'linux-namei',
+    shell: 'Bash',
+    command: 'namei -l <caminho-do-arquivo>',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Mostra no Linux as permissões, dono e grupo de cada diretório desde a raiz (/) até o arquivo alvo para descobrir onde o acesso está sendo barrado.',
+    syntaxParts: [
+      ['namei -l', 'Percorre toda a cadeia de pastas até o destino listando permissões completas (-l).'],
+      ['<caminho-do-arquivo>', 'Substitua pelo caminho absoluto da pasta ou arquivo com erro de permissão.'],
+    ],
+    lookFor: [
+      ['Permissão x em pastas intermediárias', 'No Linux, faltar o bit de travessia (x) em qualquer pasta pai impede acessar o arquivo dentro dela.'],
+    ],
+    normalSample: 'drwxr-xr-x root root /\ndrwxr-x--- root equipe /srv/equipe\n-rw-r----- ana  equipe relatorio.csv',
+    abnormalSample: 'drwx------ root root /srv/equipe (pasta pai bloqueando o grupo antes mesmo de chegar ao arquivo)',
+    pitfalls: ['Use para diagnosticar antes de pedir ajuste mínimo de permissão/grupo (nunca aplique chmod 777).'],
+    match: /^namei\b/i,
   },
 ]
 
-export function findCommandGuide(rawCommand?: string): CommandGuide | undefined {
+export const commandGuideById = new Map(commandGuides.map((g) => [g.id, g]))
+
+export function findCommandGuide(
+  rawCommand?: string,
+  commandId?: string,
+): CommandGuide | undefined {
+  if (commandId !== undefined) {
+    return commandGuideById.get(commandId)
+  }
   if (!rawCommand) return undefined
   const clean = rawCommand.trim()
   if (!clean) return undefined

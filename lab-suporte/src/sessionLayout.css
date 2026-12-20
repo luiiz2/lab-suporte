@@ -8,12 +8,55 @@
   border: 0;
 }
 .session .top > span { text-align: center }
+.session-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.n2-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-radius: var(--radius);
+  background: var(--amber-soft);
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.n2-banner svg {
+  width: 18px;
+  height: 18px;
+  color: var(--amber);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.sample-terms {
+  margin: 10px 0 6px;
+}
 .session-work > .panel { padding: clamp(14px, 2.1vw, 24px); border-radius: var(--radius-lg) }
 .session .step-label {
   font-size: 12.5px;
   font-weight: 500;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
+}
+.session .step-phases {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px;
+}
+.session .step-phases strong {
+  color: var(--blue);
+  font-weight: 600;
+}
+.session .step-phase-count {
+  color: var(--muted);
 }
 .session-work h1 {
   margin: 4px 0 16px;
@@ -140,3 +183,8 @@
 }
 .session .solution-cause-beginner p { color: var(--ink); margin: 4px 0 0 }
 .session .solution-cause + h2 { margin-top: 6px }
+.note-saved-badge {
+  color: var(--ok);
+  font-weight: 600;
+  font-size: 12px;
+}

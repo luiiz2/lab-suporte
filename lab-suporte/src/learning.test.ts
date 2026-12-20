@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { flows, flowById, isQuestion } from './flows'
 import { questionLearning } from './learning'
 import { commands, glossaryByTerm } from './library'
-import { commandGuides, findCommandGuide } from './commandGuides'
+import { commandGuideById, commandGuides, findCommandGuide } from './commandGuides'
 import {
+  extractOperationalTerms,
   sensitiveCommandWarning,
   solutionBeginnerGuides,
   solutionOperationalTerms,
@@ -72,16 +73,44 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
     }
     for (const flow of flows) {
       for (const [nid, node] of Object.entries(flow.nodes)) {
+        if (node.commandId) {
+          expect(commandGuideById.has(node.commandId), `commandId inexistente em ${flow.id}.${nid}`).toBe(true)
+        }
         if (!node.command) continue
-        const g = findCommandGuide(node.command)
+        const g = findCommandGuide(node.command, node.commandId)
         expect(g, `Sem guia para ${flow.id}.${nid}: ${node.command}`).toBeDefined()
       }
     }
-    const spoolerRestart = findCommandGuide('net stop spooler && net start spooler')
-    expect(spoolerRestart).toBeDefined()
+    // Integridade estrita de commandId e documentação própria por comando
+    expect(findCommandGuide('ping 8.8.8.8', 'id-inexistente')).toBeUndefined()
+    expect(findCommandGuide('comando-desconhecido-xyz')).toBeUndefined()
+
+    const cleanmgrGuide = findCommandGuide('cleanmgr', 'cleanmgr')
+    expect(cleanmgrGuide?.id).toBe('cleanmgr')
+    expect(cleanmgrGuide?.summary).toMatch(/Limpeza de Disco/i)
+    expect(cleanmgrGuide?.command).toBe('cleanmgr')
+
+    const sndvolGuide = findCommandGuide('sndvol', 'sndvol')
+    expect(sndvolGuide?.id).toBe('sndvol')
+    expect(sndvolGuide?.summary).toMatch(/Mixer de Volume/i)
+    expect(sndvolGuide?.command).toBe('sndvol')
+
+    const pingExtGuide = findCommandGuide('ping 8.8.8.8', 'ping-external')
+    expect(pingExtGuide?.id).toBe('ping-external')
+    expect(pingExtGuide?.command).toBe('ping 8.8.8.8')
+    expect(pingExtGuide?.normalSample).toContain('8.8.8.8')
+
+    const spoolerRestart = findCommandGuide('net stop spooler && net start spooler', 'net-spooler-restart')
+    expect(spoolerRestart?.id).toBe('net-spooler-restart')
     expect(spoolerRestart?.shell).toBe('CMD')
     expect(spoolerRestart?.privilege).toBe('Administrador')
     expect(spoolerRestart?.command).toContain('net stop spooler')
+
+    const audioRestart = findCommandGuide('net stop audiosrv && net start audiosrv', 'net-audiosrv-restart')
+    expect(audioRestart?.id).toBe('net-audiosrv-restart')
+    expect(audioRestart?.shell).toBe('CMD')
+    expect(audioRestart?.privilege).toBe('Administrador')
+    expect(audioRestart?.summary).toMatch(/[Áá]udio/i)
 
     const dhcpFinding = flowById.get('rede')!.nodes.dhcp
     if (isQuestion(dhcpFinding)) throw Error('Esperado resultado em rede.dhcp')
@@ -108,6 +137,29 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
 
     const ipQuestion = flowById.get('rede')!.nodes.ip
     expect(isQuestion(ipQuestion) && ipQuestion.fallback?.steps.length).toBeGreaterThanOrEqual(2)
+
+    // Novos termos operacionais inline para Modo iniciante (soluções e exemplos)
+    const loginBloqueio = flowById.get('login')!.nodes.bloqueio
+    if (isQuestion(loginBloqueio)) throw Error('Esperado resultado em login.bloqueio')
+    expect(solutionOperationalTerms(loginBloqueio).map((t) => t.term)).toContain('SSPR')
+
+    const energiaBoot = flowById.get('energia')!.nodes.boot
+    if (isQuestion(energiaBoot)) throw Error('Esperado resultado em energia.boot')
+    expect(solutionOperationalTerms(energiaBoot).map((t) => t.term)).toEqual(
+      expect.arrayContaining(['BIOS / TPM', 'Docks USB']),
+    )
+
+    const slowTerms = extractOperationalTerms(
+      'ERP demora, disco HDD vs SSD e Tempo médio de resposta alto',
+    ).map((t) => t.term)
+    expect(slowTerms).toEqual(expect.arrayContaining(['ERP', 'HDD', 'SSD', 'Tempo médio de resposta']))
+
+    const evTerms = extractOperationalTerms(
+      'Analise o timestamp no PowerShell, ignore DCOM 10016 e compare log System e log Application',
+    ).map((t) => t.term)
+    expect(evTerms).toEqual(
+      expect.arrayContaining(['Timestamp', 'DCOM 10016', 'System / Application', 'PowerShell']),
+    )
   })
 
   it('mantém integridade do Atlas Visual de Componentes Físicos', () => {

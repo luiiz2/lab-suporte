@@ -102,14 +102,84 @@ const operationalTermsCatalog: { term: string; pattern: RegExp; definition: stri
     definition:
       'Janela de confirmação do Windows (Controle de Conta de Usuário) que pede permissão ou senha de administrador.',
   },
+  {
+    term: 'SSPR',
+    pattern: /\bSSPR\b/i,
+    definition:
+      'Self-Service Password Reset — portal corporativo de autoatendimento onde o próprio usuário redefine ou desbloqueia sua senha após confirmar identidade/MFA.',
+  },
+  {
+    term: 'BIOS / TPM',
+    pattern: /\bBIOS\b|\bUEFI\b|\bTPM\b/i,
+    definition:
+      'BIOS/UEFI é o firmware inicial da placa-mãe ao ligar o PC; TPM é o chip de segurança usado pelo BitLocker e Windows Hello. Nunca altere sem orientação do N2.',
+  },
+  {
+    term: 'Docks USB',
+    pattern: /\bdock(?:s)?\b/i,
+    definition:
+      'Estação de acoplamento (dock station USB-C/Thunderbolt) que concentra monitor, rede e carregador em um só cabo — pode travar energia, boot ou saída de vídeo.',
+  },
+  {
+    term: 'ERP',
+    pattern: /\bERP\b/i,
+    definition:
+      'Sistema corporativo de gestão (financeiro, estoque, fiscal ou RH). Quando só o ERP fica lento, a causa costuma estar no sistema/servidor e não no Windows inteiro.',
+  },
+  {
+    term: 'HDD',
+    pattern: /\bHDD\b|HD mec[âa]nico/i,
+    definition:
+      'Disco rígido mecânico tradicional (com discos giratórios); é bem mais lento que SSD e costuma travar em 100% no Windows 10/11 durante atualizações ou antivírus.',
+  },
+  {
+    term: 'SSD',
+    pattern: /\bSSD\b|\bNVMe\b/i,
+    definition:
+      'Disco de estado sólido (sem partes móveis), muito mais rápido que um HD mecânico (HDD) para iniciar o Windows e abrir programas.',
+  },
+  {
+    term: 'Tempo médio de resposta',
+    pattern: /[Tt]empo(?:\s+m[ée]dio)?\s+de\s+resposta|tempo\s+de\s+resposta\s+m[ée]dio/i,
+    definition:
+      'Mostra em milissegundos (ms) quanto o disco demora para responder a cada leitura/gravação no Gerenciador de Tarefas; valores contínuos acima de 100 ms indicam gargalo severo.',
+  },
+  {
+    term: 'Timestamp',
+    pattern: /\btimestamp\b|TimeCreated/i,
+    definition:
+      'Carimbo exato de data e hora registrado no log — serve para cruzar o evento técnico com o minuto exato em que o usuário viu o problema.',
+  },
+  {
+    term: 'DCOM 10016',
+    pattern: /\bDCOM\s*10016\b|10016\s+Aviso\s+DistributedCOM|DistributedCOM.*\b10016\b/i,
+    definition:
+      'Aviso rotineiro de permissão interna do Windows no Visualizador de Eventos; quase sempre é ruído normal de fundo e NÃO a causa do incidente.',
+  },
+  {
+    term: 'System / Application',
+    pattern: /\blog\s+System\b|\blog\s+Application\b|logs\s+System\s+e\s+Application/i,
+    definition:
+      'No Visualizador de Eventos: o log System guarda erros do Windows, drivers, disco e energia; o log Application guarda erros de programas como Outlook, Excel e ERP.',
+  },
+  {
+    term: 'PowerShell',
+    pattern: /\bPowerShell\b/i,
+    definition:
+      'Terminal moderno do Windows (abra com Windows + X › Terminal ou digite PowerShell no Menu Iniciar) usado para comandos estruturados como Get-WinEvent e Test-NetConnection.',
+  },
 ]
 
-export function solutionOperationalTerms(finding: Finding): InlineOperationalTerm[] {
-  const text = [finding.cause, ...finding.steps, finding.verify, finding.escalate].join(' ')
+export function extractOperationalTerms(text: string, limit = 8): InlineOperationalTerm[] {
   return operationalTermsCatalog
     .filter((entry) => entry.pattern.test(text))
-    .slice(0, 6)
+    .slice(0, limit)
     .map(({ term, definition }) => ({ term, definition }))
+}
+
+export function solutionOperationalTerms(finding: Finding): InlineOperationalTerm[] {
+  const text = [finding.title, finding.cause, ...finding.steps, finding.verify, finding.escalate].join(' ')
+  return extractOperationalTerms(text, 8)
 }
 
 export function solutionBeginnerGuides(
@@ -121,21 +191,30 @@ export function solutionBeginnerGuides(
   const fullText = [cmd, finding.title, finding.cause, ...finding.steps, finding.verify, finding.escalate].join(' ')
   const isAdminCmd =
     commandGuide?.privilege === 'Administrador' ||
-    /Prompt de Comando \(Administrador\)|como administrador|\bnet\s+(?:stop|start)\b|\bsfc\b|\bDISM\b|\bmanage-bde\b/i.test(
+    /Prompt de Comando \(Administrador\)|como administrador|console elevado|terminal elevado|\bnet\s+(?:stop|start)\b|\bsfc\b|\bDISM\b|\bmanage-bde\b|\bRestart-Service\b/i.test(
       fullText,
     )
+  const isPowerShell = commandGuide?.shell === 'PowerShell' || /\bPowerShell\b|\bGet-WinEvent\b|\bRestart-Service\b/i.test(cmd)
   const isBash = commandGuide?.shell === 'Bash'
 
   if (isAdminCmd && !isBash) {
     guides.push({
       id: 'cmd-admin',
-      title: 'Como abrir o Prompt de Comando (Administrador) e lidar com UAC / Acesso negado',
-      steps: [
-        'No Windows 10 ou 11, pressione a tecla Windows e digite cmd.',
-        'Em “Prompt de Comando”, clique em Executar como administrador (ou clique com o botão direito › Executar como administrador).',
-        'Se abrir a janela azul/amarela do UAC pedindo usuário e senha de administrador que você não possui, não tente contornar: anote a etapa e acione o N2 ou responsável autorizado.',
-        'Se o terminal responder “Erro de sistema 5 — Acesso negado”, você abriu o CMD comum em vez do modo Administrador.',
-      ],
+      title: isPowerShell
+        ? 'Como abrir o PowerShell / Terminal (Administrador) e lidar com UAC / Acesso negado'
+        : 'Como abrir o Prompt de Comando (Administrador) e lidar com UAC / Acesso negado',
+      steps: isPowerShell
+        ? [
+            'No Windows 10 ou 11, pressione Windows + X e clique em “Terminal (Administrador)” ou “Windows PowerShell (Admin)”.',
+            'Se abrir a janela do UAC pedindo usuário e senha de administrador que você não possui, não tente contornar: registre a etapa e acione o N2.',
+            'Se o comando retornar “Acesso negado” ou “Cannot open service”, a janela foi aberta em modo comum (sem elevação).',
+          ]
+        : [
+            'No Windows 10 ou 11, pressione a tecla Windows e digite cmd.',
+            'Em “Prompt de Comando”, clique em Executar como administrador (ou clique com o botão direito › Executar como administrador).',
+            'Se abrir a janela azul/amarela do UAC pedindo usuário e senha de administrador que você não possui, não tente contornar: anote a etapa e acione o N2 ou responsável autorizado.',
+            'Se o terminal responder “Erro de sistema 5 — Acesso negado”, você abriu o CMD comum em vez do modo Administrador.',
+          ],
     })
   }
 

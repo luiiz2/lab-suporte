@@ -68,6 +68,20 @@
   min-height: 34px;
   font-size: 13px;
 }
+.filter-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+.filter-legend b {
+  color: var(--ink);
+}
 .home-directory section {
   margin-top: 22px;
 }
@@ -119,12 +133,73 @@
 .home-directory .home-label span {
   display: block;
   margin-top: 3px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: var(--muted);
 }
 .home-directory .go {
   position: static;
   transform: none;
   height: 15px;
   width: 15px;
+}
+.empty-actions {
+  justify-content: center;
+  margin-top: 8px;
+}
+.empty-suggestions,
+.empty-common {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+.empty-suggestions b,
+.empty-common b {
+  display: block;
+  font-size: 13px;
+  margin-bottom: 8px;
+  color: var(--muted);
+}
+.empty-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.empty-chips button {
+  min-height: 34px;
+  padding: 4px 11px;
+  font-size: 13px;
+}
+.empty-common-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
+  gap: 8px;
+}
+.empty-common-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--subtle);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+.empty-common-btn:hover {
+  border-color: var(--blue);
+  background: var(--soft);
+  color: var(--blue);
+}
+.empty-common-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--blue);
+  flex-shrink: 0;
 }
 @media (max-width: 850px) {
   .main-tabs button {

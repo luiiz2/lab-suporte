@@ -40,7 +40,17 @@ const internet: Flow = {
       'É muito comum o notebook pular para a rede de visitantes ou ficar desconectado ao voltar da suspensão, bloqueando o acesso aos sistemas internos.',
       ['Conectado à rede correta (mesmo mostrando “Sem internet”).', 'ip'],
       ['Desconectado, em outra rede ou a rede não aparece na lista.', 'alcance'],
-      { visual: 'win-network' },
+      {
+        visual: 'win-network',
+        fallback: {
+          title: 'Menu Windows + A não abre ou não mostra o nome da rede?',
+          steps: [
+            'Abra Windows + R, digite cmd e rode netsh wlan show interfaces para ler o campo “SSID” e “Estado”.',
+            'Você também pode conferir em Windows + I › Rede e Internet › Wi-Fi se o botão de Wi-Fi está ligado.',
+          ],
+          note: 'Se mostrar Estado: desconectado ou outro SSID, volte acima e marque Não.',
+        },
+      },
     ),
     alcance: q(
       'Outro aparelho próximo encontra essa rede Wi-Fi?',
@@ -100,6 +110,7 @@ const internet: Flow = {
       {
         command: 'ping 192.168.1.1',
         visual: 'cmd-ping',
+        skipTo: 'comparar',
         fallback: {
           title: 'CMD ou ping bloqueados nesta estação?',
           steps: [
@@ -130,7 +141,19 @@ const internet: Flow = {
       'Combinar o teste de IP externo com a aba anônima confirma a saída de internet mesmo quando o firewall corporativo filtra ICMP (ping) mas libera navegação web.',
       ['Responde ao ping 8.8.8.8 ou abre sites em aba anônima.', 'dns'],
       ['Nenhum IP externo responde e nenhum site abre na aba anônima.', 'saida'],
-      { command: 'ping 8.8.8.8', visual: 'cmd-ping' },
+      {
+        command: 'ping 8.8.8.8',
+        commandId: 'ping-external',
+        visual: 'cmd-ping',
+        fallback: {
+          title: 'CMD ou ping bloqueados por política da empresa?',
+          steps: [
+            'Abra o Chrome ou Edge em janela anônima (Ctrl + Shift + N) e teste dois sites diferentes (ex.: portal da empresa e um site público autorizado).',
+            'Se os sites carregarem na aba anônima, a saída externa funciona — volte acima e marque Sim.',
+          ],
+          note: 'Muitas redes corporativas bloqueiam ping externo (ICMP), mas permitem navegação HTTPS normal.',
+        },
+      },
     ),
     dns: q(
       'O DNS retorna um IP para o site?',
@@ -190,7 +213,7 @@ const internet: Flow = {
       ],
       'Em ncpa.cpl, o adaptador Ethernet deve mudar para “Identificando...” e depois mostrar o nome da rede sem X vermelho.',
       'Se outro cabo funcionar em outro ponto mas não no ponto da mesa, acione Infraestrutura/Redes informando o número da etiqueta do ponto de parede, a sala e o resultado do teste com cabo reserva.',
-      { command: 'ncpa.cpl', visual: 'hw-rj45-leds' },
+      { command: 'ncpa.cpl', commandId: 'ncpa-cpl', visual: 'hw-rj45-leds' },
     ),
     dhcp: result(
       'Renovar endereço IP (falha de DHCP / APIPA)',
@@ -203,7 +226,7 @@ const internet: Flow = {
       ],
       'Execute ipconfig e confirme IPv4 válido da rede corporativa, Gateway preenchido e acesso a um site ou sistema interno.',
       'Se continuar em 169.254.x.x após renovar o IP e conferir o TCP/IPv4, acione a equipe de Redes levando o endereço físico/MAC (de ipconfig /all), o número do ponto de parede/SSID e se colegas próximos também perderam o IP.',
-      { command: 'ipconfig /renew "Ethernet"', visual: 'cmd-ipconfig-renew' },
+      { command: 'ipconfig /renew "Ethernet"', commandId: 'ipconfig-renew-targeted', visual: 'cmd-ipconfig-renew' },
     ),
     local: result(
       'Gateway sem resposta e sistema interno inacessível',
@@ -284,7 +307,19 @@ const printer: Flow = {
       'Conferir presença e status Online/Offline na mesma tela já separa impressora desconectada/ausente de uma fila ativa que não imprime.',
       ['Está instalada e com status Pronta/Ociosa.', 'fila'],
       ['Não aparece na lista ou mostra Offline / Pausada.', 'conexao'],
-      { visual: 'win-printer-queue', yesLabel: 'Instalada e Pronta', noLabel: 'Ausente ou Offline' },
+      {
+        visual: 'win-printer-queue',
+        yesLabel: 'Instalada e Pronta',
+        noLabel: 'Ausente ou Offline',
+        fallback: {
+          title: 'Configurações do Windows não abrem a lista de impressoras?',
+          steps: [
+            'Pressione Windows + R, digite control printers e aperte Enter para abrir Dispositivos e Impressoras clássico.',
+            'Ou rode Get-Printer no PowerShell para conferir o campo PrinterStatus (Normal vs. Offline).',
+          ],
+          note: 'Ícone apagado/esmaecido ou status Offline corresponde à opção Ausente ou Offline.',
+        },
+      },
     ),
     conexao: q(
       'A impressora usa USB ou rede?',
@@ -310,6 +345,7 @@ const printer: Flow = {
         visual: 'win-printer-queue',
         yesLabel: 'Há trabalho preso',
         noLabel: 'Fila vazia / livre',
+        skipTo: 'teste',
         fallback: {
           title: 'Configurações bloqueadas ou a fila não abriu?',
           steps: [
@@ -355,7 +391,7 @@ const printer: Flow = {
       ],
       'Confira se o status volta para “Pronta” e imprima uma página de teste.',
       'Se o computador nem emitir o som de dispositivo conectado ao plugar o USB (nem aparecer em Gerenciador de Dispositivos), teste outro cabo USB; persistindo, acione Suporte de Hardware com modelo da impressora e do PC.',
-      { command: 'net stop spooler && net start spooler', visual: 'win-printer-queue' },
+      { command: 'net stop spooler && net start spooler', commandId: 'net-spooler-restart', visual: 'win-printer-queue' },
     ),
     redeImp: result(
       'Restabelecer comunicação ou mapear impressora de rede',
@@ -368,7 +404,7 @@ const printer: Flow = {
       ],
       'Confirme se o status sai de Offline e se a página de teste imprime na impressora correta. Registre o ping como evidência complementar.',
       'Se o ping não responder (ou todos no setor estiverem sem imprimir), acione Redes/Infra de Impressão levando o IP da impressora, o nome da fila/servidor e se o problema afeta mais de um PC.',
-      { command: 'net stop spooler && net start spooler', visual: 'cmd-services' },
+      { command: 'net stop spooler && net start spooler', commandId: 'net-spooler-restart', visual: 'cmd-services' },
     ),
     travada: result(
       'Destravar a fila e reiniciar o Spooler de Impressão',
@@ -383,6 +419,7 @@ const printer: Flow = {
       'Se a fila ficar em um servidor compartilhado e o trabalho travado pertencer a outro usuário (sem permissão local para limpar), acione o N2/Infra de Impressão informando o nome do servidor, o nome da fila e o horário do travamento.',
       {
         command: 'net stop spooler && net start spooler',
+        commandId: 'net-spooler-restart',
         visual: 'win-printer-queue',
       },
     ),
@@ -410,7 +447,7 @@ const printer: Flow = {
       ],
       'Envie novamente a página de teste do Windows e confirme se o texto sai limpo e legível.',
       'Se precisar de privilégio de administrador para trocar o driver ou se o erro acontecer em vários computadores com a mesma fila, acione o N2 levando o modelo da impressora, o driver listado na aba Avançado e a porta configurada.',
-      { command: 'net stop spooler && net start spooler', visual: 'win-printer-queue' },
+      { command: 'net stop spooler && net start spooler', commandId: 'net-spooler-restart', visual: 'win-printer-queue' },
     ),
   },
 }
@@ -434,6 +471,7 @@ const slow: Flow = {
         visual: 'win-taskmgr',
         yesLabel: 'Sim, no sistema todo',
         noLabel: 'Não, é pontual (boot ou 1 app)',
+        skipTo: 'disco',
       },
     ),
     inicio: q(
@@ -460,6 +498,7 @@ const slow: Flow = {
         visual: 'win-taskmgr',
         yesLabel: 'Disco em 95–100%',
         noLabel: 'Disco normal',
+        skipTo: 'memoria',
         fallback: {
           title: 'Gerenciador de Tarefas bloqueado ou não abre?',
           steps: [
@@ -479,7 +518,20 @@ const slow: Flow = {
       'Quando a RAM passa de 85%–90%, o Windows começa a paginar no disco e qualquer troca de janela congela.',
       ['Sim, a Memória RAM está acima de 85%–90% (quase sem memória livre).', 'ram'],
       ['Não, a Memória RAM está com folga.', 'cpu'],
-      { visual: 'win-taskmgr', yesLabel: 'RAM acima de 85%', noLabel: 'RAM normal' },
+      {
+        visual: 'win-taskmgr',
+        yesLabel: 'RAM acima de 85%',
+        noLabel: 'RAM normal',
+        skipTo: 'cpu',
+        fallback: {
+          title: 'Sem acesso ao Gerenciador de Tarefas para ver RAM?',
+          steps: [
+            'Observe se há dezenas de abas abertas no Chrome/Edge junto com Teams, Outlook e planilhas pesadas.',
+            'Se puder usar PowerShell, rode Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, WorkingSet64.',
+          ],
+          note: 'Se o uso de RAM não puder ser conferido agora, você também pode usar “Não se aplica · pular etapa” para checar CPU.',
+        },
+      },
     ),
     cpu: q(
       'O uso de CPU fica perto de 100%?',
@@ -490,7 +542,16 @@ const slow: Flow = {
       'Um único processo em loop ocupando 90%–100% da CPU rouba o processador de todo o resto do sistema e costuma fazer a ventoinha disparar.',
       ['CPU se mantém perto de 90%–100% durante a lentidão.', 'processo'],
       ['CPU, memória e disco ficam baixos mesmo com o PC lento.', 'geral'],
-      { visual: 'win-taskmgr' },
+      {
+        visual: 'win-taskmgr',
+        fallback: {
+          title: 'Não consegue abrir a aba Processos do Gerenciador?',
+          steps: [
+            'Observe se a ventoinha do notebook/gabinete está disparada no máximo e o equipamento aquecendo muito mesmo com poucos programas abertos.',
+            'Se o PC estiver silencioso e frio mas ainda lento, volte acima e marque Não para investigar plano de energia e logs.',
+          ],
+        },
+      },
     ),
     programa: result(
       'Destravar o aplicativo lento sem reiniciar o PC',
@@ -531,6 +592,7 @@ const slow: Flow = {
       'Se o disco continuar cravado em 100% mesmo com espaço livre e sem updates rodando (ou se fizer estalos/erros de leitura), acione o N2/Hardware informando se é HDD ou SSD, o espaço livre em C: e o processo no topo.',
       {
         command: 'cleanmgr',
+        commandId: 'cleanmgr',
         visual: 'win-taskmgr',
         danger: 'Nunca apague arquivos das pastas Documentos, Área de Trabalho ou Downloads sem confirmação expressa do usuário. Se houver suspeita de defeito físico no HD/SSD, priorize backup antes de rodar reparos.',
       },
@@ -1247,7 +1309,16 @@ const audio: Flow = {
       'Nove em cada dez chamados de “PC sem som” são apenas o Windows mandando o áudio para a saída errada (como o monitor HDMI ou o alto-falante interno com o fone plugado).',
       ['O fone ou alto-falante correto está selecionado.', 'volume'],
       ['Outra saída estava marcada ou o fone nem aparece na lista.', 'saida'],
-      { visual: 'win-sound' },
+      {
+        visual: 'win-sound',
+        fallback: {
+          title: 'Configurações de Som não abrem?',
+          steps: [
+            'Clique no ícone de alto-falante perto do relógio e toque na setinha ao lado da barra de volume para ver qual saída está selecionada.',
+            'Ou pressione Windows + R, digite mmsys.cpl e verifique qual dispositivo tem o selo verde na aba Reprodução.',
+          ],
+        },
+      },
     ),
     volume: q(
       'Windows e fone estão sem mudo e com volume acima de zero?',
@@ -1307,7 +1378,7 @@ const audio: Flow = {
       ],
       'Faça uma chamada de teste ou reproduza o áudio no aplicativo original e confirme se o som sai no fone.',
       'Se apenas um aplicativo corporativo continuar mudo após revisar o Mixer e as configurações internas dele, acione o suporte do aplicativo informando nome, versão e qual saída funciona no Windows.',
-      { command: 'sndvol', visual: 'win-sound' },
+      { command: 'sndvol', commandId: 'sndvol', visual: 'win-sound' },
     ),
     dispositivo: result(
       'Reiniciar serviço de áudio e testar o fone',
@@ -1320,7 +1391,7 @@ const audio: Flow = {
       ],
       'Rode novamente o botão “Testar” em Sistema › Som (com volume baixo) e confirme se o tom é ouvido.',
       'Se o segundo fone também não sair som após reiniciar o serviço de áudio (ou se o driver mostrar erro no Gerenciador de Dispositivos), acione o N2/Hardware levando o resultado do teste cruzado e o nome do driver listado em devmgmt.msc.',
-      { command: 'net stop audiosrv && net start audiosrv', visual: 'cmd-services' },
+      { command: 'net stop audiosrv && net start audiosrv', commandId: 'net-audiosrv-restart', visual: 'cmd-services' },
     ),
   },
 }
@@ -1411,7 +1482,7 @@ const mic: Flow = {
       ],
       'Fale normalmente e confirme se as barrinhas verdes sobem ao lado do microfone na aba Gravação (mmsys.cpl) e no aplicativo de chamada.',
       'Se outro fone também não captar voz na máquina após checar mmsys.cpl e reiniciar o serviço de áudio, acione N2/Hardware com o modelo do PC, o modelo do headset e se o microfone interno do notebook também falhou.',
-      { command: 'net stop audiosrv && net start audiosrv', visual: 'cmd-services' },
+      { command: 'net stop audiosrv && net start audiosrv', commandId: 'net-audiosrv-restart', visual: 'cmd-services' },
     ),
   },
 }

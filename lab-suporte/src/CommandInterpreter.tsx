@@ -66,16 +66,18 @@ function InterpreterBody({ guide, showVisual = false }: { guide: CommandGuide; s
 
 export default function CommandInterpreter({
   command,
+  commandId,
   guide: provided,
   summaryLabel = 'Como interpretar este comando',
   showVisual = false,
 }: {
   command?: string
+  commandId?: string
   guide?: CommandGuide
   summaryLabel?: string
   showVisual?: boolean
 }) {
-  const guide = provided ?? findCommandGuide(command)
+  const guide = provided ?? findCommandGuide(command, commandId)
   if (!guide) return null
   return (
     <details className="why cmd-guide">

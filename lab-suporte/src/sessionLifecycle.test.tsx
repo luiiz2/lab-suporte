@@ -86,3 +86,52 @@ it('preserva a sessão ao perder o foco e descarta o diagnóstico somente após 
   expect(screen.queryByText('Diagnóstico pausado')).not.toBeInTheDocument()
   expect(localStorage.getItem('lab-tema')).toBe('dark')
 })
+
+it('reidrata e exibe a anotação da etapa ao avançar e clicar em Voltar', async () => {
+  render(<App />)
+  startDiagnosis()
+
+  const noteField = await screen.findByLabelText('Anotação desta etapa', {}, { timeout: 10000 })
+  fireEvent.change(noteField, { target: { value: 'IP visto: 169.254.12.9' } })
+  expect(noteField).toHaveValue('IP visto: 169.254.12.9')
+
+  // Avança para a etapa 2
+  fireEvent.click(screen.getByRole('button', { name: /Cabo de rede/ }))
+  expect(screen.getByLabelText('Anotação desta etapa')).toHaveValue('')
+
+  // Volta para a etapa 1 e verifica reidratação visual (details aberto + texto preservado)
+  fireEvent.click(screen.getByRole('button', { name: 'Voltar' }))
+  const restored = screen.getByLabelText('Anotação desta etapa')
+  expect(restored).toHaveValue('IP visto: 169.254.12.9')
+  expect(restored.closest('details')).toHaveAttribute('open')
+  expect(screen.getByText(/anotação salva/i)).toBeInTheDocument()
+
+  // Editar e esvaziar o campo não fecha o <details> na cara do técnico
+  fireEvent.change(restored, { target: { value: '' } })
+  expect(restored).toHaveValue('')
+  expect(restored.closest('details')).toHaveAttribute('open')
+})
+
+it('mantém selo e aviso N2 visíveis no roteiro aberto e permite pular etapa com Não se aplica', async () => {
+  render(<App />)
+
+  // 1. Roteiro N2 exibe selo N2 no topo e banner de aviso
+  fireEvent.change(search(), { target: { value: 'Visualizador de Eventos' } })
+  fireEvent.click(screen.getByRole('button', { name: /Análise estruturada de causa raiz no Visualizador de Eventos/ }))
+  expect(await screen.findByText(/Roteiro avançado \(N2\)/i, {}, { timeout: 10000 })).toBeInTheDocument()
+  expect(screen.getByText('N2')).toBeInTheDocument()
+
+  // Volta para a Home (pausa e descarta)
+  fireEvent.click(screen.getByRole('button', { name: 'Início' }))
+  vi.spyOn(window, 'confirm').mockReturnValueOnce(true)
+  fireEvent.click(screen.getByRole('button', { name: 'Descartar' }))
+  fireEvent.change(search(), { target: { value: '' } })
+
+  // 2. Computador lento P1 e P2 avançam com "Não se aplica · pular etapa" em vez de encerrar
+  fireEvent.click(screen.getByRole('button', { name: /Computador lento/ }))
+  expect(await screen.findByRole('heading', { name: /O PC está lento em todas as tarefas/ })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /Não se aplica · pular etapa/ }))
+  expect(screen.getByRole('heading', { name: /uso de disco fica em 95–100%/ })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: /Não se aplica · pular etapa/ }))
+  expect(screen.getByRole('heading', { name: /memória passa de 85%/ })).toBeInTheDocument()
+})

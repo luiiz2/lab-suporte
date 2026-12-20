@@ -1,16 +1,36 @@
+import { useState } from 'react'
 import { AlertCircle, CheckCircle2, ChevronDown, Monitor } from 'lucide-react'
+import { extractOperationalTerms } from './beginnerGuides'
 import { examples } from './examplesData'
 import { questionLearning, type VerificationExample } from './learning'
 
 export default function Examples({
   name,
   inline,
+  beginner = false,
 }: {
   name: string
   inline?: VerificationExample
+  beginner?: boolean
 }) {
+  const [openTerm, setOpenTerm] = useState<string | null>(null)
   const structured = inline ?? questionLearning[name]?.example
   if (structured) {
+    const terms = beginner
+      ? extractOperationalTerms(
+          [
+            structured.normal.label ?? '',
+            structured.normal.output,
+            structured.normal.cue,
+            structured.abnormal.label ?? '',
+            structured.abnormal.output,
+            structured.abnormal.cue,
+            structured.tip,
+          ].join(' '),
+          6,
+        )
+      : []
+    const activeTerm = terms.find((t) => t.term === openTerm)
     return (
       <details className="why sample">
         <summary>
@@ -39,6 +59,31 @@ export default function Examples({
         <p className="sample-tip">
           <b>O que observar:</b> {structured.tip}
         </p>
+        {terms.length > 0 && (
+          <div className="sample-terms">
+            <div className="term-chips">
+              {terms.map((entry) => {
+                const expanded = activeTerm?.term === entry.term
+                return (
+                  <button
+                    key={entry.term}
+                    type="button"
+                    className="term-chip"
+                    aria-expanded={expanded}
+                    onClick={() => setOpenTerm(expanded ? null : entry.term)}
+                  >
+                    O que é {entry.term}?
+                  </button>
+                )
+              })}
+            </div>
+            {activeTerm && (
+              <div className="term-def" role="status">
+                <b>{activeTerm.term}:</b> {activeTerm.definition}
+              </div>
+            )}
+          </div>
+        )}
         <small>Exemplos ilustrativos — nomes, IPs e textos variam conforme o equipamento e o ambiente.</small>
       </details>
     )
