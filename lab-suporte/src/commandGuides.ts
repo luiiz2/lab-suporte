@@ -884,6 +884,34 @@ export const commandGuides: CommandGuide[] = [
     match: /^Get-Printer\b/i,
   },
   {
+    id: 'net-spooler-restart',
+    shell: 'CMD',
+    command: 'net stop spooler && net start spooler',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Para e inicia novamente o serviço Spooler de Impressão local no Prompt de Comando para destravar uma fila local após cancelar trabalhos travados.',
+    syntaxParts: [
+      ['net stop spooler', 'Interrompe o serviço Spooler de Impressão nesta estação.'],
+      ['&&', 'No Prompt de Comando (CMD), executa o segundo comando somente se o primeiro terminar com êxito.'],
+      ['net start spooler', 'Inicia o serviço Spooler novamente para voltar a aceitar impressões.'],
+    ],
+    lookFor: [
+      ['Foi finalizado com êxito / Foi iniciado com êxito', 'Confirma que o serviço parou e voltou a rodar normalmente.'],
+      ['Erro de sistema 5 · Acesso negado', 'O Prompt de Comando foi aberto sem privilégio de Administrador.'],
+    ],
+    normalSample:
+      'O serviço de Spooler de Impressão está sendo finalizado.\nO serviço de Spooler de Impressão foi finalizado com êxito.\nO serviço de Spooler de Impressão está sendo iniciado.\nO serviço de Spooler de Impressão foi iniciado com êxito.',
+    abnormalSample: 'Erro de sistema 5.\nAcesso negado.',
+    pitfalls: [
+      'Nunca execute em um servidor de impressão compartilhado sem autorização e janela: derruba as filas de todos os usuários.',
+      'Requer Prompt de Comando aberto como Administrador. Em PowerShell antigo (5.1), o operador && gera erro de sintaxe — use CMD.',
+    ],
+    visual: 'cmd-services',
+    relatedFlows: ['impressora', 'spooler', 'compartilhada'],
+    match: /^net\s+(?:stop|start)\b/i,
+  },
+  {
     id: 'get-service',
     shell: 'PowerShell',
     command: 'Get-Service Spooler',
@@ -905,7 +933,7 @@ export const commandGuides: CommandGuide[] = [
     ],
     visual: 'cmd-services',
     relatedFlows: ['spooler', 'impressora', 'som'],
-    match: /^(?:Get-Service|Restart-Service|net\s+stop)\b/i,
+    match: /^(?:Get-Service|Restart-Service)\b/i,
   },
   {
     id: 'get-hotfix',

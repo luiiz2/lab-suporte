@@ -1,6 +1,6 @@
 import { diagramReference, securePrintReaderReference } from './diagramReferences'
 import { windowsReferences } from './windowsScreens'
-import { referencesForStep, supportReference, visualReference, type OfficialGuide } from './official'
+import { networkPtBrGuide, referencesForStep, supportReference, visualReference, type OfficialGuide } from './official'
 import { stepImageIds, type StepImageProps } from './stepImages'
 import type { VisualId } from './types'
 import type { SupportId } from './support'
@@ -19,7 +19,7 @@ const screenTopics: Partial<Record<VisualId, RegExp>> = {
   'win-devmgmt': /atualizar (?:o )?driver/i,
   'win-explorer': /explorador|Windows\s*\+\s*E|Este Computador/i,
   'win-hello-pin': /opções de entrada/i,
-  'win-network': /wi-fi|sem fio/i,
+  'win-network': /wi-fi|sem fio|ethernet|rede e internet/i,
   'win-onedrive-tray': /sincronização e backup|configurações do onedrive|backup de pastas/i,
   'win-onedrive-web': /compartilhar|configurações (?:do|de) link/i,
   'win-outlook-office': /trabalh(?:ar|ando) offline|enviar\/receber/i,
@@ -72,7 +72,7 @@ export function stepReferences(props: StepReferenceProps): OfficialGuide[] {
     guides.push(supportReference('outlookDisconnect'))
   }
   if (windows && /ethernet/i.test(text) && /rede e internet/i.test(text)) {
-    guides.push(supportReference('ethernet'))
+    guides.push(/802\.1x|eap|autentica/i.test(text) ? supportReference('ethernet') : networkPtBrGuide)
   }
   if (windows && /não incomodar/i.test(text)) guides.push(supportReference('dnd'))
   if (windows && /economia de (?:energia|bateria)/i.test(text)) guides.push(supportReference('batterySaver'))

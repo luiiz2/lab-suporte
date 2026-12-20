@@ -131,4 +131,12 @@
 .session .solution-cause summary { color: var(--blue); min-height: 38px; font-size: 13px; justify-content: flex-start }
 .session .solution-cause summary svg { margin-left: 6px }
 .session .solution-cause { margin-bottom: 0 }
+.session .solution-cause-beginner {
+  margin: 8px 0 12px;
+  padding: 4px 12px 10px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  border: 1px solid color-mix(in srgb, var(--blue) 26%, var(--line));
+}
+.session .solution-cause-beginner p { color: var(--ink); margin: 4px 0 0 }
 .session .solution-cause + h2 { margin-top: 6px }

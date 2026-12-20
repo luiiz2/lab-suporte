@@ -6,7 +6,6 @@ import { afterEach, expect, it, vi } from 'vitest'
 import Tools from './Tools'
 import Training from './Training'
 import { SearchBox } from './shared'
-import { empty } from './storage'
 
 afterEach(cleanup)
 
@@ -17,7 +16,8 @@ it('mantém uma categoria focável e ativa os painéis com setas, Home e End', (
       <Tools
         tab={tab}
         change={setTab}
-        inventory={{ db: empty, commit: () => true, initial: '' }}
+        checks={[]}
+        setChecks={() => {}}
       />
     )
   }
@@ -27,10 +27,10 @@ it('mantém uma categoria focável e ativa os painéis com setas, Home e End', (
   commands.focus()
 
   fireEvent.keyDown(commands, { key: 'ArrowLeft' })
-  const lastTab = screen.getByRole('tab', { name: 'Multi-fabricante', selected: true })
+  const lastTab = screen.getByRole('tab', { name: 'Cabeamento e Infra', selected: true })
   expect(lastTab).toHaveFocus()
   expect(tabs.filter((tab) => tab.tabIndex === 0)).toEqual([lastTab])
-  const panel = screen.getByRole('tabpanel', { name: 'Multi-fabricante' })
+  const panel = screen.getByRole('tabpanel', { name: 'Cabeamento e Infra' })
   expect(lastTab).toHaveAttribute('aria-controls', panel.id)
   expect(panel.tabIndex).toBe(0)
   expect(screen.getAllByRole('tabpanel')).toEqual([panel])
@@ -38,9 +38,9 @@ it('mantém uma categoria focável e ativa os painéis com setas, Home e End', (
   fireEvent.keyDown(lastTab, { key: 'Home' })
   expect(commands).toHaveFocus()
   fireEvent.keyDown(commands, { key: 'ArrowRight' })
-  const subnet = screen.getByRole('tab', { name: 'Sub-rede', selected: true })
-  expect(subnet).toHaveFocus()
-  fireEvent.keyDown(subnet, { key: 'End' })
+  const checklistsTab = screen.getByRole('tab', { name: 'Checklists', selected: true })
+  expect(checklistsTab).toHaveFocus()
+  fireEvent.keyDown(checklistsTab, { key: 'End' })
   expect(lastTab).toHaveFocus()
 })
 

@@ -3,6 +3,11 @@ import { flows, flowById, isQuestion } from './flows'
 import { questionLearning } from './learning'
 import { commands, glossaryByTerm } from './library'
 import { commandGuides, findCommandGuide } from './commandGuides'
+import {
+  sensitiveCommandWarning,
+  solutionBeginnerGuides,
+  solutionOperationalTerms,
+} from './beginnerGuides'
 import { hardwareAtlas } from './hardwareVisuals'
 import { visualIds } from './visuals/types'
 import { trainingCases } from './training/cases'
@@ -72,6 +77,37 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
         expect(g, `Sem guia para ${flow.id}.${nid}: ${node.command}`).toBeDefined()
       }
     }
+    const spoolerRestart = findCommandGuide('net stop spooler && net start spooler')
+    expect(spoolerRestart).toBeDefined()
+    expect(spoolerRestart?.shell).toBe('CMD')
+    expect(spoolerRestart?.privilege).toBe('Administrador')
+    expect(spoolerRestart?.command).toContain('net stop spooler')
+
+    const dhcpFinding = flowById.get('rede')!.nodes.dhcp
+    if (isQuestion(dhcpFinding)) throw Error('Esperado resultado em rede.dhcp')
+    const dhcpGuides = solutionBeginnerGuides(dhcpFinding, findCommandGuide(dhcpFinding.command))
+    expect(dhcpGuides.map((g) => g.id)).toEqual(
+      expect.arrayContaining(['preserve-static-ip', 'adapter-name', 'tcp-ipv4-path']),
+    )
+    const dhcpTerms = solutionOperationalTerms(dhcpFinding).map((t) => t.term)
+    expect(dhcpTerms).toEqual(expect.arrayContaining(['SSID', 'Ponto de parede', 'Endereço físico / MAC']))
+
+    const travadaFinding = flowById.get('impressora')!.nodes.travada
+    if (isQuestion(travadaFinding)) throw Error('Esperado resultado em impressora.travada')
+    const spoolerGuides = solutionBeginnerGuides(
+      travadaFinding,
+      findCommandGuide(travadaFinding.command),
+    )
+    expect(spoolerGuides.map((g) => g.id)).toEqual(
+      expect.arrayContaining(['cmd-admin', 'cmd-and-operator', 'pdf-print-image']),
+    )
+
+    expect(sensitiveCommandWarning('ipconfig /renew "Ethernet"')?.severity).toBe('warn')
+    expect(sensitiveCommandWarning('net stop spooler && net start spooler')?.severity).toBe('danger')
+    expect(sensitiveCommandWarning('ipconfig')).toBeUndefined()
+
+    const ipQuestion = flowById.get('rede')!.nodes.ip
+    expect(isQuestion(ipQuestion) && ipQuestion.fallback?.steps.length).toBeGreaterThanOrEqual(2)
   })
 
   it('mantém integridade do Atlas Visual de Componentes Físicos', () => {

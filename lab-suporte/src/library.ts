@@ -923,34 +923,168 @@ export const shortcuts = [
   ['Windows + Ctrl + Shift + B', 'Reinicia o driver de vídeo na hora sem fechar os programas abertos'],
   ['Windows + L', 'Bloqueia a tela na hora sempre que você se afastar do computador'],
 ]
+export interface ChecklistItemGuide {
+  where: string
+  alert: string
+}
+
+export interface ChecklistMeta {
+  procedureQuery?: string
+  procedureLabel?: string
+  items: ChecklistItemGuide[]
+}
+
+export const checklistMeta: ChecklistMeta[] = [
+  {
+    items: [
+      {
+        where: 'Alinhe com o usuário antes de fechar apps e confirme sincronização do OneDrive (ícone da nuvem perto do relógio).',
+        alert: 'Alerta: não prossiga se houver planilhas/sistemas abertos sem salvar ou sincronização pausada com erro.',
+      },
+      {
+        where: 'Inspecione a base e laterais do equipamento, fonte de energia e encaixes de vídeo/rede.',
+        alert: 'Alerta: poeira espessa nas grades, cheiro de queimado, cabo descascado ou pino torto exigem parada imediata.',
+      },
+      {
+        where: 'Abra Este Computador (Windows + E) para ver a barra do Disco Local (C:) e cheque a Central de Notificações.',
+        alert: 'Alerta: barra do disco C: vermelha (abaixo de 15% ou ~15 GB livres) ou aviso de integridade SMART do SSD.',
+      },
+      {
+        where: 'Windows + I › Windows Update e ícone de escudo (Segurança do Windows) perto do relógio.',
+        alert: 'Alerta: atualizações falhando repetidamente, reinicialização pendente antiga ou antivírus desativado/desatualizado.',
+      },
+      {
+        where: 'Peça para o usuário abrir o ERP/navegador, e-mail e pastas de rede habituais na sua frente.',
+        alert: 'Alerta: lentidão anormal ao abrir, erro de certificado ou tela travada ao logar.',
+      },
+      {
+        where: 'Registre no sistema de chamados o que foi verificado, atualizações pendentes ou desgaste físico observado.',
+        alert: 'Alerta: nunca inclua senhas, chaves de recuperação ou dados pessoais desnecessários no chamado.',
+      },
+    ],
+  },
+  {
+    items: [
+      {
+        where: 'Confira a etiqueta física colada no gabinete/base do notebook e confirme o serial via Get-CimInstance Win32_BIOS.',
+        alert: 'Alerta: etiqueta ausente, ilegível ou patrimônio divergente do chamado precisa ser reportado à gestão de ativos.',
+      },
+      {
+        where: 'Pressione Windows + R, digite winver e pressione Enter para conferir edição (Pro/Enterprise) e build.',
+        alert: 'Alerta: Windows Home em ambiente corporativo ou compilação fora do suporte da empresa.',
+      },
+      {
+        where: 'Verifique Windows Update, Gerenciador de Dispositivos (devmgmt.msc) e status do EDR/antivírus corporativo.',
+        alert: 'Alerta: triângulo amarelo em driver crítico (rede/vídeo/chipset) ou agente de segurança ausente.',
+      },
+      {
+        where: 'Teste cabo/Wi-Fi, confirme fuso horário (Hora e idioma) e rode dsregcmd /status ou nltest /sc_verify.',
+        alert: 'Alerta: relógio fora do horário (>5 min quebra Kerberos) ou estação fora do domínio/Entra ID.',
+      },
+      {
+        where: 'Confira apps homologados no Menu Iniciar, unidades mapeadas em Windows + E e filas em Impressoras e scanners.',
+        alert: 'Alerta: atalho quebrado, unidade de rede com X vermelho ou impressora apontando para porta WSD em vez de TCP/servidor.',
+      },
+      {
+        where: 'Deixe o próprio usuário digitar a senha, testar e-mail/Teams/sistema e assinar/confirmar o recebimento no chamado.',
+        alert: 'Alerta: nunca peça a senha do usuário nem entregue a estação logada na conta de suporte.',
+      },
+    ],
+  },
+  {
+    procedureQuery: 'Migração segura de estação',
+    procedureLabel: 'Ver passo a passo completo em Procedimentos',
+    items: [
+      {
+        where: 'Clique no ícone da nuvem do OneDrive perto do relógio e confira se aparece “Seus arquivos estão sincronizados”.',
+        alert: 'Alerta: arquivos pendentes, ícone com X vermelho ou pastas fora do backup (ex.: pasta raiz C:\\Projetos).',
+      },
+      {
+        where: 'No PC antigo, rode net use (pastas), Get-Printer (impressoras) e confira Aplicativos instalados (Windows + I › Aplicativos).',
+        alert: 'Alerta: esquecer sistemas legados, plugins fiscais ou impressoras fiscais/etiquetadoras específicos do setor.',
+      },
+      {
+        where: 'No PC novo, teste login do usuário, VPN, Outlook/webmail, abertura de arquivos na rede e uma página de teste.',
+        alert: 'Alerta: erro de acesso condicional/Intune, perfil temporário (C:\\Users\\TEMP) ou VPN sem rota interna.',
+      },
+      {
+        where: 'Confira Certificados (certmgr.msc), tokens A3 USB, leitores de crachá/código de barras e bases dock.',
+        alert: 'Alerta: certificado A1 salvo apenas no PC antigo que ainda precisa ser migrado pelo fluxo autorizado.',
+      },
+      {
+        where: 'Revise com o usuário Área de Trabalho, Documentos, Downloads, Favoritos do navegador e assinaturas de e-mail.',
+        alert: 'Alerta: nunca formate ou devolva o PC antigo antes da confirmação expressa do usuário.',
+      },
+      {
+        where: 'Anote patrimônio antigo e novo no chamado oficial e encaminhe a máquina recolhida pelo fluxo de estoque/TI.',
+        alert: 'Alerta: confirmar status do BitLocker/inventário antes de encerrar a entrega.',
+      },
+    ],
+  },
+  {
+    procedureQuery: 'impressora',
+    procedureLabel: 'Ver procedimento completo de impressora',
+    items: [
+      {
+        where: 'Veja a etiqueta frontal/traseira da impressora, anote o modelo exato e confira se usa cabo USB ou rede/servidor.',
+        alert: 'Alerta: painel com alerta físico (papel, tampa, toner) ou cabo solto impedem qualquer teste no Windows.',
+      },
+      {
+        where: 'Consulte a documentação da TI ou compare em um PC vizinho do mesmo setor o nome oficial da fila compartilhada.',
+        alert: 'Alerta: instalar fila errada ou sem permissão no AD gera erro de acesso negado ao imprimir.',
+      },
+      {
+        where: 'Windows + I › Bluetooth e dispositivos › Impressoras e scanners; se pedir driver, use apenas pacote homologado pela TI.',
+        alert: 'Alerta: nunca baixe drivers de sites de terceiros nem use driver genérico que quebre frente/verso ou bandeja.',
+      },
+      {
+        where: 'Em Propriedades da impressora › aba Portas, confirme se aponta para porta TCP/IP fixa, fila de servidor ou USB correta.',
+        alert: 'Alerta: porta WSD costuma deixar a impressora “Offline” após troca de IP ou reinício.',
+      },
+      {
+        where: 'Em Impressoras e scanners › selecione a impressora › Imprimir página de teste e retire a folha da bandeja.',
+        alert: 'Alerta: folha com caracteres ilegíveis (driver errado) ou trabalho preso na fila em “Erro”.',
+      },
+      {
+        where: 'Peça para o usuário imprimir 1 página real no app usado no dia a dia (ERP, PDF, Word) e registre fila/patrimônio no chamado.',
+        alert: 'Alerta: se só o PDF travar, oriente testar “Imprimir como imagem” no Adobe Reader.',
+      },
+    ],
+  },
+]
+
 export const tools = [
   'Comandos',
+  'Checklists',
+  'Glossário',
+  'Códigos de erro',
+  'Hardware',
+  'Multi-fabricante',
   'Sub-rede',
-  'Inventário',
   'CIDR',
   'Portas e protocolos',
   'IPs privados',
   'Cabeamento e Infra',
-  'Hardware',
-  'Checklists',
-  'Glossário',
-  'Códigos de erro',
-  'Multi-fabricante',
 ]
+
+export const toolGroups: { label: string; indices: number[] }[] = [
+  { label: 'Essenciais N1', indices: [0, 1, 2, 3, 4, 5] },
+  { label: 'Redes e Avançado', indices: [6, 7, 8, 9, 10] },
+]
+
 export const indexes = [
   commands.flat().join(' ') + ' destino porta tcp personalizado linux bash systemd nmcli klist nltest',
+  checklists.flat().join(' '),
+  glossary.flat().join(' '),
+  errorCodes.map((e) => [e.code, e.area, e.summary, e.check].join(' ')).join(' '),
+  parts.flat().join(' ') +
+    ' conversor bytes mb gb gib mib armazenamento memória hdmi displayport vga dvi usb-c thunderbolt dimm so-dimm ddr4 ddr5 nvme sata m.2 placa-mae cmos tpm fonte atx eps pcie led power keystone sfp fusora toner rolete kensington pinhole',
+  'dell lenovo hp acer asus apple mac brother epson ricoh kyocera bios uefi boot epsa vantage service tag led bipe dock',
   'calculadora ipv4 máscara sub-rede broadcast wildcard gateway vlsm',
-  'patrimônio equipamento etiqueta inventário',
   'conversor máscara prefixo cidr',
   ports.flat().join(' ') + ' ' + httpCodes.flat().join(' ') + ' http erro web proxy',
   ranges.flat().join(' ') + ' ' + specialRanges.flat().join(' ') + ' mac oui aleatorio randomico nac',
   'T568A T568B cabo RJ45 pinagem cores poe 802.3af 802.3at cat6 cat6a fibra sfp wifi canais osi camada',
-  parts.flat().join(' ') +
-    ' conversor bytes mb gb gib mib armazenamento memória hdmi displayport vga dvi usb-c thunderbolt dimm so-dimm ddr4 ddr5 nvme sata m.2 placa-mae cmos tpm fonte atx eps pcie led power keystone sfp fusora toner rolete kensington pinhole',
-  checklists.flat().join(' '),
-  glossary.flat().join(' '),
-  errorCodes.map((e) => [e.code, e.area, e.summary, e.check].join(' ')).join(' '),
-  'dell lenovo hp acer asus apple mac brother epson ricoh kyocera bios uefi boot epsa vantage service tag led bipe dock',
 ]
 export const glossaryByTerm = new Map<string, string>(glossary.map(([term, def]) => [term, def]))
 export const normalizedToolIndexes = indexes.map((idx, i) => normalize(tools[i] + ' ' + idx))

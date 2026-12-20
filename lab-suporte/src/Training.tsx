@@ -37,7 +37,6 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
   const [retryIds, setRetryIds] = useState<string[] | null>(null)
   const [index, next] = useState(0)
   const [results, record] = useState<number[]>([])
-  const [best, setBest] = useState<Record<number, number>>({})
 
   const levelCounts = useMemo(
     () =>
@@ -79,11 +78,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
   }
 
   function advance() {
-    const nextIdx = index + 1
-    if (nextIdx >= items.length && category === 'Todas' && !retryIds) {
-      setBest((prev) => ({ ...prev, [level]: Math.max(prev[level] ?? 0, score) }))
-    }
-    next(nextIdx)
+    next(index + 1)
     window.scrollTo(0, 0)
   }
 
@@ -97,7 +92,10 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
       <h1 ref={levelsHeading} tabIndex={-1}>
         Treinamento
       </h1>
-      {level < 0 && mode === 'quiz' && <p className="small">Treino sem alterações no computador. A pontuação vale só nesta sessão.</p>}
+      <p className="page-subtitle">
+        Simule chamados reais sem risco de errar no computador de alguém.
+      </p>
+      {level < 0 && mode === 'quiz' && <p className="small">A pontuação vale apenas na rodada atual.</p>}
       <div className="pills pills-spaced" role="group" aria-label="Modo de treinamento">
         <button
           type="button"
@@ -134,7 +132,6 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
           </label>
           {trainingLevels.map((l, j) => {
             const count = levelCounts[j]
-            const totalInLevel = trainingCases.filter((c) => c.level === j).length
             return (
               <button
                 key={l}
@@ -146,9 +143,6 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                 <strong>{l}</strong>
                 <span>
                   {count} {count === 1 ? 'questão' : 'questões'}
-                  {category === 'Todas' && best[j] !== undefined
-                    ? ' · melhor: ' + best[j] + '/' + totalInLevel
-                    : ''}
                 </span>
               </button>
             )

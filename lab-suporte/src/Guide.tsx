@@ -14,6 +14,7 @@ export default function Guide({
   return (
     <>
       <h1>Como usar</h1>
+      <p className="page-subtitle">Boas práticas de atendimento, postura e segurança.</p>
       <div className="panel quick-guide">
         <ol>
           <li><span>Em <b>Diagnóstico</b>, busque o problema e selecione o sintoma.</span></li>
@@ -23,7 +24,7 @@ export default function Guide({
         </ol>
         <p className="guide-notice">
           Nunca peça ou anote senhas, códigos de verificação ou chaves de recuperação.
-          Copie o chamado antes de sair ou recarregar a página.
+          Copie o resumo antes de sair ou recarregar a página.
         </p>
         <details>
           <summary>Corrigir uma resposta ou pausar <ChevronDown /></summary>
@@ -39,15 +40,15 @@ export default function Guide({
         <details>
           <summary>Registrar o chamado ou encaminhar ao N2 <ChevronDown /></summary>
           <p>
-            Na solução, escolha <b>Gerar texto para chamado (opcional)</b>. Informe o número real,
-            se houver. Copie o texto completo ou compacto e cole no sistema de chamados.
+            Na solução, use <b>Copiar resumo das verificações</b> para copiar o problema, as
+            respostas dadas e a solução encontrada e colar no sistema oficial de chamados.
           </p>
           <p>
             Se faltar permissão ou a falha depender da rede ou do servidor, envie ao N2 o patrimônio,
             o horário, o erro exato e os testes feitos. Retire dados pessoais desnecessários.
           </p>
           <p>
-            Depois de registrar, use <b>Limpar cópia</b> e <b>Concluir e voltar</b>.
+            Depois de colar no sistema oficial, use <b>Concluir e voltar</b>.
           </p>
         </details>
         <details>
@@ -104,26 +105,22 @@ export default function Guide({
             O HTML portátil também funciona sem instalação em navegadores compatíveis.
           </p>
           <p>
-            Roteiros, inventário, treino e ferramentas funcionam offline.
+            Roteiros, treino e ferramentas funcionam offline.
             Para atualizar o aplicativo ou testar sites, VPN e e-mail, conecte-se à rede.
           </p>
         </details>
         <details>
-          <summary>Privacidade e fim da sessão <ChevronDown /></summary>
+          <summary>Privacidade e dados da sessão <ChevronDown /></summary>
           <p>
-            Trocar de aba mantém os dados. <b>Ocultar</b> apenas esconde a tela.
-            Concluir ou descartar remove o diagnóstico atual.
+            O diagnóstico pausado e as marcações de listas ficam apenas na memória desta aba.
+            Trocar de aba mantém o andamento; concluir ou descartar remove o diagnóstico atual.
           </p>
           <p>
-            <b>Encerrar sessão</b>, sair da página, recarregar ou fechar a aba também apaga o
-            inventário e as listas. O navegador pode manter o tema, o modo iniciante e os arquivos offline.
-          </p>
-          <p>
-            <b>Limpar cópia</b> substitui o conteúdo atual da área de transferência.
-            O sistema pode guardar um histórico das cópias.
+            Sair da página, recarregar ou fechar a aba apaga tudo automaticamente. O navegador
+            pode manter apenas o tema, o modo iniciante e os arquivos offline.
           </p>
         </details>
-        <p className="small">Lab de Suporte 5.0.1 · Luiz Artur</p>
+        <p className="small">Lab de Suporte 5.1 · Luiz Artur</p>
       </div>
     </>
   )

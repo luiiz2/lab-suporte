@@ -2,6 +2,15 @@
 .reference-filters summary { color: var(--blue); min-height: 36px }
 .proc-head-main { display: flex; flex-direction: column; gap: 4px }
 .proc-head-main strong { order: -1 }
+.proc-summary-preview {
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--muted);
+  font-weight: 400;
+}
 .proc-card .proc-step { padding: 0 10px; background: var(--paper); border-radius: 6px }
 .step-header, .step-header button { display: flex; gap: 10px; align-items: center }
 .step-header input { width: 20px; height: 20px; flex-shrink: 0; accent-color: var(--blue); margin: 0 }
@@ -23,29 +32,98 @@
   }
 }
 
+.tool-groups {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.tool-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.tool-group-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
 .tool-view .tooltabs {
-  overflow-x: auto;
-  flex-wrap: nowrap;
-  padding-bottom: 5px;
-  gap: 0;
-  scrollbar-width: thin;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
 }
 .tool-view .tooltabs button {
   flex: none;
-  min-height: 40px;
-  padding-inline: 12px;
-  border: none;
-  border-radius: 0;
-  border-bottom: 2px solid var(--line);
-  background: transparent;
+  min-height: 34px;
+  padding: 5px 11px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
   color: var(--muted);
+  font-size: 12.5px;
+}
+.tool-view .tooltabs button:hover {
+  border-color: var(--blue);
+  color: var(--ink);
 }
 .tool-view .tooltabs button[aria-selected="true"] {
-  color: var(--blue);
-  background: var(--paper);
-  border-bottom-color: currentColor;
+  color: #ffffff;
+  background: var(--accent-bg);
+  border-color: var(--accent-bg);
 }
-.tool-view .tooltabs button:focus-visible { outline-offset: -3px }
+.tool-view .tooltabs button:focus-visible { outline-offset: 2px }
+.tool-crosslink {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  padding: 8px 10px;
+  margin: 8px 0 6px;
+  border-radius: var(--radius-sm);
+  background: var(--soft);
+  border: 1px solid color-mix(in srgb, var(--blue) 28%, var(--line));
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.tool-crosslink .link {
+  min-height: 28px;
+  font-size: 12.5px;
+}
+.check-item {
+  border-top: 1px solid var(--line);
+  padding: 4px 0;
+}
+.check-item:first-of-type {
+  border-top: 0;
+}
+.check-tip {
+  margin: 0 0 4px 28px;
+}
+.check-tip summary {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--blue);
+  min-height: 28px;
+  justify-content: flex-start;
+}
+.check-tip[open] summary svg {
+  transform: rotate(180deg);
+}
+.check-tip p {
+  margin: 4px 0;
+  font-size: 12.5px;
+  color: var(--ink);
+}
+.check-tip .check-alert {
+  color: var(--amber);
+  font-weight: 500;
+}
 .tool-view .cmd { margin: 0; padding: 12px 0; border-top: 1px solid var(--line) }
 .tool-view .cmd > p { margin: 4px 0; font-size: 13px }
 .tool-view .cmd-guide { margin: 0; padding: 0; border: none; background: transparent }

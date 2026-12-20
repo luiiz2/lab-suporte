@@ -69,3 +69,17 @@ it('mantém uma referência visual pertinente em cada um dos 150 casos', () => {
   expect(references[0]?.caption).toContain('Ilustração didática')
   expect(references[0]?.source).toBeUndefined()
 })
+
+it('mostra ilustração de ipconfig em rede.ip, PT-BR em rede.start e rótulo curto em hw-network-physical', () => {
+  const rede = flowById.get('rede')!
+  const ipRefs = stepReferences({ ...rede.nodes.ip, flowId: 'rede', nodeId: 'ip' })
+  expect(ipRefs[0]?.title).toContain('ipconfig')
+  expect(ipRefs.some((r) => /Wi-Fi nas configurações rápidas/i.test(r.title))).toBe(false)
+
+  const startRefs = stepReferences({ ...rede.nodes.start, flowId: 'rede', nodeId: 'start' })
+  expect(startRefs[0]?.caption).toContain('em português')
+
+  const caboRefs = stepReferences({ ...rede.nodes.cabo, flowId: 'rede', nodeId: 'cabo' })
+  const hwNet = caboRefs.find((r) => r.tabLabel === 'Cabos e portas')
+  expect(hwNet).toBeDefined()
+})

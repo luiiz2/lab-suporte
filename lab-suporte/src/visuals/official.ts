@@ -18,6 +18,8 @@ import winTaskbar from '../assets/official/win-taskbar.webp'
 import winTaskmgr from '../assets/official/win-taskmgr.webp'
 import winTeamsDevices from '../assets/official/win-teams-devices.webp'
 import winUac from '../assets/official/win-uac.webp'
+import cmdIpconfigDidactic from '../assets/visuals/cmd-ipconfig.webp'
+import winNetworkDidactic from '../assets/visuals/win-network.webp'
 
 export type OfficialGuide = {
   src: string
@@ -141,11 +143,42 @@ export const officialByVisual: Partial<Record<VisualId, OfficialGuide>> = {
   ),
 }
 
+export const networkPtBrGuide: OfficialGuide = {
+  src: winNetworkDidactic,
+  title: 'Rede e Internet · Ethernet e Wi-Fi (PT-BR)',
+  alt: 'Ilustração didática da tela Configurações › Rede e internet do Windows 11 em português mostrando Wi-Fi, Ethernet, perfil público/privado, proxy e propriedades de IP/DNS.',
+  caption: 'Ilustração didática · Tela Rede e Internet do Windows 11 em português (Ethernet, Wi-Fi e Propriedades).',
+  tabLabel: 'Rede e Internet',
+  source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/fix-ethernet-connection-problems-in-windows',
+  sourceLabel: 'Documentação oficial',
+  points: [
+    'Em Estado da conexão (1), confira se o PC usa Wi-Fi ou Ethernet (cabo) e o status exibido.',
+    'Em Propriedades (4), confira Atribuição de IP (DHCP), Endereço IPv4 e Servidores DNS sem precisar do CMD.',
+  ],
+}
+
+export const cmdIpconfigGuide: OfficialGuide = {
+  src: cmdIpconfigDidactic,
+  title: 'Prompt de Comando · Saída do ipconfig /all',
+  alt: 'Ilustração didática do Prompt de Comando do Windows mostrando a saída do ipconfig /all com destaque para DHCP Habilitado, Endereço IPv4, Gateway Padrão e Servidores DNS.',
+  caption: 'Ilustração didática · Exemplo fictício de saída do comando ipconfig no Prompt de Comando.',
+  tabLabel: 'Exemplo ipconfig',
+  points: [
+    'DHCP Habilitado = Sim indica IP automático; Não indica IP fixo (não rode /renew sem autorização).',
+    'Endereço IPv4 começando em 169.254.x.x (APIPA) indica falha ao receber IP do servidor DHCP.',
+    'Gateway Padrão preenchido e Servidores DNS válidos confirmam a configuração de rede recebida.',
+  ],
+}
+
+const didacticByVisual: Partial<Record<VisualId, OfficialGuide>> = {
+  'cmd-ipconfig': cmdIpconfigGuide,
+  'win-network': networkPtBrGuide,
+}
+
 const supportByVisual: Partial<Record<VisualId, SupportId>> = {
   'win-bsod': 'stop',
   'win-update': 'update',
   'win-display-settings': 'displayBrightness',
-  'win-network': 'wifi',
   'win-onedrive-web': 'onedriveShare',
   'win-outlook-office': 'outlookOffline',
   'win-vpn': 'vpnSettings',
@@ -162,9 +195,7 @@ export const supportByStep: Partial<Record<string, SupportId | SupportId[]>> = {
   'vpn.estado': ['vpnProfile', 'vpnSettings'],
   'compartilhada.local': 'share',
   'pasta.mapa': 'map',
-  'rede.start': ['ethernet', 'wifi'],
   'rede.wifi': 'wifi',
-  'rede.cabo': 'ethernet',
   'disco.start': 'diskAlert',
   'disco.risco': 'diskAlert',
   'disco.uso': 'drive',
@@ -201,6 +232,8 @@ export function supportReference(id: SupportId): OfficialGuide {
 }
 
 export function visualReference(id: VisualId): OfficialGuide | undefined {
+  const didactic = didacticByVisual[id]
+  if (didactic) return didactic
   const supportId = supportByVisual[id]
   if (supportId) return supportReference(supportId)
   const official = officialByVisual[id]
@@ -208,13 +241,16 @@ export function visualReference(id: VisualId): OfficialGuide | undefined {
   const hardware = hardwareReferences[id]
   return hardware && {
     ...hardware,
-    tabLabel: id === 'hw-rj45-leds' ? 'Cabo RJ-45' : undefined,
+    tabLabel: hardware.tabLabel ?? (id === 'hw-rj45-leds' ? 'Cabo RJ-45' : undefined),
     caption: 'Referência de hardware. Confira o manual do modelo.',
   }
 }
 
 export function referencesForStep(flowId: string, nodeId: string): OfficialGuide[] {
-  const ids = supportByStep[flowId + '.' + nodeId]
+  const stepKey = flowId + '.' + nodeId
+  if (stepKey === 'rede.start') return [networkPtBrGuide, supportReference('wifi')]
+  if (stepKey === 'rede.cabo') return [networkPtBrGuide]
+  const ids = supportByStep[stepKey]
   if (!ids) return []
   return (Array.isArray(ids) ? ids : [ids]).map(supportReference)
 }

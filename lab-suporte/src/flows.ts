@@ -12,7 +12,6 @@ import { multiVendorFlows } from './catalog/multiVendor'
 import { linuxSupportFlows } from './catalog/linuxSupport'
 import { advancedN2Flows } from './catalog/advancedN2'
 import { normalize } from './tickets'
-import { registerFlowLookup } from './storage'
 export * from './model'
 
 const internet: Flow = {
@@ -75,7 +74,19 @@ const internet: Flow = {
       'Sem um IP válido entregue pelo DHCP (serviço que distribui endereços automaticamente) e sem o Gateway Padrão, a máquina fica ilhada e nenhum pacote sai da rede local.',
       ['IPv4 normal (não é 169.254.x.x nem 0.0.0.0) e Gateway Padrão preenchido.', 'gateway'],
       ['IPv4 começa com 169.254.x.x, está em 0.0.0.0 ou Gateway está vazio.', 'dhcp'],
-      { command: 'ipconfig', visual: 'cmd-ipconfig' },
+      {
+        command: 'ipconfig',
+        visual: 'cmd-ipconfig',
+        fallback: {
+          title: 'Sem acesso ao Prompt de Comando (CMD bloqueado)?',
+          steps: [
+            'Abra Windows + I › Rede e Internet › clique em Ethernet ou Wi-Fi › Propriedades.',
+            'Role até a seção de propriedades de rede e leia “Endereço IPv4” e “Atribuição de IP”.',
+            'Se o IPv4 começar por 169.254.x.x ou estiver vazio, volte acima e escolha Não; se estiver válido, escolha Sim.',
+          ],
+          note: 'Alternativa gráfica: funciona mesmo quando a política da empresa bloqueia o CMD.',
+        },
+      },
     ),
     gateway: q(
       'O Gateway Padrão responde ao ping?',
@@ -86,7 +97,18 @@ const internet: Flow = {
       'O ping usa pacotes ICMP (mensagens simples de teste de conectividade) para verificar se o PC conversa com o roteador local. Algumas redes bloqueiam ICMP por segurança, então validamos isso no próximo passo se falhar.',
       ['Veio resposta do próprio gateway com tempo (ms) e TTL.', 'externo'],
       ['Só apareceu tempo esgotado, erro geral ou destino inacessível.', 'comparar'],
-      { command: 'ping 192.168.1.1', visual: 'cmd-ping' },
+      {
+        command: 'ping 192.168.1.1',
+        visual: 'cmd-ping',
+        fallback: {
+          title: 'CMD ou ping bloqueados nesta estação?',
+          steps: [
+            'Abra o navegador da empresa em janela anônima (Ctrl + Shift + N) e tente abrir a intranet ou um sistema interno.',
+            'Se abrir normalmente, a rede local está ativa mesmo sem testar ping; caso contrário, escolha Não para isolar a falha sem depender do ping.',
+          ],
+          note: 'O botão Não já leva para o teste direto de abertura do sistema interno.',
+        },
+      },
     ),
     comparar: q(
       'Mesmo sem ping, o site ou sistema interno abre?',
@@ -119,7 +141,18 @@ const internet: Flow = {
       'O DNS (Domain Name System) funciona como a agenda telefônica da internet: traduz nomes em números IP. Se o ping por IP funciona e o nslookup falha, o problema é resolução de nomes.',
       ['O bloco final trouxe o nome consultado e pelo menos um endereço IP.', 'app'],
       ['Deu tempo esgotado (timed out), SERVFAIL ou não encontrou o domínio.', 'dnsFalha'],
-      { command: 'nslookup google.com', visual: 'cmd-nslookup' },
+      {
+        command: 'nslookup google.com',
+        visual: 'cmd-nslookup',
+        fallback: {
+          title: 'Sem acesso ao CMD para rodar nslookup?',
+          steps: [
+            'Abra o Chrome ou Edge em aba anônima (Ctrl + Shift + N) e tente acessar dois sites conhecidos.',
+            'Leia o código de erro no rodapé da página: erros como DNS_PROBE_FINISHED_NXDOMAIN ou ERR_NAME_NOT_RESOLVED confirmam falha de DNS (marque Não).',
+          ],
+          note: 'O código de erro do navegador ajuda a identificar falha de DNS sem precisar do terminal.',
+        },
+      },
     ),
     adaptador: result(
       'Restabelecer o Wi-Fi neste computador',
@@ -163,14 +196,14 @@ const internet: Flow = {
       'Renovar endereço IP (falha de DHCP / APIPA)',
       'Um IPv4 169.254.x.x pode indicar que a interface não recebeu uma concessão DHCP. A falta de gateway também pode vir da configuração manual ou do escopo da rede.',
       [
-        'Em ipconfig /all, confirme “DHCP Habilitado: Sim” no adaptador ativo. Preserve IP fixo e encaminhe divergências a Redes.',
-        'Só presencialmente ou com canal alternativo, digite ipconfig /renew seguido do nome exato do adaptador entre aspas.',
+        'Em ipconfig /all, confirme “DHCP Habilitado: Sim” no adaptador ativo. Se estiver “Não” (IP fixo), pare aqui e encaminhe a Redes.',
+        'Só presencialmente ou com canal alternativo, execute ipconfig /renew "Ethernet" (troque "Ethernet" pelo nome exato do adaptador visto em ipconfig /all, ex.: "Wi-Fi").',
         'Rode ipconfig novamente e confira se o Endereço IPv4 saiu de 169.254.x.x e se o Gateway Padrão foi preenchido.',
         'Se ainda falhar, compare com uma estação do mesmo ponto ou SSID e anote o erro retornado pelo comando.',
       ],
       'Execute ipconfig e confirme IPv4 válido da rede corporativa, Gateway preenchido e acesso a um site ou sistema interno.',
       'Se continuar em 169.254.x.x após renovar o IP e conferir o TCP/IPv4, acione a equipe de Redes levando o endereço físico/MAC (de ipconfig /all), o número do ponto de parede/SSID e se colegas próximos também perderam o IP.',
-      { command: 'ipconfig /all', visual: 'cmd-ipconfig' },
+      { command: 'ipconfig /renew "Ethernet"', visual: 'cmd-ipconfig-renew' },
     ),
     local: result(
       'Gateway sem resposta e sistema interno inacessível',
@@ -268,12 +301,24 @@ const printer: Flow = {
       'Há documento preso em “Erro” ou “Excluindo”?',
       [
         'Em Impressoras e scanners, selecione a impressora e clique em Abrir fila de impressão. Confira o primeiro documento.',
-        'Se a fila estiver vazia ou sem bloqueio, marque Não.',
+        'Se a fila estiver vazia ou sem bloqueio, marque Fila vazia / livre.',
       ],
       'Um único documento corrompido parado no topo trava todos os demais; identificar isso primeiro evita mexer em driver ou aplicativo à toa.',
       ['Sim, há documento travado em Erro ou Excluindo na fila.', 'travada'],
       ['Não, a fila está vazia (ou sem trabalho travado).', 'teste'],
-      { visual: 'win-printer-queue', yesLabel: 'Há trabalho preso', noLabel: 'Fila vazia / livre' },
+      {
+        visual: 'win-printer-queue',
+        yesLabel: 'Há trabalho preso',
+        noLabel: 'Fila vazia / livre',
+        fallback: {
+          title: 'Configurações bloqueadas ou a fila não abriu?',
+          steps: [
+            'Procure o ícone pequeno de impressora perto do relógio (seta ^ na barra de tarefas) e clique duas vezes nele para ver os documentos pendentes.',
+            'Você também pode abrir Windows + R, digitar control printers e clicar duas vezes na impressora.',
+          ],
+          note: 'Se nenhum documento aparecer preso, volte acima e marque Fila vazia / livre.',
+        },
+      },
     ),
     teste: q(
       'A página de teste do Windows imprime normalmente?',
@@ -406,18 +451,30 @@ const slow: Flow = {
       'Em Processos, o uso de disco fica em 95–100%?',
       [
         'Pressione Ctrl + Shift + Esc › aba Processos e observe a coluna Disco durante ~30 segundos (ignore picos rápidos de 2 segundos).',
-        'Se o Disco estiver baixo/normal, marque Não para conferir a coluna Memória (RAM) logo ao lado.',
+        'Se o Disco estiver baixo/normal, marque Disco normal para conferir a coluna Memória (RAM) logo ao lado.',
       ],
       'Disco cravado em 100% paralisa todo o sistema (HDD mecânico, Windows Update, antivírus ou espaço quase esgotado) e precisa ser isolado antes de mexer em RAM ou CPU.',
       ['Sim, a coluna Disco fica travada em 95%–100% contínuo.', 'io'],
       ['Não, o uso de Disco está baixo/normal.', 'memoria'],
-      { visual: 'win-taskmgr', yesLabel: 'Disco em 95–100%', noLabel: 'Disco normal' },
+      {
+        visual: 'win-taskmgr',
+        yesLabel: 'Disco em 95–100%',
+        noLabel: 'Disco normal',
+        fallback: {
+          title: 'Gerenciador de Tarefas bloqueado ou não abre?',
+          steps: [
+            'Abra Windows + E › Este Computador e verifique se a barra do Disco Local (C:) está vermelha (quase cheia).',
+            'Observe se o LED de atividade do disco no gabinete/notebook fica aceso sem piscar e se janelas simples (como Explorador) congelam ao abrir.',
+          ],
+          note: 'Se C: estiver no vermelho ou o sistema travar ao abrir qualquer pasta, o gargalo de disco é o suspeito principal.',
+        },
+      },
     ),
     memoria: q(
       'A memória passa de 85% no Gerenciador de Tarefas?',
       [
         'Na mesma aba Processos, olhe o topo da coluna Memória ou abra Desempenho › Memória para ver quanto resta em “Disponível”.',
-        'Se a RAM tiver folga, marque Não para checar CPU, aquecimento ou outra causa.',
+        'Se a RAM tiver folga, marque RAM normal para checar CPU, aquecimento ou outra causa.',
       ],
       'Quando a RAM passa de 85%–90%, o Windows começa a paginar no disco e qualquer troca de janela congela.',
       ['Sim, a Memória RAM está acima de 85%–90% (quase sem memória livre).', 'ram'],
@@ -1482,7 +1539,6 @@ export const flows: Flow[] = [
   ...advancedN2Flows,
 ]
 export const flowById = new Map<string, Flow>(flows.map((f) => [f.id, f]))
-registerFlowLookup((id) => flowById.get(id))
 export const flowSearch = new Map<string, string>(
   flows.map((f) => [f.id, normalize([f.title, f.keywords, f.description].join(' '))]),
 )

@@ -1,26 +1,19 @@
-import { Check, Copy, Eraser, Search, X } from 'lucide-react'
+import { Check, Copy, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 
 export function CopyButton({
   text,
   label = 'Copiar',
-  sensitive = false,
 }: {
   text: string
   label?: string
-  sensitive?: boolean
 }) {
   const [copiedText, setCopiedText] = useState<string>()
   const [copyFailed, setCopyFailed] = useState(false)
-  const [cleared, setCleared] = useState(false)
-  const [hasCopied, setHasCopied] = useState(false)
-  const copyButton = useRef<HTMLButtonElement>(null)
   const copyTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
-  const clearTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
   useEffect(
     () => () => {
       clearTimeout(copyTimer.current)
-      clearTimeout(clearTimer.current)
     },
     [],
   )
@@ -29,33 +22,16 @@ export function CopyButton({
       await navigator.clipboard.writeText(text)
       setCopiedText(text)
       setCopyFailed(false)
-      setCleared(false)
-      if (sensitive) setHasCopied(true)
       clearTimeout(copyTimer.current)
       copyTimer.current = setTimeout(() => setCopiedText(undefined), 2300)
     } catch {
       setCopiedText(undefined)
       setCopyFailed(true)
-      setCleared(false)
-    }
-  }
-  async function clearClipboard() {
-    try {
-      await navigator.clipboard.writeText('')
-      copyButton.current?.focus()
-      setHasCopied(false)
-      setCleared(true)
-      setCopiedText(undefined)
-      setCopyFailed(false)
-      clearTimeout(clearTimer.current)
-      clearTimer.current = setTimeout(() => setCleared(false), 2600)
-    } catch {
-      setCleared(false)
     }
   }
   return (
     <>
-      <button ref={copyButton} type="button" className="secondary" onClick={copy}>
+      <button type="button" className="secondary" onClick={copy}>
         {copiedText === text ? (
           <>
             <Check />
@@ -68,23 +44,10 @@ export function CopyButton({
           </>
         )}
       </button>
-      {sensitive && hasCopied && (
-        <button
-          className="link"
-          type="button"
-          title="Apagar o texto do chamado da área de transferência após colar no sistema oficial"
-          onClick={clearClipboard}
-        >
-          <Eraser />
-          Limpar cópia
-        </button>
-      )}
-      <span className={cleared ? 'small copy-status' : 'sr-only'} role="status">
-        {cleared
-          ? 'Área de transferência limpa.'
-          : copyFailed
-            ? 'Cópia automática indisponível. Selecione e copie o texto manualmente.'
-            : copiedText === text && 'Texto copiado.'}
+      <span className="sr-only" role="status">
+        {copyFailed
+          ? 'Cópia automática indisponível. Selecione e copie o texto manualmente.'
+          : copiedText === text && 'Texto copiado.'}
       </span>
       {copyFailed && (
         <label>

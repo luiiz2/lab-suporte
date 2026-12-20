@@ -1,7 +1,7 @@
 import './reference.css'
 import type { VisualId } from './visuals/types'
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { ChevronDown, ArrowRight } from 'lucide-react'
+import { ChevronDown, ArrowRight, Terminal } from 'lucide-react'
 import { subnetDetails, sameSubnet, cidr } from './subnet'
 import {
   sanitizeHost,
@@ -13,6 +13,7 @@ import {
 } from './utils'
 import {
   cableCategories,
+  checklistMeta,
   checklists,
   commands,
   errorCodes,
@@ -29,13 +30,14 @@ import {
   ports,
   ranges,
   specialRanges,
+  toolGroups,
   tools,
   wifiChannels,
 } from './library'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
 import { matchNormalized, normalize, queryWords } from './tickets'
 import { SearchBox, CopyButton, DataTable } from './shared'
-import Inventory, { type InventoryProps } from './Inventory'
+import StepText from './StepText'
 import VisualGuide from './VisualGuide'
 import CommandInterpreter from './CommandInterpreter'
 import { findCommandGuide } from './commandGuides'
@@ -77,20 +79,26 @@ function CableViews() {
 export default function Tools({
   tab,
   change,
-  inventory,
+  checks,
+  setChecks,
+  initial = '',
   startFlow,
+  openProcedure,
 }: {
   tab: number
   change: (n: number) => void
-  inventory: InventoryProps
+  checks: string[]
+  setChecks: (next: string[]) => void
+  initial?: string
   startFlow?: (f: FlowSummary) => void
+  openProcedure?: (query: string) => void
 }) {
   const tabsId = useId()
   const tabButtons = useRef<Array<HTMLButtonElement | null>>([])
   const [ip, set] = useState(''),
     [peer, setPeer] = useState(''),
     [mask, convert] = useState(''),
-    [term, find] = useState(inventory.initial),
+    [term, find] = useState(initial),
     [shell, setShell] = useState<'Todos' | 'CMD' | 'PowerShell' | 'Bash'>('Todos'),
     [targetHost, setTargetHost] = useState(''),
     [targetPort, setTargetPort] = useState(''),
@@ -101,7 +109,6 @@ export default function Tools({
     [hwZone, setHwZone] = useState<HardwareZone>('Todos'),
     [vendorKind, setVendorKind] = useState<'Todos' | VendorKind>('Todos')
 
-  const { db, commit } = inventory
   const safeHost = useMemo(() => sanitizeHost(targetHost), [targetHost])
   const safePort = useMemo(() => sanitizePort(targetPort), [targetPort])
   const storage = useMemo(() => convertStorage(sizeRaw, sizeUnit), [sizeRaw, sizeUnit])
@@ -115,8 +122,8 @@ export default function Tools({
   const words = useMemo(() => queryWords(term), [term])
 
   const list = useMemo(() => {
-    const source = tab === 0 ? commands : tab === 7 ? parts : glossary
-    const norm = tab === 0 ? normalizedCommands : tab === 7 ? normalizedParts : normalizedGlossary
+    const source = tab === 0 ? commands : tab === 4 ? parts : glossary
+    const norm = tab === 0 ? normalizedCommands : tab === 4 ? normalizedParts : normalizedGlossary
     return source.filter(
       (row, idx) =>
         (tab !== 0 || shell === 'Todos' || row[0] === shell) &&
@@ -206,47 +213,84 @@ export default function Tools({
   }
 
   const categories = (
-      <div className="tooltabs" role="tablist" aria-label="Categorias de ferramentas">
-        {tools.map((s, i) => (
-          <button
-            key={s}
-            type="button"
-            ref={(button) => {
-              tabButtons.current[i] = button
-            }}
-            id={`${tabsId}-tab-${i}`}
-            role="tab"
-            aria-selected={i === tab}
-            aria-controls={`${tabsId}-panel-${i}`}
-            tabIndex={i === tab ? 0 : -1}
-            onClick={() => selectTab(i)}
-            onKeyDown={(event) => moveTab(event, i)}
-          >
-            {s}
-          </button>
-        ))}
-      </div>
+    <div className="tool-groups" role="tablist" aria-label="Categorias de ferramentas">
+      {toolGroups.map((grp) => (
+        <div key={grp.label} className="tool-group">
+          <span className="tool-group-label" aria-hidden="true">
+            {grp.label}
+          </span>
+          <div className="tooltabs">
+            {grp.indices.map((i) => {
+              const s = tools[i]
+              return (
+                <button
+                  key={s}
+                  type="button"
+                  ref={(button) => {
+                    tabButtons.current[i] = button
+                  }}
+                  id={`${tabsId}-tab-${i}`}
+                  role="tab"
+                  aria-selected={i === tab}
+                  aria-controls={`${tabsId}-panel-${i}`}
+                  tabIndex={i === tab ? 0 : -1}
+                  onClick={() => selectTab(i)}
+                  onKeyDown={(event) => moveTab(event, i)}
+                >
+                  {s}
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      ))}
+    </div>
   )
 
-  const content = tab === 2 ? (
-        <Inventory {...inventory} />
-      ) : (
+  const content = (
         <div className="panel">
           <h2>
             {tab === 0
               ? 'Comandos Windows e Linux'
-              : tab === 1
+              : tab === 6
                 ? 'Calculadora de sub-rede'
-                : tab === 3
+                : tab === 7
                   ? 'Conversor CIDR'
-                  : tab === 11
+                  : tab === 5
                     ? 'Referência multi-fabricante'
                     : tools[tab]}
           </h2>
           {tab === 0 && (
-            <p className="small">Copie o comando e execute no terminal indicado, se autorizado.</p>
+            <>
+              <p className="small">Copie o comando e execute no terminal indicado, se autorizado.</p>
+              <details className="why">
+                <summary>
+                  <Terminal />
+                  Como abrir o terminal certo
+                  <ChevronDown />
+                </summary>
+                <ul className="plain-list">
+                  <li>
+                    <b>CMD (padrão):</b> pressione <StepText text="Windows + R" />, digite{' '}
+                    <code>cmd</code> e tecle Enter.
+                  </li>
+                  <li>
+                    <b>CMD (Administrador):</b> aperte a tecla Windows, digite <code>cmd</code> e
+                    clique em <b>Executar como administrador</b>.
+                  </li>
+                  <li>
+                    <b>PowerShell:</b> pressione <StepText text="Windows + X" /> ›{' '}
+                    <b>Terminal</b> (ou digite <code>PowerShell</code> no Menu Iniciar).
+                  </li>
+                  <li>
+                    <b>Bash (Linux):</b> use <StepText text="Ctrl + Alt + T" /> ou abra o aplicativo{' '}
+                    <b>Terminal</b> da distribuição.
+                  </li>
+                </ul>
+              </details>
+            </>
           )}
-          {[0, 7, 9].includes(tab) && (
+          {[0, 4, 2].includes(tab) && (
             <>
               <SearchBox
                 value={term}
@@ -254,7 +298,7 @@ export default function Tools({
                 placeholder={
                   tab === 0
                     ? 'Buscar CMD, PowerShell ou Bash (Linux)'
-                    : tab === 7
+                    : tab === 4
                       ? 'Buscar peça, conector ou sintoma'
                       : 'Buscar termo'
                 }
@@ -307,8 +351,8 @@ export default function Tools({
 
                 </>
               )}
-              {tab !== 7 && !list.length && <p>Nenhum resultado.</p>}
-              {tab !== 7 &&
+              {tab !== 4 && !list.length && <p>Nenhum resultado.</p>}
+              {tab !== 4 &&
                 list.map(([k, v, t]) => {
                   const cmdText = tab === 0 ? formatCommand(v, safeHost, safePort) : v
                   const cmdGuide = tab === 0 ? findCommandGuide(v) : undefined
@@ -345,7 +389,7 @@ export default function Tools({
                     </div>
                   )
                 })}
-              {tab === 7 && (
+              {tab === 4 && (
                 <>
 
                   <div className="pills pills-spaced" role="group" aria-label="Filtrar por área física">
@@ -497,9 +541,13 @@ export default function Tools({
               )}
             </>
           )}
-          {tab === 1 && (
+          {tab === 6 && (
             <>
-              <p className="small">Digite o IP com o prefixo da rede. Exemplo <code>192.168.1.20/24</code>.</p>
+              <p className="small">
+                <b>Quando usar:</b> para confirmar se a estação e o gateway estão na mesma faixa de
+                rede, descobrir o range de uma VLAN ou calcular a máscara wildcard para regras de
+                firewall/roteador. Exemplo: <code>192.168.1.20/24</code>.
+              </p>
               <label>
                 IPv4/prefixo
                 <input
@@ -593,9 +641,13 @@ export default function Tools({
               </p>
             </>
           )}
-          {tab === 3 && (
+          {tab === 7 && (
             <>
-
+              <p className="small">
+                <b>Quando usar:</b> quando um chamado ou switch informa a rede em prefixo (ex.:{' '}
+                <code>/23</code>) e você precisa digitar a máscara decimal no Windows (ex.:{' '}
+                <code>255.255.254.0</code>), ou vice-versa.
+              </p>
               <label>
                 Prefixo ou máscara IPv4
                 <input
@@ -622,18 +674,26 @@ export default function Tools({
               )}
             </>
           )}
-          {tab === 4 && (
+          {tab === 8 && (
             <>
-              <p className="small">Confira as portas usadas no seu ambiente.</p>
+              <p className="small">
+                <b>Quando usar:</b> para testar qual porta TCP/UDP validar com{' '}
+                <code>Test-NetConnection</code>, abrir pedido de liberação no firewall ou interpretar
+                erros HTTP de sistemas web corporativos.
+              </p>
               <DataTable heads={['Serviço', 'Porta', 'Para que serve']} rows={ports} />
               <h3>Códigos HTTP comuns em sistemas web</h3>
               <p className="small"><b>4xx</b> · Confira o pedido e as permissões. <b>5xx</b> · Verifique o servidor.</p>
               <DataTable heads={['Código', 'O que significa na prática']} rows={httpCodes} />
             </>
           )}
-          {tab === 5 && (
+          {tab === 9 && (
             <>
-              <p className="small">IPs privados são usados na rede interna.</p>
+              <p className="small">
+                <b>Quando usar:</b> para identificar na hora se um IP do <code>ipconfig</code> é de
+                rede interna, falha de DHCP (APIPA <code>169.254.x.x</code>), CGNAT ou público — e
+                conferir se um MAC é de fábrica ou aleatório (Privacidade de Wi-Fi).
+              </p>
               <DataTable heads={['Bloco', 'Faixa', 'Tamanho aproximado']} rows={ranges} />
               <h3>Endereços especiais de diagnóstico</h3>
               <DataTable heads={['Bloco', 'Tipo', 'O que significa na prática']} rows={specialRanges} />
@@ -685,9 +745,13 @@ export default function Tools({
               </details>
             </>
           )}
-          {tab === 6 && (
+          {tab === 10 && (
             <>
-              <p className="small">Cabo direto usa o mesmo padrão nas duas pontas. Contatos dourados de frente, trava atrás e cabo para baixo. Leia da esquerda para a direita.</p>
+              <p className="small">
+                <b>Quando usar:</b> em atendimentos presenciais de ponto de rede, crimpagem RJ-45,
+                telefones IP / Access Points PoE e diagnóstico estruturado por camadas OSI. Cabo
+                direto usa o mesmo padrão nas duas pontas (contatos dourados de frente, trava atrás).
+              </p>
               <table>
                 <thead>
                   <tr>
@@ -729,50 +793,86 @@ export default function Tools({
               <DataTable heads={['Camada', 'O que envolve', 'Como testar primeiro']} rows={osiLayers} />
             </>
           )}
-          {tab === 8 && (
+          {tab === 1 && (
             <>
-              <p className="small">Limpe a lista a cada atendimento. Recarregar ou encerrar apaga as marcações.</p>
+              <p className="small">
+                Conferência rápida item a item (as marcações ficam apenas nesta sessão). Expanda
+                “Como conferir” em cada item para ver onde clicar e o critério de alerta.
+              </p>
               {checklists.map(([title, ...rows], i) => {
                 const prefix = i + '-'
+                const meta = checklistMeta[i]
+                const doneCount = rows.filter((_, j) => checks.includes(prefix + j)).length
                 return (
                   <details className="record" key={title}>
                     <summary>
-                      {title} · {rows.filter((_, j) => db.checks.includes(prefix + j)).length}/
-                      {rows.length}
+                      {title} · {doneCount}/{rows.length}
                       <ChevronDown />
                     </summary>
-                    {rows.map((s, j) => (
-                      <label className="check" key={s}>
-                        <input
-                          type="checkbox"
-                          checked={db.checks.includes(prefix + j)}
-                          onChange={(e) =>
-                            commit({
-                              ...db,
-                              checks: e.target.checked
-                                ? [...db.checks, prefix + j]
-                                : db.checks.filter((k) => k !== prefix + j),
-                            })
-                          }
-                        />
-                        {s}
-                      </label>
-                    ))}
-                    <button
-                      className="link"
-                      onClick={() => {
-                        if (confirm('Limpar as marcações desta lista?'))
-                          commit({ ...db, checks: db.checks.filter((x) => !x.startsWith(prefix)) })
-                      }}
-                    >
-                      Reiniciar lista
-                    </button>
+                    {meta?.procedureQuery && openProcedure && (
+                      <div className="tool-crosslink">
+                        <span>
+                          Checklist = conferência rápida · precisa do passo a passo completo com
+                          rollback?
+                        </span>
+                        <button
+                          type="button"
+                          className="link"
+                          onClick={() => openProcedure(meta.procedureQuery!)}
+                        >
+                          {meta.procedureLabel ?? 'Abrir em Procedimentos'}
+                          <ArrowRight />
+                        </button>
+                      </div>
+                    )}
+                    {rows.map((s, j) => {
+                      const guide = meta?.items[j]
+                      return (
+                        <div className="check-item" key={s}>
+                          <label className="check">
+                            <input
+                              type="checkbox"
+                              checked={checks.includes(prefix + j)}
+                              onChange={(e) =>
+                                setChecks(
+                                  e.target.checked
+                                    ? [...checks, prefix + j]
+                                    : checks.filter((k) => k !== prefix + j),
+                                )
+                              }
+                            />
+                            {s}
+                          </label>
+                          {guide && (
+                            <details className="check-tip">
+                              <summary>
+                                Como conferir
+                                <ChevronDown aria-hidden="true" />
+                              </summary>
+                              <p>
+                                <b>Onde clicar / olhar:</b> <StepText text={guide.where} />
+                              </p>
+                              <p className="check-alert">{guide.alert}</p>
+                            </details>
+                          )}
+                        </div>
+                      )
+                    })}
+                    {doneCount > 0 && (
+                      <button
+                        type="button"
+                        className="link"
+                        onClick={() => setChecks(checks.filter((x) => !x.startsWith(prefix)))}
+                      >
+                        Limpar marcações
+                      </button>
+                    )}
                   </details>
                 )
               })}
             </>
           )}
-          {tab === 10 && (
+          {tab === 3 && (
             <>
               <p className="small">Confirme o contexto do erro antes de agir.</p>
               <SearchBox
@@ -809,7 +909,7 @@ export default function Tools({
               })}
             </>
           )}
-          {tab === 11 && (
+          {tab === 5 && (
             <>
 
 
@@ -912,6 +1012,9 @@ export default function Tools({
   return (
     <section className="tool-view">
       <h1>Ferramentas</h1>
+      <p className="page-subtitle">
+        Comandos, checklists, glossário e calculadoras de apoio rápido.
+      </p>
       {categories}
       {tools.map((name, index) => (
         <div

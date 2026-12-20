@@ -22,7 +22,6 @@ export default function Simulator({ startFlow }: { startFlow?: (f: FlowSummary) 
   const [levelFilter, setLevelFilter] = useState<'Todos' | 'Iniciante' | 'Intermediário' | 'Avançado'>('Todos')
   const [stepIdx, setStepIdx] = useState(0)
   const [picks, setPicks] = useState<number[]>([])
-  const [completed, setCompleted] = useState<Record<string, number>>({})
   const heading = useRef<HTMLHeadingElement>(null)
   const feedbackRef = useRef<HTMLDivElement>(null)
 
@@ -46,13 +45,7 @@ export default function Simulator({ startFlow }: { startFlow?: (f: FlowSummary) 
 
   function advance() {
     if (!sim) return
-    const next = stepIdx + 1
-    if (next >= sim.steps.length) {
-      const totals = scoreSimulation(sim, picks)
-      const pct = Math.round((100 * totals.earned) / Math.max(1, totals.max))
-      setCompleted((prev) => ({ ...prev, [sim.id]: Math.max(prev[sim.id] ?? 0, pct) }))
-    }
-    setStepIdx(next)
+    setStepIdx(stepIdx + 1)
     window.scrollTo(0, 0)
   }
 
@@ -87,11 +80,6 @@ export default function Simulator({ startFlow }: { startFlow?: (f: FlowSummary) 
                 <span className="badge">{s.level}</span>
                 <span className="badge">{s.sector}</span>
                 <span className="badge">{s.channel}</span>
-                {completed[s.id] !== undefined && (
-                  <span className="badge" data-state={completed[s.id] >= 75 ? 'ok' : undefined}>
-                    Melhor: {completed[s.id]}%
-                  </span>
-                )}
               </div>
               <strong>{s.title}</strong>
               <span>{s.summary}</span>

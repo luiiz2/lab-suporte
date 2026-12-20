@@ -2,7 +2,7 @@
 
 Guia offline para técnicos de suporte **N1 e N2** em atendimento a estações Windows 11, Linux, macOS, Redes corporativas, Active Directory e Microsoft 365. Escolha um sintoma, confira as evidências com guias visuais e interprete os comandos passo a passo até chegar à solução ou ao escalonamento estruturado. O aplicativo orienta o técnico e não executa comandos na estação.
 
-**Versão do código 5.0.1** · Luiz Artur · [Abrir a versão publicada na Vercel](https://lab-suporte.vercel.app/) · [Histórico de validações](https://github.com/luiiz2/lab-suporte/actions)
+**Versão do código 5.1.0** · Luiz Artur · [Abrir a versão publicada na Vercel](https://lab-suporte.vercel.app/) · [Histórico de validações](https://github.com/luiiz2/lab-suporte/actions)
 
 <p>
   <img src="lab-suporte/docs/telas/inicio.png" alt="Lista de sintomas no celular" width="245">
@@ -15,7 +15,7 @@ Guia offline para técnicos de suporte **N1 e N2** em atendimento a estações W
 - **Redesign de interface nas 5 abas.** Tela inicial reorganizada em **Problemas comuns** (12 atalhos) + categorias sem repetição, com painel retrátil **Filtros** e **Ferramentas relacionadas** recolhíveis. Diagnóstico em duas colunas em telas largas (instruções e resposta à esquerda, referência visual à direita), atalhos destacados como teclas (`<kbd>`), causa recolhível (**Entender a causa**) e resumo da sessão discreto no rodapé.
 - **Imagens rastreáveis por etapa em 100% dos roteiros (111 imagens offline otimizadas).** O aplicativo removeu as telas SVG simuladas e passou a reunir **60 capturas oficiais** (Microsoft e WinSCP), **21 recortes reais do Windows 11 em português**, **11 referências físicas de hardware** e **19 ilustrações didáticas** (18 diagramas + leitor de crachá), todas disponíveis offline com zoom e link para a fonte oficial quando aplicável. Veja os detalhes em [VALIDACAO-V5.md](lab-suporte/docs/VALIDACAO-V5.md) e [VALIDACAO-IMAGENS-V5.md](lab-suporte/docs/VALIDACAO-IMAGENS-V5.md).
 - **Procedimentos guiados com visuais e acordeão.** Os **42 SOPs** agora abrem uma etapa por vez com avanço automático ao concluir cada item, filtros recolhíveis e referências visuais contextuais por etapa.
-- **Ferramentas, Treino e Guia mais objetivos.** Abas de ferramentas roláveis com seletor unificado de imagens em Infraestrutura e links oficiais (**Suporte do fabricante**) em Multi-fabricante; foto da etiqueta recolhível no Inventário; filtro por `<select>` e explicações extras recolhíveis no Treino; Guia condensado em 4 passos + seções em acordeão; busca tolerante a hifens Unicode (`Wi‑Fi`, `Test–NetConnection`).
+- **Ferramentas, Treino e Guia mais objetivos.** Abas de ferramentas roláveis com seletor unificado de imagens em Infraestrutura e links oficiais (**Suporte do fabricante**) em Multi-fabricante; filtro por `<select>` e explicações extras recolhíveis no Treino; Guia condensado em 4 passos + seções em acordeão; busca tolerante a hifens Unicode (`Wi‑Fi`, `Test–NetConnection`).
 - **Revisão documental de Windows 11, Aplicativos, M365, AD/Entra e Linux/CUPS.** Enxugamento das perguntas dos roteiros e conferência documental registrada em [VALIDACAO-WINDOWS.md](lab-suporte/docs/VALIDACAO-WINDOWS.md), [VALIDACAO-APPS.md](lab-suporte/docs/VALIDACAO-APPS.md) e [VALIDACAO-V5.md](lab-suporte/docs/VALIDACAO-V5.md), alinhando menus ao Windows 11 e refinando orientações de Office, Outlook, Teams, OneDrive, Intune, AD, CUPS, navegadores e instalação.
 - **Publicação na Vercel e bundle otimizado.** Hospedagem principal em origem exclusiva ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)) via [vercel.json](vercel.json), imagens convertidas para WebP quando mais leves (reduzindo o `Lab-de-Suporte.html` para **6,83 MB**) e CI dedicado no GitHub Actions.
 
@@ -42,16 +42,16 @@ São **150 roteiros** (106 N1 e 44 N2) em 12 categorias, filtráveis por nível 
 
 O catálogo inclui **358 pares de exemplos Normal vs. Anormal** e **111 referências visuais offline com zoom** (60 capturas oficiais Microsoft/WinSCP, 21 recortes do Windows 11 em português, 11 referências físicas de hardware e 19 ilustrações didáticas), garantindo ao menos uma referência visual em cada um dos 150 roteiros. Etapas específicas sem captura adicional apresentam as instruções em texto.
 
-As **12 ferramentas** incluem **60 comandos** (CMD, PowerShell e Bash) com guia de interpretação, calculadora IPv4/CIDR, analisador de MAC, cabeamento e infraestrutura (PoE/Wi-Fi/OSI), Atlas Visual de Hardware, Matriz Multi-fabricante (10 perfis), checklists, inventário temporário, **37 termos** no glossário e **36 códigos de erro**. A aba **Procedimentos** reúne **42 SOPs** em 7 especialidades, e a aba **Treino** reúne **75 situações** em três níveis e **18 simulações corporativas** multi-etapa.
+As **11 ferramentas** incluem **60 comandos** (CMD, PowerShell e Bash) com guia de interpretação, calculadora IPv4/CIDR, analisador de MAC, cabeamento e infraestrutura (PoE/Wi-Fi/OSI), Atlas Visual de Hardware, Matriz Multi-fabricante (10 perfis), checklists, **37 termos** no glossário e **36 códigos de erro**. A aba **Procedimentos** reúne **42 SOPs** em 7 especialidades, e a aba **Treino** reúne **75 situações** em três níveis e **18 simulações corporativas** multi-etapa.
 
 ## Uso e privacidade
 
 1. Abra o [aplicativo](https://lab-suporte.vercel.app/) e confira a versão em **Guia**. No Android, instale pelo menu do navegador. No iPhone, use **Compartilhar → Adicionar à Tela de Início** no Safari.
 2. Com internet, aguarde **Offline disponível**. Teste a reabertura em modo avião antes de depender do aplicativo em campo.
 3. Escolha um sintoma (ou filtre por categoria, nível N1/N2 ou plataforma), verifique cada etapa na estação e siga os procedimentos autorizados. Use **Não consegui verificar** quando faltar evidência.
-4. Para registrar o resultado no sistema oficial, gere o texto opcional do chamado. Não inclua senhas, chaves ou informações pessoais desnecessárias.
+4. Para registrar o resultado no sistema oficial, use **Copiar resumo das verificações** na solução. Não inclua senhas, chaves ou informações pessoais desnecessárias.
 
-O diagnóstico, o inventário, o progresso de procedimentos e os checklists ficam apenas na memória da aba. Concluir ou descartar remove o diagnóstico. **Encerrar sessão**, sair da página ou recarregá-la descarta os dados da sessão. Não há expiração por inatividade. **Ocultar** apenas esconde a tela. O navegador pode guardar o tema (`lab-tema`), a preferência de modo iniciante (`lab-iniciante`) e os recursos offline. O sistema operacional controla o histórico da área de transferência.
+O diagnóstico pausado, o progresso de procedimentos e os checklists ficam apenas na memória da aba. Concluir ou descartar remove o diagnóstico. Sair da página, recarregar ou fechar a aba apaga tudo automaticamente. O navegador pode guardar o tema (`lab-tema`), a preferência de modo iniciante (`lab-iniciante`) e os recursos offline.
 
 ## Desenvolvimento e validação
 

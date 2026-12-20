@@ -12,7 +12,6 @@ export type StepImageProps = {
 // Pares de referências complementares. Evite sugerir comandos de alteração
 // de estado apenas porque estão relacionados ao mesmo assunto.
 const related: Partial<Record<VisualId, VisualId>> = {
-  'cmd-ipconfig': 'win-network',
   'cmd-ipconfig-renew': 'cmd-ipconfig',
   'cmd-wlan': 'win-network',
   'cmd-netadapter': 'win-network',

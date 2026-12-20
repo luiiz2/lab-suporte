@@ -38,6 +38,7 @@ export const hardwareReferences: Partial<Record<VisualId, OfficialGuide>> = {
   'hw-rj45-leds': {
     src: hwRj45Leds,
     title: 'Conector RJ-45 (T568B) e LEDs da porta Ethernet',
+    tabLabel: 'Cabo RJ-45',
     alt: 'Conector de rede com contatos e trava destacados, ao lado de uma porta Ethernet com luzes de estado.',
     caption: 'Compare os fios do cabo, a trava plástica e as luzes da placa de rede antes de mexer no Windows.',
     points: [
@@ -128,7 +129,8 @@ export const hardwareReferences: Partial<Record<VisualId, OfficialGuide>> = {
   },
   'hw-network-physical': {
     src: hwNetworkPhysical,
-    title: 'Componentes físicos de rede: Patch Cord, Keystone, USB-Ethernet, Switch e SFP',
+    title: 'Cabos e portas de rede (Patch Cord, Keystone, USB-Ethernet, Switch e SFP)',
+    tabLabel: 'Cabos e portas',
     alt: 'Quadro fotográfico numerado de 1 a 6 apresentando patch cord RJ-45 Cat6 azul, tomada keystone de parede etiquetada PT-04, adaptador USB-C para Ethernet, fileira de portas de switch corporativo, placa Wi-Fi M.2 com antenas e transceiver óptico SFP',
     caption: 'Reconheça os componentes físicos entre o computador e o rack para registrar o ponto certo no chamado.',
     points: [

@@ -17,6 +17,12 @@ export type Specialty =
 export const answers = ['Sim', 'Não', 'Não consegui verificar', 'Não se aplica'] as const
 export type Answer = (typeof answers)[number]
 
+export interface QuestionFallback {
+  title?: string
+  steps: string[]
+  note?: string
+}
+
 export interface Question {
   question: string
   steps: string[]
@@ -29,6 +35,7 @@ export interface Question {
   visual?: VisualId
   learn?: QuestionLearn
   example?: VerificationExample
+  fallback?: QuestionFallback
 }
 
 export interface Finding {
@@ -67,6 +74,7 @@ export type QuestionOptions =
       noLabel?: string
       learn?: QuestionLearn
       example?: VerificationExample
+      fallback?: QuestionFallback
     }
 
 export const q = (

@@ -11,14 +11,12 @@ import {
   type Step,
 } from './flows'
 import {
-  blank,
   begin,
-  buildTicket,
-  buildCompactTicket,
+  buildSummary,
   matchNormalized,
   queryWords,
 } from './tickets'
-import { subnet, subnetDetails, sameSubnet, ipv4Scope } from './subnet'
+import { subnet, subnetDetails, sameSubnet, ipv4Scope, cidr } from './subnet'
 import { examples } from './examplesData'
 import { flowSummaries } from './catalogIndex'
 import { visualIds } from './visuals/types'
@@ -91,8 +89,9 @@ describe('Diagnóstico guiado e soluções práticas', () => {
           expect(node.escalate).not.toMatch(rawMarkdownRe)
           if (node.danger) expect(node.danger).not.toMatch(rawMarkdownRe)
           if (node.visual) expect(validVisuals.has(node.visual), 'Visual inválido: ' + node.visual).toBe(true)
-          const text = buildTicket(flow, steps, node, blank, 'hoje')
-          expect(text).toContain('ATENDIMENTO — ' + flow.title)
+          const text = buildSummary(flow, steps, node)
+          expect(text).toContain('Problema: ' + flow.title)
+          expect(text).toContain('Solução encontrada: ' + node.title)
           expect(text).not.toContain('LS-')
           for (const s of steps) {
             const qNode = flow.nodes[s.id] as Question
@@ -114,7 +113,7 @@ it('identifica a interface antes de renovar DHCP tanto por cabo quanto por Wi-Fi
   for (const path of paths) {
     const solution = current(flow, path)
     expect(solution).toBe(flow.nodes.dhcp)
-    expect(solution.command).toBe('ipconfig /all')
+    expect(solution.command).toBe('ipconfig /renew "Ethernet"')
     expect(solution.steps.join(' ')).toMatch(/DHCP Habilitado: Sim.*canal alternativo.*ipconfig \/renew.*nome exato/i)
   }
 })
@@ -287,7 +286,18 @@ it('garante coerência entre comando exibido e guia visual em todos os 150 rotei
   }
 })
 
-it('analisa endereços MAC e pré-preenche equipamento em begin() sem inventar protocolo', () => {
+it('converte os 33 prefixos nas duas direções, inclusive /31 e /32', () => {
+  for (let i = 0; i <= 32; i++) {
+    const m = cidr('/' + i)!
+    expect(cidr(m.mask)?.prefix).toBe(i)
+    expect(subnet('255.255.255.255/' + i)?.[3][1]).toBe(String(2 ** (32 - i)))
+  }
+  expect(cidr('255.0.255.0')).toBeUndefined()
+  expect(cidr('/33')).toBeUndefined()
+  expect(cidr('255.255.255.254')?.prefix).toBe(31)
+})
+
+it('analisa endereços MAC e inicia rascunho limpo em begin() sem campos de chamado', () => {
   expect(analyzeMac('02:1a:2b:3c:4d:5e')).toMatchObject({
     colon: '02:1A:2B:3C:4D:5E',
     windows: '02-1A-2B-3C-4D-5E',
@@ -303,22 +313,11 @@ it('analisa endereços MAC e pré-preenche equipamento em begin() sem inventar p
   expect(analyzeMac('ffff.ffff.ffff')).toMatchObject({ cast: 'Broadcast' })
   expect(analyzeMac('01:00:5e:00:00:01')).toMatchObject({ cast: 'Multicast' })
   expect(analyzeMac('GG:11:22:33:44:55')).toBeUndefined()
-  const d = begin(flows[0], {
-    id: 'a1',
-    tag: 'PAT-99',
-    device: 'Dell 5440',
-    area: 'TI',
-    serial: 'XYZ',
-    note: '',
-  })
-  expect(d.info).toMatchObject({
-    ticketNumber: '',
-    assetId: 'a1',
-    tag: 'PAT-99',
-    device: 'Dell 5440',
-    area: 'TI',
-  })
+  const d = begin(flows[0])
+  expect(d.flow).toBe(flows[0].id)
+  expect(d.steps).toEqual([])
   expect('id' in d).toBe(false)
+  expect('info' in d).toBe(false)
 })
 
 it('sanitiza destino e porta contra injeção de comandos e formata comandos de rede', () => {
@@ -360,28 +359,27 @@ it('converte unidades de armazenamento e memória', () => {
   expect(convertStorage('abc', 'MB')).toBeUndefined()
 })
 
-it('texto opcional de chamado usa número real só quando informado e oferece versão compacta', () => {
+it('resumo das verificações lista problema, respostas, anotações, etapas puladas e solução', () => {
   const f = flows[0]
-  const steps: Step[] = [{ id: 'start', answer: 'Não se aplica' }]
+  const skippedSteps: Step[] = [{ id: 'start', answer: 'Não se aplica', note: 'Sem rede local' }]
+  const skippedFinding = current(f, skippedSteps)
+  if (isQuestion(skippedFinding)) throw Error('Esperado resultado')
+  const summarySkipped = buildSummary(f, skippedSteps, skippedFinding)
+  expect(summarySkipped).toContain('Problema: ' + f.title)
+  expect(summarySkipped).toContain('Etapas não executadas')
+  expect(summarySkipped).toContain('Sem rede local')
+  expect(summarySkipped).toContain('Solução encontrada: ' + skippedFinding.title)
+  expect(summarySkipped).not.toContain('LS-')
+
+  const steps: Step[] = [
+    { id: 'start', answer: 'Não', note: 'Cabo conectado' },
+    { id: 'cabo', answer: 'Não' },
+  ]
   const finding = current(f, steps)
   if (isQuestion(finding)) throw Error('Esperado resultado')
-  const withoutId = buildTicket(f, steps, finding, blank, '13/12/2026')
-  expect(withoutId).toContain('ATENDIMENTO — ' + f.title)
-  expect(withoutId).not.toContain('LS-')
-
-  const info = {
-    ...blank,
-    ticketNumber: 'INC-2026-441',
-    device: 'PC-01',
-    tag: 'PAT-10',
-    status: 'Encaminhado' as const,
-    team: 'Redes',
-    action: 'Testado ipconfig /renew e troca de cabo.',
-  }
-  const full = buildTicket(f, steps, finding, info, '13/12/2026')
-  const short = buildCompactTicket(f, steps, finding, info, '13/12/2026')
-  expect(full).toContain('CHAMADO INC-2026-441')
-  expect(short).toContain('[INC-2026-441]')
-  expect(short).toContain('Encaminhado para: Redes')
-  expect(short.length).toBeLessThan(full.length)
+  const summary = buildSummary(f, steps, finding)
+  expect(summary).toContain('Verificações realizadas')
+  expect(summary).toContain('Cabo conectado')
+  expect(summary).toContain('Solução encontrada: ' + finding.title)
+  expect(summary).not.toContain('Etapas não executadas')
 })

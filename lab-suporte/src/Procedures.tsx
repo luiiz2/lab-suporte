@@ -23,7 +23,7 @@ import { flowSummaryById, type FlowSummary } from './catalogIndex'
 import { matchNormalized, normalize, queryWords } from './tickets'
 import { CopyButton, SearchBox } from './shared'
 import CommandInterpreter from './CommandInterpreter'
-import type { Data } from './storage'
+import { sensitiveCommandWarning } from './beginnerGuides'
 
 const normalizedProcedures = procedures.map((p) =>
   normalize(
@@ -44,32 +44,44 @@ const normalizedProcedures = procedures.map((p) =>
 )
 
 export default function Procedures({
-  db,
-  commit,
+  checks,
+  setChecks,
+  beginner = false,
   initial = '',
   startFlow,
 }: {
-  db: Data
-  commit: (d: Data) => boolean
+  checks: string[]
+  setChecks: (next: string[]) => void
+  beginner?: boolean
   initial?: string
   startFlow: (f: FlowSummary) => void
 }) {
   const [term, setTerm] = useState(initial)
   const [specialty, setSpecialty] = useState<ProcedureSpecialty>('Todas')
-  const [tier, setTier] = useState<'Todos' | 'N1' | 'N2'>('Todos')
+  const [tierOverride, setTierOverride] = useState<{
+    beginner: boolean
+    value: 'Todos' | 'N1' | 'N2'
+  } | null>(null)
   const [activeStep, setActiveStep] = useState(0)
   const [openId, setOpenId] = useState<string | null>(null)
 
+  const effectiveOverride = tierOverride?.beginner === beginner ? tierOverride.value : null
+  const tier: 'Todos' | 'N1' | 'N2' = effectiveOverride ?? (beginner ? 'N1' : 'Todos')
+  const setTierChoice = (value: 'Todos' | 'N1' | 'N2') => setTierOverride({ beginner, value })
+
   const words = useMemo(() => queryWords(term), [term])
+  const n2Count = useMemo(() => procedures.filter((p) => p.tier === 'N2').length, [])
 
   const filtered = useMemo(
     () =>
-      procedures.filter(
-        (p, idx) =>
-          (specialty === 'Todas' || p.specialty === specialty) &&
-          (tier === 'Todos' || p.tier === tier) &&
-          (!words.length || matchNormalized(normalizedProcedures[idx], words)),
-      ),
+      procedures
+        .filter(
+          (p, idx) =>
+            (specialty === 'Todas' || p.specialty === specialty) &&
+            (tier === 'Todos' || p.tier === tier) &&
+            (!words.length || matchNormalized(normalizedProcedures[idx], words)),
+        )
+        .sort((a, b) => (a.tier === b.tier ? 0 : a.tier === 'N1' ? -1 : 1)),
     [specialty, tier, words],
   )
 
@@ -83,24 +95,21 @@ export default function Procedures({
 
   function toggleStep(proc: Procedure, stepIdx: number, checked: boolean) {
     const key = 'proc-' + proc.id + '-' + stepIdx
-    commit({
-      ...db,
-      checks: checked ? [...db.checks, key] : db.checks.filter((k) => k !== key),
-    })
+    setChecks(checked ? [...checks, key] : checks.filter((k) => k !== key))
   }
 
   function clearProcedure(proc: Procedure) {
     const prefix = 'proc-' + proc.id + '-'
-    commit({
-      ...db,
-      checks: db.checks.filter((k) => !k.startsWith(prefix)),
-    })
+    setChecks(checks.filter((k) => !k.startsWith(prefix)))
   }
 
   return (
     <>
       <h1>Biblioteca de procedimentos</h1>
-      <p className="small">As marcações ficam só nesta sessão.</p>
+      <p className="page-subtitle">
+        Roteiros prontos para executar quando você já sabe qual tarefa fazer.
+      </p>
+      <p className="small">As marcações ficam apenas nesta sessão e os itens N1 aparecem primeiro.</p>
 
       <div className="panel">
         <SearchBox
@@ -136,13 +145,29 @@ export default function Procedures({
                 key={lv}
                 type="button"
                 aria-pressed={tier === lv}
-                onClick={() => setTier(lv)}
+                onClick={() => setTierChoice(lv)}
               >
                 {lv === 'Todos' ? 'Todos os níveis' : 'Nível ' + lv}
               </button>
             ))}
           </div>
         </details>
+        {beginner && (
+          <div className="tier-legend" role="note">
+            <span>
+              <b>N1</b>: execução inicial segura · <b>N2</b>: avançado/escalonado (exige validação ou permissão).
+            </span>
+            {tier === 'N1' ? (
+              <button type="button" className="link" onClick={() => setTierChoice('Todos')}>
+                Mostrar também N2 (+{n2Count})
+              </button>
+            ) : (
+              <button type="button" className="link" onClick={() => setTierChoice('N1')}>
+                Focar em N1
+              </button>
+            )}
+          </div>
+        )}
         <p className="small">
           Exibindo {filtered.length} de {procedures.length} procedimentos.
         </p>
@@ -156,7 +181,7 @@ export default function Procedures({
               onClick={() => {
                 setTerm('')
                 setSpecialty('Todas')
-                setTier('Todos')
+                setTierChoice('Todos')
               }}
             >
               Limpar filtros
@@ -167,7 +192,7 @@ export default function Procedures({
         {filtered.map((proc) => {
           const isOpen = openId === proc.id
           const doneCount = proc.steps.filter((_, j) =>
-            db.checks.includes('proc-' + proc.id + '-' + j),
+            checks.includes('proc-' + proc.id + '-' + j),
           ).length
           return (
             <article key={proc.id} className="proc-card">
@@ -177,7 +202,7 @@ export default function Procedures({
                 aria-expanded={isOpen}
                 onClick={() => {
                   setOpenId(isOpen ? null : proc.id)
-                  const next = proc.steps.findIndex((_, j) => !db.checks.includes('proc-' + proc.id + '-' + j))
+                  const next = proc.steps.findIndex((_, j) => !checks.includes('proc-' + proc.id + '-' + j))
                   setActiveStep(Math.max(0, next))
                 }}
               >
@@ -198,7 +223,7 @@ export default function Procedures({
                     )}
                   </div>
                   <strong>{proc.title}</strong>
-                  {isOpen && <span>{proc.summary}</span>}
+                  <span className={isOpen ? undefined : 'proc-summary-preview'}>{proc.summary}</span>
                 </div>
                 <ChevronDown className={isOpen ? 'rotated' : ''} aria-hidden="true" />
               </button>
@@ -235,7 +260,7 @@ export default function Procedures({
                   <div className="learn-section">
                     <b>Etapas ({doneCount}/{proc.steps.length})</b>
                     {proc.steps.map((st, idx) => {
-                      const checked = db.checks.includes('proc-' + proc.id + '-' + idx)
+                      const checked = checks.includes('proc-' + proc.id + '-' + idx)
                       const reference = activeStep === idx ? stepReferences({
                         visual: st.visual,
                         steps: [st.title, st.detail],
@@ -269,15 +294,34 @@ export default function Procedures({
                             <div className="proc-instruction">
                               <div>
                                 <p><StepText text={st.detail} /></p>
-                                {st.command && (
-                                  <>
-                                    <div className="command">
-                                      <code>{st.command}</code>
-                                      <CopyButton text={st.command} />
-                                    </div>
-                                    <CommandInterpreter command={st.command} />
-                                  </>
-                                )}
+                                {st.command && (() => {
+                                  const cmdAlert = sensitiveCommandWarning(st.command)
+                                  return (
+                                    <>
+                                      {cmdAlert && (
+                                        <div
+                                          className={
+                                            cmdAlert.severity === 'danger'
+                                              ? 'command-warning command-warning-danger'
+                                              : 'command-warning'
+                                          }
+                                          role="alert"
+                                        >
+                                          <AlertTriangle aria-hidden="true" />
+                                          <div>
+                                            <b>{cmdAlert.title}</b>
+                                            <p>{cmdAlert.message}</p>
+                                          </div>
+                                        </div>
+                                      )}
+                                      <div className="command">
+                                        <code>{st.command}</code>
+                                        <CopyButton text={st.command} />
+                                      </div>
+                                      <CommandInterpreter command={st.command} />
+                                    </>
+                                  )
+                                })()}
                               </div>
                               {reference && <VisualGuide reference={reference} compact />}
                             </div>

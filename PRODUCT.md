@@ -18,18 +18,18 @@ Lab de Suporte replaces scattered notes and ad-hoc searches with a single, 100% 
 
 ## Positioning
 
-Unlike generic IT wikis, cloud-dependent ticketing portals, or remote-execution tools, Lab de Suporte runs strictly offline with zero external network calls, executes nothing on the target machine, keeps all diagnostic drafts, checklists, procedure progress, and temporary inventory strictly in page memory (wiped on exit, reload, or manual session end), and pairs every troubleshooting route with traceable official screenshots, Windows 11 captures, hardware references, or didactic diagrams.
+Unlike generic IT wikis, cloud-dependent ticketing portals, or remote-execution tools, Lab de Suporte runs strictly offline with zero external network calls, executes nothing on the target machine, keeps all diagnostic drafts, checklists, and procedure progress strictly in page memory (wiped on exit or reload), and pairs every troubleshooting route with traceable official screenshots, Windows 11 captures, hardware references, or didactic diagrams.
 
 ## Operating Context
 
 - **App root:** `lab-suporte/` (React + TypeScript + Vite PWA deployed at `https://lab-suporte.vercel.app/` and packaged into `lab-suporte/Lab-de-Suporte.html`).
 - **Real usage environment:** Live deskside and field support on smartphones (320px+ viewports, fast one-handed operation) and desktop screens (up to 1366px+), frequently in restricted corporate networks or offline/airplane mode.
-- **Core workflows:** 5 main tabs — **Diagnóstico** (150 guided flows: 106 N1 + 44 N2 across 12 categories, 358 questions with Normal vs. Abnormal examples, 504 solutions), **Procedimentos** (42 SOPs across 7 specialties), **Ferramentas** (12 field tools including 60 CMD/PowerShell/Bash commands with 71 interpretation guides, IPv4/CIDR and MAC tools, hardware atlas, multi-vendor matrix, and temporary inventory), **Treino** (75 cases + 18 multi-step corporate simulations), and **Guia**.
+- **Core workflows:** 5 main tabs — **Diagnóstico** (150 guided flows: 106 N1 + 44 N2 across 12 categories, 358 questions with Normal vs. Abnormal examples, 504 solutions), **Procedimentos** (42 SOPs across 7 specialties), **Ferramentas** (11 field tools including 60 CMD/PowerShell/Bash commands with 71 interpretation guides, IPv4/CIDR and MAC tools, hardware atlas, and multi-vendor matrix), **Treino** (75 cases + 18 multi-step corporate simulations), and **Guia**.
 
 ## Capabilities and Constraints
 
 - **100% offline-first & zero external transmission:** Strict CSP (`connect-src 'self'`, `no-referrer`), service worker caching, and self-contained offline assets (111 bundled images).
-- **Strict in-memory session privacy:** Diagnostic state, temporary inventory, checklists, and procedure progress must never be written to `localStorage`, `sessionStorage`, or `IndexedDB`, and must clear on `pagehide`, `pageshow (persisted)`, reload, or **Encerrar sessão**. Only neutral UI preferences (`lab-tema`, `lab-iniciante`) may persist locally.
+- **Strict in-memory session privacy:** Diagnostic state, checklists, and procedure progress must never be written to `localStorage`, `sessionStorage`, or `IndexedDB`, and must clear on `pagehide`, `pageshow (persisted)`, or reload. Only neutral UI preferences (`lab-tema`, `lab-iniciante`) may persist locally.
 - **One-handed mobile ergonomics:** Primary controls, choices, search, and session actions must stay fast and reachable one-handed on phones during live support.
 - **Language:** Portuguese (`pt-BR`) throughout the UI, flows, tools, and copyable ticket output.
 - **Operational safety & honesty:** Never invent ticket/protocol numbers; never include destructive commands (`ipconfig /release`, `netsh` resets, `rm -rf`, `chmod 777`, clearing print spooler folders); never simulate fake OS menus when real official captures, hardware references, or labeled didactic diagrams are required.

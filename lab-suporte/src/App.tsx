@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import {
   Activity,
@@ -42,9 +42,6 @@ import {
   SearchX,
   SlidersHorizontal,
   ChevronDown,
-  LogOut,
-  Eye,
-  EyeOff,
 } from 'lucide-react'
 import {
   flowSummaries,
@@ -52,16 +49,7 @@ import {
   flowSummarySearch,
   type FlowSummary,
 } from './catalogIndex'
-import { match, matchNormalized, queryWords, begin, type Draft, type Asset } from './tickets'
-import {
-  readData,
-  empty,
-  commit as persist,
-  wipe,
-  purgeLegacy,
-  hasData,
-  type Data,
-} from './storage'
+import { match, matchFlowQuery, matchNormalized, queryWords, begin, type Draft } from './tickets'
 import { SearchBox } from './shared'
 import ErrorBoundary from './ErrorBoundary'
 import './App.css'
@@ -179,29 +167,39 @@ function flowMeta(f: FlowSummary): [typeof Activity, number] {
 
 function Home({
   start,
-  db,
-  selectedAsset,
-  clearAsset,
+  draft,
   resume,
   discard,
   go,
+  beginner,
+  showOnboarding,
+  activateBeginner,
+  dismissOnboarding,
 }: {
   start: (f: FlowSummary) => void
-  db: Data
-  selectedAsset?: Asset
-  clearAsset: () => void
+  draft: Draft | null
   resume: () => void
   discard: () => void
   go: (p: number, tab?: number, q?: string) => void
+  beginner: boolean
+  showOnboarding: boolean
+  activateBeginner: () => void
+  dismissOnboarding: () => void
 }) {
   const [term, find] = useState('')
   const [group, filter] = useState(0)
   const [showFilters, setShowFilters] = useState(false)
-  const [tier, setTier] = useState<'Todos' | 'N1' | 'N2'>('Todos')
+  const [tierOverride, setTierOverride] = useState<{
+    beginner: boolean
+    value: 'Todos' | 'N1' | 'N2'
+  } | null>(null)
   const [platform, setPlatform] = useState<(typeof platforms)[number]>('Todas')
   const [toolIdx, setToolIdx] = useState<ToolIndexData | null>(toolIndexCache)
   const q = term.trim()
   const words = useMemo(() => queryWords(term), [term])
+  const effectiveOverride = tierOverride?.beginner === beginner ? tierOverride.value : null
+  const tier: 'Todos' | 'N1' | 'N2' = effectiveOverride ?? (beginner ? 'N1' : 'Todos')
+  const setTierChoice = (value: 'Todos' | 'N1' | 'N2') => setTierOverride({ beginner, value })
   useEffect(() => {
     if (!words.length || toolIdx) return
     let active = true
@@ -212,6 +210,7 @@ function Home({
       active = false
     }
   }, [words.length, toolIdx])
+  const n2Total = useMemo(() => flowSummaries.filter((f) => (f.tier ?? 'N1') === 'N2').length, [])
   const categoryCounts = useMemo(
     () =>
       categories.map((_, idx) =>
@@ -230,12 +229,13 @@ function Home({
           (!group || flowMeta(f)[1] === group) &&
           (tier === 'Todos' || flowTier === tier) &&
           (platform === 'Todas' || flowPlatform === platform) &&
-          (!words.length || matchNormalized(flowSummarySearch.get(f.id) ?? '', words))
+          (!q || matchFlowQuery(flowSummarySearch.get(f.id) ?? '', q))
         )
       }),
-    [group, tier, platform, words],
+    [group, tier, platform, q],
   )
-  const filters = [group ? categories[group] : '', tier === 'Todos' ? '' : tier, platform === 'Todas' ? '' : platform].filter(Boolean)
+  const manualTierLabel = effectiveOverride && effectiveOverride !== 'Todos' ? effectiveOverride : ''
+  const filters = [group ? categories[group] : '', manualTierLabel, platform === 'Todas' ? '' : platform].filter(Boolean)
   const searching = !!q || filters.length > 0
   // Os 12 primeiros roteiros são os atalhos de atendimento. Evite repeti-los nas categorias.
   const sections = searching
@@ -249,7 +249,7 @@ function Home({
       ].filter((section) => section.flows.length)
   function clearFilters() {
     filter(0)
-    setTier('Todos')
+    setTierOverride(beginner ? { beginner, value: 'Todos' } : null)
     setPlatform('Todas')
   }
   const results = useMemo(
@@ -261,36 +261,33 @@ function Home({
         : [],
     [words, toolIdx],
   )
-  const assets = useMemo(
-    () =>
-      q
-        ? db.assets.filter((a) => match([a.tag, a.device, a.area, a.serial, a.note].join(' '), q))
-            .length
-        : 0,
-    [db.assets, q],
-  )
   return (
     <>
-      {selectedAsset && (
-        <div className="hint row" role="status">
-          <div>
-            <b>Equipamento selecionado para o próximo diagnóstico</b>
-            <div>
-              {selectedAsset.tag} · {selectedAsset.device}
-              {selectedAsset.area ? ' · ' + selectedAsset.area : ''} — escolha o problema abaixo.
-            </div>
+      {showOnboarding && (
+        <div className="onboarding-banner row" role="region" aria-label="Boas-vindas ao Modo iniciante">
+          <p>
+            <GraduationCap aria-hidden="true" />
+            <span>
+              Está começando no suporte? Ative o <b>Modo iniciante</b> para filtrar casos N1, ver
+              guias de terminal e explicações passo a passo.
+            </span>
+          </p>
+          <div className="onboarding-actions">
+            <button type="button" className="primary" onClick={activateBeginner}>
+              Ativar Modo iniciante
+            </button>
+            <button type="button" className="link" onClick={dismissOnboarding}>
+              Agora não
+            </button>
           </div>
-          <button className="link" onClick={clearAsset}>
-            Desmarcar
-          </button>
         </div>
       )}
-      {db.draft && (
+      {draft && (
         <div className="hint row">
           <div>
             <b>Diagnóstico pausado</b>
             <div>
-              {flowSummaryById.get(db.draft.flow)?.title} · {db.draft.steps.length} resposta(s)
+              {flowSummaryById.get(draft.flow)?.title} · {draft.steps.length} resposta(s)
             </div>
           </div>
           <button className="primary" onClick={resume}>
@@ -303,6 +300,7 @@ function Home({
       )}
       <div className="home-search">
         <h1>Qual é o problema?</h1>
+        <p className="page-subtitle">Descubra a causa de um problema respondendo passo a passo.</p>
         <div className="home-search-row">
           <SearchBox value={term} onChange={find} placeholder="Buscar problema" />
           <button
@@ -320,6 +318,22 @@ function Home({
           <div className="home-applied">
             <span>{filters.join(' · ')}</span>
             <button className="link" onClick={clearFilters}>Limpar filtros</button>
+          </div>
+        )}
+        {beginner && (
+          <div className="tier-legend" role="note">
+            <span>
+              <b>N1</b>: atendimento inicial seguro · <b>N2</b>: avançado/escalonado (exige validação ou permissão).
+            </span>
+            {tier === 'N1' ? (
+              <button type="button" className="link" onClick={() => setTierChoice('Todos')}>
+                Mostrar também N2 (+{n2Total})
+              </button>
+            ) : (
+              <button type="button" className="link" onClick={() => setTierChoice('N1')}>
+                Focar em N1
+              </button>
+            )}
           </div>
         )}
       </div>
@@ -346,7 +360,7 @@ function Home({
                 key={lv}
                 type="button"
                 aria-pressed={tier === lv}
-                onClick={() => setTier(lv)}
+                onClick={() => setTierChoice(lv)}
               >
                 {lv === 'Todos' ? 'N1 + N2' : lv}
               </button>
@@ -369,11 +383,6 @@ function Home({
       </div>
       {q && (
         <div className="actions">
-          {!!assets && (
-            <button className="secondary" onClick={() => go(2, 2, q)}>
-              Equipamentos ({assets})
-            </button>
-          )}
           {match('procedimento procedimentos runbook sop protocolo especialidade passo a passo', q) && (
             <button className="secondary" onClick={() => go(1, 0, q)}>
               Biblioteca de procedimentos
@@ -463,15 +472,21 @@ function App() {
       return false
     }
   })
+  const [onboardingDismissed, setOnboardingDismissed] = useState(() => {
+    try {
+      return localStorage.getItem('lab-onboarding-visto') === '1'
+    } catch {
+      return false
+    }
+  })
   const [online, connected] = useState(navigator.onLine),
     [ready, offline] = useState(location.protocol === 'file:')
   const [waitingSw, setWaitingSw] = useState<ServiceWorker | null>(null)
-  const [session, setSession] = useState({ id: 0, message: '' })
+  const [sessionId, setSessionId] = useState(0)
 
-  const resetSession = useCallback((message = '') => {
-    wipe()
+  const resetSession = useCallback(() => {
     // Remove os formulários e a tela de recuperação antes que a página seja congelada.
-    flushSync(() => setSession(({ id }) => ({ id: id + 1, message })))
+    flushSync(() => setSessionId((id) => id + 1))
     window.scrollTo(0, 0)
   }, [])
 
@@ -492,7 +507,8 @@ function App() {
 
   useEffect(() => {
     try {
-      purgeLegacy()
+      localStorage.removeItem('lab-suporte-dados-v2')
+      localStorage.removeItem('lab-suporte-chamados')
     } catch {
       /* Sem acesso ao localStorage: não há dados antigos para apagar */
     }
@@ -565,25 +581,48 @@ function App() {
       const next = !prev
       try {
         localStorage.setItem('lab-iniciante', next ? '1' : '0')
+        if (next) localStorage.setItem('lab-onboarding-visto', '1')
       } catch {
         /* Preferência só nesta sessão */
       }
+      if (next) setOnboardingDismissed(true)
       return next
     })
   }
 
+  function dismissOnboarding() {
+    setOnboardingDismissed(true)
+    try {
+      localStorage.setItem('lab-onboarding-visto', '1')
+    } catch {
+      /* Preferência só nesta sessão */
+    }
+  }
+
+  function activateBeginner() {
+    setBeginner(true)
+    setOnboardingDismissed(true)
+    try {
+      localStorage.setItem('lab-iniciante', '1')
+      localStorage.setItem('lab-onboarding-visto', '1')
+    } catch {
+      /* Preferência só nesta sessão */
+    }
+  }
+
   return (
-    <ErrorBoundary key={session.id}>
+    <ErrorBoundary key={sessionId}>
       <Workspace
         dark={dark}
         toggleTheme={toggleTheme}
         beginner={beginner}
         toggleBeginner={toggleBeginner}
+        showOnboarding={!beginner && !onboardingDismissed}
+        activateBeginner={activateBeginner}
+        dismissOnboarding={dismissOnboarding}
         online={online}
         ready={ready}
         waitingSw={waitingSw}
-        message={session.message}
-        end={() => resetSession('Sessão encerrada. Os dados foram apagados.')}
       />
     </ErrorBoundary>
   )
@@ -594,55 +633,55 @@ function Workspace({
   toggleTheme,
   beginner,
   toggleBeginner,
+  showOnboarding,
+  activateBeginner,
+  dismissOnboarding,
   online,
   ready,
   waitingSw,
-  message,
-  end,
 }: {
   dark: boolean
   toggleTheme: () => void
   beginner: boolean
   toggleBeginner: () => void
+  showOnboarding: boolean
+  activateBeginner: () => void
+  dismissOnboarding: () => void
   online: boolean
   ready: boolean
   waitingSw: ServiceWorker | null
-  message: string
-  end: () => void
 }) {
-  const [db, setDb] = useState<Data>(empty),
+  const [draftState, setDraftState] = useState<Draft | null>(null),
+    [checks, setChecks] = useState<string[]>([]),
     [active, setActive] = useState(false)
-  const [failure, warn] = useState(''),
-    [saved, notice] = useState(message)
+  const [saved, notice] = useState('')
   const [page, pageTo] = useState(0),
     [tab, change] = useState(0),
     [initial, search] = useState('')
-  const [pickedAsset, setPickedAsset] = useState<Asset | undefined>(undefined)
-  const [shield, setShield] = useState(false)
-  const shieldBtn = useRef<HTMLButtonElement>(null)
+
+  const hasSessionData = !!(draftState || checks.length)
+  useEffect(() => {
+    if (!hasSessionData) return
+    function onBeforeUnload(event: BeforeUnloadEvent) {
+      event.preventDefault()
+      event.returnValue = ''
+    }
+    window.addEventListener('beforeunload', onBeforeUnload)
+    return () => window.removeEventListener('beforeunload', onBeforeUnload)
+  }, [hasSessionData])
 
   useEffect(() => {
-    if (shield) shieldBtn.current?.focus()
-  }, [shield])
-
-  useEffect(() => {
-    if (shield) {
-      document.title = 'Tela oculta · Lab de Suporte'
-    } else if (active && db.draft) {
-      const title = flowSummaryById.get(db.draft.flow)?.title
+    if (active && draftState) {
+      const title = flowSummaryById.get(draftState.flow)?.title
       document.title = (title ? title + ' · ' : '') + 'Lab de Suporte'
     } else if (page > 0) {
       document.title = nav[page] + ' · Lab de Suporte'
     } else {
       document.title = 'Lab de Suporte'
     }
-  }, [shield, active, db.draft, page])
+  }, [active, draftState, page])
 
   function navigate(p: number, t = 0, q = '') {
-    if (active && failure) {
-      window.scrollTo(0, 0)
-      return
-    }
     setActive(false)
     pageTo(p)
     change(t)
@@ -651,84 +690,34 @@ function Workspace({
     window.scrollTo(0, 0)
   }
 
-  function commit(data: Data) {
-    try {
-      setDb(persist(db, data))
-      warn('')
-      notice('')
-      return true
-    } catch (e) {
-      warn(
-        e instanceof Error && e.message.startsWith('Os dados')
-          ? e.message
-          : 'Não foi possível manter os dados em memória. Copie seu texto antes de sair.',
-      )
-      return false
-    }
-  }
-
-  function draft(d: Draft) {
-    if (!commit({ ...db, draft: d })) setDb({ ...db, draft: d })
+  function updateDraft(d: Draft) {
+    setDraftState(d)
+    notice('')
   }
 
   function open(d: Draft) {
     if (
-      db.draft &&
+      draftState &&
       !confirm('Substituir o diagnóstico pausado? Para mantê-lo, cancele e toque em Retomar.')
     )
       return
-    draft(d)
-    setPickedAsset(undefined)
+    setDraftState(d)
+    notice('')
     setActive(true)
     window.scrollTo(0, 0)
   }
 
   function discard() {
     if (!confirm('Descartar este diagnóstico em andamento?')) return
-    if (commit({ ...db, draft: null })) {
-      setActive(false)
-      window.scrollTo(0, 0)
-    } else {
-      setActive(false)
-      try {
-        setDb(readData())
-      } catch {
-        setDb(empty)
-      }
-      window.scrollTo(0, 0)
-    }
+    setDraftState(null)
+    setActive(false)
+    window.scrollTo(0, 0)
   }
 
   function finish() {
-    if (!commit({ ...db, draft: null })) setDb({ ...db, draft: null })
+    setDraftState(null)
     navigate(0)
     notice('Diagnóstico concluído. Nenhum dado foi salvo no histórico.')
-  }
-
-  const dirty = hasData(db)
-  const summaryParts = [
-    db.draft ? '1 diagnóstico aberto' : '',
-    db.assets.length ? db.assets.length + (db.assets.length === 1 ? ' equipamento' : ' equipamentos') : '',
-    db.checks.length ? db.checks.length + (db.checks.length === 1 ? ' item de checklist' : ' itens de checklist') : '',
-  ].filter(Boolean)
-
-  function confirmEnd() {
-    if (
-      confirm(
-        'Encerrar a sessão? O diagnóstico em andamento, o inventário e as listas desta sessão serão apagados.',
-      )
-    )
-      end()
-  }
-
-  const inventoryProps = {
-    db,
-    commit,
-    initial,
-    attend: (a: Asset) => {
-      setPickedAsset(a)
-      navigate(0)
-    },
   }
 
   return (
@@ -736,10 +725,13 @@ function Workspace({
       <a className="skip-link" href="#conteudo">
         Pular para o conteúdo
       </a>
-      <div hidden={shield}>
-        <header className={active ? 'attending' : ''}>
+      <header className={active ? 'attending' : ''}>
           <div className="wrap bar">
-            <button className="brand" onClick={() => navigate(0)}>
+            <button
+              className="brand"
+              title="Voltar para a tela inicial de Diagnóstico"
+              onClick={() => navigate(0)}
+            >
               <span className="brand-mark" aria-hidden="true">
                 LS
               </span>
@@ -762,76 +754,47 @@ function Workspace({
               })}
             </nav>
             <div className="right">
-              <span className="status">
+              <span
+                className="status"
+                title={!online ? 'Sem conexão' : ready ? 'Offline disponível' : 'Online'}
+              >
                 {online ? <i /> : <CloudOff />}
                 {!online ? 'Sem conexão' : ready ? 'Offline disponível' : 'Online'}
               </span>
               <button
-                className={beginner ? 'icon beginner-active' : 'icon'}
+                className={beginner ? 'icon beginner-toggle-btn beginner-active' : 'icon beginner-toggle-btn'}
                 aria-label={beginner ? 'Desativar modo iniciante' : 'Ativar modo iniciante'}
                 aria-pressed={beginner}
                 title={
                   beginner
-                    ? 'Modo iniciante ativado (explicações extras no diagnóstico)'
-                    : 'Ativar modo iniciante (explicações didáticas extras)'
+                    ? 'Modo iniciante ativado (filtra casos N1, mostra guias de terminal e explicações passo a passo)'
+                    : 'Ativar modo iniciante (explicações didáticas, guias de terminal e foco em casos N1)'
                 }
                 onClick={toggleBeginner}
               >
-                <GraduationCap />
+                <GraduationCap aria-hidden="true" />
+                <span>{beginner ? 'Iniciante: ON' : 'Iniciante'}</span>
               </button>
               <button
                 className="icon"
                 aria-label={dark ? 'Tema claro' : 'Tema escuro'}
+                title={dark ? 'Mudar para tema claro' : 'Mudar para tema escuro'}
                 onClick={toggleTheme}
               >
                 {dark ? <Sun /> : <Moon />}
               </button>
-              <button
-                className={dirty ? 'icon end-active' : 'icon'}
-                aria-label="Encerrar sessão"
-                title="Encerrar sessão e apagar os dados"
-                onClick={confirmEnd}
-              >
-                <LogOut />
-              </button>
             </div>
           </div>
         </header>
-        {dirty && (
-          <div className="session-bar" role="status">
-            <div className="wrap session-bar-inner">
-              <span>
-                <ShieldCheck aria-hidden="true" />
-                <span>
-                  <b>Em memória:</b> <span className="session-counts">{summaryParts.join(' · ')} · </span>apaga ao sair da página ou encerrar
-                </span>
-              </span>
-              <span className="session-actions">
-                <button
-                  className="link"
-                  aria-label="Ocultar tela"
-                  title="Ocultar dados da tela temporariamente"
-                  onClick={() => setShield(true)}
-                >
-                  <EyeOff />
-                  Ocultar
-                </button>
-                <button className="link danger" onClick={confirmEnd}>
-                  Encerrar
-                </button>
-              </span>
-            </div>
-          </div>
-        )}
         <main id="conteudo" className={'wrap ' + (!active && page ? 'compact' : '')}>
           {waitingSw && (
             <div className="hint row" role="status" aria-live="polite">
               <span>
-                {dirty
-                  ? 'Nova versão pronta. Conclua ou encerre a sessão para atualizar.'
+                {active
+                  ? 'Nova versão pronta. Conclua ou pause o diagnóstico para atualizar.'
                   : 'Nova versão do aplicativo disponível.'}
               </span>
-              {!dirty && (
+              {!active && (
                 <button
                   className="primary"
                   onClick={() => waitingSw.postMessage('SKIP_WAITING')}
@@ -841,25 +804,18 @@ function Workspace({
               )}
             </div>
           )}
-          {failure && (
-            <p className="hint danger" role="alert">
-              {failure}
-            </p>
-          )}
           {saved && (
             <p className="hint" role="status" aria-live="polite">
               {saved}
             </p>
           )}
-          {active && db.draft ? (
+          {active && draftState ? (
             <Suspense fallback={<div className="panel small">Carregando diagnóstico…</div>}>
               <Session
-                d={db.draft}
-                stored={!failure}
-                assets={db.assets}
+                d={draftState}
                 beginner={beginner}
                 toggleBeginner={toggleBeginner}
-                change={draft}
+                change={updateDraft}
                 exit={discard}
                 pause={() => navigate(0)}
                 finish={finish}
@@ -867,11 +823,13 @@ function Workspace({
             </Suspense>
           ) : page === 0 ? (
             <Home
-              db={db}
-              selectedAsset={pickedAsset}
-              clearAsset={() => setPickedAsset(undefined)}
+              draft={draftState}
               go={navigate}
-              start={(f) => open(begin(f, pickedAsset))}
+              beginner={beginner}
+              showOnboarding={showOnboarding}
+              activateBeginner={activateBeginner}
+              dismissOnboarding={dismissOnboarding}
+              start={(f) => open(begin(f))}
               resume={() => {
                 setActive(true)
                 window.scrollTo(0, 0)
@@ -882,8 +840,9 @@ function Workspace({
             <Suspense fallback={<div className="panel small">Carregando procedimentos…</div>}>
               <Procedures
                 key={initial}
-                db={db}
-                commit={commit}
+                checks={checks}
+                setChecks={setChecks}
+                beginner={beginner}
                 initial={initial}
                 startFlow={(f) => open(begin(f))}
               />
@@ -897,8 +856,11 @@ function Workspace({
                   change(n)
                   search('')
                 }}
-                inventory={inventoryProps}
+                checks={checks}
+                setChecks={setChecks}
+                initial={initial}
                 startFlow={(f) => open(begin(f))}
+                openProcedure={(query) => navigate(1, 0, query)}
               />
             </Suspense>
           ) : page === 3 ? (
@@ -916,38 +878,20 @@ function Workspace({
           )}
         </main>
         <footer className="wrap row">
-          <span>
-            <ShieldCheck />
-            Sessão em memória · v5.0.1
+          <span
+            className="footer-privacy"
+            title="Os dados ficam apenas na memória desta aba. Recarregar (F5) ou fechar a aba apaga o diagnóstico pausado e as marcações de listas."
+          >
+            <ShieldCheck aria-hidden="true" />
+            <span>
+              Sessão em memória · recarregar (F5) ou fechar apaga os dados · v5.1
+            </span>
           </span>
           <button className="link" onClick={() => navigate(4)}>
             Como usar
             <ChevronRight />
           </button>
         </footer>
-      </div>
-      {shield && (
-        <div className="shield" role="dialog" aria-modal="true" aria-label="Tela oculta">
-          <div className="panel shield-box">
-            <ShieldCheck />
-            <h2>Tela oculta</h2>
-            <p>
-              Os dados continuam apenas na memória desta página e são apagados ao sair dela ou
-              tocar em Encerrar sessão.
-            </p>
-            <div className="actions">
-              <button ref={shieldBtn} className="primary" onClick={() => setShield(false)}>
-                <Eye />
-                Voltar à sessão
-              </button>
-              <button className="secondary danger" onClick={confirmEnd}>
-                <LogOut />
-                Encerrar sessão
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </>
   )
 }
