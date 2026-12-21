@@ -5,10 +5,10 @@ const stopWords = new Set(['de', 'da', 'do', 'a', 'o', 'no', 'na', 'em', 'para',
 
 const synonymGroups: readonly (readonly string[])[] = [
   ['lento', 'lentidao', 'travando', 'desempenho', 'disco', 'ram', 'cpu'],
-  ['bloqueado', 'bloqueada', 'bloqueio', 'lockout', 'travada', '4740', 'badpwdcount'],
-  ['internet', 'rede', 'conectividade', 'ip', 'dns', 'wifi', 'wi-fi', 'vpn', 'gateway', 'dhcp'],
+  ['bloqueado', 'bloqueada', 'bloqueio', 'lockout', 'travada', '4740', 'badpwdcount', 'usuario', 'conta'],
+  ['internet', 'rede', 'conectividade', 'ip', 'dns', 'wifi', 'wi-fi', 'vpn', 'gateway', 'dhcp', 'caiu', 'caindo', 'queda', 'offline', 'conectar'],
   ['impressora', 'impressao', 'spooler', 'wsd', 'cups', 'fila', '9100', 'laser', 'toner'],
-  ['senha', 'credencial', 'login', 'conta', 'kerberos', 'mfa', 'sso'],
+  ['senha', 'credencial', 'login', 'conta', 'kerberos', 'mfa', 'sso', 'esqueci', 'esquecida', 'esquecer', 'redefinir', 'reset', 'entrar'],
   ['email', 'e-mail', 'outlook', 'exchange', 'ndr', 'm365', 'quarentena', 'owa'],
   ['espaco', 'cheio', 'disco', 'armazenamento', 'df', 'du', 'limpeza'],
 ]

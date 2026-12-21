@@ -33,13 +33,22 @@ export function sensitiveCommandWarning(command?: string): CommandSafetyAlert | 
         'sudo systemctl restart interrompe imediatamente conexões e tarefas em andamento do serviço alvo. Confirme se não há erro de sintaxe na configuração e, em servidor compartilhado ou produção, execute somente em janela aprovada.',
     }
   }
+  if (/\bjournalctl\b.*--vacuum-/i.test(command)) {
+    return {
+      severity: 'danger',
+      title: 'Atenção crítica: descarte irreversível de logs',
+      message:
+        'journalctl --vacuum-* exclui permanentemente os logs arquivados fora da janela informada (ação irreversível). Antes de copiar ou executar, confira a política de retenção da empresa, preserve/exporte evidências do incidente e obtenha autorização prévia.',
+    }
+  }
   return undefined
 }
 
 export function commandCopyWarning(
-  command: string,
+  command?: string,
   guide?: CommandGuide,
 ): CommandSafetyAlert | undefined {
+  if (!command) return undefined
   const sensitive = sensitiveCommandWarning(command)
   if (sensitive) return sensitive
   if (/\bsfc\s+\/scannow\b/i.test(command)) {
@@ -50,12 +59,30 @@ export function commandCopyWarning(
         'Abra o Prompt de Comando como Administrador. O reparo de arquivos do Windows consome disco/CPU e pode levar vários minutos — alinhe com o usuário e mantenha notebooks ligados na tomada.',
     }
   }
+  if (/^DISM(?:\.exe)?\b/i.test(command.trim())) {
+    const isCleanup = /\/StartComponentCleanup\b/i.test(command)
+    return {
+      severity: 'warn',
+      title: 'Exige Administrador · uso intenso de disco, CPU e tempo',
+      message: isCleanup
+        ? 'Execute no Prompt de Comando (Administrador). A limpeza do WinSxS consome disco/CPU por vários minutos e impede desinstalar atualizações já consolidadas — mantenha notebooks na tomada.'
+        : 'Execute no Prompt de Comando (Administrador). A verificação/reparo DISM consome disco, CPU (e rede no /RestoreHealth) por vários minutos — alinhe com o usuário e mantenha notebooks na tomada.',
+    }
+  }
   if (/\bgpupdate\b/i.test(command)) {
     return {
       severity: 'warn',
       title: 'Depende da política · pode impactar a sessão do usuário',
       message:
         'Políticas de usuário rodam sem elevação, mas políticas de computador podem exigir Administrador. Conforme a GPO, o comando pode solicitar logoff ou reinício — salve arquivos abertos e responda N se não puder reiniciar agora.',
+    }
+  }
+  if (/\bGet-WinEvent\b/i.test(command) && /LogName\s*=\s*'Security'/i.test(command)) {
+    return {
+      severity: 'warn',
+      title: 'Exige permissão para ler o log Security',
+      message:
+        'A leitura do log Security depende das permissões efetivas da conta (ex.: Administrador ou grupo Event Log Readers). Sem acesso elevado, o PowerShell retorna “Acesso negado”.',
     }
   }
   if (/\bnetsh\s+wlan\s+show\s+wlanreport\b/i.test(command)) {
@@ -67,18 +94,24 @@ export function commandCopyWarning(
     }
   }
   if (/\bTest-ComputerSecureChannel\b/i.test(command)) {
+    const isRepair = /-Repair\b/i.test(command)
     return {
       severity: 'warn',
-      title: 'Exige PowerShell como Administrador',
-      message:
-        'Valida a relação de confiança com o domínio Active Directory em modo somente leitura, mas requer PowerShell elevado e acesso ao Controlador de Domínio (rede interna ou VPN).',
+      title: isRepair
+        ? 'Exige PowerShell elevado e altera o canal seguro'
+        : 'Exige PowerShell como Administrador',
+      message: isRepair
+        ? 'Tenta reparar a relação de confiança com o domínio Active Directory. Requer PowerShell como Administrador, acesso ao Controlador de Domínio (rede interna ou VPN) e credencial autorizada.'
+        : 'Valida a relação de confiança com o domínio Active Directory em modo somente leitura, mas requer PowerShell elevado e acesso ao Controlador de Domínio (rede interna ou VPN).',
     }
   }
   if (guide?.privilege === 'Administrador') {
+    const how =
+      guide.shell === 'Bash' ? 'Bash com sudo (Administrador)' : `${guide.shell} como Administrador`
     return {
       severity: 'warn',
       title: 'Exige terminal como Administrador',
-      message: `Execute em terminal elevado (${guide.shell} como Administrador); sem elevação o comando retorna “Acesso negado”.`,
+      message: `Execute em terminal elevado (${how}); sem permissão elevada o comando retorna acesso negado.`,
     }
   }
   return undefined

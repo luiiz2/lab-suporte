@@ -6,9 +6,7 @@ import { subnetDetails, compareSubnetPeer, cidr } from './subnet'
 import {
   sanitizeHost,
   sanitizePort,
-  commandUsesHost,
-  commandUsesPort,
-  formatCommand,
+  resolveToolCommand,
   convertStorage,
   analyzeMac,
   type StorageUnit,
@@ -137,8 +135,8 @@ export default function Tools({
 
   const safeHost = useMemo(() => sanitizeHost(targetHost), [targetHost])
   const safePort = useMemo(() => sanitizePort(targetPort), [targetPort])
-  const hostInvalid = targetHost.trim().length > 0 && !safeHost
-  const portInvalid = targetPort.trim().length > 0 && safePort === undefined
+  const hostInvalid = targetHost.length > 0 && !safeHost
+  const portInvalid = targetPort.length > 0 && safePort === undefined
   const storage = useMemo(() => convertStorage(sizeRaw, sizeUnit), [sizeRaw, sizeUnit])
   const macInfo = useMemo(() => analyzeMac(macRaw), [macRaw])
   const block = useMemo(() => subnetDetails(ip), [ip])
@@ -376,7 +374,7 @@ export default function Tools({
                 onChange={find}
                 placeholder={
                   tab === 0
-                    ? 'Buscar comando (CMD, PS ou Linux)'
+                    ? 'Buscar comando ou sintoma'
                     : tab === 4
                       ? 'Buscar peça, conector ou sintoma'
                       : 'Buscar termo'
@@ -429,8 +427,8 @@ export default function Tools({
                     </div>
                     {hostInvalid && (
                       <p className="small danger" role="alert">
-                        Use apenas letras, números, ponto e hífen (sem espaços ou símbolos). Corrija
-                        o destino para liberar a cópia dos comandos afetados.
+                        Informe um IPv4 válido (octetos 0–255), domínio ou nome interno sem espaços
+                        ou símbolos. Corrija o destino para liberar a cópia dos comandos afetados.
                       </p>
                     )}
                     {portInvalid && (
@@ -518,18 +516,19 @@ export default function Tools({
               )}
               {tab !== 4 &&
                 list.map(([k, v, t]) => {
-                  const blockedByHost = tab === 0 && commandUsesHost(v) && hostInvalid
-                  const blockedByPort = tab === 0 && commandUsesPort(v) && portInvalid
-                  const copyBlocked = blockedByHost || blockedByPort
-                  let cmdText = tab === 0 ? formatCommand(v, safeHost, safePort) : v
-                  if (blockedByHost) {
-                    cmdText = cmdText
-                      .replaceAll('192.168.1.1', '<destino-inválido>')
-                      .replaceAll('example.com', '<destino-inválido>')
-                  }
-                  if (blockedByPort) {
-                    cmdText = cmdText.replace('-Port 443', '-Port <porta-inválida>')
-                  }
+                  const resolved =
+                    tab === 0
+                      ? resolveToolCommand(v, targetHost, targetPort)
+                      : {
+                          text: v,
+                          blocked: false,
+                          blockedByHost: false,
+                          blockedByPort: false,
+                          hostInvalid: false,
+                          portInvalid: false,
+                        }
+                  const { blockedByHost, blockedByPort, blocked: copyBlocked, text: cmdText } =
+                    resolved
                   const cmdGuide = tab === 0 ? findCommandGuide(v) : undefined
                   const copyWarning = tab === 0 ? commandCopyWarning(v, cmdGuide) : undefined
                   return t ? (
@@ -552,7 +551,7 @@ export default function Tools({
                               ? 'command-warning command-warning-danger'
                               : 'command-warning'
                           }
-                          role="note"
+                          role={copyWarning.severity === 'danger' ? 'alert' : 'note'}
                         >
                           <AlertTriangle aria-hidden="true" />
                           <div>
@@ -763,46 +762,97 @@ export default function Tools({
               {block ? (
                 <>
                   {(
-                    [
-                      ['Máscara', 'Define o tamanho da rede', block.mask],
-                      [
-                        'Máscara wildcard',
-                        'Inverso da máscara, usado em regras de roteador e firewall',
-                        block.wildcard,
-                      ],
-                      [
-                        'Endereço de rede (início)',
-                        'Identifica o bloco; não é atribuído a um computador',
-                        block.network,
-                      ],
-                      [
-                        'Broadcast (fim)',
-                        'Usado para enviar mensagens a todos os aparelhos do bloco',
-                        block.broadcast,
-                      ],
-                      [
-                        'Faixa de hosts utilizáveis',
-                        'Endereços válidos para computadores, impressoras e gateway',
-                        block.firstHost === block.lastHost
-                          ? block.firstHost
-                          : block.firstHost + ' – ' + block.lastHost,
-                      ],
-                      [
-                        'Hosts utilizáveis',
-                        'Quantidade máxima de aparelhos nesta sub-rede',
-                        block.usableHosts.toLocaleString('pt-BR'),
-                      ],
-                      [
-                        'Total de endereços',
-                        'Soma de todos os IPs do bloco, incluindo rede e broadcast',
-                        block.total.toLocaleString('pt-BR'),
-                      ],
-                      [
-                        'Classificação',
-                        'Indica se o endereço é interno, automático (APIPA) ou público',
-                        block.scope,
-                      ],
-                    ] as const
+                    (block.prefix === 32
+                      ? ([
+                          ['Máscara', 'Define uma rota de host único (/32)', block.mask],
+                          [
+                            'Máscara wildcard',
+                            'Inverso da máscara (0.0.0.0 = endereço exato)',
+                            block.wildcard,
+                          ],
+                          [
+                            'Rota de host único (/32)',
+                            'Representa apenas este IP isolado (sem rede nem broadcast)',
+                            block.network,
+                          ],
+                          [
+                            'Total de endereços',
+                            'Apenas 1 endereço nesta rota de host',
+                            '1',
+                          ],
+                          [
+                            'Classificação',
+                            'Indica se o endereço é interno, automático (APIPA) ou público',
+                            block.scope,
+                          ],
+                        ] as const)
+                      : block.prefix === 31
+                        ? ([
+                            ['Máscara', 'Define um enlace ponto a ponto (/31)', block.mask],
+                            [
+                              'Máscara wildcard',
+                              'Inverso da máscara, usado em regras de roteador e firewall',
+                              block.wildcard,
+                            ],
+                            [
+                              'Enlace ponto a ponto (RFC 3021)',
+                              'Ambos os endereços são utilizáveis (sem broadcast tradicional)',
+                              block.firstHost + ' – ' + block.lastHost,
+                            ],
+                            [
+                              'Hosts utilizáveis',
+                              'Os dois IPs do enlace ponto a ponto',
+                              '2',
+                            ],
+                            [
+                              'Total de endereços',
+                              'Soma dos dois IPs do bloco /31',
+                              '2',
+                            ],
+                            [
+                              'Classificação',
+                              'Indica se o endereço é interno, automático (APIPA) ou público',
+                              block.scope,
+                            ],
+                          ] as const)
+                        : ([
+                            ['Máscara', 'Define o tamanho da rede', block.mask],
+                            [
+                              'Máscara wildcard',
+                              'Inverso da máscara, usado em regras de roteador e firewall',
+                              block.wildcard,
+                            ],
+                            [
+                              'Endereço de rede (início)',
+                              'Identifica o bloco; não é atribuído a um computador',
+                              block.network,
+                            ],
+                            [
+                              'Broadcast (fim)',
+                              'Usado para enviar mensagens a todos os aparelhos do bloco',
+                              block.broadcast,
+                            ],
+                            [
+                              'Faixa de hosts utilizáveis',
+                              'Endereços válidos para computadores, impressoras e gateway',
+                              block.firstHost + ' – ' + block.lastHost,
+                            ],
+                            [
+                              'Hosts utilizáveis',
+                              'Quantidade máxima de aparelhos nesta sub-rede',
+                              block.usableHosts.toLocaleString('pt-BR'),
+                            ],
+                            [
+                              'Total de endereços',
+                              'Soma de todos os IPs do bloco, incluindo rede e broadcast',
+                              block.total.toLocaleString('pt-BR'),
+                            ],
+                            [
+                              'Classificação',
+                              'Indica se o endereço é interno, automático (APIPA) ou público',
+                              block.scope,
+                            ],
+                          ] as const))
                   ).map(([k, desc, v]) => (
                     <div className="entry row" key={k}>
                       <span className="metric-label">
@@ -828,7 +878,8 @@ export default function Tools({
                         'hint' +
                         (peerStatus === 'outside' ||
                         peerStatus === 'network' ||
-                        peerStatus === 'broadcast'
+                        peerStatus === 'broadcast' ||
+                        peerStatus === 'host-route'
                           ? ' danger'
                           : '')
                       }
@@ -837,29 +888,39 @@ export default function Tools({
                     >
                       {peerStatus === 'invalid'
                         ? 'Informe um IPv4 válido sem barra para comparar.'
-                        : peerStatus === 'usable'
-                          ? 'Pertence à mesma sub-rede (' +
+                        : peerStatus === 'host-route'
+                          ? 'Rota de host único (/32): ' +
                             block.network +
-                            '/' +
-                            block.prefix +
-                            ') e está na faixa utilizável para hosts/gateway.'
-                          : peerStatus === 'network'
-                            ? 'Endereço de rede (' +
-                              block.network +
-                              ') — pertence ao bloco, mas não pode ser utilizado como gateway. Use um IP utilizável entre ' +
+                            ' representa apenas este endereço isolado e não possui faixa para usar a si mesmo como gateway.'
+                          : peerStatus === 'p2p'
+                            ? 'Enlace ponto a ponto /31 (RFC 3021): ambos os endereços (' +
                               block.firstHost +
                               ' e ' +
                               block.lastHost +
-                              '.'
-                            : peerStatus === 'broadcast'
-                              ? 'Endereço de broadcast (' +
-                                block.broadcast +
-                                ') — reservado para difusão da sub-rede e não pode ser utilizado como gateway. Use um IP utilizável entre ' +
-                                block.firstHost +
-                                ' e ' +
-                                block.lastHost +
-                                '.'
-                              : 'Fora desta sub-rede. Confira a máscara ou o gateway configurado. Próximo passo: rode ipconfig no adaptador para conferir máscara/gateway ou valide com a TI se o ponto está na VLAN correta.'}
+                              ') são utilizáveis, sem broadcast tradicional; o outro IP atua como par/gateway do enlace.'
+                            : peerStatus === 'usable'
+                              ? 'Pertence à mesma sub-rede (' +
+                                block.network +
+                                '/' +
+                                block.prefix +
+                                ') e está na faixa utilizável para hosts/gateway.'
+                              : peerStatus === 'network'
+                                ? 'Endereço de rede (' +
+                                  block.network +
+                                  ') — pertence ao bloco, mas não pode ser utilizado como gateway. Use um IP utilizável entre ' +
+                                  block.firstHost +
+                                  ' e ' +
+                                  block.lastHost +
+                                  '.'
+                                : peerStatus === 'broadcast'
+                                  ? 'Endereço de broadcast (' +
+                                    block.broadcast +
+                                    ') — reservado para difusão da sub-rede e não pode ser utilizado como gateway. Use um IP utilizável entre ' +
+                                    block.firstHost +
+                                    ' e ' +
+                                    block.lastHost +
+                                    '.'
+                                  : 'Fora desta sub-rede. Confira a máscara ou o gateway configurado. Próximo passo: rode ipconfig no adaptador para conferir máscara/gateway ou valide com a TI se o ponto está na VLAN correta.'}
                     </p>
                   )}
                 </>
@@ -867,7 +928,8 @@ export default function Tools({
                 ip && <p>Digite quatro números de 0 a 255 e um prefixo de 0 a 32 após a barra.</p>
               )}
               <p className="small">
-                O total inclui todos os endereços do bloco, inclusive rede e broadcast.
+                Em redes padrão (até /30), o total inclui rede e broadcast; em /31 (RFC 3021) não há
+                broadcast tradicional e em /32 há apenas um host.
               </p>
             </>
           )}
@@ -907,9 +969,10 @@ export default function Tools({
           {tab === 8 && (
             <>
               <p className="small">
-                <b>Quando usar:</b> para testar qual porta TCP/UDP validar com{' '}
-                <code>Test-NetConnection</code>, abrir pedido de liberação no firewall ou interpretar
-                erros HTTP de sistemas web corporativos.
+                <b>Quando usar:</b> para consultar portas TCP/UDP ao abrir liberação no firewall ou
+                interpretar erros HTTP de sistemas web corporativos. Lembre-se:{' '}
+                <code>Test-NetConnection -Port</code> testa <b>apenas TCP</b> (não serve para portas
+                exclusivamente UDP como DHCP 67/68, NTP 123 ou SNMP 161/162).
               </p>
               <DataTable heads={['Serviço', 'Porta', 'Para que serve']} rows={ports} />
               <h3>Códigos HTTP comuns em sistemas web</h3>

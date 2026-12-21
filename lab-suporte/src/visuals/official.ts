@@ -174,14 +174,14 @@ export const cmdIpconfigGuide: OfficialGuide = {
 
 export const cmdIpconfigRenewGuide: OfficialGuide = {
   src: cmdIpconfigRenewDidactic,
-  title: 'Prompt de Comando · Renovação DHCP e /flushdns',
-  alt: 'Ilustração didática do Prompt de Comando do Windows mostrando a saída de ipconfig /release, ipconfig /renew e ipconfig /flushdns com destaque para gateway vazio durante release, novo IPv4 e gateway após renew e cache DNS liberado.',
-  caption: 'Ilustração didática · Exemplo fictício de renovação de IP e limpeza do cache DNS no Prompt de Comando.',
+  title: 'Prompt de Comando · Renovação DHCP direcionada e /flushdns',
+  alt: 'Ilustração didática do Prompt de Comando do Windows mostrando exclusivamente ipconfig /renew "Ethernet" e ipconfig /flushdns com destaque para novo IPv4, Gateway Padrão e cache DNS liberado.',
+  caption: 'Ilustração didática · Exemplo fictício de renovação direcionada de IP e limpeza de cache DNS no Prompt de Comando.',
   tabLabel: 'Exemplo /renew',
   points: [
-    'Durante /release (1), o Gateway Padrão ficar vazio é normal porque a concessão atual foi liberada.',
-    'Após /renew (2), confirme IPv4 da rede (fora de 169.254.x.x) e Gateway Padrão preenchido.',
-    'Em /flushdns (3), a confirmação de cache DNS liberado indica sucesso sem apagar dados do usuário.',
+    'Em /renew "Ethernet" (1), confirme IPv4 da rede (fora de 169.254.x.x) e Gateway Padrão preenchido.',
+    'Em /flushdns (2), a confirmação de cache DNS liberado indica sucesso sem apagar dados do usuário.',
+    'Confirme antes no ipconfig /all que DHCP Habilitado = Sim e evite comandos que liberam toda a pilha em acesso remoto (3).',
   ],
 }
 

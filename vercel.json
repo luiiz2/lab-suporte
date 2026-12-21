@@ -4,6 +4,12 @@
   "installCommand": "npm --prefix lab-suporte ci",
   "buildCommand": "npm --prefix lab-suporte run build",
   "outputDirectory": "lab-suporte/dist",
+  "rewrites": [
+    {
+      "source": "/((?!assets/|sw\\.js|manifest\\.webmanifest|icon|licencas\\.txt|favicon|og-image\\.png|robots\\.txt).*)",
+      "destination": "/index.html"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",

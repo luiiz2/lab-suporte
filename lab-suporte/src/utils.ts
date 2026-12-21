@@ -1,12 +1,24 @@
 /**
- * Aceita apenas hostnames ou IPv4 seguros, bloqueando metacaracteres de shell
- * (espaços, ;, &, |, $, crases, redirecionamentos e hífens iniciais).
+ * Aceita apenas hostnames internos, FQDNs ou IPv4 válidos (octetos 0–255),
+ * bloqueando metacaracteres de shell (espaços, ;, &, |, $, crases, redirecionamentos e hífens iniciais).
  */
 export function sanitizeHost(raw: string): string | undefined {
   const s = raw.trim()
   if (!s) return
   if (!/^[a-zA-Z0-9](?:[a-zA-Z0-9.-]{0,251}[a-zA-Z0-9])?$/.test(s)) return
   if (s.includes('..')) return
+  const labels = s.split('.')
+  if (labels.some((l) => !l || l.length > 63 || l.startsWith('-') || l.endsWith('-'))) return
+  if (/^\d+(?:\.\d+)*$/.test(s)) {
+    if (labels.length !== 4) return
+    for (const oct of labels) {
+      if (!/^\d{1,3}$/.test(oct)) return
+      const n = Number(oct)
+      if (!Number.isInteger(n) || n < 0 || n > 255) return
+    }
+    return s
+  }
+  if (/^\d+$/.test(labels[labels.length - 1])) return
   return s
 }
 
@@ -34,6 +46,43 @@ export function formatCommand(cmd: string, host?: string, port?: number): string
     out = out.replace('-Port 443', '-Port ' + port)
   }
   return out
+}
+
+export function resolveToolCommand(
+  cmd: string,
+  targetHost: string,
+  targetPort: string,
+): {
+  text: string
+  blocked: boolean
+  blockedByHost: boolean
+  blockedByPort: boolean
+  hostInvalid: boolean
+  portInvalid: boolean
+} {
+  const safeHost = sanitizeHost(targetHost)
+  const safePort = sanitizePort(targetPort)
+  const hostInvalid = targetHost.length > 0 && !safeHost
+  const portInvalid = targetPort.length > 0 && safePort === undefined
+  const blockedByHost = commandUsesHost(cmd) && hostInvalid
+  const blockedByPort = commandUsesPort(cmd) && portInvalid
+  let text = formatCommand(cmd, safeHost, safePort)
+  if (blockedByHost) {
+    text = text
+      .replaceAll('192.168.1.1', '<destino-inválido>')
+      .replaceAll('example.com', '<destino-inválido>')
+  }
+  if (blockedByPort) {
+    text = text.replace('-Port 443', '-Port <porta-inválida>')
+  }
+  return {
+    text,
+    blocked: blockedByHost || blockedByPort,
+    blockedByHost,
+    blockedByPort,
+    hostInvalid,
+    portInvalid,
+  }
 }
 
 export type StorageUnit = 'B' | 'MB' | 'GB' | 'GiB'
@@ -68,7 +117,11 @@ export interface MacInfo {
   cisco: string
   oui: string
   cast: 'Broadcast' | 'Multicast' | 'Unicast'
-  admin: 'Aleatório / local' | 'Universal (fábrica)'
+  admin:
+    | 'Aleatório / local'
+    | 'Universal (fábrica)'
+    | 'Broadcast (todos os nós)'
+    | 'Multicast (grupo)'
   explanation: string
 }
 
@@ -87,7 +140,13 @@ export function analyzeMac(raw: string): MacInfo | undefined {
   const isMulticast = !isBroadcast && (first & 1) === 1
   const isLocal = !isBroadcast && (first & 2) === 2
   const cast: MacInfo['cast'] = isBroadcast ? 'Broadcast' : isMulticast ? 'Multicast' : 'Unicast'
-  const admin: MacInfo['admin'] = isLocal ? 'Aleatório / local' : 'Universal (fábrica)'
+  const admin: MacInfo['admin'] = isBroadcast
+    ? 'Broadcast (todos os nós)'
+    : isMulticast
+      ? 'Multicast (grupo)'
+      : isLocal
+        ? 'Aleatório / local'
+        : 'Universal (fábrica)'
   const explanation = isBroadcast
     ? 'Endereço de broadcast (todos os dispositivos da rede local), não pertence a uma placa específica.'
     : isMulticast
@@ -104,4 +163,39 @@ export function analyzeMac(raw: string): MacInfo | undefined {
     admin,
     explanation,
   }
+}
+
+export const tabSlugs = ['diagnostico', 'procedimentos', 'ferramentas', 'treino', 'guia'] as const
+
+const slugMap = new Map<string, number>([
+  ['diagnostico', 0],
+  ['procedimentos', 1],
+  ['ferramentas', 2],
+  ['treino', 3],
+  ['treinamento', 3],
+  ['guia', 4],
+])
+
+function normalizeSlug(raw: string): string {
+  return raw
+    .trim()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/^#/, '')
+}
+
+export function parseTabFromLocation(hash: string, search = ''): number {
+  const fromHash = slugMap.get(normalizeSlug(hash))
+  if (fromHash !== undefined) return fromHash
+  try {
+    const param = new URLSearchParams(search).get('aba')
+    if (param) {
+      const fromQuery = slugMap.get(normalizeSlug(param))
+      if (fromQuery !== undefined) return fromQuery
+    }
+  } catch {
+    /* Query inválida: mantém aba inicial */
+  }
+  return 0
 }

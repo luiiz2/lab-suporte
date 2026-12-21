@@ -26,6 +26,7 @@ afterEach(() => {
   cleanup()
   sessionRender.shouldFail = false
   localStorage.removeItem('lab-tema')
+  window.history.replaceState(null, '', window.location.pathname)
   vi.restoreAllMocks()
 })
 

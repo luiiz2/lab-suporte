@@ -726,7 +726,11 @@ export const identityAdFlows: Flow[] = [
         ],
         'Execute gpupdate /force e gpresult /r confirmando conclusão sem erros para computador e usuário.',
         'Se o erro persistir na rede corporativa com DNS correto, acione AD/Redes levando o nome do DC, a saída do Test-NetConnection na porta 445 e os eventos GroupPolicy (1058/1030).',
-        { command: 'Test-NetConnection -ComputerName dc01.empresa.local -Port 445', visual: 'cmd-tnc' },
+        {
+          command: 'Test-NetConnection -ComputerName dc01.empresa.local -Port 445',
+          commandId: 'test-netconnection-smb-445',
+          visual: 'cmd-tnc',
+        },
       ),
       conflito_ordem: r(
         'Resolver conflito de precedência (LSDOU), Loopback ou preferência sobrescrita',

@@ -352,14 +352,24 @@ export const procedures: Procedure[] = [
           '<servidor.empresa.local>: substitua pelo FQDN interno de um servidor de arquivos, intranet ou aplicação acessível pela VPN.',
       },
       {
-        title: 'Traçar rota e testar porta do recurso corporativo',
+        title: 'Testar porta TCP 445 (SMB) do recurso corporativo',
         visual: 'cmd-tnc',
         detail:
-          'No PowerShell (usuário padrão), verifique pelo primeiro salto do rastreamento se o tráfego realmente entra pelo túnel VPN e se a porta de destino responde sem bloqueio ou fragmentação.',
-        command: 'Test-NetConnection -ComputerName <servidor-interno> -Port 445 -TraceRoute',
-        commandId: 'test-netconnection-vpn-smb',
+          'No PowerShell (usuário padrão), valide se a porta TCP 445 (SMB / pastas compartilhadas) responde no servidor corporativo. Rode o rastreamento de rota na etapa seguinte, pois o PowerShell não aceita -Port e -TraceRoute no mesmo comando.',
+        command: 'Test-NetConnection -ComputerName <servidor-interno> -Port 445',
+        commandId: 'test-netconnection-smb-445',
         placeholderHint:
           '<servidor-interno>: informe o hostname ou FQDN do servidor de arquivos corporativo que usa SMB (porta 445), obtido no caminho da pasta de rede.',
+      },
+      {
+        title: 'Traçar a rota até o recurso corporativo pelo túnel VPN',
+        visual: 'cmd-tnc',
+        detail:
+          'No PowerShell (usuário padrão), execute o rastreamento de rota em comando separado para confirmar se o primeiro salto entra pelo túnel VPN e não escapa pelo roteador doméstico.',
+        command: 'Test-NetConnection -ComputerName <servidor-interno> -TraceRoute',
+        commandId: 'test-netconnection-traceroute',
+        placeholderHint:
+          '<servidor-interno>: repita o mesmo hostname ou FQDN usado na etapa anterior. Não adicione -Port neste comando (no PowerShell, -TraceRoute e -Port são incompatíveis juntos).',
       },
       {
         title: 'Isolar influência da rede local e documentar evidências',
@@ -1795,8 +1805,10 @@ export const procedures: Procedure[] = [
     estimatedMin: 15,
     privilege: 'Administrador local',
     risk: 'Moderado',
+    riskNote:
+      'A etapa journalctl --vacuum-time remove logs arquivados de forma irreversível. Confira a política de retenção, preserve evidências e peça autorização prévia antes de executá-la.',
     summary:
-      'Diagnostica gargalos de CPU, RAM, swap, blocos e inodes no Linux, aplicando apenas limpezas seguras e reversíveis de journal e cache de pacotes.',
+      'Diagnostica gargalos de CPU, RAM, swap, blocos e inodes no Linux, mede o consumo de logs antes de intervir e separa a limpeza de cache de pacotes (reobtível do repositório) do descarte irreversível de logs arquivados do journal.',
     prerequisites: [
       'Acesso ao terminal/SSH com permissão sudo para leitura de diretórios do sistema.',
       'Conhecimento dos serviços críticos em execução no host antes de qualquer limpeza.',
@@ -1824,10 +1836,17 @@ export const procedures: Procedure[] = [
         commandId: 'linux-du-var',
       },
       {
-        title: 'Aplicar retenção segura nos logs do systemd journal',
+        title: 'Medir o espaço ocupado pelos logs do systemd journal',
         detail:
-          'No Terminal Linux (Bash) com sudo (Administrador), verifique o volume ocupado pelo journal e reduza apenas arquivos rotacionados antigos utilizando o mecanismo oficial do journalctl.',
-        command: 'journalctl --disk-usage && sudo journalctl --vacuum-time=14d',
+          'No Terminal Linux (Bash, usuário padrão), verifique em modo somente leitura quanto espaço os logs ativos e arquivados do journal estão consumindo antes de decidir qualquer limpeza.',
+        command: 'journalctl --disk-usage',
+        commandId: 'linux-journalctl-disk-usage',
+      },
+      {
+        title: 'Descartar logs arquivados antigos somente com política e autorização',
+        detail:
+          'No Terminal Linux (Bash) com sudo (Administrador), este comando remove permanentemente logs arquivados mais antigos que 14 dias (ação irreversível). Antes de copiar ou executar, confira a política de retenção da empresa, exporte/preserve evidências do incidente e obtenha autorização prévia.',
+        command: 'sudo journalctl --vacuum-time=14d',
         commandId: 'linux-journalctl-vacuum',
       },
       {
@@ -1841,8 +1860,8 @@ export const procedures: Procedure[] = [
       'Responsividade do sistema, memória disponível e gravação de serviços retornam ao padrão normal.',
     ],
     rollback: [
-      'A limpeza limita-se ao vacuum oficial de logs antigos e cache de pacotes (recuperável pelo repositório), sem risco de exclusão de arquivos de usuário ou banco de dados.',
-      'Se o espaço voltar a cair rapidamente por log descontrolado ou crescimento de aplicação, escalar imediatamente ao N3/Linux para ajuste de logrotate ou expansão de volume.',
+      'A exclusão de logs pelo journalctl --vacuum-time é irreversível: arquivos descartados não podem ser recuperados. Exporte e preserve qualquer evidência necessária antes de executar.',
+      'Apenas o cache de pacotes (apt/dnf) pode ser baixado novamente do repositório oficial. Se o espaço voltar a cair rapidamente por log descontrolado, escalar imediatamente ao N3/Linux para ajuste de logrotate ou expansão de volume.',
     ],
     relatedFlows: ['linux_disco', 'linux_desempenho', 'linux_pacotes'],
   },

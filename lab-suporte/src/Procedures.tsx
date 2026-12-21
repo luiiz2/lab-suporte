@@ -24,8 +24,9 @@ import { filterAndRankProcedures } from './procedures/search'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
 import { CopyButton, SearchBox } from './shared'
 import CommandInterpreter from './CommandInterpreter'
+import { findCommandGuide } from './commandGuides'
 import BeginnerTermsBar from './BeginnerTermsBar'
-import { extractOperationalTerms, sensitiveCommandWarning } from './beginnerGuides'
+import { commandCopyWarning, extractOperationalTerms } from './beginnerGuides'
 
 function buildProcedureSummary(proc: Procedure): string {
   const lines = [
@@ -38,6 +39,7 @@ function buildProcedureSummary(proc: Procedure): string {
   if (proc.validation.length > 0) {
     lines.push('', 'Confirme o resultado:', ...proc.validation.map((v) => `- ${v}`))
   }
+  lines.push('', 'Status: Aguardando validação')
   return lines.join('\n')
 }
 
@@ -335,7 +337,8 @@ export default function Procedures({
                               <div>
                                 <p><StepText text={st.detail} /></p>
                                 {st.command && (() => {
-                                  const cmdAlert = sensitiveCommandWarning(st.command)
+                                  const stepGuide = findCommandGuide(st.command, st.commandId)
+                                  const cmdAlert = commandCopyWarning(st.command, stepGuide)
                                   return (
                                     <>
                                       {cmdAlert && (

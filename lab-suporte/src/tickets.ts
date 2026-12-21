@@ -28,7 +28,8 @@ export function buildSummary(f: Flow, steps: Step[], finding: Finding): string {
       ? ['', 'Etapas não executadas', ...trail(f, skipped).map((s) => '• ' + s)]
       : []),
     '',
-    'Solução encontrada: ' + finding.title,
+    'Orientação sugerida: ' + finding.title,
+    'Status: Aguardando validação',
   ].join('\n')
 }
 
@@ -85,6 +86,9 @@ const wordSynonyms: Record<string, string[]> = {
   esquecida: ['senha', 'login', 'sspr', 'bloqueio', 'expirada'],
   resetar: ['senha', 'redefinir', 'sspr', 'login'],
   redefinir: ['senha', 'sspr', 'login'],
+  usuario: ['conta', 'login', 'acesso', 'ad'],
+  bloqueado: ['travado', 'bloqueio', 'lockout', 'conta'],
+  bloqueada: ['travada', 'bloqueio', 'lockout', 'conta'],
   caiu: ['seminternet', 'instavel', 'offline', 'queda', 'rede', 'desconectado'],
   caindo: ['instavel', 'oscila', 'queda', 'rede'],
   net: ['internet', 'rede', 'wifi'],
@@ -129,8 +133,16 @@ const laymanIntents: LaymanIntent[] = [
     targets: [['login'], ['senha'], ['sspr']],
   },
   {
-    triggers: ['contatravada', 'contabloqueada', 'naologanopc', 'naoconsigoentrar', 'senhabloqueada'],
-    boostIds: ['login', 'bloqueio_recorrente', 'senhaexp'],
+    triggers: [
+      'usuariobloqueado',
+      'usuariobloqueada',
+      'contatravada',
+      'contabloqueada',
+      'naologanopc',
+      'naoconsigoentrar',
+      'senhabloqueada',
+    ],
+    boostIds: ['bloqueio_recorrente', 'login', 'senhaexp'],
     targets: [['bloqueio'], ['login'], ['senha'], ['dominio']],
   },
   {

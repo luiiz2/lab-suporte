@@ -808,6 +808,35 @@ export const commandGuides: CommandGuide[] = [
     match: /^DISM(?:\.exe)?\b.*\/RestoreHealth\b/i,
   },
   {
+    id: 'dism-startcomponentcleanup',
+    shell: 'CMD',
+    command: 'Dism.exe /online /Cleanup-Image /StartComponentCleanup',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Remove versões antigas e substituídas de componentes no repositório WinSxS do Windows para liberar espaço em disco com segurança.',
+    syntaxParts: [
+      ['Dism.exe', 'Utilitário oficial de manutenção de imagem e componentes do Windows.'],
+      ['/online /Cleanup-Image', 'Atua diretamente no sistema operacional em execução (online).'],
+      ['/StartComponentCleanup', 'Limpa revisões antigas de pacotes já substituídos por atualizações mais recentes no WinSxS.'],
+    ],
+    lookFor: [
+      ['A operação foi concluída com êxito.', 'Limpeza de componentes obsoletos finalizada sem erro.'],
+      ['Erro: 740', 'Falta privilégio elevado — reabra o Prompt de Comando como Administrador.'],
+    ],
+    normalSample:
+      '[==========================100.0%==========================]\nA operação foi concluída com êxito.',
+    abnormalSample:
+      'Erro: 740\nSão necessários privilégios elevados para executar o DISM.',
+    pitfalls: [
+      'A limpeza pode levar vários minutos com uso elevado de disco e CPU; combine com o usuário e mantenha o notebook conectado à tomada.',
+      'Após limpar revisões antigas, atualizações já consolidadas deixam de ter arquivos para desinstalação futura.',
+    ],
+    visual: 'cmd-dism-sfc',
+    relatedFlows: ['disco_cheio', 'atualizacao', 'lento'],
+    match: /^DISM(?:\.exe)?\b.*\/StartComponentCleanup\b/i,
+  },
+  {
     id: 'sfc-dism',
     shell: 'CMD',
     command: 'sfc /scannow',
@@ -816,7 +845,6 @@ export const commandGuides: CommandGuide[] = [
     summary:
       'Verifica a integridade dos arquivos protegidos do Windows e tenta reparar corrupções usando o repositório local (frequentemente após DISM).',
     syntaxParts: [
-      ['DISM /Online /Cleanup-Image /RestoreHealth', 'Repara a imagem de componentes do Windows (base de origem usada pelo SFC).'],
       ['sfc /scannow', 'Verifica arquivos protegidos do sistema operacional e restaura cópias íntegras.'],
     ],
     lookFor: [
@@ -832,7 +860,7 @@ export const commandGuides: CommandGuide[] = [
     ],
     visual: 'cmd-dism-sfc',
     relatedFlows: ['atualizacao', 'azul', 'travando', 'iniciar'],
-    match: /^(?:sfc\b|dism(?:\.exe)?\b)/i,
+    match: /^sfc\b/i,
   },
   {
     id: 'powercfg-battery',
@@ -1009,33 +1037,63 @@ export const commandGuides: CommandGuide[] = [
     match: /^Test-NetConnection\b.*-InformationLevel\s+Detailed\b/i,
   },
   {
-    id: 'test-netconnection-vpn-smb',
+    id: 'test-netconnection-smb-445',
     shell: 'PowerShell',
-    command: 'Test-NetConnection -ComputerName <servidor-interno> -Port 445 -TraceRoute',
+    command: 'Test-NetConnection -ComputerName <servidor-interno> -Port 445',
     inLibrary: false,
     privilege: 'Padrão',
     summary:
-      'Testa especificamente a porta TCP 445 (SMB / pastas compartilhadas) e traça o caminho de rede para confirmar se o primeiro salto entra pelo túnel VPN corporativo.',
+      'Testa especificamente se a porta TCP 445 (SMB / pastas compartilhadas e SYSVOL) responde no servidor informado, isolando bloqueio de firewall ou VPN.',
     syntaxParts: [
-      ['-ComputerName <servidor-interno>', 'FQDN ou IP do servidor de arquivos interno.'],
-      ['-Port 445', 'Porta TCP do protocolo SMB (compartilhamento de arquivos Windows).'],
-      ['-TraceRoute', 'Anexa a lista de saltos percorridos para validar se o tráfego cruza o túnel VPN.'],
+      ['Test-NetConnection', 'Cmdlet nativo de diagnóstico de rede e portas TCP no PowerShell.'],
+      ['-ComputerName <servidor-interno>', 'FQDN, nome curto ou IP do servidor de arquivos ou controlador de domínio.'],
+      ['-Port 445', 'Porta TCP do protocolo SMB (compartilhamento de arquivos Windows e SYSVOL).'],
     ],
     lookFor: [
-      ['1º salto em TraceRoute', 'Em home office com VPN ativa, o tráfego interno deve entrar pelo gateway do túnel VPN (e não escapar direto pela operadora local).'],
-      ['TcpTestSucceeded', 'True confirma alcance ao SMB; False aponta bloqueio de porta 445 na VPN, firewall local ou serviço parado.'],
+      ['RemoteAddress', 'Confirma o IP resolvido pelo DNS para o servidor informado.'],
+      ['TcpTestSucceeded', 'True confirma alcance TCP na porta SMB 445; False aponta bloqueio de VPN, firewall, VLAN ou serviço parado.'],
     ],
     normalSample:
-      'ComputerName     : srv-arq.empresa.local\nRemoteAddress    : 10.20.2.15\nRemotePort       : 445\nTcpTestSucceeded : True\nTraceRoute       : 10.90.0.1\n                   10.20.2.15',
+      'ComputerName     : srv-arq.empresa.local\nRemoteAddress    : 10.20.2.15\nRemotePort       : 445\nTcpTestSucceeded : True',
     abnormalSample:
-      'WARNING: TCP connect to (10.20.2.15 : 445) failed\nTcpTestSucceeded : False\nTraceRoute       : 192.168.0.1 (saindo pelo roteador doméstico)',
+      'WARNING: TCP connect to (10.20.2.15 : 445) failed\nTcpTestSucceeded : False',
     pitfalls: [
-      'Algumas operadoras residenciais bloqueiam saída na porta 445 fora do túnel VPN — confirme sempre o roteamento.',
-      'Um erro no TraceRoute por * ou timeout não invalida um TcpTestSucceeded: True, pois firewalls internos podem bloquear ICMP.',
+      'Não combine -Port com -TraceRoute no mesmo comando Test-NetConnection (o PowerShell retorna erro AmbiguousParameterSet) — execute o rastreamento em comando separado.',
+      'Algumas operadoras residenciais bloqueiam a porta 445 fora do túnel VPN — valide também o caminho de rota quando houver dúvida.',
     ],
     visual: 'cmd-tnc',
-    relatedFlows: ['vpn', 'pasta', 'smb'],
-    match: /^Test-NetConnection\b.*-Port\s+445\b.*-TraceRoute\b/i,
+    relatedFlows: ['vpn', 'pasta', 'gpo_rsop'],
+    match: /^Test-NetConnection\b(?=.*-Port\s+445\b)(?!.*-TraceRoute\b)/i,
+  },
+  {
+    id: 'test-netconnection-traceroute',
+    shell: 'PowerShell',
+    command: 'Test-NetConnection -ComputerName <servidor-interno> -TraceRoute',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Traça a lista de saltos até o servidor de destino para confirmar se o tráfego realmente entra pelo túnel VPN corporativo ou escapa pelo roteador local.',
+    syntaxParts: [
+      ['Test-NetConnection', 'Cmdlet nativo de diagnóstico de rede do PowerShell.'],
+      ['-ComputerName <servidor-interno>', 'FQDN ou IP do servidor corporativo interno.'],
+      ['-TraceRoute', 'Executa rastreamento de rota salto a salto (ICMP) em modo separado do teste de porta TCP.'],
+    ],
+    lookFor: [
+      ['InterfaceAlias e SourceAddress', 'Confirmam se o Windows escolheu a interface e o IP do túnel VPN ou a placa física local.'],
+      ['TraceRoute (1º salto)', 'Em home office com VPN ativa, o primeiro salto de destino interno deve entrar pelo gateway do túnel VPN, não pelo roteador doméstico.'],
+      ['PingSucceeded', 'True indica resposta ICMP do destino; False não prova bloqueio TCP se firewalls filtrarem ICMP.'],
+    ],
+    normalSample:
+      'ComputerName           : srv-arq.empresa.local\nRemoteAddress          : 10.20.2.15\nInterfaceAlias         : VPN-Corporativa\nSourceAddress          : 10.90.0.42\nPingSucceeded          : True\nPingReplyDetails (RTT) : 28 ms\nTraceRoute             : 10.90.0.1\n                         10.20.2.15',
+    abnormalSample:
+      'ComputerName           : srv-arq.empresa.local\nRemoteAddress          : 10.20.2.15\nInterfaceAlias         : Wi-Fi\nSourceAddress          : 192.168.0.15\nPingSucceeded          : False\nTraceRoute             : 192.168.0.1\n                         0.0.0.0',
+    pitfalls: [
+      'No PowerShell, -TraceRoute não pode ser usado junto com -Port no mesmo comando — rode cada verificação separadamente.',
+      'Saltos com 0.0.0.0 ou timeout em firewalls internos são comuns e não invalidam um teste TCP bem-sucedido na porta do serviço.',
+    ],
+    visual: 'cmd-tnc',
+    relatedFlows: ['vpn', 'vpn_avancada', 'mtu_fragmentacao'],
+    match: /^Test-NetConnection\b(?!.*-Port\b)(?=.*-TraceRoute\b)/i,
   },
   {
     id: 'test-netconnection-printer-9100',
@@ -1092,7 +1150,7 @@ export const commandGuides: CommandGuide[] = [
     ],
     visual: 'cmd-tnc',
     relatedFlows: ['rede', 'pasta', 'rdp', 'vpn', 'sistema'],
-    match: /^Test-NetConnection\b/i,
+    match: /^Test-NetConnection\b(?!.*-TraceRoute\b)(?!.*-Port\s+(?:445|9100)\b)/i,
   },
   {
     id: 'resolve-dnsname',
@@ -1622,7 +1680,7 @@ export const commandGuides: CommandGuide[] = [
     ],
     visual: 'win-eventvwr',
     relatedFlows: ['azul', 'energia', 'disco'],
-    match: /^Get-WinEvent\b/i,
+    match: /^Get-WinEvent\b(?!.*LogName\s*=\s*'Security')(?!.*GroupPolicy\/Operational)(?!.*User Device Registration)/i,
   },
   {
     id: 'get-date',
@@ -2831,30 +2889,55 @@ export const commandGuides: CommandGuide[] = [
     match: /^journalctl\s+-p\s+err\b/i,
   },
   {
+    id: 'linux-journalctl-disk-usage',
+    shell: 'Bash',
+    command: 'journalctl --disk-usage',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Consulta em modo somente leitura quanto espaço total os logs ativos e arquivados do systemd journal estão ocupando em disco, sem apagar nenhum registro.',
+    syntaxParts: [
+      ['journalctl', 'Utilitário oficial de consulta e gerenciamento de logs do systemd.'],
+      ['--disk-usage', 'Exibe apenas o espaço ocupado em disco pelos arquivos do journal (somente leitura).'],
+    ],
+    lookFor: [
+      ['Archived and active journals take up ...', 'Volume total consumido pelo journal em /var/log/journal (ou /run/log/journal).'],
+    ],
+    normalSample:
+      'Archived and active journals take up 320.0M in the file system.',
+    abnormalSample:
+      'Archived and active journals take up 12.4G in the file system.',
+    pitfalls: [
+      'Comando seguro e somente leitura: execute sempre antes de avaliar qualquer limpeza.',
+      'Em alguns servidores restritos, pode ser necessário usar sudo para visualizar todos os journals do sistema.',
+    ],
+    match: /^journalctl\s+--disk-usage\s*$/i,
+  },
+  {
     id: 'linux-journalctl-vacuum',
     shell: 'Bash',
-    command: 'journalctl --disk-usage && sudo journalctl --vacuum-time=14d',
+    command: 'sudo journalctl --vacuum-time=14d',
     inLibrary: false,
     privilege: 'Administrador',
     summary:
-      'Mede quanto espaço o journald está ocupando em disco e remove com segurança apenas arquivos arquivados de log mais antigos que 14 dias.',
+      'Descarta de forma irreversível os arquivos arquivados de log do systemd journal mais antigos que 14 dias. Só execute após verificar a política de retenção, preservar evidências e obter autorização.',
     syntaxParts: [
-      ['journalctl --disk-usage', 'Mostra o tamanho total atual dos logs em /var/log/journal antes da limpeza.'],
-      ['sudo journalctl --vacuum-time=14d', 'Descarta somente logs rotacionados/arquivados com mais de 14 dias, mantendo o diário ativo intacto.'],
+      ['sudo', 'Executa com privilégio elevado (obrigatório para remover journals do sistema).'],
+      ['journalctl --vacuum-time=14d', 'Apaga permanentemente apenas logs rotacionados/arquivados mais antigos que 14 dias, mantendo o diário ativo.'],
     ],
     lookFor: [
-      ['Archived and active journals take up ...', 'Tamanho antes da execução.'],
-      ['Vacuuming done, freed ...', 'Quantidade real de espaço recuperado em MB/GB.'],
+      ['Vacuuming done, freed ...', 'Quantidade real de espaço liberado em MB/GB após a exclusão definitiva dos arquivos arquivados.'],
     ],
     normalSample:
-      'Archived and active journals take up 3.8G in the file system.\nVacuuming done, freed 2.6G of archived journals from /var/log/journal.',
+      'Vacuuming done, freed 2.6G of archived journals from /var/log/journal.',
     abnormalSample:
       'Freed 0B (os logs recentes ainda ocupam espaço ou há outra pasta lotando /var — investigue com du).',
     pitfalls: [
-      'Nunca apague arquivos manualmente dentro de /var/log/journal com rm — use sempre --vacuum-time ou --vacuum-size.',
-      'Confirme a política de retenção de logs da empresa antes de remover históricos mais antigos em servidores de produção ou auditoria.',
+      'Ação irreversível: logs descartados pelo --vacuum-time não podem ser recuperados.',
+      'Antes de executar, confira a política de retenção de logs da empresa, exporte/preserve evidências de incidentes e obtenha autorização prévia.',
+      'Nunca apague arquivos manualmente dentro de /var/log/journal com rm — use sempre o comando oficial journalctl.',
     ],
-    match: /^journalctl\s+--disk-usage\s*&&\s*sudo\s+journalctl\s+--vacuum-time=/i,
+    match: /^(?:sudo\s+)?journalctl\b.*--vacuum-(?:time|size|files)=/i,
   },
   {
     id: 'linux-journalctl-cups',
@@ -3572,7 +3655,7 @@ export const commandGuides: CommandGuide[] = [
       ['Erros de permissão ou sintaxe', 'Falta de aspas no parâmetro -area faz o PowerShell tentar executar DeviceProvisioning como cmdlet separado.'],
     ],
     normalSample: 'Pacote mdm-diag.zip gerado com sucesso em C:\\Users\\...\\AppData\\Local\\Temp\\mdm-diag.zip.',
-    abnormalSample: 'Erro de sintaxe (DeviceProvisioning não reconhecido por falta de aspas) ou Acesso negado por falta de elevação Administrador.',
+    abnormalSample: 'Erro de sintaxe (DeviceProvisioning não reconhecido por falta de aspas) ou Acesso negado por falta de privilégio de Administrador.',
     pitfalls: [
       'Execute sempre no PowerShell como Administrador: as aspas em "DeviceEnrollment;DeviceProvisioning;Autopilot" impedem o PowerShell de interpretar o ; como separador de comandos.',
       'O pacote contém metadados da estação e registros de usuário — envie apenas pelo canal interno autorizado de suporte.',

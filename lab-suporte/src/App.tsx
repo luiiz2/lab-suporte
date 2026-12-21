@@ -1,4 +1,4 @@
-import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import {
   Activity,
@@ -67,6 +67,7 @@ import {
   isSessionDirty,
   type TrainingState,
 } from './trainingState'
+import { parseTabFromLocation, tabSlugs } from './utils'
 import './App.css'
 import './Home.css'
 
@@ -570,6 +571,8 @@ function App() {
   const [online, connected] = useState(navigator.onLine),
     [ready, offline] = useState(location.protocol === 'file:')
   const [waitingSw, setWaitingSw] = useState<ServiceWorker | null>(null)
+  const [pendingSwReload, setPendingSwReload] = useState(false)
+  const sessionDirtyRef = useRef(false)
   const [sessionId, setSessionId] = useState(0)
 
   const resetSession = useCallback(() => {
@@ -609,6 +612,10 @@ function App() {
     const hadController = 'serviceWorker' in navigator && !!navigator.serviceWorker.controller
     function onControllerChange() {
       if (!hadController || reloading) return
+      if (sessionDirtyRef.current) {
+        setPendingSwReload(true)
+        return
+      }
       reloading = true
       location.reload()
     }
@@ -711,6 +718,10 @@ function App() {
         online={online}
         ready={ready}
         waitingSw={waitingSw}
+        pendingSwReload={pendingSwReload}
+        onDirtyChange={(dirty) => {
+          sessionDirtyRef.current = dirty
+        }}
       />
     </ErrorBoundary>
   )
@@ -727,6 +738,8 @@ export function Workspace({
   online,
   ready,
   waitingSw,
+  pendingSwReload = false,
+  onDirtyChange,
 }: {
   dark: boolean
   toggleTheme: () => void
@@ -738,6 +751,8 @@ export function Workspace({
   online: boolean
   ready: boolean
   waitingSw: ServiceWorker | null
+  pendingSwReload?: boolean
+  onDirtyChange?: (dirty: boolean) => void
 }) {
   const [draftState, setDraftState] = useState<Draft | null>(null),
     [checks, setChecks] = useState<string[]>([]),
@@ -747,7 +762,7 @@ export function Workspace({
     [trainingState, setTrainingState] = useState<TrainingState>(initialTrainingState),
     [active, setActive] = useState(false)
   const [saved, notice] = useState('')
-  const [page, pageTo] = useState(0),
+  const [page, pageTo] = useState(() => parseTabFromLocation(location.hash, location.search)),
     [tab, change] = useState(0),
     [initial, search] = useState('')
 
@@ -758,6 +773,7 @@ export function Workspace({
     training: trainingState,
   })
   useEffect(() => {
+    onDirtyChange?.(sessionDirty)
     if (!sessionDirty) return
     function onBeforeUnload(event: BeforeUnloadEvent) {
       event.preventDefault()
@@ -765,7 +781,7 @@ export function Workspace({
     }
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
-  }, [sessionDirty])
+  }, [sessionDirty, onDirtyChange])
 
   useEffect(() => {
     if (active && draftState) {
@@ -778,12 +794,32 @@ export function Workspace({
     }
   }, [active, draftState, page])
 
+  useEffect(() => {
+    function onHashChange() {
+      const rawHash = location.hash.replace(/^#/, '').toLowerCase()
+      if (rawHash === 'conteudo') return
+      const next = parseTabFromLocation(location.hash, location.search)
+      setActive(false)
+      pageTo(next)
+    }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
   function navigate(p: number, t = 0, q = '') {
     setActive(false)
     pageTo(p)
     change(t)
     search(q)
     notice('')
+    const targetHash = p === 0 ? '' : '#' + tabSlugs[p]
+    if (location.hash !== targetHash) {
+      try {
+        history.replaceState(null, '', targetHash || location.pathname + location.search)
+      } catch {
+        location.hash = targetHash
+      }
+    }
     window.scrollTo(0, 0)
   }
 
@@ -870,7 +906,7 @@ export function Workspace({
                 onClick={toggleBeginner}
               >
                 <GraduationCap aria-hidden="true" />
-                <span>{beginner ? 'Iniciante: ON' : 'Iniciante'}</span>
+                <span>{beginner ? 'Iniciante: ativo' : 'Iniciante'}</span>
               </button>
               <button
                 className="icon"
@@ -884,7 +920,7 @@ export function Workspace({
           </div>
         </header>
         <main id="conteudo" className={'wrap ' + (!active && page ? 'compact' : '')}>
-          {waitingSw && (
+          {(waitingSw || pendingSwReload) && (
             <div className="hint row" role="status" aria-live="polite">
               <span>
                 {sessionDirty
@@ -894,7 +930,9 @@ export function Workspace({
               {!sessionDirty && (
                 <button
                   className="primary"
-                  onClick={() => waitingSw.postMessage('SKIP_WAITING')}
+                  onClick={() =>
+                    pendingSwReload ? location.reload() : waitingSw?.postMessage('SKIP_WAITING')
+                  }
                 >
                   Atualizar agora
                 </button>
@@ -988,6 +1026,10 @@ export function Workspace({
           )}
         </main>
         <footer className="wrap row">
+          <p className="footer-operations">
+            Guia de apoio ao atendimento e ao treinamento. Execute comandos somente com autorização e
+            conforme as políticas da TI local.
+          </p>
           <span
             className="footer-privacy"
             title="Os dados ficam apenas na memória desta aba. Recarregar (F5) ou fechar a aba apaga o diagnóstico pausado, o progresso do treino e as marcações de listas."
@@ -1004,7 +1046,7 @@ export function Workspace({
                     .filter(Boolean)
                     .join(' · ')})`
                 : ''}
-              {' · recarregar (F5) ou fechar apaga os dados · v6.0 · Luiz Artur Conceição'}
+              {` · recarregar (F5) ou fechar apaga os dados · v6.0 · build ${__BUILD_ID__} · Luiz Artur Conceição`}
             </span>
           </span>
           <button className="link" onClick={() => navigate(4)}>

@@ -1067,7 +1067,11 @@ const folder: Flow = {
       ],
       'Confirme se TcpTestSucceeded retorna True e se \\\\servidor\\pasta abre no Explorador de Arquivos.',
       'Se TcpTestSucceeded for False ou se mais de um PC do setor não alcançar o servidor, acione Infra/Servidores de Arquivos levando o caminho UNC, o código de erro (ex.: 0x80070035), a saída do Test-NetConnection e se afeta outros colegas.',
-      { command: 'Test-NetConnection -ComputerName servidor-arquivos -Port 445', visual: 'cmd-tnc' },
+      {
+        command: 'Test-NetConnection -ComputerName servidor-arquivos -Port 445',
+        commandId: 'test-netconnection-smb-445',
+        visual: 'cmd-tnc',
+      },
     ),
   },
 }

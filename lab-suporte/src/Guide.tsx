@@ -3,6 +3,22 @@ import { ChevronDown, GraduationCap } from 'lucide-react'
 import { shortcuts } from './shortcuts'
 import { DataTable } from './shared'
 
+const feedbackPrivacy =
+  'Este canal é público. Não inclua dados de chamados, senhas, nomes de clientes, IPs internos ou capturas de ambientes corporativos.'
+
+const feedbackUrl =
+  'https://github.com/luiiz2/lab-suporte/issues/new?' +
+  new URLSearchParams({
+    title: 'Correção ou sugestão de roteiro',
+    body: [
+      feedbackPrivacy,
+      '',
+      'Versão do app: v6.0',
+      'Aba e nome do roteiro ou procedimento:',
+      'Etapa e descrição curta do ajuste ou sugestão:',
+    ].join('\n'),
+  })
+
 const guideTerms: Record<'webmail' | 'HTTPS' | 'VPN', string> = {
   webmail:
     'Versão do e-mail aberta direto no navegador (como Outlook na Web ou Gmail) — serve para testar se a falha está na conta ou apenas no aplicativo Outlook instalado.',
@@ -115,6 +131,18 @@ export default function Guide({
         <p className="guide-notice">
           Nunca peça ou anote senhas, códigos de verificação ou chaves de recuperação.
           Copie o resumo antes de sair ou recarregar a página.
+        </p>
+        <p>
+          <a
+            href={feedbackUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-describedby="guide-feedback-privacy"
+          >
+            Reportar erro ou sugerir roteiro
+          </a>
+          <br />
+          <span id="guide-feedback-privacy" className="small">{feedbackPrivacy}</span>
         </p>
         {(toggleBeginner || goTraining) && (
           <div className="guide-beginner-strip" role="region" aria-label="Modo iniciante e treino">
@@ -232,9 +260,10 @@ export default function Guide({
             com a equipe de TI.
           </p>
           <p>
-            Se ficar em dúvida sobre qual terminal abrir para um comando (CMD, Administrador,
-            PowerShell ou Linux), consulte o bloco <b>Como abrir o terminal certo</b> no topo de{' '}
-            <b>Ferramentas › Comandos</b>.
+            Se ficar em dúvida sobre qual ambiente/terminal abrir (Prompt de Comando (CMD),
+            PowerShell ou Bash no Linux) ou quando executar com privilégio elevado (como
+            Administrador ou com <code>sudo</code>), consulte o bloco{' '}
+            <b>Como abrir o terminal certo</b> no topo de <b>Ferramentas › Comandos</b>.
           </p>
           <p>
             O aplicativo orienta o teste. Você confere a versão do sistema e executa os comandos.
@@ -319,7 +348,7 @@ export default function Guide({
           </p>
         </Accordion>
 
-        <p className="small">Lab de Suporte 6.0 · Luiz Artur Conceição</p>
+        <p className="small">Lab de Suporte 6.0 · build {__BUILD_ID__} · Luiz Artur Conceição</p>
       </div>
     </>
   )

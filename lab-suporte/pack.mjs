@@ -16,7 +16,8 @@ const listFiles = (dir) =>
     .map((f) => relative(dir, join(f.parentPath, f.name)).replaceAll('\\', '/'))
     .sort()
 
-const files = listFiles(root)
+// Recursos de divulgação são servidos pela web e ficam fora da instalação offline.
+const files = listFiles(root).filter((file) => file !== 'og-image.png' && file !== 'robots.txt')
 const hash = createHash('sha256')
 hash.update(readFileSync('public/sw.js'))
 for (const p of files) hash.update(p).update(readFileSync(join(root, p)))
@@ -64,6 +65,7 @@ try {
     })
   const html = read('.html')
     .replace(/<link[^>]+>/g, '')
+    .replace(/^[ \t]*<meta (?:property="og:|name="twitter:)[^>]*>\r?\n/gm, '')
     .replace(/<script[^>]*><\/script>/, '')
     .replace('</head>', () => '<style>' + css + '</style></head>')
     .replace(

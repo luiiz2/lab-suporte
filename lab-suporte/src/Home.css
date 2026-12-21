@@ -25,7 +25,7 @@
   border-radius: 6px;
 }
 .home-search-row input {
-  font-size: 15px;
+  font-size: 16px;
   min-width: 0;
 }
 .home-toggle {
@@ -223,9 +223,6 @@
   }
   .home-search-row {
     gap: 6px;
-  }
-  .home-search-row input {
-    font-size: 16px;
   }
   .home-search-row input::placeholder {
     font-size: 13px;

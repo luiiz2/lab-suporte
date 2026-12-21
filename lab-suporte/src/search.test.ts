@@ -42,6 +42,9 @@ it('encontra e ranqueia fluxos usando linguagem leiga e sinônimos cotidianos', 
   expect(rankIds('tela azul')).toEqual(expect.arrayContaining(['azul', 'n2_bsod_dump']))
   expect(rankIds('não abre site')).toContain('rede')
   expect(rankIds('conta travada')).toContain('bloqueio_recorrente')
+  expect(rankIds('usuário bloqueado').slice(0, 3)).toEqual(
+    expect.arrayContaining(['bloqueio_recorrente', 'login']),
+  )
   expect(rankIds('impressora travada').slice(0, 3)).toEqual(expect.arrayContaining(['impressora', 'spooler']))
   expect(rankIds('fila presa')).toContain('impressora')
   expect(rankIds('rede amarela')).toContain('rede')
@@ -59,6 +62,9 @@ it('encontra comandos e termos do glossário por linguagem leiga e inclui os 10 
   expect(findCmds('reiniciar').length).toBeGreaterThanOrEqual(3)
   expect(findCmds('internet').length).toBeGreaterThanOrEqual(5)
   expect(findCmds('impressora')).toContain('Get-Service Spooler')
+  expect(findCmds('usuário bloqueado')).toEqual(
+    expect.arrayContaining(['whoami /groups', 'klist', 'Test-ComputerSecureChannel']),
+  )
 
   expect(findTerms('lento').length).toBeGreaterThanOrEqual(3)
   expect(findTerms('senha').length).toBeGreaterThanOrEqual(3)
@@ -97,6 +103,11 @@ it('ranqueia procedimentos com pesos por campo, sinônimos e N1 antes de N2 em e
   }
 
   expect(rankIds('bloqueado')[0]).toBe('ad-bloqueio-recorrente-conta')
+  expect(rankIds('usuário bloqueado')[0]).toBe('ad-bloqueio-recorrente-conta')
+  expect(rankIds('esqueci senha').length).toBeGreaterThanOrEqual(1)
+  expect(rankIds('internet caiu')).toEqual(
+    expect.arrayContaining(['redes-diagnostico-camadas', 'redes-renovacao-ip-dns-segura']),
+  )
 
   const slowIds = rankIds('lento')
   expect(slowIds).toContain('linux-lentidao-espaco-disco')

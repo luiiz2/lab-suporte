@@ -208,6 +208,14 @@ header .icon:hover:not(:disabled) {
 .search input:focus {
   outline: none;
 }
+@media (pointer: coarse) {
+  input,
+  textarea,
+  select,
+  .search input {
+    font-size: 16px;
+  }
+}
 .search .icon {
   border: 0;
   width: 26px;
@@ -372,6 +380,13 @@ footer.wrap {
   padding: 14px 0 22px;
   border-top: 1px solid var(--line);
   margin-top: 26px;
+}
+.footer-operations {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
 }
 footer .link {
   font-size: 12px;
@@ -1344,7 +1359,7 @@ th {
   body:has(.attending) {
     padding-bottom: env(safe-area-inset-bottom);
   }
-  body:has(.attending) footer {
+  body:has(.attending) footer > :not(.footer-operations) {
     display: none;
   }
   .session {

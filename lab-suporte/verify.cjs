@@ -177,7 +177,9 @@ fs.mkdirSync(capture, { recursive: true })
     assert(summaryText.includes('Problema: Sem internet'))
     assert(summaryText.includes('Verificações realizadas'))
     assert(summaryText.includes('IP 169.254 visto no ipconfig'))
-    assert(summaryText.includes('Solução encontrada:'))
+    assert(summaryText.includes('Orientação sugerida:'))
+    assert(summaryText.includes('Status: Aguardando validação'))
+    assert(!summaryText.includes('Solução encontrada:'))
     assert(!summaryText.includes('LS-'))
     assert.equal(await p.getByRole('button', { name: 'Limpar cópia', exact: true }).count(), 0)
     await click('Concluir e voltar')
@@ -321,10 +323,41 @@ fs.mkdirSync(capture, { recursive: true })
 
     // 3. Ferramentas (incluindo guias visuais em Hardware e Cabeamento), Treino, Temas, Tela oculta
     await click('Ferramentas')
+    const prevVp = p.viewportSize()
+    await p.setViewportSize({ width: 360, height: 740 })
+    const initialTheme = await p.evaluate(() => document.documentElement.dataset.theme)
+    for (const themeMode of ['light', 'dark']) {
+      await p.evaluate((mode) => {
+        document.documentElement.dataset.theme = mode
+      }, themeMode)
+      const placeholderFit = await p.evaluate(() => {
+        const input = document.querySelector('.search input')
+        if (!input) throw Error('Input de busca ausente em Ferramentas › Comandos')
+        const cs = getComputedStyle(input)
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d')
+        ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`
+        const textWidth = ctx.measureText(input.placeholder).width
+        const available =
+          input.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)
+        return { placeholder: input.placeholder, textWidth, available }
+      })
+      assert(
+        placeholderFit.textWidth <= placeholderFit.available,
+        `Placeholder cortado em 360px (${themeMode}): "${placeholderFit.placeholder}" (${placeholderFit.textWidth.toFixed(1)}px > ${placeholderFit.available.toFixed(1)}px)`,
+      )
+    }
+    await p.evaluate((mode) => {
+      document.documentElement.dataset.theme = mode
+    }, initialTheme)
+    if (prevVp) await p.setViewportSize(prevVp)
     await shot('ferramentas')
     await p.locator('summary', { hasText: 'Personalizar destino' }).click()
     await field('Destino autorizado (IP ou host)').fill('10.0.0.1 && calc')
-    await contains('Use apenas letras')
+    await contains(
+      'Informe um IPv4 válido (octetos 0–255), domínio ou nome interno sem espaços ou símbolos. ' +
+        'Corrija o destino para liberar a cópia dos comandos afetados.',
+    )
     await field('Destino autorizado (IP ou host)').fill('10.20.30.1')
     await field('Porta TCP').fill('3389')
     await contains('ping 10.20.30.1')

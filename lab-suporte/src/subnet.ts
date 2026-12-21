@@ -72,7 +72,14 @@ export function subnetDetails(value: string): SubnetInfo | undefined {
   }
 }
 
-export type SubnetPeerStatus = 'invalid' | 'outside' | 'network' | 'broadcast' | 'usable'
+export type SubnetPeerStatus =
+  | 'invalid'
+  | 'outside'
+  | 'network'
+  | 'broadcast'
+  | 'p2p'
+  | 'host-route'
+  | 'usable'
 
 export function compareSubnetPeer(cidrValue: string, otherIp: string): SubnetPeerStatus {
   const info = subnetDetails(cidrValue)
@@ -83,10 +90,10 @@ export function compareSubnetPeer(cidrValue: string, otherIp: string): SubnetPee
   const start = target.reduce((s, n) => s * 256 + n, 0)
   const end = start + info.total - 1
   if (numOther < start || numOther > end) return 'outside'
-  if (info.prefix < 31) {
-    if (numOther === start) return 'network'
-    if (numOther === end) return 'broadcast'
-  }
+  if (info.prefix === 32) return 'host-route'
+  if (info.prefix === 31) return 'p2p'
+  if (numOther === start) return 'network'
+  if (numOther === end) return 'broadcast'
   return 'usable'
 }
 

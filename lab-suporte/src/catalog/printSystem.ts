@@ -933,6 +933,7 @@ export const printSystemFlows: Flow[] = [
         'Se não houver permissão administrativa ou o SSD continuar no limite com programas obrigatórios (ou o alerta for em outra unidade/cota de nuvem), encaminhe ao N2 informando a unidade, tamanho total, espaço livre e maiores categorias.',
         {
           command: 'Dism.exe /online /Cleanup-Image /StartComponentCleanup',
+          commandId: 'dism-startcomponentcleanup',
           visual: 'cmd-dism-sfc',
         },
       ),

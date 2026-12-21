@@ -307,11 +307,11 @@ export const httpCodes = [
   ],
   [
     '403 Forbidden',
-    'O login passou, mas a conta não tem permissão para abrir aquela página ou função (não é erro de senha).',
+    'O servidor entendeu a requisição, mas recusou autorizá-la (falta de permissão da conta, política de acesso/IP, WAF ou recurso bloqueado — reenviar a mesma requisição sem alterar permissões não resolve).',
   ],
   [
     '404 Not Found',
-    'O endereço ou link não existe mais ou foi digitado errado — confira a URL oficial do sistema.',
+    'O servidor não encontrou o recurso no endereço solicitado — pode ser URL digitada incorretamente, página removida ou ocultada intencionalmente por política de segurança.',
   ],
   [
     '407 Proxy Auth',
@@ -1134,12 +1134,14 @@ export const commandSearchAliases: Record<string, string> = {
   'ip -br a': 'internet linux sem rede ip cabo wifi',
   'nmcli device status': 'internet linux wifi sem rede',
   'net use': 'pasta unidade mapeada rede servidor',
-  'whoami /groups': 'senha login conta permissao acesso grupo',
-  'cmdkey /list': 'senha credencial salva login outlook pasta',
+  'whoami /groups': 'senha login conta permissao acesso grupo usuario bloqueado lockout ad',
+  'cmdkey /list': 'senha credencial salva login outlook pasta usuario bloqueado lockout ad',
   'gpupdate /force': 'reiniciar logoff politica gpo atualizar impressora pasta',
   'w32tm /query /status': 'relogio hora senha login kerberos certificado reiniciar',
-  'klist': 'senha login kerberos ticket dominio',
-  'dsregcmd /status': 'login conta microsoft sso entra id senha',
+  'klist': 'senha login kerberos ticket dominio usuario bloqueado lockout ad',
+  'dsregcmd /status': 'login conta microsoft sso entra id senha usuario bloqueado lockout ad',
+  'Test-ComputerSecureChannel': 'usuario bloqueado lockout conta bloqueada ad dominio confianca',
+  'nltest /dsgetdc:empresa.local': 'usuario bloqueado lockout conta bloqueada ad dominio dc',
   taskmgr: 'lento travando pc travando notebook travando desempenho reiniciar cpu ram disco',
   'Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, WorkingSet64':
     'lento travando memoria ram pc travando desempenho',

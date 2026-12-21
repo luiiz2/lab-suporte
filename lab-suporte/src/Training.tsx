@@ -8,7 +8,7 @@ import {
   type KeyboardEvent,
   type SetStateAction,
 } from 'react'
-import { ArrowRight, Briefcase, GraduationCap, RotateCcw } from 'lucide-react'
+import { ArrowRight, Briefcase, GraduationCap, RotateCcw, ShieldAlert } from 'lucide-react'
 import {
   trainingCases,
   trainingCategories,
@@ -260,6 +260,18 @@ export default function Training({
                 </span>
                 <span className="badge">{item.category}</span>
               </div>
+              {level === 2 && (
+                <div className="sim-advanced-banner" role="note">
+                  <ShieldAlert aria-hidden="true" />
+                  <span>
+                    <b>Questão de nível Avançado (N2)</b> — envolve tópicos administrativos ou de
+                    infraestrutura.
+                    {beginner
+                      ? ' Como o Modo iniciante está ativo, consulte o glossário rápido abaixo se surgir uma sigla nova ou comece pelo nível Iniciante.'
+                      : ' Pode exigir permissão de administrador ou validação prévia no ambiente real.'}
+                  </span>
+                </div>
+              )}
               <h2 ref={heading} tabIndex={-1}>
                 <InlineText text={item.prompt} />
               </h2>

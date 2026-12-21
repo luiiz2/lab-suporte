@@ -36,8 +36,10 @@ import {
   sanitizeHost,
   sanitizePort,
   formatCommand,
+  resolveToolCommand,
   convertStorage,
   analyzeMac,
+  parseTabFromLocation,
 } from './utils'
 
 const validVisuals = new Set<string>(visualIds)
@@ -111,7 +113,9 @@ describe('Diagnóstico guiado e soluções práticas', () => {
           if (node.visual) expect(validVisuals.has(node.visual), 'Visual inválido: ' + node.visual).toBe(true)
           const text = buildSummary(flow, steps, node)
           expect(text).toContain('Problema: ' + flow.title)
-          expect(text).toContain('Solução encontrada: ' + node.title)
+          expect(text).toContain('Orientação sugerida: ' + node.title)
+          expect(text).toContain('Status: Aguardando validação')
+          expect(text).not.toContain('Solução encontrada:')
           expect(text).not.toContain('LS-')
           for (const s of steps) {
             const qNode = flow.nodes[s.id] as Question
@@ -330,8 +334,14 @@ it('analisa endereços MAC e inicia rascunho limpo em begin() sem campos de cham
     cast: 'Unicast',
     admin: 'Universal (fábrica)',
   })
-  expect(analyzeMac('ffff.ffff.ffff')).toMatchObject({ cast: 'Broadcast' })
-  expect(analyzeMac('01:00:5e:00:00:01')).toMatchObject({ cast: 'Multicast' })
+  expect(analyzeMac('ffff.ffff.ffff')).toMatchObject({
+    cast: 'Broadcast',
+    admin: 'Broadcast (todos os nós)',
+  })
+  expect(analyzeMac('01:00:5e:00:00:01')).toMatchObject({
+    cast: 'Multicast',
+    admin: 'Multicast (grupo)',
+  })
   expect(analyzeMac('GG:11:22:33:44:55')).toBeUndefined()
   const d = begin(flows[0])
   expect(d.flow).toBe(flows[0].id)
@@ -349,6 +359,12 @@ it('sanitiza destino e porta contra injeção de comandos e formata comandos de 
   for (const bad of [
     '',
     '   ',
+    '999.999.999.999',
+    '10.0.0.256',
+    '1.2.3',
+    '12345',
+    '10.0.0.1.2',
+    'host.123',
     '10.0.0.1; calc',
     'host && whoami',
     'host | dir',
@@ -365,26 +381,59 @@ it('sanitiza destino e porta contra injeção de comandos e formata comandos de 
     expect(sanitizeHost(bad), 'Devia rejeitar: ' + bad).toBeUndefined()
   }
   expect(sanitizePort('443')).toBe(443)
+  expect(sanitizePort('445')).toBe(445)
   expect(sanitizePort('1')).toBe(1)
   expect(sanitizePort('65535')).toBe(65535)
-  for (const bad of ['', '0', '65536', '999999', '-1', '443;calc', 'abc']) {
+  for (const bad of ['', '   ', '0', '65536', '999999', '-1', '443;calc', 'abc']) {
     expect(sanitizePort(bad), 'Devia rejeitar porta: ' + bad).toBeUndefined()
   }
   expect(formatCommand('ping 192.168.1.1', '10.20.30.1')).toBe('ping 10.20.30.1')
   expect(
     formatCommand('Test-NetConnection -ComputerName example.com -Port 443', 'intranet.local', 8443),
   ).toBe('Test-NetConnection -ComputerName intranet.local -Port 8443')
+  const okCmd = resolveToolCommand(
+    'Test-NetConnection -ComputerName example.com -Port 443',
+    'srv01',
+    '445',
+  )
+  expect(okCmd).toEqual({
+    text: 'Test-NetConnection -ComputerName srv01 -Port 445',
+    blocked: false,
+    blockedByHost: false,
+    blockedByPort: false,
+    hostInvalid: false,
+    portInvalid: false,
+  })
+  for (const badPort of ['0', '65536', 'abc', '   ']) {
+    const blocked = resolveToolCommand(
+      'Test-NetConnection -ComputerName example.com -Port 443',
+      'srv01',
+      badPort,
+    )
+    expect(blocked.blocked, 'Porta devia bloquear cópia: ' + badPort).toBe(true)
+    expect(blocked.text).toContain('-Port <porta-inválida>')
+    expect(blocked.text).not.toContain('-Port 443')
+  }
+  const blockedHost = resolveToolCommand(
+    'Test-NetConnection -ComputerName example.com -Port 443',
+    '999.999.999.999',
+    '445',
+  )
+  expect(blockedHost.blocked).toBe(true)
+  expect(blockedHost.hostInvalid).toBe(true)
+  expect(blockedHost.text).toContain('<destino-inválido>')
+  expect(blockedHost.text).not.toContain('999.999.999.999')
 })
 
-it('valida gateway como endereço de rede, broadcast, utilizável, /31 e fora da sub-rede', () => {
+it('valida gateway como endereço de rede, broadcast, utilizável, /31 (p2p), /32 (host-route) e fora da sub-rede', () => {
   expect(compareSubnetPeer('192.168.1.20/24', '192.168.1.0')).toBe('network')
   expect(compareSubnetPeer('192.168.1.20/24', '192.168.1.255')).toBe('broadcast')
   expect(compareSubnetPeer('192.168.1.20/24', '192.168.1.1')).toBe('usable')
   expect(compareSubnetPeer('192.168.1.20/24', '10.0.0.1')).toBe('outside')
   expect(compareSubnetPeer('192.168.1.20/24', 'invalido')).toBe('invalid')
-  expect(compareSubnetPeer('10.0.0.0/31', '10.0.0.0')).toBe('usable')
-  expect(compareSubnetPeer('10.0.0.0/31', '10.0.0.1')).toBe('usable')
-  expect(compareSubnetPeer('10.0.0.5/32', '10.0.0.5')).toBe('usable')
+  expect(compareSubnetPeer('10.0.0.0/31', '10.0.0.0')).toBe('p2p')
+  expect(compareSubnetPeer('10.0.0.0/31', '10.0.0.1')).toBe('p2p')
+  expect(compareSubnetPeer('10.0.0.5/32', '10.0.0.5')).toBe('host-route')
 })
 
 it('centraliza isSessionDirty considerando diagnóstico, checklists e treino', () => {
@@ -418,7 +467,8 @@ it('resumo das verificações lista problema, respostas, anotações, etapas pul
   expect(summarySkipped).toContain('Problema: ' + f.title)
   expect(summarySkipped).toContain('Etapas não executadas')
   expect(summarySkipped).toContain('Sem rede local')
-  expect(summarySkipped).toContain('Solução encontrada: ' + skippedFinding.title)
+  expect(summarySkipped).toContain('Orientação sugerida: ' + skippedFinding.title)
+  expect(summarySkipped).toContain('Status: Aguardando validação')
   expect(summarySkipped).not.toContain('LS-')
 
   const steps: Step[] = [
@@ -430,6 +480,21 @@ it('resumo das verificações lista problema, respostas, anotações, etapas pul
   const summary = buildSummary(f, steps, finding)
   expect(summary).toContain('Verificações realizadas')
   expect(summary).toContain('Cabo conectado')
-  expect(summary).toContain('Solução encontrada: ' + finding.title)
+  expect(summary).toContain('Orientação sugerida: ' + finding.title)
+  expect(summary).toContain('Status: Aguardando validação')
   expect(summary).not.toContain('Etapas não executadas')
+})
+
+it('resolve abas por hash e query parameter mantendo compatibilidade com HTML portátil', () => {
+  expect(parseTabFromLocation('')).toBe(0)
+  expect(parseTabFromLocation('#diagnostico')).toBe(0)
+  expect(parseTabFromLocation('#diagnóstico')).toBe(0)
+  expect(parseTabFromLocation('#procedimentos')).toBe(1)
+  expect(parseTabFromLocation('#ferramentas')).toBe(2)
+  expect(parseTabFromLocation('#treino')).toBe(3)
+  expect(parseTabFromLocation('#guia')).toBe(4)
+  expect(parseTabFromLocation('', '?aba=ferramentas')).toBe(2)
+  expect(parseTabFromLocation('', '?aba=procedimentos')).toBe(1)
+  expect(parseTabFromLocation('#conteudo', '?aba=guia')).toBe(4)
+  expect(parseTabFromLocation('#desconhecido')).toBe(0)
 })

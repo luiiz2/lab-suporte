@@ -22,8 +22,8 @@ import './sessionLayout.css'
 import CommandInterpreter from './CommandInterpreter'
 import { findCommandGuide } from './commandGuides'
 import {
+  commandCopyWarning,
   extractOperationalTerms,
-  sensitiveCommandWarning,
   solutionBeginnerGuides,
   solutionOperationalTerms,
   type InlineOperationalTerm,
@@ -162,7 +162,8 @@ export default function Session({
   }
 
   const realDanger = isQuestion(node) ? flow.danger : (node.danger ?? flow.danger)
-  const commandAlert = sensitiveCommandWarning(node.command)
+  const nodeGuide = findCommandGuide(node.command, node.commandId)
+  const commandAlert = commandCopyWarning(node.command, nodeGuide)
   const stepFallback = isQuestion(node) ? node.fallback : undefined
   const showFallback = !!(stepFallback && fallbackStep === id)
   const learn = isQuestion(node)
@@ -197,7 +198,7 @@ export default function Session({
       ? questionTerms.find((t) => t.term === openTerm.term)
       : undefined
   const solutionGuides = !isQuestion(node) && beginner
-    ? solutionBeginnerGuides(node, findCommandGuide(node.command, node.commandId))
+    ? solutionBeginnerGuides(node, nodeGuide)
     : []
   const solutionTerms = !isQuestion(node) && beginner ? solutionOperationalTerms(node) : []
   const activeSolutionTerm =

@@ -3,9 +3,84 @@ import { flows, flowById } from './flows'
 import { procedures, procedureSpecialties } from './procedures/data'
 import { vendorProfiles } from './vendorMatrix'
 import { commandGuideById, findCommandGuide } from './commandGuides'
-import { sensitiveCommandWarning } from './beginnerGuides'
+import { commandCopyWarning, sensitiveCommandWarning } from './beginnerGuides'
+import { commands } from './library'
 import { allCorporateSimulations } from './training/allSimulations'
 import { visualIds } from './visuals/types'
+
+function assertCommandSemanticCompatibility(label: string, rawCmd: string, commandId?: string) {
+  const cmd = rawCmd.trim()
+  expect(cmd, label).not.toMatch(/rm\s+-rf|chmod\s+777|ipconfig\s+\/release/i)
+  if (/Test-NetConnection\b/i.test(cmd)) {
+    expect(
+      !(/-Port\b/i.test(cmd) && /-TraceRoute\b/i.test(cmd)),
+      `${label}: Test-NetConnection não aceita -Port e -TraceRoute juntos (${cmd})`,
+    ).toBe(true)
+  }
+  const guide = findCommandGuide(cmd, commandId)
+  expect(guide, `${label}: guia ausente para "${cmd}" (commandId=${commandId ?? 'auto'})`).toBeDefined()
+  expect(
+    guide!.match.test(cmd),
+    `${label}: regex do guia ${guide!.id} não casa "${cmd}"`,
+  ).toBe(true)
+  if (/LogName\s*=\s*'Security'/i.test(cmd)) {
+    expect(guide!.privilege, `${label}: ${cmd}`).toBe('Administrador')
+    expect(
+      /(?:Security|4740)/i.test(guide!.command + ' ' + guide!.summary),
+      `${label}: guia ${guide!.id} incompatível com LogName='Security'`,
+    ).toBe(true)
+    expect(commandCopyWarning(cmd, guide)?.severity, `${label}: alerta de Security`).toBe('warn')
+  }
+  if (/^DISM(?:\.exe)?\b/i.test(cmd)) {
+    expect(
+      /^DISM\b/i.test(guide!.command),
+      `${label}: guia ${guide!.id} (${guide!.command}) incompatível com DISM`,
+    ).toBe(true)
+    if (/\/StartComponentCleanup\b/i.test(cmd)) {
+      expect(guide!.id, `${label}: StartComponentCleanup`).toBe('dism-startcomponentcleanup')
+    } else if (/\/ScanHealth\b/i.test(cmd)) {
+      expect(guide!.id, `${label}: ScanHealth`).toBe('dism-scanhealth')
+    } else if (/\/RestoreHealth\b/i.test(cmd)) {
+      expect(guide!.id, `${label}: RestoreHealth`).toBe('dism-restorehealth')
+    }
+    expect(commandCopyWarning(cmd, guide)?.severity, `${label}: alerta DISM`).toBe('warn')
+  }
+  if (/^sfc\b/i.test(cmd)) {
+    expect(guide!.id, `${label}: SFC`).toBe('sfc-dism')
+    expect(commandCopyWarning(cmd, guide)?.severity, `${label}: alerta SFC`).toBe('warn')
+  }
+  if (/^Test-NetConnection\b/i.test(cmd)) {
+    if (/-Port\s+445\b/i.test(cmd)) {
+      expect(guide!.command, `${label}: SMB 445 não deve usar guia 443`).toContain('445')
+      expect(guide!.command).not.toContain('443')
+    }
+    if (/-Port\s+9100\b/i.test(cmd)) {
+      expect(guide!.command, `${label}: guia deve referenciar porta 9100`).toContain('9100')
+    }
+    if (/-TraceRoute\b/i.test(cmd)) {
+      expect(guide!.command, `${label}: TraceRoute sem -Port`).toContain('-TraceRoute')
+      expect(guide!.command).not.toContain('-Port')
+    }
+  }
+  if (/\bjournalctl\b.*--vacuum-/i.test(cmd)) {
+    expect(guide!.privilege, `${label}: journalctl vacuum exige Administrador`).toBe('Administrador')
+    expect(commandCopyWarning(cmd, guide)?.severity, `${label}: alerta danger vacuum`).toBe('danger')
+  }
+  if (cmd === 'journalctl --disk-usage') {
+    expect(guide!.id, `${label}: --disk-usage não deve apontar para vacuum`).toBe(
+      'linux-journalctl-disk-usage',
+    )
+  }
+  if (/\bsudo\s+/i.test(cmd)) {
+    expect(
+      guide!.privilege,
+      `${label}: comando com sudo (${cmd}) exige guia Administrador`,
+    ).toBe('Administrador')
+  }
+  if (cmd === 'systemctl --failed') {
+    expect(guide!.id, `${label}: ${cmd}`).toBe('linux-systemctl-failed')
+  }
+}
 
 const validVisuals = new Set<string>(visualIds)
 
@@ -39,8 +114,6 @@ describe('v4.0 — Expansão profissional', () => {
       }
       for (const st of p.steps) {
         if (st.command) {
-          const cmd = st.command.trim()
-          expect(st.command, p.id).not.toMatch(/rm\s+-rf|chmod\s+777|ipconfig\s+\/release/i)
           expect(
             st.commandId,
             `commandId ausente no procedimento ${p.id}: ${st.command}`,
@@ -51,44 +124,25 @@ describe('v4.0 — Expansão profissional', () => {
             `commandId inválido (${st.commandId}) no procedimento ${p.id}: ${st.command}`,
           ).toBeDefined()
           expect(
-            guide!.match.test(cmd),
-            `Regex do guia ${guide!.id} não corresponde ao comando no procedimento ${p.id}: ${st.command}`,
-          ).toBe(true)
-          expect(
             findCommandGuide(st.command, st.commandId),
             `findCommandGuide retornou guia diferente de ${guide!.id} no procedimento ${p.id}: ${st.command}`,
           ).toBe(guide)
-          if (/LogName='Security'/i.test(cmd)) {
-            expect(guide!.privilege, `${p.id}: ${st.command}`).toBe('Administrador')
-            expect(
-              /(?:Security|4740)/i.test(guide!.command + ' ' + guide!.summary),
-              `${p.id}: guia ${guide!.id} incompatível com LogName='Security'`,
-            ).toBe(true)
-          }
-          if (/^DISM(?:\.exe)?\b/i.test(cmd)) {
-            expect(
-              /^DISM\b/i.test(guide!.command),
-              `${p.id}: guia ${guide!.id} (${guide!.command}) incompatível com DISM`,
-            ).toBe(true)
-          }
-          if (/-Port\s+9100\b/i.test(cmd)) {
-            expect(
-              guide!.command.includes('9100'),
-              `${p.id}: guia ${guide!.id} (${guide!.command}) deve referenciar porta 9100`,
-            ).toBe(true)
-          }
-          if (/\bsudo\s+/i.test(cmd)) {
-            expect(
-              guide!.privilege,
-              `${p.id}: comando com sudo (${st.command}) exige guia Administrador`,
-            ).toBe('Administrador')
-          }
-          if (cmd === 'systemctl --failed') {
-            expect(guide!.id, `${p.id}: ${st.command}`).toBe('linux-systemctl-failed')
-          }
+          assertCommandSemanticCompatibility(`procedimento ${p.id}`, st.command, st.commandId)
         }
       }
     }
+    const vpn = procedures.find((x) => x.id === 'redes-vpn-split-tunnel-rotas')!
+    expect(vpn.steps[3].commandId).toBe('test-netconnection-smb-445')
+    expect(vpn.steps[4].commandId).toBe('test-netconnection-traceroute')
+
+    const disk = procedures.find((x) => x.id === 'linux-lentidao-espaco-disco')!
+    expect(disk.summary).not.toMatch(/\brevers[ií]ve/i)
+    expect(disk.summary).toMatch(/irrevers[ií]vel/i)
+    expect(disk.rollback.join(' ')).toMatch(/irrevers[ií]vel/i)
+    expect(disk.steps[3].commandId).toBe('linux-journalctl-disk-usage')
+    expect(disk.steps[4].commandId).toBe('linux-journalctl-vacuum')
+    expect(commandCopyWarning(disk.steps[4].command)?.severity).toBe('danger')
+
     const sysd = procedures.find((x) => x.id === 'linux-diagnostico-systemd-journalctl')!
     expect(sysd.risk).toBe('Moderado')
     expect(sysd.steps[2].commandId).toBe('linux-journalctl-unit-since')
@@ -103,6 +157,29 @@ describe('v4.0 — Expansão profissional', () => {
     for (const spec of procedureSpecialties.filter((s) => s !== 'Todas')) {
       expect(bySpecialty.get(spec) ?? 0, spec).toBeGreaterThanOrEqual(6)
     }
+  })
+
+  it('valida compatibilidade semântica de comandos em todos os 150 roteiros, biblioteca e alertas unificados', () => {
+    for (const flow of flows) {
+      for (const [nodeId, node] of Object.entries(flow.nodes)) {
+        if (node.command) {
+          assertCommandSemanticCompatibility(`fluxo ${flow.id}.${nodeId}`, node.command, node.commandId)
+        }
+      }
+    }
+    for (const [, cmd] of commands) {
+      assertCommandSemanticCompatibility(`library`, cmd)
+    }
+    expect(commandCopyWarning('sfc /scannow')?.severity).toBe('warn')
+    expect(commandCopyWarning('DISM /Online /Cleanup-Image /RestoreHealth')?.severity).toBe('warn')
+    expect(commandCopyWarning('net stop spooler && net start spooler')?.severity).toBe('danger')
+    expect(commandCopyWarning('sudo systemctl restart cups')?.severity).toBe('warn')
+    expect(commandCopyWarning('sudo journalctl --vacuum-time=14d')?.severity).toBe('danger')
+    expect(
+      commandCopyWarning("Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740}")?.message,
+    ).toMatch(/Event Log Readers/i)
+    expect(commandCopyWarning('gpupdate /force')?.severity).toBe('warn')
+    expect(commandCopyWarning('ipconfig /renew "Ethernet"')?.severity).toBe('warn')
   })
 
   it('valida Matriz Multi-fabricante (computadores e impressoras)', () => {
