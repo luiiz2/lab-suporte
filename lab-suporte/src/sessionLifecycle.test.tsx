@@ -135,3 +135,33 @@ it('mantém selo e aviso N2 visíveis no roteiro aberto e permite pular etapa co
   fireEvent.click(screen.getByRole('button', { name: /Não se aplica · pular etapa/ }))
   expect(screen.getByRole('heading', { name: /memória passa de 85%/ })).toBeInTheDocument()
 })
+
+it('preserva o progresso do Treino e filtro Tema ao trocar de aba e confirma antes de descartar', async () => {
+  const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  render(<App />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Treino' }))
+  const temaSelect = await screen.findByLabelText('Tema', {}, { timeout: 10000 })
+  fireEvent.change(temaSelect, { target: { value: 'Impressão' } })
+  fireEvent.click(screen.getByRole('button', { name: /^Iniciante/ }))
+
+  // Responde Situação 1
+  const firstOption = document.querySelector<HTMLButtonElement>('.case button')!
+  fireEvent.click(firstOption)
+  expect(screen.getByRole('button', { name: 'Próxima situação' })).toBeInTheDocument()
+
+  // Troca para Guia e volta para Treino: progresso e filtro preservados
+  fireEvent.click(screen.getByRole('button', { name: 'Guia' }))
+  expect(screen.getByRole('heading', { name: 'Como usar' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Treino' }))
+  expect(screen.getByRole('button', { name: 'Próxima situação' })).toBeInTheDocument()
+
+  // Escolher nível pede confirmação antes de descartar
+  fireEvent.click(screen.getByRole('button', { name: 'Escolher nível' }))
+  expect(confirmSpy).toHaveBeenCalledTimes(1)
+  expect(screen.getByRole('button', { name: 'Próxima situação' })).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Escolher nível' }))
+  expect(confirmSpy).toHaveBeenCalledTimes(2)
+  expect(screen.getByLabelText('Tema')).toHaveValue('Impressão')
+})

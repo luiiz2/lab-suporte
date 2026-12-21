@@ -70,23 +70,35 @@ export function SearchBox({
 }) {
   const ref = useRef<HTMLInputElement>(null)
   useEffect(() => {
+    function isEditable(el: Element | null) {
+      if (!el) return false
+      if (el.closest('input, textarea, select, dialog[open], [contenteditable="true"], [contenteditable=""]'))
+        return true
+      return el instanceof HTMLElement && el.isContentEditable
+    }
     function onKey(e: KeyboardEvent) {
-      if (e.key !== '/' || e.defaultPrevented || e.isComposing || e.ctrlKey || e.metaKey || e.altKey) return
-      const el = document.activeElement
       if (
-        el instanceof HTMLInputElement ||
-        el instanceof HTMLTextAreaElement ||
-        el instanceof HTMLSelectElement ||
-        (el as HTMLElement | null)?.isContentEditable ||
-        el?.closest('dialog[open]')
+        e.key !== '/' ||
+        e.repeat ||
+        e.defaultPrevented ||
+        e.isComposing ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.altKey
       )
         return
-      if (!ref.current || !ref.current.offsetParent) return
+      const target = e.target instanceof Element ? e.target : null
+      const active = document.activeElement instanceof Element ? document.activeElement : null
+      if (isEditable(target) || isEditable(active)) return
+      const input = ref.current
+      if (!input || input.disabled || input.closest('[hidden]')) return
+      if (typeof input.checkVisibility === 'function' && !input.checkVisibility()) return
       e.preventDefault()
-      ref.current.focus()
+      e.stopPropagation()
+      input.focus()
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, { capture: true })
+    return () => window.removeEventListener('keydown', onKey, { capture: true })
   }, [])
   return (
     <div className="search">

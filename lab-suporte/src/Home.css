@@ -258,22 +258,113 @@
   background: var(--amber-soft);
   border: 1px solid color-mix(in srgb, var(--amber) 34%, var(--line));
   border-radius: var(--radius);
-  margin-bottom: 16px;
+  margin-bottom: 14px;
 }
-.quick-guide details {
+.guide-beginner-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 12px;
+  margin-bottom: 14px;
+  border-radius: var(--radius);
+  background: var(--soft);
+  border: 1px solid color-mix(in srgb, var(--blue) 26%, var(--line));
+}
+.guide-beginner-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  flex: 1 1 260px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.guide-beginner-copy svg {
+  width: 18px;
+  height: 18px;
+  color: var(--blue);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.guide-beginner-strip .actions {
+  margin: 0;
+}
+.guide-map {
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--radius);
+  background: var(--subtle);
+  border: 1px solid var(--line);
+}
+.guide-map h2 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+.guide-map-list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 4px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.guide-map-diff {
+  margin: 9px 0 0;
+  padding-top: 8px;
   border-top: 1px solid var(--line);
-  padding: 0;
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--muted);
 }
-.quick-guide summary {
+.guide-map-diff b {
+  color: var(--ink);
+}
+.quick-guide .guide-accordion {
+  border-top: 1px solid var(--line);
+}
+.guide-accordion-trigger {
+  width: 100%;
   min-height: 48px;
-  padding: 8px 0;
+  padding: 10px 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   font-size: 14px;
+  font-weight: 600;
+  text-align: left;
 }
-.quick-guide details[open] summary {
+.guide-accordion-trigger:hover,
+.guide-accordion-trigger[aria-expanded="true"] {
   color: var(--blue);
 }
-.quick-guide details p {
+.guide-accordion-trigger svg {
+  width: 17px;
+  height: 17px;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+.guide-accordion-trigger[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.guide-accordion-panel {
+  padding-bottom: 12px;
+}
+.guide-accordion-panel p {
   margin: 0 0 12px;
+}
+.guide-accordion-panel p:last-child {
+  margin-bottom: 0;
+}
+.guide-terms {
+  margin: 8px 0 4px;
 }
 .quick-guide .small {
   border-top: 1px solid var(--line);

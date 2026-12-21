@@ -60,6 +60,12 @@ import {
 } from './tickets'
 import { SearchBox } from './shared'
 import ErrorBoundary from './ErrorBoundary'
+import Guide from './Guide'
+import {
+  hasActiveTraining,
+  initialTrainingState,
+  type TrainingState,
+} from './trainingState'
 import './App.css'
 import './Home.css'
 
@@ -67,7 +73,6 @@ const Session = lazy(() => import('./Session'))
 const Procedures = lazy(() => import('./Procedures'))
 const Tools = lazy(() => import('./Tools'))
 const Training = lazy(() => import('./Training'))
-const Guide = lazy(() => import('./Guide'))
 
 type ToolIndexData = { tools: string[]; normalizedToolIndexes: string[] }
 let toolIndexCache: ToolIndexData | null = null
@@ -735,13 +740,15 @@ function Workspace({
 }) {
   const [draftState, setDraftState] = useState<Draft | null>(null),
     [checks, setChecks] = useState<string[]>([]),
+    [trainingState, setTrainingState] = useState<TrainingState>(initialTrainingState),
     [active, setActive] = useState(false)
   const [saved, notice] = useState('')
   const [page, pageTo] = useState(0),
     [tab, change] = useState(0),
     [initial, search] = useState('')
 
-  const hasSessionData = !!(draftState || checks.length)
+  const trainingActive = hasActiveTraining(trainingState)
+  const hasSessionData = !!(draftState || checks.length || trainingActive)
   useEffect(() => {
     if (!hasSessionData) return
     function onBeforeUnload(event: BeforeUnloadEvent) {
@@ -947,26 +954,39 @@ function Workspace({
             </Suspense>
           ) : page === 3 ? (
             <Suspense fallback={<div className="panel small">Carregando treinamento…</div>}>
-              <Training startFlow={(f) => open(begin(f))} />
-            </Suspense>
-          ) : (
-            <Suspense fallback={<div className="panel small">Carregando guia…</div>}>
-              <Guide
+              <Training
+                state={trainingState}
+                setState={setTrainingState}
                 beginner={beginner}
-                toggleBeginner={toggleBeginner}
-                goTraining={() => navigate(3)}
+                startFlow={(f) => open(begin(f))}
               />
             </Suspense>
+          ) : (
+            <Guide
+              beginner={beginner}
+              toggleBeginner={toggleBeginner}
+              goTraining={() => navigate(3)}
+            />
           )}
         </main>
         <footer className="wrap row">
           <span
             className="footer-privacy"
-            title="Os dados ficam apenas na memória desta aba. Recarregar (F5) ou fechar a aba apaga o diagnóstico pausado e as marcações de listas."
+            title="Os dados ficam apenas na memória desta aba. Recarregar (F5) ou fechar a aba apaga o diagnóstico pausado, o progresso do treino e as marcações de listas."
           >
             <ShieldCheck aria-hidden="true" />
             <span>
-              Sessão em memória · recarregar (F5) ou fechar apaga os dados · v5.1
+              Sessão em memória
+              {hasSessionData
+                ? ` (${[
+                    draftState && 'diagnóstico pausado',
+                    trainingActive && 'treino ativo',
+                    checks.length > 0 && `${checks.length} checklist(s)`,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')})`
+                : ''}
+              {' · recarregar (F5) ou fechar apaga os dados · v5.1'}
             </span>
           </span>
           <button className="link" onClick={() => navigate(4)}>

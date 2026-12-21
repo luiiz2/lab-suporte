@@ -180,7 +180,7 @@ export const corporateSimulations: CorporateSimulation[] = [
         stage: '4 · Reteste e encerramento',
         situation:
           'Confirmado: FIN-PC14 funciona normalmente na tomada PT-15 (IP 10.20.14.62), mas a tomada PT-14 não entrega DHCP mesmo com patch cord novo. Como concluir com segurança?',
-        visual: 'win-network',
+        visual: 'cmd-ipconfig',
         choices: [
           {
             label:

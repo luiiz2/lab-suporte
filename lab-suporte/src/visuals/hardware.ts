@@ -11,6 +11,12 @@ import hwUsbPowerPorts from '../assets/visuals/hw-usb-power-ports.webp'
 import hwRamModules from '../assets/visuals/hw-ram-modules.webp'
 import hwStorageDrives from '../assets/visuals/hw-storage-drives.webp'
 import hwNetworkPhysical from '../assets/visuals/hw-network-physical.webp'
+import hwPrinterSensorsRollers from '../assets/visuals/hw-printer-sensors-rollers.webp'
+import hwPrinterBody from '../assets/visuals/hw-printer-body.webp'
+import hwStatusLeds from '../assets/visuals/hw-status-leds.webp'
+import hwPowerSupplyCables from '../assets/visuals/hw-power-supply-cables.webp'
+import hwMotherboardMap from '../assets/visuals/hw-motherboard-map.webp'
+import hwLaptopBottomPorts from '../assets/visuals/hw-laptop-bottom-ports.webp'
 
 export const hardwareReferences: Partial<Record<VisualId, OfficialGuide>> = {
   'hw-ports': {
@@ -137,6 +143,78 @@ export const hardwareReferences: Partial<Record<VisualId, OfficialGuide>> = {
       'Anote sempre a etiqueta da tomada de parede (ex.: PT-04) ao encaminhar ponto morto para Infraestrutura.',
       'Em notebooks sem RJ-45, teste o adaptador USB-C/Ethernet em outra porta e confira se subiu no Gerenciador de Dispositivos.',
       'Módulos SFP e portas de switch corporativo só devem ser manuseados com autorização da equipe de Redes.',
+    ],
+  },
+  'hw-printer-sensors-rollers': {
+    src: hwPrinterSensorsRollers,
+    title: 'Diagrama interno da impressora laser (bandeja, roletes, toner e fusor)',
+    tabLabel: 'Interno da impressora',
+    alt: 'Diagrama interno de impressora laser numerado de 1 a 5 destacando bandeja principal e guias de papel, roletes tracionadores, cartucho de toner e cilindro, unidade fusora com alerta térmico de alta temperatura e portas traseiras USB-B e rede RJ-45',
+    caption: 'Identifique o trajeto do papel e a área quente da unidade fusora antes de remover atolamentos.',
+    points: [
+      'Bandeja principal e guias (1) e roletes tracionadores (2): ajuste as guias ao tamanho A4 sem folga nem aperto excessivo.',
+      'Cartucho de toner e cilindro (3): retire com cuidado sem tocar no cilindro fotossensível.',
+      'Unidade fusora (4 — ATENÇÃO: quente): desligue a impressora e aguarde esfriar antes de puxar folhas presas no sentido de saída.',
+      'Portas traseiras (5): diferencie cabo USB-B (direto no PC) de cabo de rede RJ-45.',
+    ],
+  },
+  'hw-printer-body': {
+    src: hwPrinterBody,
+    title: 'Partes externas da impressora (visor, bandeja, tampa e área do fusor)',
+    tabLabel: 'Corpo da impressora',
+    alt: 'Ilustração técnica de impressora multifuncional numerada de 1 a 4 mostrando visor/painel de alertas, bandeja e guias de papel, tampa frontal de toner e área quente do fusor',
+    caption: 'Confira alertas físicos no visor, bandeja e tampas antes de mexer no Windows.',
+    points: [
+      'Visor/painel (1): leia o código ou alerta exato (papel, tampa aberta, atolamento ou toner).',
+      'Bandeja e tampa frontal (2 e 3): confirme papel alinhado e todas as tampas bem travadas.',
+      'Área do fusor (4 — QUENTE): nunca toque na região quente com a impressora ligada.',
+    ],
+  },
+  'hw-status-leds': {
+    src: hwStatusLeds,
+    title: 'Guia de identificação de LEDs de hardware (Power, disco, carga e rede)',
+    tabLabel: 'LEDs de status',
+    alt: 'Quadro didático numerado de 1 a 5 mostrando LED Power ligado versus suspenso, LED de atividade de disco com ícone de cilindro, LED de bateria/carregador branco versus âmbar, LED de Caps Lock/Fn e LEDs da porta RJ-45',
+    caption: 'Observe o comportamento dos LEDs para diferenciar suspensão, travamento, falha de carga e falta de link.',
+    points: [
+      'LED Power pulsando devagar (1) indica modo de suspensão/espera — toque uma tecla ou aperte Power brevemente antes de forçar desligamento.',
+      'LED de disco (2) aceso contínuo sem piscar sugere gargalo intenso de leitura/gravação.',
+      'LED de carga (3) âmbar/piscando e Caps Lock (4) ajudam a separar falha de bateria/fonte de falha só de vídeo.',
+    ],
+  },
+  'hw-power-supply-cables': {
+    src: hwPowerSupplyCables,
+    title: 'Conectores e fontes de alimentação (ATX, EPS, PCIe, SATA e etiqueta V × A = W)',
+    tabLabel: 'Fontes e potência',
+    alt: 'Guia visual numerado de 1 a 5 exibindo conectores ATX 24 pinos da placa-mãe, EPS 4+4 pinos da CPU, PCIe 6+2 pinos de vídeo, SATA energia em L largo e etiqueta da fonte de notebook destacando Output 20V 3.25A (65W)',
+    caption: 'Confira a etiqueta da fonte (V × A = W) para garantir compatibilidade de tensão e potência.',
+    points: [
+      'A potência em watts resulta da multiplicação da tensão (V) pela corrente (A) na etiqueta OUTPUT da fonte (5).',
+      'Usar fonte com potência menor que a exigida pelo notebook pode impedir carga, limitar CPU ou desativar portas da dock.',
+      'Nunca force conectores internos (ATX, EPS, PCIe ou SATA) — cada plugue tem formato e trava exclusivos.',
+    ],
+  },
+  'hw-motherboard-map': {
+    src: hwMotherboardMap,
+    title: 'Mapa da placa-mãe (CPU, RAM, M.2/SATA, PCIe, energia e pilha CMOS / TPM)',
+    tabLabel: 'Mapa da placa-mãe',
+    alt: 'Fotografia técnica superior de placa-mãe numerada de 1 a 6 identificando soquete da CPU, slots de memória RAM, slot SSD M.2 e portas SATA, slots PCIe, conectores de energia ATX 24 pinos e CPU 8 pinos, e pilha CMOS CR2032 com cabeçalho TPM',
+    caption: 'Localize a pilha CMOS (CR2032), slots de RAM/M.2 e cabeçalho TPM antes de qualquer intervenção autorizada.',
+    points: [
+      'Pilha CMOS CR2032 (6): mantém data/hora e ajustes da BIOS; removê-la zera a BIOS e pode disparar pedido de chave BitLocker.',
+      'Antes de mexer em BIOS, CMOS ou placa-mãe, valide que a chave de recuperação do BitLocker está acessível no inventário/AD/Entra ID.',
+    ],
+  },
+  'hw-laptop-bottom-ports': {
+    src: hwLaptopBottomPorts,
+    title: 'Base do notebook (ventilação, Service Tag, pinhole de bateria e USB-C)',
+    tabLabel: 'Base do notebook',
+    alt: 'Ilustração técnica da base inferior de notebook numerada de 1 a 5 destacando saídas de ar inferiores e laterais, etiqueta Serial/Service Tag, orifício pinhole de reset de bateria, trava Kensington e porta lateral USB-C/SmartCard',
+    caption: 'Inspecione grades de ventilação, etiqueta de serial e orifício de reset sem abrir a carcaça.',
+    points: [
+      'Saídas de ar (1): obstrução por tecido, colo ou poeira causa throttling térmico e lentidão progressiva.',
+      'Etiqueta Serial/Service Tag (2): referência física para garantia e chamado de hardware.',
+      'Pinhole de reset de bateria (3): usado apenas conforme manual do fabricante com o carregador desconectado.',
     ],
   },
 }

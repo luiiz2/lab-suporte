@@ -8,4 +8,7 @@ it('exibe fonte oficial na referência e omite a tela simulada quando falta capt
   const hardware = renderToStaticMarkup(<VisualGuide id="hw-rj45-leds" />)
   expect(hardware).toContain('Referência de hardware')
   expect(hardware).toContain('<img ')
+  const fuser = renderToStaticMarkup(<VisualGuide id="hw-printer-sensors-rollers" />)
+  expect(fuser).toContain('fusor')
+  expect(fuser).toContain('<img ')
 })

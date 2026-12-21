@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { afterEach, expect, it, vi } from 'vitest'
 import Tools from './Tools'
 import Training from './Training'
+import Guide from './Guide'
 import { SearchBox } from './shared'
 
 afterEach(cleanup)
@@ -75,4 +76,101 @@ it('devolve o foco ao campo quando o botão de limpar a busca desaparece', () =>
   fireEvent.click(clear)
   expect(change).toHaveBeenCalledWith('')
   expect(screen.getByRole('textbox', { name: 'Buscar' })).toHaveFocus()
+})
+
+it('foca a busca com / prevenindo digitação literal e ignora / em campos editáveis', () => {
+  const change = vi.fn()
+  render(
+    <div>
+      <SearchBox value="" onChange={change} placeholder="Buscar problema" />
+      <textarea aria-label="Anotação" />
+      <select aria-label="Tema">
+        <option value="rede">Rede</option>
+      </select>
+      <div role="textbox" aria-label="Editor" contentEditable suppressContentEditableWarning />
+    </div>,
+  )
+  const searchInput = screen.getByRole('textbox', { name: 'Buscar problema' })
+  const note = screen.getByLabelText('Anotação')
+  const select = screen.getByLabelText('Tema')
+  const editable = screen.getByLabelText('Editor')
+
+  // Fora de campos editáveis: foca busca e chama preventDefault() para não digitar "/"
+  const focusEvent = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+  window.dispatchEvent(focusEvent)
+  expect(focusEvent.defaultPrevented).toBe(true)
+  expect(searchInput).toHaveFocus()
+  expect(change).not.toHaveBeenCalled()
+
+  // Dentro de textarea, select, input e contenteditable: não sequestra o foco nem bloqueia "/"
+  for (const field of [note, select, editable, searchInput]) {
+    field.focus()
+    const ev = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+    field.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(false)
+    expect(field).toHaveFocus()
+  }
+})
+
+it('expõe aria-expanded/aria-controls multiabertura na Guia e termos do Modo iniciante', () => {
+  const toggle = vi.fn()
+  const { rerender } = render(<Guide beginner={false} toggleBeginner={toggle} />)
+
+  // Botão do Modo iniciante já visível no topo (fora de acordeão)
+  const beginnerBtn = screen.getByRole('button', { name: 'Ativar Modo iniciante' })
+  expect(beginnerBtn).toHaveAttribute('aria-pressed', 'false')
+  fireEvent.click(beginnerBtn)
+  expect(toggle).toHaveBeenCalledTimes(1)
+
+  // Acordeões com aria-expanded, aria-controls e multiabertura simultânea
+  const atalhosBtn = screen.getByRole('button', { name: 'Atalhos de teclado' })
+  const offlineBtn = screen.getByRole('button', { name: 'Instalar e usar offline' })
+  expect(atalhosBtn).toHaveAttribute('aria-expanded', 'false')
+  expect(offlineBtn).toHaveAttribute('aria-expanded', 'false')
+
+  const atalhosPanel = document.getElementById(atalhosBtn.getAttribute('aria-controls')!)
+  const offlinePanel = document.getElementById(offlineBtn.getAttribute('aria-controls')!)
+  expect(atalhosPanel).toHaveAttribute('hidden')
+  expect(offlinePanel).toHaveAttribute('hidden')
+
+  fireEvent.click(atalhosBtn)
+  fireEvent.click(offlineBtn)
+  expect(atalhosBtn).toHaveAttribute('aria-expanded', 'true')
+  expect(offlineBtn).toHaveAttribute('aria-expanded', 'true')
+  expect(atalhosPanel).not.toHaveAttribute('hidden')
+  expect(offlinePanel).not.toHaveAttribute('hidden')
+
+  // Modo iniciante ativado exibe chips inline para HTTPS, VPN e webmail
+  rerender(<Guide beginner={true} toggleBeginner={toggle} />)
+  expect(screen.getByRole('button', { name: 'Modo iniciante: ativado' })).toHaveAttribute('aria-pressed', 'true')
+  const httpsChip = screen.getByRole('button', { name: 'O que é HTTPS?' })
+  fireEvent.click(httpsChip)
+  expect(httpsChip).toHaveAttribute('aria-expanded', 'true')
+  expect(screen.getByRole('status')).toHaveTextContent(/https:\/\//i)
+})
+
+it('aceita atalhos 1–3 e Enter no Treino sem sequestrar controles secundários', () => {
+  render(<Training beginner={true} />)
+  fireEvent.click(screen.getByRole('button', { name: /^Iniciante/ }))
+  const h2 = screen.getByRole('heading', { level: 2 })
+  expect(h2).toHaveFocus()
+
+  // Tecla "1" seleciona a 1ª alternativa
+  fireEvent.keyDown(h2, { key: '1' })
+  const nextBtn = screen.getByRole('button', { name: 'Próxima situação' })
+  expect(nextBtn).toBeInTheDocument()
+
+  // Focar um botão secundário (ex.: Escolher nível) e pressionar Enter NÃO dispara avanço automático
+  const summary = document.querySelector('details summary')
+  if (summary instanceof HTMLElement) {
+    summary.focus()
+    fireEvent.keyDown(summary, { key: 'Enter' })
+    expect(screen.getByRole('button', { name: 'Próxima situação' })).toBeInTheDocument()
+  }
+
+  // Foco no feedback: Enter avança para a Situação 2
+  const feedbackP = document.querySelector<HTMLElement>('.case p[tabindex="-1"]')!
+  feedbackP.focus()
+  fireEvent.keyDown(feedbackP, { key: 'Enter' })
+  expect(screen.getByText(/Situação 2 de/)).toBeInTheDocument()
 })

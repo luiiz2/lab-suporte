@@ -1146,7 +1146,10 @@ details[open] > summary > svg:last-child {
   margin-top: 8px;
 }
 .case button {
-  display: block;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 9px;
   width: 100%;
   text-align: left;
   padding: 11px 13px;
@@ -1154,6 +1157,15 @@ details[open] > summary > svg:last-child {
   font-weight: 400;
   color: var(--ink);
   border-radius: var(--radius);
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+.case button .choice-text {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 .case button:hover:not(:disabled) {
   border-color: var(--blue);
@@ -1919,6 +1931,41 @@ footer .footer-privacy {
   gap: 12px;
   align-items: center;
 }
+.training-mode-guide {
+  display: grid;
+  gap: 4px;
+  padding: 9px 12px;
+  margin: 0 0 12px;
+  border-radius: var(--radius);
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.training-mode-guide b {
+  color: var(--ink);
+}
+.sim-advanced-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 9px 12px;
+  margin: 8px 0 10px;
+  border-radius: var(--radius);
+  background: var(--amber-soft);
+  border: 1px solid color-mix(in srgb, var(--amber) 40%, var(--line));
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.sim-advanced-banner svg {
+  width: 17px;
+  height: 17px;
+  color: var(--amber);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
 .sim-card-body {
   display: flex;
   flex-direction: column;
@@ -1963,6 +2010,15 @@ footer .footer-privacy {
 }
 .sim-scores {
   margin: 10px 0 14px;
+}
+.sim-step-points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0 4px;
+}
+.case button .kbd-hint {
+  margin-top: 2px;
 }
 .score-bar {
   height: 6px;
@@ -2075,13 +2131,16 @@ footer .footer-privacy {
 }
 
 .inline-code {
+  display: inline;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 0.9em;
   padding: 1px 5px;
   border-radius: 3px;
   background: var(--subtle);
   border: 1px solid var(--line);
-  word-break: break-word;
+  white-space: normal;
+  overflow-wrap: break-word;
+  word-break: normal;
 }
 
 @media (max-width: 850px) {

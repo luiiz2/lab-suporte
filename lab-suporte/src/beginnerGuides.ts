@@ -168,6 +168,78 @@ const operationalTermsCatalog: { term: string; pattern: RegExp; definition: stri
     definition:
       'Terminal moderno do Windows (abra com Windows + X › Terminal ou digite PowerShell no Menu Iniciar) usado para comandos estruturados como Get-WinEvent e Test-NetConnection.',
   },
+  {
+    term: 'WSD vs. TCP/IP',
+    pattern: /\bWSD\b/i,
+    definition:
+      'WSD descobre impressoras automaticamente na rede, mas costuma deixá-las “Offline” quando o IP muda; já uma porta TCP/IP padrão aponta direto para o IP fixo da impressora.',
+  },
+  {
+    term: 'spool\\PRINTERS',
+    pattern: /spool[\\/]+PRINTERS/i,
+    definition:
+      'Pasta interna do Windows (C:\\Windows\\System32\\spool\\PRINTERS) onde ficam os arquivos temporários da fila de impressão. Nunca apague itens manualmente sem autorização nem em servidor compartilhado.',
+  },
+  {
+    term: 'Caminho UNC (\\\\servidor\\fila)',
+    pattern: /\\\\[A-Za-z0-9._-]+\\[A-Za-z0-9._$-]+/,
+    definition:
+      'Endereço de rede no formato \\\\SERVIDOR\\RECURSO (ex.: \\\\SRV-PRINT01\\IMP-REC01): indica pasta ou fila de impressão compartilhada em um servidor central, e não instalada só localmente.',
+  },
+  {
+    term: 'RJ-45',
+    pattern: /\bRJ-?45\b/i,
+    definition:
+      'Conector plástico de 8 pinos usado em cabos de rede Ethernet (cabo LAN) para ligar o computador à tomada de parede, dock ou switch.',
+  },
+  {
+    term: 'Patch cord',
+    pattern: /\bpatch\s+cord\b/i,
+    definition:
+      'Cabo de rede flexível (com dois conectores RJ-45 nas pontas) que liga o computador à tomada de rede na parede ou mesa.',
+  },
+  {
+    term: 'Patch panel',
+    pattern: /\bpatch\s+panel\b/i,
+    definition:
+      'Painel numerado dentro do rack de rede onde chegam os cabos das tomadas de parede (ex.: PT-14) antes de serem conectados ao switch.',
+  },
+  {
+    term: 'VLAN',
+    pattern: /\bVLAN\b/i,
+    definition:
+      'Divisão lógica feita no switch para separar redes diferentes (ex.: Financeiro, Visitantes, Telefonia IP) no mesmo cabeamento físico.',
+  },
+  {
+    term: 'Adware',
+    pattern: /\badware\b/i,
+    definition:
+      'Programa indesejado ou extensão de navegador que exibe pop-ups/anúncios invasivos, altera o buscador padrão ou redireciona páginas.',
+  },
+  {
+    term: 'Fusor',
+    pattern: /\bfusor(?:a)?\b/i,
+    definition:
+      'Conjunto de rolos quentes (~180 °C) na saída da impressora laser que fixa o pó do toner no papel. Sempre desligue e aguarde esfriar antes de remover folha presa perto dele.',
+  },
+  {
+    term: 'nslookup',
+    pattern: /\bnslookup\b/i,
+    definition:
+      'Comando do CMD que consulta o servidor DNS para testar se o nome de um site ou servidor interno é traduzido corretamente em endereço IP.',
+  },
+  {
+    term: 'ipconfig /renew',
+    pattern: /\bipconfig\s+\/renew\b/i,
+    definition:
+      'Comando do CMD que solicita um novo endereço IP ao servidor DHCP. Derruba a placa na hora — só execute se DHCP Habilitado = Sim e com presença física ou canal alternativo.',
+  },
+  {
+    term: '/flushdns',
+    pattern: /\/flushdns\b/i,
+    definition:
+      'Parâmetro de ipconfig /flushdns que limpa apenas o cache local de DNS do Windows sem derrubar a conexão de rede ativa.',
+  },
 ]
 
 export function extractOperationalTerms(text: string, limit = 8): InlineOperationalTerm[] {

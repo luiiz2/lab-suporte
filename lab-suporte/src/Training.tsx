@@ -1,4 +1,13 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type Dispatch,
+  type KeyboardEvent,
+  type SetStateAction,
+} from 'react'
 import { ArrowRight, Briefcase, GraduationCap, RotateCcw } from 'lucide-react'
 import {
   trainingCases,
@@ -10,7 +19,10 @@ import {
 import Simulator from './training/Simulator'
 import { allCorporateSimulations } from './training/allSimulations'
 import VisualGuide from './VisualGuide'
+import BeginnerTermsBar from './BeginnerTermsBar'
+import { extractOperationalTerms } from './beginnerGuides'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
+import { initialTrainingState, type TrainingState } from './trainingState'
 
 function InlineText({ text }: { text: string }) {
   if (!text.includes('`')) return <>{text}</>
@@ -30,13 +42,23 @@ function InlineText({ text }: { text: string }) {
   )
 }
 
-export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) => void }) {
-  const [mode, setMode] = useState<'quiz' | 'sim'>('quiz')
-  const [level, choose] = useState(-1)
-  const [category, setCategory] = useState<TrainingCategory>('Todas')
-  const [retryIds, setRetryIds] = useState<string[] | null>(null)
-  const [index, next] = useState(0)
-  const [results, record] = useState<number[]>([])
+export default function Training({
+  state: controlledState,
+  setState: setControlledState,
+  beginner = false,
+  startFlow,
+}: {
+  state?: TrainingState
+  setState?: Dispatch<SetStateAction<TrainingState>>
+  beginner?: boolean
+  startFlow?: (f: FlowSummary) => void
+}) {
+  const [localState, setLocalState] = useState<TrainingState>(initialTrainingState)
+  const state = controlledState ?? localState
+  const setState = setControlledState ?? setLocalState
+  const { mode, level, retryIds, index, results } = state
+  const category = state.category as TrainingCategory
+  const patch = (next: Partial<TrainingState>) => setState((prev) => ({ ...prev, ...next }))
 
   const levelCounts = useMemo(
     () =>
@@ -71,21 +93,74 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
 
   function reset(n: number, onlyIds: string[] | null = null) {
     if (n < 0) levelsHeading.current?.focus()
-    choose(n)
-    setRetryIds(onlyIds)
-    record([])
-    next(0)
+    patch({ level: n, retryIds: onlyIds, results: [], index: 0 })
+  }
+
+  function leaveQuiz() {
+    if (
+      item &&
+      results.length > 0 &&
+      !confirm('Descartar o andamento desta bateria de situações práticas?')
+    ) {
+      return
+    }
+    reset(-1)
   }
 
   function advance() {
-    next(index + 1)
+    patch({ index: index + 1 })
     window.scrollTo(0, 0)
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    if (!item) return
+    if (
+      event.defaultPrevented ||
+      event.repeat ||
+      event.nativeEvent.isComposing ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.altKey ||
+      event.shiftKey
+    ) {
+      return
+    }
+    const target = event.target
+    if (
+      !(target instanceof HTMLElement) ||
+      target.isContentEditable ||
+      target.closest('input, textarea, select, dialog[open]')
+    ) {
+      return
+    }
+    if (!answered) {
+      const idx = Number(event.key) - 1
+      if (Number.isInteger(idx) && idx >= 0 && idx < item.answers.length) {
+        event.preventDefault()
+        patch({ results: [...results, idx] })
+      }
+      return
+    }
+    if (event.key === 'Enter' && !target.closest('button, summary, a')) {
+      event.preventDefault()
+      advance()
+    }
   }
 
   const wrongIds = useMemo(
     () => items.filter((c, j) => results[j] !== c.correct).map((c) => c.id),
     [items, results],
   )
+  const itemTerms = useMemo(() => {
+    if (!beginner || !item) return []
+    const text = [
+      item.prompt,
+      item.snippet ?? '',
+      ...item.answers.flatMap(([ans, reason]) => (answered ? [ans, reason] : [ans])),
+    ].join(' ')
+    return extractOperationalTerms(text, 8)
+  }, [beginner, item, answered])
+  const currentRelated = item?.relatedFlowId ? flowSummaryById.get(item.relatedFlowId) : undefined
 
   return (
     <>
@@ -95,15 +170,11 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
       <p className="page-subtitle">
         Simule chamados reais sem risco de errar no computador de alguém.
       </p>
-      {level < 0 && mode === 'quiz' && <p className="small">A pontuação vale apenas na rodada atual.</p>}
       <div className="pills pills-spaced" role="group" aria-label="Modo de treinamento">
         <button
           type="button"
           aria-pressed={mode === 'quiz'}
-          onClick={() => {
-            setMode('quiz')
-            reset(-1)
-          }}
+          onClick={() => patch({ mode: 'quiz' })}
         >
           <GraduationCap aria-hidden="true" />
           Situações práticas ({trainingCases.length})
@@ -111,20 +182,32 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
         <button
           type="button"
           aria-pressed={mode === 'sim'}
-          onClick={() => setMode('sim')}
+          onClick={() => patch({ mode: 'sim' })}
         >
           <Briefcase aria-hidden="true" />
           Simulações corporativas ({allCorporateSimulations.length})
         </button>
       </div>
+      {((mode === 'quiz' && level < 0) || (mode === 'sim' && !state.simSelectedId)) && (
+        <div className="training-mode-guide" role="note">
+          <span>
+            <b>Situações práticas:</b> perguntas rápidas de múltipla escolha para fixar conceitos e
+            comandos.
+          </span>
+          <span>
+            <b>Simulações corporativas:</b> chamados completos em 4 etapas simulando atendimento
+            real — comece por <b>Iniciante</b>.
+          </span>
+        </div>
+      )}
 
       {mode === 'sim' ? (
-        <Simulator startFlow={startFlow} />
+        <Simulator state={state} setState={setState} beginner={beginner} startFlow={startFlow} />
       ) : level < 0 ? (
         <>
           <label>
             Tema
-            <select value={category} onChange={(e) => setCategory(e.target.value as TrainingCategory)}>
+            <select value={category} onChange={(e) => patch({ category: e.target.value })}>
               {trainingCategories.map((cat) => (
                 <option key={cat} value={cat}>{cat === 'Todas' ? 'Todos os temas' : cat}</option>
               ))}
@@ -149,7 +232,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
           })}
         </>
       ) : (
-        <div className="panel">
+        <div className="panel" onKeyDown={handleKeyDown}>
           <div
             className="progress"
             style={{ gridTemplateColumns: 'repeat(' + Math.max(1, items.length) + ', minmax(0, 1fr))' }}
@@ -174,6 +257,9 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
               </h2>
               {item.snippet && <pre className="case-snippet">{item.snippet}</pre>}
               {item.visual && <VisualGuide id={item.visual} compact />}
+              {beginner && itemTerms.length > 0 && (
+                <BeginnerTermsBar scopeKey={item.id} terms={itemTerms} />
+              )}
               {item.answers.map(([answer, reason], i) => {
                 const state = !answered
                   ? undefined
@@ -186,13 +272,19 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                   <div className="case" key={answer}>
                     <button
                       type="button"
-                      className="secondary"
+                      className="secondary choice-btn"
                       data-state={state}
                       disabled={answered}
                       aria-pressed={results[index] === i}
-                      onClick={() => record([...results, i])}
+                      aria-keyshortcuts={String(i + 1)}
+                      onClick={() => patch({ results: [...results, i] })}
                     >
-                      <InlineText text={answer} />
+                      <kbd className="kbd-hint" aria-hidden="true">
+                        {i + 1}
+                      </kbd>
+                      <span className="choice-text">
+                        <InlineText text={answer} />
+                      </span>
                     </button>
                     {answered && state && (
                       <p
@@ -228,9 +320,21 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
                 </details>
               )}
               {results.length > index && (
-                <button type="button" className="primary mt-md" onClick={advance}>
-                  {index === items.length - 1 ? 'Ver desempenho' : 'Próxima situação'}
-                </button>
+                <div className="actions mt-md">
+                  <button type="button" className="primary" onClick={advance}>
+                    {index === items.length - 1 ? 'Ver desempenho' : 'Próxima situação'}
+                  </button>
+                  {currentRelated && startFlow && (
+                    <button
+                      type="button"
+                      className="secondary"
+                      onClick={() => startFlow(currentRelated)}
+                    >
+                      Abrir roteiro: {currentRelated.title}
+                      <ArrowRight aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               )}
             </>
           ) : (
@@ -295,7 +399,7 @@ export default function Training({ startFlow }: { startFlow?: (f: FlowSummary) =
             </>
           )}
           <div>
-            <button type="button" className="link" onClick={() => reset(-1)}>
+            <button type="button" className="link" onClick={leaveQuiz}>
               Escolher nível
             </button>
           </div>

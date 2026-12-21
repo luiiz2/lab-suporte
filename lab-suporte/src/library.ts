@@ -913,16 +913,7 @@ export const errorCodes: ErrorCode[] = [
     flowId: 'linux_servicos',
   },
 ]
-export const shortcuts = [
-  ['Windows + I', 'Abre as Configurações do Windows (Rede, Som, Bluetooth, Windows Update)'],
-  ['Windows + R', 'Abre o Executar para lançar atalhos rápidos (cmd, winver, devmgmt.msc, eventvwr.msc, certmgr.msc)'],
-  ['Windows + X', 'Abre o menu rápido com ferramentas do sistema e administrador'],
-  ['Ctrl + Shift + Esc', 'Abre direto o Gerenciador de Tarefas'],
-  ['Windows + E', 'Abre o Explorador de Arquivos (espaço em disco e pastas de rede)'],
-  ['Windows + P', 'Alterna o modo de projeção e segundo monitor'],
-  ['Windows + Ctrl + Shift + B', 'Reinicia o driver de vídeo na hora sem fechar os programas abertos'],
-  ['Windows + L', 'Bloqueia a tela na hora sempre que você se afastar do computador'],
-]
+export { shortcuts } from './shortcuts'
 export interface ChecklistItemGuide {
   where: string
   alert: string

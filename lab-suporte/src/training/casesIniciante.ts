@@ -339,7 +339,7 @@ Adaptador Ethernet Ethernet:
       ],
       [
         'Abrir o rack do andar e mover o patch cord de `PT-14` no patch panel para uma porta livre do switch.',
-        'Manobras de rack sem autorização podem colocar o equipamento na VLAN errada (ex.: voz/servidores) ou derrubar políticas de segurança 802.1X.',
+        'Manobras de rack sem autorização podem colocar o equipamento em uma rede (VLAN) errada — como telefonia ou visitantes — ou derrubar o controle de acesso da porta.',
       ],
     ],
   },
@@ -432,12 +432,12 @@ Adaptador Ethernet Ethernet:
         'O endereço `169.254.84.19` sem Gateway Padrão não é um IP válido da empresa — trocar DNS não corrige falta de IP/rota.',
       ],
       [
-        'O Windows recebeu um endereço IP privado válido da faixa RFC 1918, indicando que apenas o firewall externo bloqueou a navegação.',
-        'A faixa `169.254.0.0/16` é APIPA (autoendereçamento de falha), não uma sub-rede corporativa RFC 1918.',
+        'O Windows recebeu um endereço IP privado válido da rede interna, indicando que apenas o firewall externo bloqueou a navegação.',
+        'Endereços começando em `169.254.x.x` são APIPA (IP provisório de falha quando não há resposta do DHCP), e não um IP interno válido da empresa (como `10.x`, `172.16–31.x` ou `192.168.x`).',
       ],
       [
         'A placa atribuiu um IP APIPA (`169.254.x.x`) porque não obteve concessão do servidor DHCP — conferir `ipconfig /all` (DHCP habilitado), tentar renovar na interface Wi-Fi e comparar com outro aparelho no mesmo SSID.',
-        'IP 169.254 com Gateway vazio é o sinal clássico de falha na obtenção de IP via DHCP (escopo esgotado, VLAN/802.1X ou cliente DHCP travado).',
+        'IP `169.254` com Gateway vazio é o sinal clássico de falha para receber IP automático do DHCP — por exemplo, servidor DHCP sem IPs livres na rede, bloqueio de acesso no ponto/Wi-Fi ou serviço de rede travado na estação.',
       ],
     ],
   },
@@ -456,7 +456,7 @@ Adaptador Ethernet Ethernet:
       ],
       [
         'Fora da rede interna/VPN, o Windows valida o logon contra o cache local da senha ANTERIOR — o usuário deve entrar com a senha antiga, conectar a VPN e depois bloquear/desbloquear (`Win + L`) com a senha nova para atualizar o cache.',
-        'Em estações ingressadas no AD sem túnel pré-logon, o hash local só é atualizado quando o computador volta a alcançar um controlador de domínio pela VPN ou escritório.',
+        'Em estações da empresa fora do escritório (sem VPN ativa antes do login), a cópia local da senha salva no Windows só atualiza quando o PC volta a falar com o servidor de domínio pela VPN ou rede interna.',
       ],
       [
         'O teclado está com Caps Lock ligado ou em layout inglês, pois a senha nova sincroniza instantaneamente mesmo com o notebook desconectado.',
@@ -602,6 +602,190 @@ Adaptador Ethernet Ethernet:
       [
         'Basta encaixar o plugue na entrada rosa em vez da verde para que o Windows roteie fone e microfone pelo mesmo conector.',
         'A entrada rosa é dedicada exclusivamente a microfone — ao mover o plugue para ela, o usuário perderia completamente o som nos fones.',
+      ],
+    ],
+  },
+  {
+    id: 'ini-pdf-trava-fila-imagem',
+    level: 0,
+    category: 'Impressão',
+    prompt:
+      'A página de teste do Windows e documentos do Word imprimem normalmente na impressora do setor, mas um único PDF de relatório fiscal fica travado em “Imprimindo” por minutos e derruba a fila local. Qual contorno seguro testar primeiro?',
+    correct: 1,
+    relatedFlowId: 'impressora',
+    answers: [
+      [
+        'Reinstalar o driver da impressora imediatamente porque o driver atual está corrompido.',
+        'Como a página de teste do Windows e o Word imprimem perfeitamente, o driver e a fila estão funcionais — o gargalo está na renderização desse PDF específico.',
+      ],
+      [
+        'Abrir o PDF no Adobe Reader (ou leitor padrão), clicar em Imprimir › Avançado e marcar “Imprimir como imagem” para enviar o arquivo já convertido.',
+        'PDFs com muitas camadas, fontes embutidas ou vetores pesados costumam travar o processamento da impressora; enviar como imagem resolve sem mexer no servidor ou no driver.',
+      ],
+      [
+        'Desligar o serviço Spooler do servidor de impressão do prédio inteiro para limpar o cache do documento.',
+        'Nunca reinicie o Spooler de um servidor compartilhado sem janela e autorização — isso derruba todas as impressões em andamento de outros setores.',
+      ],
+    ],
+  },
+  {
+    id: 'ini-impressora-padrao-salvar-pdf',
+    level: 0,
+    category: 'Impressão',
+    prompt:
+      'Uma usuária liga dizendo que clicou em Imprimir três vezes e “não saiu nenhuma folha na impressora”, mas toda vez o Windows abre uma janela perguntando onde salvar um arquivo `.pdf`. Qual é a causa mais provável?',
+    correct: 0,
+    relatedFlowId: 'impressora',
+    answers: [
+      [
+        'Na tela de impressão (`Ctrl + P`), o destino selecionado está em “Microsoft Print to PDF” (ou “Salvar como PDF”) em vez da impressora física do setor.',
+        'Quando uma impressora virtual de PDF fica definida como padrão ou última escolha, o Windows gera um arquivo digital em vez de enviar o trabalho para a impressora física.',
+      ],
+      [
+        'O cabo de rede da impressora desconectou e o Windows converteu o documento em PDF automaticamente como backup.',
+        'Quando a impressora fica offline, o documento acumula na fila física — o Windows não troca sozinho o destino para “Salvar como PDF”.',
+      ],
+      [
+        'O toner acabou e a impressora bloqueou impressões em papel até a troca do cartucho.',
+        'Falta de toner gera aviso no painel ou pausa a fila da impressora física, sem abrir caixa de salvamento de PDF.',
+      ],
+    ],
+  },
+  {
+    id: 'ini-teclado-eng-caps-senha',
+    level: 0,
+    category: 'Acesso e contas',
+    prompt:
+      'Logo cedo, um colaborador errou a senha de login duas vezes seguidas e afirma que está digitando exatamente a mesma senha de ontem (que contém `@` e `/`). No canto inferior direito da tela de login aparece `ENG`. O que orientar antes da próxima tentativa?',
+    correct: 2,
+    relatedFlowId: 'login',
+    answers: [
+      [
+        'Pedir que ele digite a senha mais três vezes bem devagar para confirmar se a conta está realmente bloqueada.',
+        'Insistir em tentativas extras com o teclado trocado vai atingir o limite de erros e bloquear a conta sem necessidade.',
+      ],
+      [
+        'Pedir que ele dite a senha para você testar no seu notebook e conferir se o problema é na conta.',
+        'Nunca peça, anote nem digite a senha de outro usuário — isso viola segurança e auditoria.',
+      ],
+      [
+        'Trocar o idioma do teclado de `ENG` para `PTB2` (Português ABNT2), conferir se `Caps Lock` e `Num Lock` estão corretos e deixar o próprio usuário tentar novamente.',
+        'O layout `ENG` muda a posição de símbolos como `@`, `/` e `?`; corrigir o idioma e os LEDs evita bloqueios falsos de conta.',
+      ],
+    ],
+  },
+  {
+    id: 'ini-acesso-negado-modulo-perfil',
+    level: 0,
+    category: 'Acesso e contas',
+    prompt:
+      'Uma analista entrou normalmente no Windows e abriu o sistema ERP, mas ao clicar no menu “Relatórios de Folha” recebe “Acesso negado — usuário sem permissão”. Qual é a conduta correta?',
+    correct: 1,
+    relatedFlowId: 'login',
+    answers: [
+      [
+        'Redefinir a senha da conta corporativa dela porque o login atual expirou parcialmente.',
+        'Ela já está autenticada (entrou no Windows e no ERP); redefinir senha nunca concede permissão a um módulo restrito.',
+      ],
+      [
+        'Explicar que a conta autenticou normalmente, mas o perfil não tem autorização para aquele módulo — registrar o nome da tela/módulo e orientar solicitação formal aprovada pelo gestor ao responsável pelo sistema/N2.',
+        'Separar autenticação (login aceito) de autorização (permissão de módulo) evita resets inúteis e respeita o fluxo de aprovação de acessos.',
+      ],
+      [
+        'Emprestar temporariamente o login de um colega do mesmo setor para ela emitir o relatório urgente.',
+        'Compartilhar credenciais individuais viola políticas de segurança e impede rastrear quem acessou dados sensíveis.',
+      ],
+    ],
+  },
+  {
+    id: 'ini-desligar-vs-reiniciar-uptime',
+    level: 0,
+    category: 'Sistema',
+    prompt:
+      'Um computador está travando e com memória quase lotada. O usuário afirma que “desliga o PC toda noite”, mas em Gerenciador de Tarefas › Desempenho › CPU o campo `Tempo de atividade` mostra `18:06:14:22` (18 dias). Por que isso acontece e o que fazer?',
+    correct: 0,
+    relatedFlowId: 'lento',
+    answers: [
+      [
+        'A Inicialização Rápida do Windows hiberna o núcleo do sistema quando se clica em “Desligar” — após o usuário salvar tudo, usar a opção “Reiniciar” para renovar a sessão e a memória de verdade.',
+        'No Windows 10/11 com Fast Startup ativo, apenas “Reiniciar” encerra o kernel e reinicia os drivers e a memória por completo.',
+      ],
+      [
+        'O relógio da placa-mãe está desregulado e precisa trocar a pilha CMOS antes de usar o computador.',
+        'O campo Tempo de atividade mede há quanto tempo o núcleo do Windows está sem reinício completo, não erro de data/hora do relógio.',
+      ],
+      [
+        'O botão Desligar está quebrado e é necessário puxar o cabo de energia da tomada para zerar o contador.',
+        'Desligar pela tomada pode corromper arquivos abertos e o sistema de arquivos; usar Reiniciar pelo Menu Iniciar é seguro e limpo.',
+      ],
+    ],
+  },
+  {
+    id: 'ini-barra-tarefas-explorer-travado',
+    level: 0,
+    category: 'Sistema',
+    prompt:
+      'A barra de tarefas, o relógio e o Menu Iniciar congelaram completamente, mas o navegador e uma planilha do Excel aberta continuam respondendo normalmente. Qual ação resolve mais rápido sem perder o trabalho aberto?',
+    correct: 1,
+    relatedFlowId: 'explorer',
+    answers: [
+      [
+        'Segurar o botão físico Power por 10 segundos para desligar o computador imediatamente.',
+        'Forçar desligamento fecha o Excel sem salvar e é desnecessário quando apenas a interface da barra de tarefas travou.',
+      ],
+      [
+        'Abrir o Gerenciador de Tarefas (`Ctrl + Shift + Esc`), localizar `Windows Explorer` (Explorador de Arquivos) e clicar em “Reiniciar”.',
+        'Reiniciar apenas o processo `explorer.exe` destrava a barra de tarefas e o Menu Iniciar em segundos mantendo Word, Excel e navegador abertos.',
+      ],
+      [
+        'Executar `sfc /scannow` imediatamente sem salvar os documentos abertos.',
+        'O `sfc /scannow` demora vários minutos, exige elevação e não destrava a barra de tarefas na hora como reiniciar o Windows Explorer.',
+      ],
+    ],
+  },
+  {
+    id: 'ini-bloquear-tela-win-l-atendimento',
+    level: 0,
+    category: 'Postura e segurança',
+    prompt:
+      'Durante um atendimento presencial no setor Financeiro, o computador ficou logado na conta do usuário com o sistema bancário aberto, e o usuário precisou atender uma ligação fora da sala enquanto você vai buscar um cabo reserva. O que fazer antes de se afastar da mesa?',
+    correct: 2,
+    relatedFlowId: 'login',
+    answers: [
+      [
+        'Deixar a tela aberta apenas minimizando o navegador para não atrapalhar quando o usuário voltar.',
+        'Minimizar a janela não protege a sessão autenticada — qualquer pessoa passando pela mesa consegue reabrir o sistema.',
+      ],
+      [
+        'Desligar o monitor no botão físico para ninguém enxergar a tela enquanto você sai.',
+        'Apagar só o monitor mantém o computador desbloqueado e pronto para uso imediato por terceiros.',
+      ],
+      [
+        'Bloquear a tela imediatamente pressionando `Windows + L` antes de sair da mesa.',
+        'Usar `Windows + L` protege a conta, preserva todas as janelas abertas e exige que apenas o titular desbloqueie a estação.',
+      ],
+    ],
+  },
+  {
+    id: 'ini-codigo-mfa-por-chat',
+    level: 0,
+    category: 'Postura e segurança',
+    prompt:
+      'Em um atendimento remoto para reconfigurar o Outlook, surge a tela pedindo o código de 6 dígitos do aplicativo autenticador (MFA). O usuário oferece enviar o código pelo chat para “ir mais rápido”. Como agir?',
+    correct: 0,
+    relatedFlowId: 'login',
+    answers: [
+      [
+        'Recusar receber o código pelo chat e orientar o próprio usuário a digitar a senha e aprovar/digitar o MFA diretamente na tela dele.',
+        'Senhas e códigos MFA são estritamente pessoais e intransferíveis; nunca devem ser pedidos, recebidos em chat ou anotados em chamados.',
+      ],
+      [
+        'Aceitar o código pelo chat apenas desta vez porque ele expira em 30 segundos e não gera risco.',
+        'Mesmo códigos temporários validam identidade forte (segundo fator) e não podem ser solicitados pelo técnico — isso abre precedente grave para engenharia social.',
+      ],
+      [
+        'Anotar o código no resumo do chamado como evidência de que o MFA foi validado durante o suporte.',
+        'Jamais registre credenciais, códigos MFA ou chaves de recuperação em anotações ou chamados.',
       ],
     ],
   },
