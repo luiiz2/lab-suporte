@@ -64,6 +64,7 @@ import Guide from './Guide'
 import {
   hasActiveTraining,
   initialTrainingState,
+  isSessionDirty,
   type TrainingState,
 } from './trainingState'
 import './App.css'
@@ -715,7 +716,7 @@ function App() {
   )
 }
 
-function Workspace({
+export function Workspace({
   dark,
   toggleTheme,
   beginner,
@@ -740,6 +741,9 @@ function Workspace({
 }) {
   const [draftState, setDraftState] = useState<Draft | null>(null),
     [checks, setChecks] = useState<string[]>([]),
+    [openCheckTips, setOpenCheckTips] = useState<string[]>([]),
+    [openProcedureId, setOpenProcedureId] = useState<string | null>(null),
+    [activeProcedureStep, setActiveProcedureStep] = useState(0),
     [trainingState, setTrainingState] = useState<TrainingState>(initialTrainingState),
     [active, setActive] = useState(false)
   const [saved, notice] = useState('')
@@ -748,16 +752,20 @@ function Workspace({
     [initial, search] = useState('')
 
   const trainingActive = hasActiveTraining(trainingState)
-  const hasSessionData = !!(draftState || checks.length || trainingActive)
+  const sessionDirty = isSessionDirty({
+    draft: draftState,
+    checksCount: checks.length,
+    training: trainingState,
+  })
   useEffect(() => {
-    if (!hasSessionData) return
+    if (!sessionDirty) return
     function onBeforeUnload(event: BeforeUnloadEvent) {
       event.preventDefault()
       event.returnValue = ''
     }
     window.addEventListener('beforeunload', onBeforeUnload)
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
-  }, [hasSessionData])
+  }, [sessionDirty])
 
   useEffect(() => {
     if (active && draftState) {
@@ -879,11 +887,11 @@ function Workspace({
           {waitingSw && (
             <div className="hint row" role="status" aria-live="polite">
               <span>
-                {active
-                  ? 'Nova versão pronta. Conclua ou pause o diagnóstico para atualizar.'
+                {sessionDirty
+                  ? 'Nova versão pronta. Conclua ou encerre a sessão para atualizar.'
                   : 'Nova versão do aplicativo disponível.'}
               </span>
-              {!active && (
+              {!sessionDirty && (
                 <button
                   className="primary"
                   onClick={() => waitingSw.postMessage('SKIP_WAITING')}
@@ -908,6 +916,7 @@ function Workspace({
                 exit={discard}
                 pause={() => navigate(0)}
                 finish={finish}
+                openGlossary={() => navigate(2, 2)}
               />
             </Suspense>
           ) : page === 0 ? (
@@ -933,7 +942,12 @@ function Workspace({
                 setChecks={setChecks}
                 beginner={beginner}
                 initial={initial}
+                openId={openProcedureId}
+                setOpenId={setOpenProcedureId}
+                activeStep={activeProcedureStep}
+                setActiveStep={setActiveProcedureStep}
                 startFlow={(f) => open(begin(f))}
+                openGlossary={() => navigate(2, 2)}
               />
             </Suspense>
           ) : page === 2 ? (
@@ -947,7 +961,10 @@ function Workspace({
                 }}
                 checks={checks}
                 setChecks={setChecks}
+                openCheckTips={openCheckTips}
+                setOpenCheckTips={setOpenCheckTips}
                 initial={initial}
+                beginner={beginner}
                 startFlow={(f) => open(begin(f))}
                 openProcedure={(query) => navigate(1, 0, query)}
               />
@@ -959,6 +976,7 @@ function Workspace({
                 setState={setTrainingState}
                 beginner={beginner}
                 startFlow={(f) => open(begin(f))}
+                openGlossary={() => navigate(2, 2)}
               />
             </Suspense>
           ) : (
@@ -977,7 +995,7 @@ function Workspace({
             <ShieldCheck aria-hidden="true" />
             <span>
               Sessão em memória
-              {hasSessionData
+              {sessionDirty
                 ? ` (${[
                     draftState && 'diagnóstico pausado',
                     trainingActive && 'treino ativo',
@@ -986,7 +1004,7 @@ function Workspace({
                     .filter(Boolean)
                     .join(' · ')})`
                 : ''}
-              {' · recarregar (F5) ou fechar apaga os dados · v5.1'}
+              {' · recarregar (F5) ou fechar apaga os dados · v6.0 · Luiz Artur Conceição'}
             </span>
           </span>
           <button className="link" onClick={() => navigate(4)}>

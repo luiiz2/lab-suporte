@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { flows, flowById } from './flows'
 import { procedures, procedureSpecialties } from './procedures/data'
 import { vendorProfiles } from './vendorMatrix'
-import { findCommandGuide } from './commandGuides'
+import { commandGuideById, findCommandGuide } from './commandGuides'
+import { sensitiveCommandWarning } from './beginnerGuides'
 import { allCorporateSimulations } from './training/allSimulations'
 import { visualIds } from './visuals/types'
 
@@ -38,14 +39,67 @@ describe('v4.0 — Expansão profissional', () => {
       }
       for (const st of p.steps) {
         if (st.command) {
+          const cmd = st.command.trim()
           expect(st.command, p.id).not.toMatch(/rm\s+-rf|chmod\s+777|ipconfig\s+\/release/i)
           expect(
-            findCommandGuide(st.command),
-            `Comando sem guia no procedimento ${p.id}: ${st.command}`,
+            st.commandId,
+            `commandId ausente no procedimento ${p.id}: ${st.command}`,
+          ).toBeTruthy()
+          const guide = commandGuideById.get(st.commandId!)
+          expect(
+            guide,
+            `commandId inválido (${st.commandId}) no procedimento ${p.id}: ${st.command}`,
           ).toBeDefined()
+          expect(
+            guide!.match.test(cmd),
+            `Regex do guia ${guide!.id} não corresponde ao comando no procedimento ${p.id}: ${st.command}`,
+          ).toBe(true)
+          expect(
+            findCommandGuide(st.command, st.commandId),
+            `findCommandGuide retornou guia diferente de ${guide!.id} no procedimento ${p.id}: ${st.command}`,
+          ).toBe(guide)
+          if (/LogName='Security'/i.test(cmd)) {
+            expect(guide!.privilege, `${p.id}: ${st.command}`).toBe('Administrador')
+            expect(
+              /(?:Security|4740)/i.test(guide!.command + ' ' + guide!.summary),
+              `${p.id}: guia ${guide!.id} incompatível com LogName='Security'`,
+            ).toBe(true)
+          }
+          if (/^DISM(?:\.exe)?\b/i.test(cmd)) {
+            expect(
+              /^DISM\b/i.test(guide!.command),
+              `${p.id}: guia ${guide!.id} (${guide!.command}) incompatível com DISM`,
+            ).toBe(true)
+          }
+          if (/-Port\s+9100\b/i.test(cmd)) {
+            expect(
+              guide!.command.includes('9100'),
+              `${p.id}: guia ${guide!.id} (${guide!.command}) deve referenciar porta 9100`,
+            ).toBe(true)
+          }
+          if (/\bsudo\s+/i.test(cmd)) {
+            expect(
+              guide!.privilege,
+              `${p.id}: comando com sudo (${st.command}) exige guia Administrador`,
+            ).toBe('Administrador')
+          }
+          if (cmd === 'systemctl --failed') {
+            expect(guide!.id, `${p.id}: ${st.command}`).toBe('linux-systemctl-failed')
+          }
         }
       }
     }
+    const sysd = procedures.find((x) => x.id === 'linux-diagnostico-systemd-journalctl')!
+    expect(sysd.risk).toBe('Moderado')
+    expect(sysd.steps[2].commandId).toBe('linux-journalctl-unit-since')
+    expect(sysd.steps[3].commandId).toBe('linux-journalctl-err')
+    expect(sysd.steps[2].commandId).not.toBe(sysd.steps[3].commandId)
+    expect(sysd.steps[4].command).toMatch(/sudo systemctl restart/i)
+    expect(sensitiveCommandWarning(sysd.steps[4].command)?.severity).toBe('warn')
+
+    const prn = procedures.find((x) => x.id === 'hw-impressora-porta-wsd-tcpip-spooler')!
+    expect(prn.risk).toBe('Moderado')
+
     for (const spec of procedureSpecialties.filter((s) => s !== 'Todas')) {
       expect(bySpecialty.get(spec) ?? 0, spec).toBeGreaterThanOrEqual(6)
     }

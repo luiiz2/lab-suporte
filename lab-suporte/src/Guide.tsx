@@ -156,8 +156,9 @@ export default function Guide({
               recriação de perfil).
             </li>
             <li>
-              <b>Ferramentas:</b> comandos comentados, checklists rápidos, glossário, códigos de
-              erro e calculadoras.
+              <b>Ferramentas:</b> comandos comentados (incluindo o bloco{' '}
+              <b>Como abrir o terminal certo</b> em <b>Comandos</b>), checklists rápidos, glossário,
+              códigos de erro e calculadoras.
             </li>
             <li>
               <b>Treino:</b> situações práticas e simulações corporativas sem alterar nada no
@@ -229,6 +230,11 @@ export default function Guide({
             Comece pelos casos <b>N1</b> (atendimento inicial e seguro). Quando encontrar roteiros
             marcados como <b>N2</b>, confirme antes se você tem permissão administrativa ou valide
             com a equipe de TI.
+          </p>
+          <p>
+            Se ficar em dúvida sobre qual terminal abrir para um comando (CMD, Administrador,
+            PowerShell ou Linux), consulte o bloco <b>Como abrir o terminal certo</b> no topo de{' '}
+            <b>Ferramentas › Comandos</b>.
           </p>
           <p>
             O aplicativo orienta o teste. Você confere a versão do sistema e executa os comandos.
@@ -313,7 +319,7 @@ export default function Guide({
           </p>
         </Accordion>
 
-        <p className="small">Lab de Suporte 5.1 · Luiz Artur</p>
+        <p className="small">Lab de Suporte 6.0 · Luiz Artur Conceição</p>
       </div>
     </>
   )

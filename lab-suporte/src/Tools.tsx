@@ -1,11 +1,13 @@
 import './reference.css'
 import type { VisualId } from './visuals/types'
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { ChevronDown, ArrowRight, Terminal } from 'lucide-react'
-import { subnetDetails, sameSubnet, cidr } from './subnet'
+import { AlertTriangle, ChevronDown, ArrowRight, Terminal } from 'lucide-react'
+import { subnetDetails, compareSubnetPeer, cidr } from './subnet'
 import {
   sanitizeHost,
   sanitizePort,
+  commandUsesHost,
+  commandUsesPort,
   formatCommand,
   convertStorage,
   analyzeMac,
@@ -30,6 +32,7 @@ import {
   ports,
   ranges,
   specialRanges,
+  toolDescriptions,
   toolGroups,
   tools,
   wifiChannels,
@@ -41,6 +44,7 @@ import StepText from './StepText'
 import VisualGuide from './VisualGuide'
 import CommandInterpreter from './CommandInterpreter'
 import { findCommandGuide } from './commandGuides'
+import { commandCopyWarning } from './beginnerGuides'
 import { hardwareAtlas, hardwareZones, type HardwareZone } from './hardwareVisuals'
 import { vendorProfiles, type VendorKind } from './vendorMatrix'
 
@@ -81,7 +85,10 @@ export default function Tools({
   change,
   checks,
   setChecks,
+  openCheckTips: controlledCheckTips,
+  setOpenCheckTips: setControlledCheckTips,
   initial = '',
+  beginner = false,
   startFlow,
   openProcedure,
 }: {
@@ -89,12 +96,31 @@ export default function Tools({
   change: (n: number) => void
   checks: string[]
   setChecks: (next: string[]) => void
+  openCheckTips?: string[]
+  setOpenCheckTips?: (next: string[]) => void
   initial?: string
+  beginner?: boolean
   startFlow?: (f: FlowSummary) => void
   openProcedure?: (query: string) => void
 }) {
   const tabsId = useId()
   const tabButtons = useRef<Array<HTMLButtonElement | null>>([])
+  const [localCheckTips, setLocalCheckTips] = useState<string[]>([])
+  const tipsOpen = controlledCheckTips ?? localCheckTips
+  const setTipsOpen = setControlledCheckTips ?? setLocalCheckTips
+  const [openRecords, setOpenRecords] = useState<Record<number, boolean>>(() => {
+    const init: Record<number, boolean> = {}
+    for (const key of tipsOpen) {
+      const idx = Number(key.split('-')[0])
+      if (!Number.isNaN(idx)) init[idx] = true
+    }
+    return init
+  })
+  const [advancedToggle, setAdvancedToggle] = useState<{ beginner: boolean; open: boolean } | null>(
+    null,
+  )
+  const showAdvanced =
+    !beginner || tab >= 6 || (advancedToggle?.beginner === beginner && advancedToggle.open)
   const [ip, set] = useState(''),
     [peer, setPeer] = useState(''),
     [mask, convert] = useState(''),
@@ -111,11 +137,13 @@ export default function Tools({
 
   const safeHost = useMemo(() => sanitizeHost(targetHost), [targetHost])
   const safePort = useMemo(() => sanitizePort(targetPort), [targetPort])
+  const hostInvalid = targetHost.trim().length > 0 && !safeHost
+  const portInvalid = targetPort.trim().length > 0 && safePort === undefined
   const storage = useMemo(() => convertStorage(sizeRaw, sizeUnit), [sizeRaw, sizeUnit])
   const macInfo = useMemo(() => analyzeMac(macRaw), [macRaw])
   const block = useMemo(() => subnetDetails(ip), [ip])
-  const same = useMemo(
-    () => (block && peer.trim() ? sameSubnet(ip, peer) : undefined),
+  const peerStatus = useMemo(
+    () => (block && peer.trim() ? compareSubnetPeer(ip, peer) : undefined),
     [block, ip, peer],
   )
   const converted = useMemo(() => cidr(mask), [mask])
@@ -189,61 +217,100 @@ export default function Tools({
   }
 
   function moveTab(event: KeyboardEvent<HTMLButtonElement>, index: number) {
-    let next: number
+    const visibleIndices = showAdvanced ? tools.map((_, i) => i) : toolGroups[0].indices
+    const pos = visibleIndices.indexOf(index)
+    if (pos < 0) return
+    let nextPos: number
     switch (event.key) {
       case 'ArrowLeft':
-        next = (index - 1 + tools.length) % tools.length
+        nextPos = (pos - 1 + visibleIndices.length) % visibleIndices.length
         break
       case 'ArrowRight':
-        next = (index + 1) % tools.length
+        nextPos = (pos + 1) % visibleIndices.length
         break
       case 'Home':
-        next = 0
+        nextPos = 0
         break
       case 'End':
-        next = tools.length - 1
+        nextPos = visibleIndices.length - 1
         break
       default:
         return
     }
     if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
     event.preventDefault()
+    const next = visibleIndices[nextPos]
     selectTab(next)
     tabButtons.current[next]?.focus()
   }
 
   const categories = (
     <div className="tool-groups" role="tablist" aria-label="Categorias de ferramentas">
-      {toolGroups.map((grp) => (
-        <div key={grp.label} className="tool-group">
-          <span className="tool-group-label" aria-hidden="true">
-            {grp.label}
-          </span>
-          <div className="tooltabs">
-            {grp.indices.map((i) => {
-              const s = tools[i]
-              return (
+      {toolGroups.map((grp, grpIndex) => {
+        const isAdvancedGroup = grpIndex === 1
+        const isCollapsed = isAdvancedGroup && beginner && !showAdvanced
+        return (
+          <div key={grp.label} className="tool-group">
+            <div className="tool-group-header">
+              <span className="tool-group-label" aria-hidden="true">
+                {grp.label}
+              </span>
+              {isAdvancedGroup && beginner && (
                 <button
-                  key={s}
                   type="button"
-                  ref={(button) => {
-                    tabButtons.current[i] = button
+                  className="secondary tool-group-toggle"
+                  aria-expanded={showAdvanced}
+                  onClick={() => {
+                    if (showAdvanced) {
+                      if (tab >= 6) selectTab(0)
+                      setAdvancedToggle({ beginner, open: false })
+                    } else {
+                      setAdvancedToggle({ beginner, open: true })
+                    }
                   }}
-                  id={`${tabsId}-tab-${i}`}
-                  role="tab"
-                  aria-selected={i === tab}
-                  aria-controls={`${tabsId}-panel-${i}`}
-                  tabIndex={i === tab ? 0 : -1}
-                  onClick={() => selectTab(i)}
-                  onKeyDown={(event) => moveTab(event, i)}
                 >
-                  {s}
+                  {showAdvanced
+                    ? 'Ocultar Redes e Avançado'
+                    : `Mostrar Redes e Avançado (${grp.indices.length})`}
                 </button>
-              )
-            })}
+              )}
+            </div>
+            {isCollapsed ? (
+              <div className="tool-advanced-collapsed">
+                <span className="small">
+                  Sub-rede, CIDR, Portas e protocolos, IPs privados e Cabeamento — recolhido no Modo
+                  iniciante para focar nos recursos N1.
+                </span>
+              </div>
+            ) : (
+              <div className="tooltabs">
+                {grp.indices.map((i) => {
+                  const s = tools[i]
+                  return (
+                    <button
+                      key={s}
+                      type="button"
+                      ref={(button) => {
+                        tabButtons.current[i] = button
+                      }}
+                      id={`${tabsId}-tab-${i}`}
+                      role="tab"
+                      title={toolDescriptions[i]}
+                      aria-selected={i === tab}
+                      aria-controls={`${tabsId}-panel-${i}`}
+                      tabIndex={i === tab ? 0 : -1}
+                      onClick={() => selectTab(i)}
+                      onKeyDown={(event) => moveTab(event, i)}
+                    >
+                      {s}
+                    </button>
+                  )
+                })}
+              </div>
+            )}
           </div>
-        </div>
-      ))}
+        )
+      })}
     </div>
   )
 
@@ -292,12 +359,24 @@ export default function Tools({
           )}
           {[0, 4, 2].includes(tab) && (
             <>
+              {tab === 2 && (
+                <p className="small">
+                  <b>Quando usar:</b> para traduzir rapidamente siglas e termos técnicos que
+                  apareceram em um chamado, tela de erro ou roteiro (ex.: APIPA, DHCP, SSID, N1/N2).
+                </p>
+              )}
+              {tab === 4 && (
+                <p className="small">
+                  <b>Quando usar:</b> para identificar portas, cabos, peças e sinais físicos sem
+                  abrir o equipamento — ou converter valores entre Bytes, MB, GB e GiB.
+                </p>
+              )}
               <SearchBox
                 value={term}
                 onChange={find}
                 placeholder={
                   tab === 0
-                    ? 'Buscar CMD, PowerShell ou Bash (Linux)'
+                    ? 'Buscar comando (CMD, PS ou Linux)'
                     : tab === 4
                       ? 'Buscar peça, conector ou sintoma'
                       : 'Buscar termo'
@@ -317,16 +396,27 @@ export default function Tools({
                       Personalizar destino e porta
                       <ChevronDown />
                     </summary>
+                    <p className="small">
+                      Cada comando usa um destino padrão compatível com o tipo de teste:{' '}
+                      <code>192.168.1.1</code> para rede local/gateway e <code>example.com</code>{' '}
+                      para DNS/HTTPS.
+                    </p>
                     <div className="fields host-fields">
-                      <label>
-                        Destino autorizado (IP ou host)
-                        <input
-                          autoComplete="off"
-                          placeholder="Ex.: 10.0.0.1 ou intranet.local"
-                          value={targetHost}
-                          onChange={(e) => setTargetHost(e.target.value)}
-                        />
-                      </label>
+                      <div>
+                        <label>
+                          Destino autorizado (IP ou host)
+                          <input
+                            autoComplete="off"
+                            aria-describedby="host-hint"
+                            placeholder="Ex.: 10.0.0.1 ou intranet.local"
+                            value={targetHost}
+                            onChange={(e) => setTargetHost(e.target.value)}
+                          />
+                        </label>
+                        <span id="host-hint" className="small">
+                          Aceita IP, domínio ou nome interno da máquina.
+                        </span>
+                      </div>
                       <label>
                         Porta TCP
                         <input
@@ -337,25 +427,111 @@ export default function Tools({
                         />
                       </label>
                     </div>
-                    {targetHost.trim() && !safeHost && (
+                    {hostInvalid && (
                       <p className="small danger" role="alert">
-                        Use apenas letras, números, ponto e hífen (sem espaços ou símbolos).
+                        Use apenas letras, números, ponto e hífen (sem espaços ou símbolos). Corrija
+                        o destino para liberar a cópia dos comandos afetados.
                       </p>
                     )}
-                    {targetPort.trim() && safePort === undefined && (
+                    {portInvalid && (
                       <p className="small danger" role="alert">
-                        Informe uma porta entre 1 e 65535.
+                        Informe uma porta entre 1 e 65535. Corrija a porta para liberar a cópia do
+                        comando.
                       </p>
                     )}
                   </details>
 
                 </>
               )}
-              {tab !== 4 && !list.length && <p>Nenhum resultado.</p>}
+              {tab === 0 && !list.length && (
+                <div className="empty-search-help" role="status">
+                  <p>Nenhum comando encontrado para esta busca.</p>
+                  <p className="small">Tente uma busca popular:</p>
+                  <div className="term-chips">
+                    {[
+                      'internet',
+                      'impressora',
+                      'lento',
+                      'reiniciar',
+                      'ipconfig /all',
+                      'ping',
+                      'Get-Service Spooler',
+                      'taskmgr',
+                    ].map((sug) => (
+                      <button
+                        key={sug}
+                        type="button"
+                        className="term-chip"
+                        onClick={() => {
+                          setShell('Todos')
+                          find(sug)
+                        }}
+                      >
+                        {sug}
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="link"
+                      onClick={() => {
+                        setShell('Todos')
+                        find('')
+                      }}
+                    >
+                      Limpar busca
+                    </button>
+                  </div>
+                </div>
+              )}
+              {tab === 2 && !list.length && (
+                <div className="empty-search-help" role="status">
+                  <p>Nenhum termo encontrado para esta busca.</p>
+                  <p className="small">Tente consultar um termo comum:</p>
+                  <div className="term-chips">
+                    {[
+                      'APIPA',
+                      'DHCP',
+                      'DNS',
+                      'SSID',
+                      'VPN',
+                      'Firewall',
+                      'BIOS',
+                      'N1 / N2',
+                      'Backup',
+                      'lento',
+                      'senha',
+                    ].map((sug) => (
+                      <button
+                        key={sug}
+                        type="button"
+                        className="term-chip"
+                        onClick={() => find(sug)}
+                      >
+                        {sug}
+                      </button>
+                    ))}
+                    <button type="button" className="link" onClick={() => find('')}>
+                      Limpar busca
+                    </button>
+                  </div>
+                </div>
+              )}
               {tab !== 4 &&
                 list.map(([k, v, t]) => {
-                  const cmdText = tab === 0 ? formatCommand(v, safeHost, safePort) : v
+                  const blockedByHost = tab === 0 && commandUsesHost(v) && hostInvalid
+                  const blockedByPort = tab === 0 && commandUsesPort(v) && portInvalid
+                  const copyBlocked = blockedByHost || blockedByPort
+                  let cmdText = tab === 0 ? formatCommand(v, safeHost, safePort) : v
+                  if (blockedByHost) {
+                    cmdText = cmdText
+                      .replaceAll('192.168.1.1', '<destino-inválido>')
+                      .replaceAll('example.com', '<destino-inválido>')
+                  }
+                  if (blockedByPort) {
+                    cmdText = cmdText.replace('-Port 443', '-Port <porta-inválida>')
+                  }
                   const cmdGuide = tab === 0 ? findCommandGuide(v) : undefined
+                  const copyWarning = tab === 0 ? commandCopyWarning(v, cmdGuide) : undefined
                   return t ? (
                     <div className="cmd" key={v}>
                       <div className="cmd-head-row">
@@ -369,10 +545,37 @@ export default function Tools({
                           </span>
                         )}
                       </div>
+                      {copyWarning && (
+                        <div
+                          className={
+                            copyWarning.severity === 'danger'
+                              ? 'command-warning command-warning-danger'
+                              : 'command-warning'
+                          }
+                          role="note"
+                        >
+                          <AlertTriangle aria-hidden="true" />
+                          <div>
+                            <b>{copyWarning.title}</b>
+                            <p>{copyWarning.message}</p>
+                          </div>
+                        </div>
+                      )}
                       <div className="command">
                         <code>{cmdText}</code>
-                        <CopyButton text={cmdText} />
+                        <CopyButton text={cmdText} disabled={copyBlocked} />
                       </div>
+                      {copyBlocked && (
+                        <p className="small danger" role="alert">
+                          Cópia bloqueada: corrija{' '}
+                          {blockedByHost && blockedByPort
+                            ? 'o destino e a porta'
+                            : blockedByHost
+                              ? 'o destino'
+                              : 'a porta'}{' '}
+                          em “Personalizar destino e porta”.
+                        </p>
+                      )}
                       <p>{t}</p>
                       {cmdGuide && (
                         <CommandInterpreter
@@ -621,15 +824,42 @@ export default function Tools({
                   </label>
                   {peer.trim() && (
                     <p
-                      className={'hint' + (same === false ? ' danger' : '')}
+                      className={
+                        'hint' +
+                        (peerStatus === 'outside' ||
+                        peerStatus === 'network' ||
+                        peerStatus === 'broadcast'
+                          ? ' danger'
+                          : '')
+                      }
                       role="status"
                       aria-live="polite"
                     >
-                      {same === undefined
+                      {peerStatus === 'invalid'
                         ? 'Informe um IPv4 válido sem barra para comparar.'
-                        : same
-                          ? 'Pertence à mesma sub-rede (' + block.network + '/' + block.prefix + ').'
-                          : 'Fora desta sub-rede. Confira a máscara ou o gateway configurado.'}
+                        : peerStatus === 'usable'
+                          ? 'Pertence à mesma sub-rede (' +
+                            block.network +
+                            '/' +
+                            block.prefix +
+                            ') e está na faixa utilizável para hosts/gateway.'
+                          : peerStatus === 'network'
+                            ? 'Endereço de rede (' +
+                              block.network +
+                              ') — pertence ao bloco, mas não pode ser utilizado como gateway. Use um IP utilizável entre ' +
+                              block.firstHost +
+                              ' e ' +
+                              block.lastHost +
+                              '.'
+                            : peerStatus === 'broadcast'
+                              ? 'Endereço de broadcast (' +
+                                block.broadcast +
+                                ') — reservado para difusão da sub-rede e não pode ser utilizado como gateway. Use um IP utilizável entre ' +
+                                block.firstHost +
+                                ' e ' +
+                                block.lastHost +
+                                '.'
+                              : 'Fora desta sub-rede. Confira a máscara ou o gateway configurado. Próximo passo: rode ipconfig no adaptador para conferir máscara/gateway ou valide com a TI se o ponto está na VLAN correta.'}
                     </p>
                   )}
                 </>
@@ -790,6 +1020,10 @@ export default function Tools({
               <h3>Bandas e canais Wi-Fi corporativos</h3>
               <DataTable heads={['Banda', 'Canais de referência', 'Observação prática']} rows={wifiChannels} />
               <h3>Diagnóstico de rede por camadas (OSI / TCP-IP)</h3>
+              <p className="small">
+                Esta referência exibe as camadas <b>1, 2, 3, 4 e 7</b> porque as camadas 5 (Sessão)
+                e 6 (Apresentação) raramente entram na triagem prática de suporte de campo.
+              </p>
               <DataTable heads={['Camada', 'O que envolve', 'Como testar primeiro']} rows={osiLayers} />
             </>
           )}
@@ -804,8 +1038,13 @@ export default function Tools({
                 const meta = checklistMeta[i]
                 const doneCount = rows.filter((_, j) => checks.includes(prefix + j)).length
                 return (
-                  <details className="record" key={title}>
-                    <summary>
+                  <details className="record" key={title} open={!!openRecords[i]}>
+                    <summary
+                      onClick={(e) => {
+                        e.preventDefault()
+                        setOpenRecords((prev) => ({ ...prev, [i]: !prev[i] }))
+                      }}
+                    >
                       {title} · {doneCount}/{rows.length}
                       <ChevronDown />
                     </summary>
@@ -827,25 +1066,36 @@ export default function Tools({
                     )}
                     {rows.map((s, j) => {
                       const guide = meta?.items[j]
+                      const tipKey = prefix + j
+                      const tipOpen = tipsOpen.includes(tipKey)
                       return (
                         <div className="check-item" key={s}>
                           <label className="check">
                             <input
                               type="checkbox"
-                              checked={checks.includes(prefix + j)}
+                              checked={checks.includes(tipKey)}
                               onChange={(e) =>
                                 setChecks(
                                   e.target.checked
-                                    ? [...checks, prefix + j]
-                                    : checks.filter((k) => k !== prefix + j),
+                                    ? [...checks, tipKey]
+                                    : checks.filter((k) => k !== tipKey),
                                 )
                               }
                             />
                             {s}
                           </label>
                           {guide && (
-                            <details className="check-tip">
-                              <summary>
+                            <details className="check-tip" open={tipOpen}>
+                              <summary
+                                onClick={(e) => {
+                                  e.preventDefault()
+                                  setTipsOpen(
+                                    tipOpen
+                                      ? tipsOpen.filter((k) => k !== tipKey)
+                                      : [...tipsOpen, tipKey],
+                                  )
+                                }}
+                              >
                                 Como conferir
                                 <ChevronDown aria-hidden="true" />
                               </summary>
@@ -862,7 +1112,10 @@ export default function Tools({
                       <button
                         type="button"
                         className="link"
-                        onClick={() => setChecks(checks.filter((x) => !x.startsWith(prefix)))}
+                        onClick={() => {
+                          if (!confirm('Limpar todas as marcações deste checklist?')) return
+                          setChecks(checks.filter((x) => !x.startsWith(prefix)))
+                        }}
                       >
                         Limpar marcações
                       </button>
@@ -875,6 +1128,17 @@ export default function Tools({
           {tab === 3 && (
             <>
               <p className="small">Confirme o contexto do erro antes de agir.</p>
+              <div className="tool-callout" role="note">
+                <p>
+                  <b>Onde encontrar IDs como 4199, 4625 e 41:</b> pressione{' '}
+                  <StepText text="Windows + R" />, digite <code>eventvwr.msc</code> e abra{' '}
+                  <b>Logs do Windows</b> (<b>Sistema</b> ou <b>Aplicativo</b>).
+                </p>
+                <p>
+                  Consulte a coluna <b>ID do Evento</b> filtrando pelo horário aproximado da falha
+                  relatada pelo usuário.
+                </p>
+              </div>
               <SearchBox
                 value={term}
                 onChange={find}

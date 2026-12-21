@@ -80,7 +80,7 @@ fs.mkdirSync(capture, { recursive: true })
     // 1. HTML portátil, acervo publicado, zoom e solução prática
     await p.goto(pathToFileURL('Lab-de-Suporte.html').href)
     await p.locator('.card').first().waitFor()
-    assert.match(await p.locator('footer').textContent(), /v5\.1/)
+    assert.match(await p.locator('footer').textContent(), /v6\.0/)
     // Decodificar os arquivos reais embutidos no HTML, inclusive os de rotas pouco usadas.
     const portableImages = await p.evaluate(async () => {
       const images = new Set(document.querySelector('script[type=module]').textContent.match(/data:image\/(?:webp|png);base64,[A-Za-z0-9+/=]+/g))
@@ -166,7 +166,7 @@ fs.mkdirSync(capture, { recursive: true })
     await contains('Como resolver passo a passo')
     await contains('Como confirmar se resolveu')
     await contains('Se ainda não resolveu')
-    assert.equal(await p.locator('.step-images img').count(), 0)
+    await assertVisualLoaded()
     await shot('solucao')
 
     // Cópia simplificada do resumo das verificações (sem formulário de 12 campos nem protocolo inventado)
@@ -530,7 +530,7 @@ fs.mkdirSync(capture, { recursive: true })
     assert.equal(await shortcutsBtn.getAttribute('aria-expanded'), 'true')
     assert.equal(await offlineBtn.getAttribute('aria-expanded'), 'true')
     await contains('Windows + Ctrl + Shift + B')
-    await contains('Lab de Suporte 5.1')
+    await contains('Lab de Suporte 6.0')
 
     // Atalho "/" foca busca sem digitar "/" literal ("/" + "rede" -> "rede")
     await click('Diagnóstico')

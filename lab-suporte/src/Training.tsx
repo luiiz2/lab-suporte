@@ -47,11 +47,13 @@ export default function Training({
   setState: setControlledState,
   beginner = false,
   startFlow,
+  openGlossary,
 }: {
   state?: TrainingState
   setState?: Dispatch<SetStateAction<TrainingState>>
   beginner?: boolean
   startFlow?: (f: FlowSummary) => void
+  openGlossary?: () => void
 }) {
   const [localState, setLocalState] = useState<TrainingState>(initialTrainingState)
   const state = controlledState ?? localState
@@ -202,7 +204,13 @@ export default function Training({
       )}
 
       {mode === 'sim' ? (
-        <Simulator state={state} setState={setState} beginner={beginner} startFlow={startFlow} />
+        <Simulator
+          state={state}
+          setState={setState}
+          beginner={beginner}
+          startFlow={startFlow}
+          openGlossary={openGlossary}
+        />
       ) : level < 0 ? (
         <>
           <label>
@@ -258,7 +266,11 @@ export default function Training({
               {item.snippet && <pre className="case-snippet">{item.snippet}</pre>}
               {item.visual && <VisualGuide id={item.visual} compact />}
               {beginner && itemTerms.length > 0 && (
-                <BeginnerTermsBar scopeKey={item.id} terms={itemTerms} />
+                <BeginnerTermsBar
+                  scopeKey={item.id}
+                  terms={itemTerms}
+                  openGlossary={openGlossary}
+                />
               )}
               {item.answers.map(([answer, reason], i) => {
                 const state = !answered

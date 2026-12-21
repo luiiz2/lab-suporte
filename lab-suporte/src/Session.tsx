@@ -51,6 +51,7 @@ type Props = {
   exit: () => void
   pause: () => void
   finish: () => void
+  openGlossary?: () => void
 }
 
 function identify(f: Flow, steps: Step[]) {
@@ -76,6 +77,7 @@ export default function Session({
   exit,
   pause,
   finish,
+  openGlossary,
 }: Props) {
   const [notes, remember] = useState<Record<string, string>>({})
   const [noteOpen, setNoteOpen] = useState<Record<string, boolean>>({})
@@ -397,7 +399,12 @@ export default function Session({
               </div>
               <div className="step-help">
                 {node.command && <CommandInterpreter command={node.command} commandId={node.commandId} />}
-                <Examples name={flow.id + '.' + id} inline={node.example} beginner={beginner} />
+                <Examples
+                  name={flow.id + '.' + id}
+                  inline={node.example}
+                  beginner={beginner}
+                  openGlossary={openGlossary}
+                />
                 {beginner && learn && (
                   <div className="beginner-box">
                     <div className="beginner-head">
@@ -428,6 +435,16 @@ export default function Session({
                         {activeQuestionTerm && (
                           <div className="term-def" role="status">
                             <b>{activeQuestionTerm.term}:</b> {activeQuestionTerm.definition}
+                            {openGlossary && (
+                              <button
+                                type="button"
+                                className="link term-glossary-link"
+                                onClick={openGlossary}
+                              >
+                                Abrir Glossário completo
+                                <ArrowUpRight aria-hidden="true" />
+                              </button>
+                            )}
                           </div>
                         )}
                       </>
@@ -581,6 +598,16 @@ export default function Session({
                       {activeSolutionTerm && (
                         <div className="term-def" role="status">
                           <b>{activeSolutionTerm.term}:</b> {activeSolutionTerm.definition}
+                          {openGlossary && (
+                            <button
+                              type="button"
+                              className="link term-glossary-link"
+                              onClick={openGlossary}
+                            >
+                              Abrir Glossário completo
+                              <ArrowUpRight aria-hidden="true" />
+                            </button>
+                          )}
                         </div>
                       )}
                     </>

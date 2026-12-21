@@ -35,7 +35,7 @@ const windowsScreens: WindowScreen[] = [
     alt: "Lista de impressoras e botão Adicionar dispositivo.",
     source: "https://support.microsoft.com/pt-br/windows/hardware/printer/add-or-install-a-printer-in-windows",
   },
-  { pattern: /abra a fila (?:de impressão|da impressora)|abrir (?:a )?fila de impressão|preferências de impressão|imprimir página de teste/i, src: printerDetails,
+  { pattern: /abra a fila (?:de impressão|da impressora)|abrir (?:a )?fila de impressão|preferências de impressão|imprimir página de teste(?!\s+(?:diretamente\s+)?pelo\s+painel)/i, src: printerDetails,
     title: "Impressora selecionada",
     tabLabel: "Fila e teste",
     alt: "Impressora Microsoft Print to PDF com status Ocioso e os botões Abrir fila de impressão, Imprimir página de teste e Preferências de impressão.",

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { AlertCircle, CheckCircle2, ChevronDown, Monitor } from 'lucide-react'
+import { AlertCircle, ArrowUpRight, CheckCircle2, ChevronDown, Monitor } from 'lucide-react'
 import { extractOperationalTerms } from './beginnerGuides'
 import { examples } from './examplesData'
 import { questionLearning, type VerificationExample } from './learning'
@@ -8,10 +8,12 @@ export default function Examples({
   name,
   inline,
   beginner = false,
+  openGlossary,
 }: {
   name: string
   inline?: VerificationExample
   beginner?: boolean
+  openGlossary?: () => void
 }) {
   const [openTerm, setOpenTerm] = useState<string | null>(null)
   const structured = inline ?? questionLearning[name]?.example
@@ -80,6 +82,16 @@ export default function Examples({
             {activeTerm && (
               <div className="term-def" role="status">
                 <b>{activeTerm.term}:</b> {activeTerm.definition}
+                {openGlossary && (
+                  <button
+                    type="button"
+                    className="link term-glossary-link"
+                    onClick={openGlossary}
+                  >
+                    Abrir Glossário completo
+                    <ArrowUpRight aria-hidden="true" />
+                  </button>
+                )}
               </div>
             )}
           </div>

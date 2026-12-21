@@ -17,6 +17,14 @@ export function sanitizePort(raw: string): number | undefined {
   return n >= 1 && n <= 65535 ? n : undefined
 }
 
+export function commandUsesHost(cmd: string): boolean {
+  return cmd.includes('192.168.1.1') || cmd.includes('example.com')
+}
+
+export function commandUsesPort(cmd: string): boolean {
+  return cmd.includes('-Port 443')
+}
+
 export function formatCommand(cmd: string, host?: string, port?: number): string {
   let out = cmd
   if (host) {

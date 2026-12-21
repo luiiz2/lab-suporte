@@ -24,11 +24,11 @@ Unlike generic IT wikis, cloud-dependent ticketing portals, or remote-execution 
 
 - **App root:** `lab-suporte/` (React + TypeScript + Vite PWA deployed at `https://lab-suporte.vercel.app/` and packaged into `lab-suporte/Lab-de-Suporte.html`).
 - **Real usage environment:** Live deskside and field support on smartphones (320px+ viewports, fast one-handed operation) and desktop screens (up to 1366px+), frequently in restricted corporate networks or offline/airplane mode.
-- **Core workflows:** 5 main tabs — **Diagnóstico** (150 guided flows: 106 N1 + 44 N2 across 12 categories, 358 questions with Normal vs. Abnormal examples, 504 solutions), **Procedimentos** (42 SOPs across 7 specialties), **Ferramentas** (11 field tools including 60 CMD/PowerShell/Bash commands with 71 interpretation guides, IPv4/CIDR and MAC tools, hardware atlas, and multi-vendor matrix), **Treino** (75 cases + 18 multi-step corporate simulations), and **Guia**.
+- **Core workflows:** 5 main tabs — **Diagnóstico** (150 guided flows: 106 N1 + 44 N2 across 12 categories, 358 questions with Normal vs. Abnormal examples, 504 solutions), **Procedimentos** (42 SOPs across 7 specialties, 19 N1 + 23 N2, 107 strict `commandId`-mapped commands), **Ferramentas** (11 field tools including 60 CMD/PowerShell/Bash commands with 148 interpretation guides, 47 glossary terms, IPv4/CIDR and MAC tools, hardware atlas, and multi-vendor matrix), **Treino** (83 cases: 33/25/25 + 18 multi-step corporate simulations), and **Guia**.
 
 ## Capabilities and Constraints
 
-- **100% offline-first & zero external transmission:** Strict CSP (`connect-src 'self'`, `no-referrer`), service worker caching, and self-contained offline assets (111 bundled images).
+- **100% offline-first & zero external transmission:** Strict CSP (`connect-src 'self'`, `no-referrer`), service worker caching, and self-contained offline assets (121 bundled images).
 - **Strict in-memory session privacy:** Diagnostic state, checklists, and procedure progress must never be written to `localStorage`, `sessionStorage`, or `IndexedDB`, and must clear on `pagehide`, `pageshow (persisted)`, or reload. Only neutral UI preferences (`lab-tema`, `lab-iniciante`) may persist locally.
 - **One-handed mobile ergonomics:** Primary controls, choices, search, and session actions must stay fast and reachable one-handed on phones during live support.
 - **Language:** Portuguese (`pt-BR`) throughout the UI, flows, tools, and copyable ticket output.
@@ -37,15 +37,15 @@ Unlike generic IT wikis, cloud-dependent ticketing portals, or remote-execution 
 
 ## Brand Commitments
 
-- **Name:** Lab de Suporte (authored by Luiz Artur).
+- **Name:** Lab de Suporte (authored by Luiz Artur Conceição).
 - **Voice:** Direct, calm, practical Brazilian Portuguese technical guidance — clear enough for N1/beginners without being verbose, and explicit about verification and escalation boundaries.
-- **Existing assets:** Brand icons (`lab-suporte/public/icon.svg`, `icon-192.png`, `icon-512.png`), 111 bundled visual references under `lab-suporte/src/assets/` (`official/`, `support/`, `windows11/`, `visuals/`, `diagrams/`), and official manufacturer documentation links.
+- **Existing assets:** Brand icons (`lab-suporte/public/icon.svg`, `icon-192.png`, `icon-512.png`), 121 bundled visual references under `lab-suporte/src/assets/` (`official/`, `support/`, `windows11/`, `visuals/`, `diagrams/`), and official manufacturer documentation links.
 
 ## Evidence on Hand
 
-- 150 audited troubleshooting flows (`lab-suporte/src/flows.ts`, `additional.ts`, `src/catalog/`), 42 SOPs (`lab-suporte/src/procedures/data.ts`), 75 training cases and 18 simulations (`lab-suporte/src/training/`), 60 commands with 71 guides (`lab-suporte/src/commandGuides.ts`), and 10 vendor profiles (`lab-suporte/src/vendorMatrix.ts`).
+- 150 audited troubleshooting flows (`lab-suporte/src/flows.ts`, `additional.ts`, `src/catalog/`), 42 SOPs (`lab-suporte/src/procedures/data.ts`), 83 training cases and 18 simulations (`lab-suporte/src/training/`), 60 commands with 148 guides (`lab-suporte/src/commandGuides.ts`), 47 glossary terms (`lab-suporte/src/library.ts`), and 10 vendor profiles (`lab-suporte/src/vendorMatrix.ts`).
 - Documented validation trails in `lab-suporte/docs/COBERTURA.md`, `VALIDACAO-WINDOWS.md`, `VALIDACAO-APPS.md`, `VALIDACAO-V5.md`, `VALIDACAO-IMAGENS-V5.md`, and `RELATORIO.md`.
-- Automated validation suite: Oxlint, 192 Vitest tests, catalog audit (`audit-catalog.mjs`), and Playwright E2E (`verify.cjs`) covering all 150 flows and 10 viewport widths (320px–1366px).
+- Automated validation suite: Oxlint (83 files), 207 Vitest tests (including strict `commandId` integrity across all 42 SOPs), catalog audit (`audit-catalog.mjs`), and Playwright E2E (`verify.cjs`) covering all 150 flows and 10 viewport widths (320px–1366px).
 - **Absences not to fabricate:** Do not invent user testimonials, enterprise adoption metrics, SLA guarantees, or unverified device/model error codes.
 
 ## Product Principles

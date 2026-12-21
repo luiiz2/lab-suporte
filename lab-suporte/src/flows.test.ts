@@ -16,7 +16,8 @@ import {
   matchNormalized,
   queryWords,
 } from './tickets'
-import { subnet, subnetDetails, sameSubnet, ipv4Scope, cidr } from './subnet'
+import { subnet, subnetDetails, sameSubnet, compareSubnetPeer, ipv4Scope, cidr } from './subnet'
+import { initialTrainingState, isSessionDirty } from './trainingState'
 import { examples } from './examplesData'
 import { flowSummaries } from './catalogIndex'
 import { visualIds } from './visuals/types'
@@ -342,6 +343,9 @@ it('analisa endereços MAC e inicia rascunho limpo em begin() sem campos de cham
 it('sanitiza destino e porta contra injeção de comandos e formata comandos de rede', () => {
   expect(sanitizeHost('10.0.0.1')).toBe('10.0.0.1')
   expect(sanitizeHost('srv-print01.empresa.local')).toBe('srv-print01.empresa.local')
+  expect(sanitizeHost('srv01')).toBe('srv01')
+  expect(sanitizeHost('dc01')).toBe('dc01')
+  expect(sanitizeHost('imp-rec01')).toBe('imp-rec01')
   for (const bad of [
     '',
     '   ',
@@ -350,6 +354,9 @@ it('sanitiza destino e porta contra injeção de comandos e formata comandos de 
     'host | dir',
     '$(whoami)',
     '`id`',
+    '"srv01"',
+    "'srv01'",
+    'a<b',
     '-n',
     'a..b',
     '10.0.0.1 > out.txt',
@@ -360,13 +367,37 @@ it('sanitiza destino e porta contra injeção de comandos e formata comandos de 
   expect(sanitizePort('443')).toBe(443)
   expect(sanitizePort('1')).toBe(1)
   expect(sanitizePort('65535')).toBe(65535)
-  for (const bad of ['', '0', '65536', '-1', '443;calc', 'abc']) {
+  for (const bad of ['', '0', '65536', '999999', '-1', '443;calc', 'abc']) {
     expect(sanitizePort(bad), 'Devia rejeitar porta: ' + bad).toBeUndefined()
   }
   expect(formatCommand('ping 192.168.1.1', '10.20.30.1')).toBe('ping 10.20.30.1')
   expect(
     formatCommand('Test-NetConnection -ComputerName example.com -Port 443', 'intranet.local', 8443),
   ).toBe('Test-NetConnection -ComputerName intranet.local -Port 8443')
+})
+
+it('valida gateway como endereço de rede, broadcast, utilizável, /31 e fora da sub-rede', () => {
+  expect(compareSubnetPeer('192.168.1.20/24', '192.168.1.0')).toBe('network')
+  expect(compareSubnetPeer('192.168.1.20/24', '192.168.1.255')).toBe('broadcast')
+  expect(compareSubnetPeer('192.168.1.20/24', '192.168.1.1')).toBe('usable')
+  expect(compareSubnetPeer('192.168.1.20/24', '10.0.0.1')).toBe('outside')
+  expect(compareSubnetPeer('192.168.1.20/24', 'invalido')).toBe('invalid')
+  expect(compareSubnetPeer('10.0.0.0/31', '10.0.0.0')).toBe('usable')
+  expect(compareSubnetPeer('10.0.0.0/31', '10.0.0.1')).toBe('usable')
+  expect(compareSubnetPeer('10.0.0.5/32', '10.0.0.5')).toBe('usable')
+})
+
+it('centraliza isSessionDirty considerando diagnóstico, checklists e treino', () => {
+  expect(isSessionDirty({ draft: null, checksCount: 0, training: initialTrainingState })).toBe(false)
+  expect(isSessionDirty({ draft: { flow: 'rede' }, checksCount: 0, training: initialTrainingState })).toBe(true)
+  expect(isSessionDirty({ draft: null, checksCount: 1, training: initialTrainingState })).toBe(true)
+  expect(
+    isSessionDirty({
+      draft: null,
+      checksCount: 0,
+      training: { ...initialTrainingState, level: 0 },
+    }),
+  ).toBe(true)
 })
 
 it('converte unidades de armazenamento e memória', () => {

@@ -4,6 +4,7 @@ import { questionLearning } from './learning'
 import { commands, glossaryByTerm } from './library'
 import { commandGuideById, commandGuides, findCommandGuide } from './commandGuides'
 import {
+  commandCopyWarning,
   extractOperationalTerms,
   sensitiveCommandWarning,
   solutionBeginnerGuides,
@@ -135,6 +136,30 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
     expect(sensitiveCommandWarning('net stop spooler && net start spooler')?.severity).toBe('danger')
     expect(sensitiveCommandWarning('ipconfig')).toBeUndefined()
 
+    const gpupdateGuide = findCommandGuide('gpupdate /force')
+    expect(gpupdateGuide?.privilege).toBe('Depende da política')
+    expect(commandCopyWarning('gpupdate /force', gpupdateGuide)?.severity).toBe('warn')
+    expect(commandCopyWarning('sfc /scannow', findCommandGuide('sfc /scannow'))?.severity).toBe('warn')
+    expect(commandCopyWarning('ipconfig', findCommandGuide('ipconfig'))).toBeUndefined()
+
+    const newBasicTerms = extractOperationalTerms(
+      'SSID UEFI N1 N2 Firewall WAN Ping Bluetooth Backup Administrador',
+      20,
+    ).map((t) => t.term)
+    expect(newBasicTerms).toEqual(
+      expect.arrayContaining([
+        'SSID',
+        'UEFI',
+        'N1 / N2',
+        'Firewall',
+        'WAN',
+        'Ping',
+        'Bluetooth',
+        'Backup',
+        'Administrador',
+      ]),
+    )
+
     const ipQuestion = flowById.get('rede')!.nodes.ip
     expect(isQuestion(ipQuestion) && ipQuestion.fallback?.steps.length).toBeGreaterThanOrEqual(2)
 
@@ -159,6 +184,26 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
     ).map((t) => t.term)
     expect(evTerms).toEqual(
       expect.arrayContaining(['Timestamp', 'DCOM 10016', 'System / Application', 'PowerShell']),
+    )
+
+    const procedureTerms = extractOperationalTerms(
+      'FQDN APIPA ICMP WSD EWS Pull Print PDC Emulator badPwdCount sAMAccountName PST OST OWA',
+      20,
+    ).map((t) => t.term)
+    expect(procedureTerms).toEqual(
+      expect.arrayContaining([
+        'DHCP / APIPA',
+        'WSD vs. TCP/IP',
+        'FQDN',
+        'ICMP',
+        'EWS',
+        'Pull Print',
+        'PDC Emulator',
+        'badPwdCount',
+        'sAMAccountName',
+        'PST / OST',
+        'OWA',
+      ]),
     )
   })
 

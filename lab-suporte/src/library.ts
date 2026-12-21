@@ -415,6 +415,10 @@ export const parts = [
 ]
 export const glossary = [
   [
+    'Administrador',
+    'Conta ou nível de permissão elevado que permite instalar programas, alterar serviços e mexer em configurações protegidas do sistema.',
+  ],
+  [
     'Active Directory (AD)',
     'Cadastro central da empresa no Windows Server onde ficam as contas de usuários, computadores e permissões do domínio.',
   ],
@@ -423,8 +427,20 @@ export const glossary = [
     'IP automático de emergência (169.254.x.x) que o Windows cria sozinho quando não consegue receber um endereço do servidor DHCP.',
   ],
   [
+    'Backup',
+    'Cópia de segurança de arquivos ou configurações guardada em outro local autorizado (como OneDrive ou servidor) para evitar perda de dados.',
+  ],
+  [
+    'BIOS',
+    'Programa básico gravado na placa-mãe que inicia e testa as peças físicas antes de carregar o Windows. Nunca altere opções sem orientação do N2.',
+  ],
+  [
     'BitLocker',
     'Criptografia do Windows que protege os arquivos do disco se o notebook for perdido ou roubado. Mudanças na BIOS, TPM ou peças podem pedir a chave de recuperação.',
+  ],
+  [
+    'Bluetooth',
+    'Conexão sem fio de curto alcance usada para parear fones, mouses, teclados e acessórios próximos ao computador.',
   ],
   [
     'CIDR',
@@ -445,6 +461,10 @@ export const glossary = [
   [
     'Entra ID',
     'Serviço de contas corporativas em nuvem da Microsoft (antigo Azure AD), usado para entrar no Windows, Microsoft 365, Teams e OneDrive.',
+  ],
+  [
+    'Firewall',
+    'Barreira de segurança que filtra o tráfego de rede e libera ou bloqueia portas e conexões conforme regras da empresa ou do Windows.',
   ],
   [
     'FQDN',
@@ -480,8 +500,16 @@ export const glossary = [
     'Define qual parte do endereço IP identifica a rede e qual parte identifica cada computador (ex.: 255.255.255.0).',
   ],
   [
+    'N1 / N2',
+    'N1 é o atendimento inicial e seguro (triagem e correções básicas); N2 trata casos avançados ou escalonados que podem exigir permissão de administrador ou atuação em servidor/rede.',
+  ],
+  [
     'NAT',
     'Recurso do roteador que deixa vários PCs com IP interno (privado) compartilharem o mesmo IP público para sair à internet.',
+  ],
+  [
+    'Ping',
+    'Teste rápido que envia pacotes ICMP até um IP ou site para verificar se há resposta e medir o tempo de ida e volta (latência).',
   ],
   [
     'Proxy',
@@ -508,8 +536,16 @@ export const glossary = [
     'Disco de armazenamento eletrônico, bem mais rápido que o HD tradicional porque não tem peças mecânicas.',
   ],
   [
+    'SSID',
+    'Nome visível da rede Wi-Fi (ex.: Empresa-Corp), exibido ao clicar no ícone de Wi-Fi perto do relógio.',
+  ],
+  [
     'TPM',
     'Chip de segurança na placa-mãe usado pelo Windows 11, BitLocker e Windows Hello para guardar chaves de criptografia protegidas.',
+  ],
+  [
+    'UEFI',
+    'Interface moderna que substituiu a BIOS antiga na inicialização do computador: suporta discos maiores, inicialização rápida e Secure Boot.',
   ],
   [
     'VLAN',
@@ -518,6 +554,10 @@ export const glossary = [
   [
     'VPN',
     'Túnel criptografado pela internet que liga o notebook à rede interna da empresa com segurança quando a pessoa trabalha fora do escritório.',
+  ],
+  [
+    'WAN',
+    'Rede de longa distância que conecta o escritório à internet ou interliga filiais (ex.: link de operadora ou MPLS).',
   ],
   [
     '802.1X / NAC',
@@ -1058,15 +1098,102 @@ export const tools = [
   'Cabeamento e Infra',
 ]
 
+export const toolDescriptions: string[] = [
+  '60 comandos Windows e Linux comentados, com alertas de segurança e guia para abrir o terminal certo.',
+  'Listas rápidas de conferência para manutenção, setup, migração e instalação de impressora.',
+  'Tradução direta das principais siglas e termos usados em chamados e roteiros.',
+  'Consulta rápida de Event IDs, códigos Windows, AD/Entra ID, M365 e Linux.',
+  'Identificação visual de portas, cabos e peças físicas, mais conversor de armazenamento.',
+  'Atalhos de BIOS/UEFI, diagnósticos embarcados e serial por fabricante (Dell, Lenovo, HP etc.).',
+  'Calcula máscara, wildcard, faixa utilizável e valida se o gateway pertence à sub-rede.',
+  'Converte prefixo CIDR (ex.: /24) em máscara decimal (ex.: 255.255.255.0) e vice-versa.',
+  'Referência de portas TCP/UDP mais usadas e códigos de erro HTTP 4xx/5xx.',
+  'Faixas privadas, APIPA, CGNAT, loopback e analisador de endereço MAC.',
+  'Pinagem RJ-45 (T568A/B), categorias de cabo, PoE, canais Wi-Fi e camadas OSI.',
+]
+
 export const toolGroups: { label: string; indices: number[] }[] = [
   { label: 'Essenciais N1', indices: [0, 1, 2, 3, 4, 5] },
   { label: 'Redes e Avançado', indices: [6, 7, 8, 9, 10] },
 ]
 
+export const commandSearchAliases: Record<string, string> = {
+  ipconfig: 'internet sem rede sem internet wifi cabo ip caiu',
+  'ipconfig /all': 'internet sem rede sem internet wifi cabo dhcp dns mac',
+  'ipconfig /flushdns': 'internet site nao abre dns cache reiniciar rede',
+  'ping 192.168.1.1': 'internet sem rede sem internet caiu latencia conectividade',
+  'nslookup example.com': 'internet site nao abre dns nome dominio',
+  'tracert -d 192.168.1.1': 'internet rota salto lento rede caiu',
+  'netsh wlan show interfaces': 'internet wifi wi-fi sem rede sinal caiu',
+  'netsh wlan show wlanreport': 'internet wifi wi-fi queda relatorio caiu',
+  'Get-NetIPConfiguration': 'internet sem rede sem internet ip gateway dns',
+  'Get-NetAdapter': 'internet placa cabo wifi sem rede velocidade',
+  'Get-NetConnectionProfile': 'internet rede publica privada dominio sem internet',
+  'Test-NetConnection -ComputerName example.com -Port 443': 'internet site porta firewall vpn sistema nao abre',
+  'Resolve-DnsName example.com': 'internet dns site nao abre',
+  'ip -br a': 'internet linux sem rede ip cabo wifi',
+  'nmcli device status': 'internet linux wifi sem rede',
+  'net use': 'pasta unidade mapeada rede servidor',
+  'whoami /groups': 'senha login conta permissao acesso grupo',
+  'cmdkey /list': 'senha credencial salva login outlook pasta',
+  'gpupdate /force': 'reiniciar logoff politica gpo atualizar impressora pasta',
+  'w32tm /query /status': 'relogio hora senha login kerberos certificado reiniciar',
+  'klist': 'senha login kerberos ticket dominio',
+  'dsregcmd /status': 'login conta microsoft sso entra id senha',
+  taskmgr: 'lento travando pc travando notebook travando desempenho reiniciar cpu ram disco',
+  'Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, WorkingSet64':
+    'lento travando memoria ram pc travando desempenho',
+  'Get-Volume': 'lento disco cheio espaco travando',
+  'Get-PhysicalDisk | Select-Object FriendlyName, MediaType, HealthStatus, OperationalStatus':
+    'lento disco ssd hd saude travando smart',
+  'sfc /scannow': 'lento travando tela azul erro sistema reparar reiniciar',
+  'Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10':
+    'tela azul atualizacao reiniciar erro recente',
+  'Get-WinEvent -LogName System -MaxEvents 15 | Format-Table TimeCreated, Id, LevelDisplayName, ProviderName':
+    'tela azul erro travando log reiniciar',
+  'powercfg /batteryreport': 'bateria descarregando energia notebook',
+  'Get-Printer | Select-Object Name, PrinterStatus, PortName': 'impressora imprimir fila travada offline',
+  'Get-Service Spooler': 'impressora imprimir fila presa travada servico reiniciar spooler',
+  'lpstat -p -d': 'impressora linux imprimir fila',
+  'systemctl status cups': 'impressora linux servico reiniciar cups fila',
+  'df -h': 'lento linux disco cheio espaco',
+  'free -h && uptime': 'lento linux memoria ram travando cpu',
+  'certutil -user -store my': 'certificado vpn wifi senha login',
+}
+
+export const glossarySearchAliases: Record<string, string> = {
+  'Active Directory (AD)': 'senha login conta usuario bloqueada dominio',
+  Administrador: 'senha admin elevacao permissao uac instalar',
+  Backup: 'copia seguranca arquivo perder dados formatar',
+  BIOS: 'ligar boot tela preta iniciar firmware',
+  BitLocker: 'senha chave recuperacao criptografia disco tpm',
+  Bluetooth: 'fone mouse teclado sem fio parear audio',
+  Driver: 'lento travando video som impressora wifi erro',
+  'Entra ID': 'senha login conta microsoft 365 outlook teams',
+  Firewall: 'internet bloqueio porta site nao abre seguranca',
+  Kerberos: 'senha login ticket dominio relogio hora',
+  Latência: 'lento internet travando atraso ping chamada',
+  'N1 / N2': 'nivel suporte atendimento escalar iniciante avancado',
+  Ping: 'internet sem rede teste lento latencia',
+  'PRT (Primary Refresh Token)': 'senha login sso microsoft outlook teams',
+  'RAM (Memória)': 'lento travando memoria pc travando desempenho',
+  SMART: 'lento disco hd ssd erro falha travando',
+  Spooler: 'impressora fila presa travada imprimir',
+  SSD: 'lento disco hd travando rapido armazenamento',
+  SSID: 'wifi wi-fi nome rede sem fio internet',
+  UEFI: 'ligar boot inicializacao bios secure boot',
+  VPN: 'senha acesso remoto internet fora escritorio',
+  WAN: 'internet link operadora filial rede',
+  '802.1X / NAC': 'senha login certificado wifi porta rede',
+}
+
 export const indexes = [
-  commands.flat().join(' ') + ' destino porta tcp personalizado linux bash systemd nmcli klist nltest',
+  commands.flat().join(' ') +
+    ' ' +
+    Object.values(commandSearchAliases).join(' ') +
+    ' destino porta tcp personalizado linux bash systemd nmcli klist nltest',
   checklists.flat().join(' '),
-  glossary.flat().join(' '),
+  glossary.flat().join(' ') + ' ' + Object.values(glossarySearchAliases).join(' '),
   errorCodes.map((e) => [e.code, e.area, e.summary, e.check].join(' ')).join(' '),
   parts.flat().join(' ') +
     ' conversor bytes mb gb gib mib armazenamento memória hdmi displayport vga dvi usb-c thunderbolt dimm so-dimm ddr4 ddr5 nvme sata m.2 placa-mae cmos tpm fonte atx eps pcie led power keystone sfp fusora toner rolete kensington pinhole',
@@ -1079,9 +1206,13 @@ export const indexes = [
 ]
 export const glossaryByTerm = new Map<string, string>(glossary.map(([term, def]) => [term, def]))
 export const normalizedToolIndexes = indexes.map((idx, i) => normalize(tools[i] + ' ' + idx))
-export const normalizedCommands = commands.map((row) => normalize(row.join(' ')))
+export const normalizedCommands = commands.map((row) =>
+  normalize(row.join(' ') + ' ' + (commandSearchAliases[row[1]] ?? '')),
+)
 export const normalizedParts = parts.map((row) => normalize(row.join(' ')))
-export const normalizedGlossary = glossary.map((row) => normalize(row.join(' ')))
+export const normalizedGlossary = glossary.map((row) =>
+  normalize(row.join(' ') + ' ' + (glossarySearchAliases[row[0]] ?? '')),
+)
 export const normalizedErrors = errorCodes.map((e) =>
   normalize([e.code, e.area, e.summary, e.check].join(' ')),
 )

@@ -25,6 +25,62 @@ export function sensitiveCommandWarning(command?: string): CommandSafetyAlert | 
         'Reiniciar o Spooler interrompe imediatamente todas as filas de impressão em andamento na máquina onde for executado — nunca rode em servidor compartilhado sem janela e autorização. Requer Prompt de Comando (Administrador); sem permissão retorna “Erro de sistema 5 — Acesso negado”.',
     }
   }
+  if (/\bsudo\s+systemctl\s+restart\b/i.test(command)) {
+    return {
+      severity: 'warn',
+      title: 'Atenção antes de reiniciar o serviço',
+      message:
+        'sudo systemctl restart interrompe imediatamente conexões e tarefas em andamento do serviço alvo. Confirme se não há erro de sintaxe na configuração e, em servidor compartilhado ou produção, execute somente em janela aprovada.',
+    }
+  }
+  return undefined
+}
+
+export function commandCopyWarning(
+  command: string,
+  guide?: CommandGuide,
+): CommandSafetyAlert | undefined {
+  const sensitive = sensitiveCommandWarning(command)
+  if (sensitive) return sensitive
+  if (/\bsfc\s+\/scannow\b/i.test(command)) {
+    return {
+      severity: 'warn',
+      title: 'Exige Administrador · alto uso de disco e CPU',
+      message:
+        'Abra o Prompt de Comando como Administrador. O reparo de arquivos do Windows consome disco/CPU e pode levar vários minutos — alinhe com o usuário e mantenha notebooks ligados na tomada.',
+    }
+  }
+  if (/\bgpupdate\b/i.test(command)) {
+    return {
+      severity: 'warn',
+      title: 'Depende da política · pode impactar a sessão do usuário',
+      message:
+        'Políticas de usuário rodam sem elevação, mas políticas de computador podem exigir Administrador. Conforme a GPO, o comando pode solicitar logoff ou reinício — salve arquivos abertos e responda N se não puder reiniciar agora.',
+    }
+  }
+  if (/\bnetsh\s+wlan\s+show\s+wlanreport\b/i.test(command)) {
+    return {
+      severity: 'warn',
+      title: 'Exige CMD como Administrador',
+      message:
+        'Gera um arquivo HTML com os últimos 3 dias de quedas de Wi-Fi. Execute no Prompt de Comando (Administrador); sem elevação o comando retorna “Acesso negado”.',
+    }
+  }
+  if (/\bTest-ComputerSecureChannel\b/i.test(command)) {
+    return {
+      severity: 'warn',
+      title: 'Exige PowerShell como Administrador',
+      message:
+        'Valida a relação de confiança com o domínio Active Directory em modo somente leitura, mas requer PowerShell elevado e acesso ao Controlador de Domínio (rede interna ou VPN).',
+    }
+  }
+  if (guide?.privilege === 'Administrador') {
+    return {
+      severity: 'warn',
+      title: 'Exige terminal como Administrador',
+      message: `Execute em terminal elevado (${guide.shell} como Administrador); sem elevação o comando retorna “Acesso negado”.`,
+    }
+  }
   return undefined
 }
 
@@ -239,6 +295,108 @@ const operationalTermsCatalog: { term: string; pattern: RegExp; definition: stri
     pattern: /\/flushdns\b/i,
     definition:
       'Parâmetro de ipconfig /flushdns que limpa apenas o cache local de DNS do Windows sem derrubar a conexão de rede ativa.',
+  },
+  {
+    term: 'UEFI',
+    pattern: /\bUEFI\b/i,
+    definition:
+      'Interface moderna que substituiu a BIOS antiga na inicialização do computador: suporta discos maiores, inicialização rápida e Secure Boot.',
+  },
+  {
+    term: 'N1 / N2',
+    pattern: /\bN1\b|\bN2\b/i,
+    definition:
+      'N1 é o atendimento inicial e seguro (triagem e correções básicas); N2 trata casos avançados ou escalonados que podem exigir permissão de administrador ou atuação em servidor/rede.',
+  },
+  {
+    term: 'Firewall',
+    pattern: /\bfirewall\b/i,
+    definition:
+      'Barreira de segurança que filtra o tráfego de rede e libera ou bloqueia portas e conexões conforme regras da empresa ou do Windows.',
+  },
+  {
+    term: 'WAN',
+    pattern: /\bWAN\b/i,
+    definition:
+      'Rede de longa distância que conecta o escritório à internet ou interliga filiais (ex.: link de operadora ou MPLS).',
+  },
+  {
+    term: 'Ping',
+    pattern: /\bping\b/i,
+    definition:
+      'Teste rápido que envia pacotes ICMP até um IP ou site para verificar se há resposta e medir o tempo de ida e volta (latência).',
+  },
+  {
+    term: 'Bluetooth',
+    pattern: /\bbluetooth\b/i,
+    definition:
+      'Conexão sem fio de curto alcance usada para parear fones, mouses, teclados e acessórios próximos ao computador.',
+  },
+  {
+    term: 'Backup',
+    pattern: /\bbackup\b/i,
+    definition:
+      'Cópia de segurança de arquivos ou configurações guardada em outro local autorizado (como OneDrive ou servidor) para evitar perda de dados.',
+  },
+  {
+    term: 'Administrador',
+    pattern: /\badministrador\b/i,
+    definition:
+      'Conta ou nível de permissão elevado que permite instalar programas, alterar serviços e mexer em configurações protegidas do sistema.',
+  },
+  {
+    term: 'FQDN',
+    pattern: /\bFQDN\b/i,
+    definition:
+      'Nome completo de domínio de um servidor ou serviço (ex.: srv-arquivos.empresa.local), usado pelo DNS para localizar o equipamento com precisão na rede.',
+  },
+  {
+    term: 'ICMP',
+    pattern: /\bICMP\b/i,
+    definition:
+      'Protocolo de diagnóstico usado por comandos como ping e tracert para testar alcance e latência; alguns firewalls bloqueiam ICMP mesmo com o servidor no ar.',
+  },
+  {
+    term: 'EWS',
+    pattern: /\bEWS\b/i,
+    definition:
+      'Embedded Web Server — painel web interno da impressora acessado digitando o IP dela no navegador para checar status, rede, suprimentos e erros.',
+  },
+  {
+    term: 'Pull Print',
+    pattern: /\bPull\s+Print\b|Follow-Me/i,
+    definition:
+      'Impressão sob demanda (também chamada de Follow-Me): o trabalho fica retido na fila central e só é impresso quando o usuário se autentica no equipamento com crachá ou senha.',
+  },
+  {
+    term: 'PDC Emulator',
+    pattern: /\bPDC(?:\s+Emulator)?\b/i,
+    definition:
+      'Controlador de domínio principal do Active Directory responsável pela validação imediata de senhas, registro autoritativo de bloqueios de conta e sincronização de relógio.',
+  },
+  {
+    term: 'badPwdCount',
+    pattern: /\bbadPwdCount\b/i,
+    definition:
+      'Contador do Active Directory que registra quantas tentativas consecutivas de senha incorreta ocorreram para uma conta; ajuda a saber se um dispositivo antigo segue tentando autenticar.',
+  },
+  {
+    term: 'sAMAccountName',
+    pattern: /\bsAMAccountName\b/i,
+    definition:
+      'Nome de logon clássico do usuário no Active Directory (ex.: joao.silva), usado em scripts, buscas e consultas de bloqueio de conta.',
+  },
+  {
+    term: 'PST / OST',
+    pattern: /\bPST\b|\bOST\b/i,
+    definition:
+      'Arquivos de dados do Outlook Clássico: o OST é apenas o cache local sincronizado com o servidor; já o PST armazena e-mails locais que não ficam na nuvem e exigem cuidado para não perder dados.',
+  },
+  {
+    term: 'OWA',
+    pattern: /\bOWA\b/i,
+    definition:
+      'Outlook na Web — versão do e-mail corporativo acessada pelo navegador, útil para confirmar se as mensagens e pastas estão íntegras no servidor antes de mexer no Outlook instalado.',
   },
 ]
 

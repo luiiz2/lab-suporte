@@ -4,9 +4,11 @@ import { useEffect, useRef, useState } from 'react'
 export function CopyButton({
   text,
   label = 'Copiar',
+  disabled = false,
 }: {
   text: string
   label?: string
+  disabled?: boolean
 }) {
   const [copiedText, setCopiedText] = useState<string>()
   const [copyFailed, setCopyFailed] = useState(false)
@@ -18,6 +20,7 @@ export function CopyButton({
     [],
   )
   async function copy() {
+    if (disabled) return
     try {
       await navigator.clipboard.writeText(text)
       setCopiedText(text)
@@ -31,7 +34,7 @@ export function CopyButton({
   }
   return (
     <>
-      <button type="button" className="secondary" onClick={copy}>
+      <button type="button" className="secondary" disabled={disabled} onClick={copy}>
         {copiedText === text ? (
           <>
             <Check />
@@ -77,14 +80,16 @@ export function SearchBox({
       return el instanceof HTMLElement && el.isContentEditable
     }
     function onKey(e: KeyboardEvent) {
+      const isAltGr =
+        (typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) ||
+        (e.ctrlKey && e.altKey)
       if (
         e.key !== '/' ||
         e.repeat ||
         e.defaultPrevented ||
         e.isComposing ||
-        e.ctrlKey ||
         e.metaKey ||
-        e.altKey
+        (!isAltGr && (e.ctrlKey || e.altKey))
       )
         return
       const target = e.target instanceof Element ? e.target : null

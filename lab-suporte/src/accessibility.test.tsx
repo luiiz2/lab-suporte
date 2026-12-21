@@ -6,6 +6,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import Tools from './Tools'
 import Training from './Training'
 import Guide from './Guide'
+import Procedures from './Procedures'
 import { SearchBox } from './shared'
 
 afterEach(cleanup)
@@ -173,4 +174,76 @@ it('aceita atalhos 1–3 e Enter no Treino sem sequestrar controles secundários
   feedbackP.focus()
   fireEvent.keyDown(feedbackP, { key: 'Enter' })
   expect(screen.getByText(/Situação 2 de/)).toBeInTheDocument()
+})
+
+it('recolhe Redes e Avançado em Ferramentas no Modo iniciante e exibe tooltips nas sub-abas', () => {
+  function BeginnerTools() {
+    const [tab, setTab] = useState(0)
+    return (
+      <Tools
+        tab={tab}
+        change={setTab}
+        checks={[]}
+        setChecks={() => {}}
+        beginner={true}
+      />
+    )
+  }
+  render(<BeginnerTools />)
+  const commands = screen.getByRole('tab', { name: 'Comandos', selected: true })
+  expect(commands).toHaveAttribute('title')
+  expect(screen.queryByRole('tab', { name: 'Sub-rede' })).not.toBeInTheDocument()
+
+  const expandBtn = screen.getByRole('button', { name: 'Mostrar Redes e Avançado (5)' })
+  expect(expandBtn).toHaveAttribute('aria-expanded', 'false')
+  fireEvent.click(expandBtn)
+
+  const subnetTab = screen.getByRole('tab', { name: 'Sub-rede' })
+  expect(subnetTab).toHaveAttribute('title')
+  expect(screen.getByRole('button', { name: 'Ocultar Redes e Avançado' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+})
+
+it('cita o bloco Como abrir o terminal certo na aba Guia', () => {
+  render(<Guide />)
+  expect(screen.getAllByText(/Como abrir o terminal certo/i).length).toBeGreaterThanOrEqual(1)
+})
+
+it('foca busca em Procedimentos com / e AltGr+/ sem sequestrar campos editáveis', () => {
+  render(
+    <div>
+      <Procedures checks={[]} setChecks={() => {}} startFlow={() => {}} />
+      <textarea aria-label="Observação técnica" />
+    </div>,
+  )
+  const searchInput = screen.getByRole('textbox', { name: 'Buscar procedimento ou comando' })
+  const note = screen.getByLabelText('Observação técnica')
+
+  const slashEvent = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+  window.dispatchEvent(slashEvent)
+  expect(slashEvent.defaultPrevented).toBe(true)
+  expect(searchInput).toHaveFocus()
+
+  note.focus()
+  note.blur()
+  const altGrEvent = new KeyboardEvent('keydown', {
+    key: '/',
+    ctrlKey: true,
+    altKey: true,
+    bubbles: true,
+    cancelable: true,
+  })
+  window.dispatchEvent(altGrEvent)
+  expect(altGrEvent.defaultPrevented).toBe(true)
+  expect(searchInput).toHaveFocus()
+
+  for (const field of [searchInput, note]) {
+    field.focus()
+    const insideEvent = new KeyboardEvent('keydown', { key: '/', bubbles: true, cancelable: true })
+    field.dispatchEvent(insideEvent)
+    expect(insideEvent.defaultPrevented).toBe(false)
+    expect(field).toHaveFocus()
+  }
 })

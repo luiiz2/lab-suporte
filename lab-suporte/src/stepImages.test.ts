@@ -1,5 +1,6 @@
 import { it, expect } from 'vitest'
 import { flowById, flows } from './flows'
+import { procedures } from './procedures/data'
 import { supportByStep } from './visuals/official'
 import { stepReferences } from './visuals/stepReferences'
 
@@ -82,4 +83,41 @@ it('mostra ilustração de ipconfig em rede.ip, PT-BR em rede.start e rótulo cu
   const caboRefs = stepReferences({ ...rede.nodes.cabo, flowId: 'rede', nodeId: 'cabo' })
   const hwNet = caboRefs.find((r) => r.tabLabel === 'Cabos e portas')
   expect(hwNet).toBeDefined()
+})
+
+it('evita falsos positivos em referências de procedimentos e diferencia ilustrações de rede', () => {
+  const procRef = (id: string, stepIdx: number, flowId = id) => {
+    const proc = procedures.find((item) => item.id === id)!
+    const step = proc.steps[stepIdx]
+    return stepReferences({
+      visual: step.visual,
+      steps: [step.title, step.detail],
+      command: step.command,
+      flowId,
+      nodeId: String(stepIdx),
+    })
+  }
+
+  const printerStepRefs = procRef('hw-manutencao-desatolamento-impressora', 4)
+  expect(printerStepRefs[0]?.title).toMatch(/impressora|painel/i)
+  expect(printerStepRefs.some((ref) => ref.title === 'Impressora selecionada')).toBe(false)
+
+  const ipconfigAllRef = procRef('redes-renovacao-ip-dns-segura', 0)[0]
+  const ipconfigRenewRef = procRef('redes-renovacao-ip-dns-segura', 2)[0]
+  const nslookupRef = procRef('redes-renovacao-ip-dns-segura', 4)[0]
+  expect(ipconfigRenewRef?.src).toBeDefined()
+  expect(nslookupRef?.src).toBeDefined()
+  expect(ipconfigRenewRef?.src).not.toBe(nslookupRef?.src)
+  expect(ipconfigRenewRef?.src).not.toBe(ipconfigAllRef?.src)
+  expect(nslookupRef?.src).not.toBe(ipconfigAllRef?.src)
+  expect(ipconfigRenewRef?.caption).toContain('Ilustração didática')
+  expect(ipconfigRenewRef?.source).toBeUndefined()
+  expect(nslookupRef?.caption).toContain('Ilustração didática')
+  expect(nslookupRef?.source).toBeUndefined()
+
+  const privacyRefs = procRef('seg-protocolo-privacidade-presencial', 3)
+  expect(privacyRefs.some((ref) => ref.title === 'Sistema · Recuperação')).toBe(false)
+
+  const macRefs = procRef('hw-integracao-mac-corporativo', 3, 'mac_corporativo')
+  expect(macRefs.some((ref) => ref.title === 'Impressoras e scanners')).toBe(false)
 })

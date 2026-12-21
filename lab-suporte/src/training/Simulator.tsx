@@ -25,11 +25,13 @@ export default function Simulator({
   setState,
   beginner = false,
   startFlow,
+  openGlossary,
 }: {
   state: TrainingState
   setState: Dispatch<SetStateAction<TrainingState>>
   beginner?: boolean
   startFlow?: (f: FlowSummary) => void
+  openGlossary?: () => void
 }) {
   const { simSelectedId: selectedId, simLevelFilter: levelFilter, simStepIdx: stepIdx, simPicks: picks } = state
   const patch = (next: Partial<TrainingState>) => setState((prev) => ({ ...prev, ...next }))
@@ -346,7 +348,11 @@ export default function Simulator({
       {currentStep.evidence && <pre className="sim-evidence">{currentStep.evidence}</pre>}
       {currentStep.visual && <VisualGuide id={currentStep.visual} compact />}
       {beginner && stepTerms.length > 0 && (
-        <BeginnerTermsBar scopeKey={sim.id + ':' + currentStep.id} terms={stepTerms} />
+        <BeginnerTermsBar
+          scopeKey={sim.id + ':' + currentStep.id}
+          terms={stepTerms}
+          openGlossary={openGlossary}
+        />
       )}
 
       {currentStep.choices.map((c, idx) => {

@@ -12,6 +12,7 @@ import {
   Clock,
   RotateCcw,
   Shield,
+  ShieldAlert,
 } from 'lucide-react'
 import {
   procedures,
@@ -19,29 +20,26 @@ import {
   type Procedure,
   type ProcedureSpecialty,
 } from './procedures/data'
+import { filterAndRankProcedures } from './procedures/search'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
-import { matchNormalized, normalize, queryWords } from './tickets'
 import { CopyButton, SearchBox } from './shared'
 import CommandInterpreter from './CommandInterpreter'
-import { sensitiveCommandWarning } from './beginnerGuides'
+import BeginnerTermsBar from './BeginnerTermsBar'
+import { extractOperationalTerms, sensitiveCommandWarning } from './beginnerGuides'
 
-const normalizedProcedures = procedures.map((p) =>
-  normalize(
-    [
-      p.title,
-      p.specialty,
-      p.tier,
-      p.platform,
-      p.privilege,
-      p.risk,
-      p.summary,
-      ...p.prerequisites,
-      ...p.steps.flatMap((s) => [s.title, s.detail, s.command ?? '']),
-      ...p.validation,
-      ...p.rollback,
-    ].join(' '),
-  ),
-)
+function buildProcedureSummary(proc: Procedure): string {
+  const lines = [
+    `Procedimento: ${proc.title}`,
+    `Nível: ${proc.tier} · Plataforma: ${proc.platform}`,
+    '',
+    'Etapas concluídas:',
+    ...proc.steps.map((st, idx) => `${idx + 1}. ${st.title}`),
+  ]
+  if (proc.validation.length > 0) {
+    lines.push('', 'Confirme o resultado:', ...proc.validation.map((v) => `- ${v}`))
+  }
+  return lines.join('\n')
+}
 
 export default function Procedures({
   checks,
@@ -49,12 +47,22 @@ export default function Procedures({
   beginner = false,
   initial = '',
   startFlow,
+  openGlossary,
+  openId: controlledOpenId,
+  setOpenId: controlledSetOpenId,
+  activeStep: controlledActiveStep,
+  setActiveStep: controlledSetActiveStep,
 }: {
   checks: string[]
   setChecks: (next: string[]) => void
   beginner?: boolean
   initial?: string
   startFlow: (f: FlowSummary) => void
+  openGlossary?: () => void
+  openId?: string | null
+  setOpenId?: (id: string | null) => void
+  activeStep?: number
+  setActiveStep?: (idx: number) => void
 }) {
   const [term, setTerm] = useState(initial)
   const [specialty, setSpecialty] = useState<ProcedureSpecialty>('Todas')
@@ -62,27 +70,22 @@ export default function Procedures({
     beginner: boolean
     value: 'Todos' | 'N1' | 'N2'
   } | null>(null)
-  const [activeStep, setActiveStep] = useState(0)
-  const [openId, setOpenId] = useState<string | null>(null)
+  const [localActiveStep, setLocalActiveStep] = useState(0)
+  const [localOpenId, setLocalOpenId] = useState<string | null>(null)
+  const openId = controlledOpenId !== undefined ? controlledOpenId : localOpenId
+  const setOpenId = controlledSetOpenId ?? setLocalOpenId
+  const activeStep = controlledActiveStep !== undefined ? controlledActiveStep : localActiveStep
+  const setActiveStep = controlledSetActiveStep ?? setLocalActiveStep
 
   const effectiveOverride = tierOverride?.beginner === beginner ? tierOverride.value : null
   const tier: 'Todos' | 'N1' | 'N2' = effectiveOverride ?? (beginner ? 'N1' : 'Todos')
   const setTierChoice = (value: 'Todos' | 'N1' | 'N2') => setTierOverride({ beginner, value })
 
-  const words = useMemo(() => queryWords(term), [term])
   const n2Count = useMemo(() => procedures.filter((p) => p.tier === 'N2').length, [])
 
   const filtered = useMemo(
-    () =>
-      procedures
-        .filter(
-          (p, idx) =>
-            (specialty === 'Todas' || p.specialty === specialty) &&
-            (tier === 'Todos' || p.tier === tier) &&
-            (!words.length || matchNormalized(normalizedProcedures[idx], words)),
-        )
-        .sort((a, b) => (a.tier === b.tier ? 0 : a.tier === 'N1' ? -1 : 1)),
-    [specialty, tier, words],
+    () => filterAndRankProcedures(procedures, term, specialty, tier),
+    [term, specialty, tier],
   )
 
   const specialtyCounts = useMemo(
@@ -99,8 +102,10 @@ export default function Procedures({
   }
 
   function clearProcedure(proc: Procedure) {
+    if (!confirm('Limpar todas as marcações deste procedimento?')) return
     const prefix = 'proc-' + proc.id + '-'
     setChecks(checks.filter((k) => !k.startsWith(prefix)))
+    setActiveStep(0)
   }
 
   return (
@@ -109,7 +114,9 @@ export default function Procedures({
       <p className="page-subtitle">
         Roteiros prontos para executar quando você já sabe qual tarefa fazer.
       </p>
-      <p className="small">As marcações ficam apenas nesta sessão e os itens N1 aparecem primeiro.</p>
+      <p className="small">
+        Procedimentos trazem o passo a passo completo com comandos, validação e rollback; para conferência rápida item a item, use Ferramentas › Checklists. As marcações ficam apenas nesta sessão e os itens N1 aparecem primeiro.
+      </p>
 
       <div className="panel">
         <SearchBox
@@ -194,6 +201,18 @@ export default function Procedures({
           const doneCount = proc.steps.filter((_, j) =>
             checks.includes('proc-' + proc.id + '-' + j),
           ).length
+          const procTerms = isOpen && beginner
+            ? extractOperationalTerms(
+                [
+                  proc.summary,
+                  ...proc.prerequisites,
+                  ...proc.steps.flatMap((s) => [s.title, s.detail, s.command ?? '']),
+                  ...proc.validation,
+                  ...proc.rollback,
+                ].join(' '),
+                10,
+              )
+            : []
           return (
             <article key={proc.id} className="proc-card">
               <button
@@ -212,7 +231,7 @@ export default function Procedures({
                     <span className="badge" data-state={proc.tier === 'N2' ? 'wrong' : 'ok'}>
                       {proc.tier}
                     </span>
-                    {isOpen && <span className="badge">{proc.platform}</span>}
+                    <span className="badge">{proc.platform}</span>
                     <span className="badge">
                       <Clock aria-hidden="true" /> ~{proc.estimatedMin} min
                     </span>
@@ -230,6 +249,14 @@ export default function Procedures({
 
               {isOpen && (
                 <div className="proc-body">
+                  {beginner && proc.tier === 'N2' && (
+                    <div className="sim-advanced-banner" role="note">
+                      <ShieldAlert aria-hidden="true" />
+                      <span>
+                        Procedimento N2 — exige permissão elevada ou validação prévia da equipe de TI antes de executar alterações.
+                      </span>
+                    </div>
+                  )}
                   <div className="sim-meta">
                     <span className="badge">
                       <Shield aria-hidden="true" /> Privilégio: {proc.privilege}
@@ -247,6 +274,14 @@ export default function Procedures({
                       <AlertTriangle aria-hidden="true" /> Risco: {proc.risk}
                     </span>
                   </div>
+                  {proc.riskNote && <p className="small">{proc.riskNote}</p>}
+                  {beginner && procTerms.length > 0 && (
+                    <BeginnerTermsBar
+                      scopeKey={proc.id}
+                      terms={procTerms}
+                      openGlossary={openGlossary}
+                    />
+                  )}
 
                   <div className="learn-section">
                     <b>Antes de começar</b>
@@ -265,7 +300,12 @@ export default function Procedures({
                         visual: st.visual,
                         steps: [st.title, st.detail],
                         command: st.command,
-                        flowId: proc.platform === 'Linux' ? 'linux_procedure' : proc.id,
+                        flowId:
+                          proc.platform === 'Linux'
+                            ? 'linux_procedure'
+                            : proc.id === 'hw-integracao-mac-corporativo'
+                              ? 'mac_corporativo'
+                              : proc.id,
                         nodeId: String(idx),
                       })[0] : undefined
                       return (
@@ -318,7 +358,17 @@ export default function Procedures({
                                         <code>{st.command}</code>
                                         <CopyButton text={st.command} />
                                       </div>
-                                      <CommandInterpreter command={st.command} />
+                                      {/<[^>]+>/.test(st.command) && (
+                                        <p className="small placeholder-hint">
+                                          Não digite os sinais <code>&lt; &gt;</code> — substitua pelo valor real.
+                                          {'placeholderHint' in st &&
+                                          typeof st.placeholderHint === 'string' &&
+                                          st.placeholderHint
+                                            ? ' ' + st.placeholderHint
+                                            : ''}
+                                        </p>
+                                      )}
+                                      <CommandInterpreter command={st.command} commandId={st.commandId} />
                                     </>
                                   )
                                 })()}
@@ -329,11 +379,22 @@ export default function Procedures({
                         </div>
                       )
                     })}
+                    {doneCount === proc.steps.length && (
+                      <div className="proc-complete-box" role="status">
+                        <span>
+                          Todas as {proc.steps.length} etapas concluídas. Confirme o resultado com o usuário e registre no sistema de chamados.
+                        </span>
+                        <CopyButton
+                          text={buildProcedureSummary(proc)}
+                          label="Copiar resumo para chamado"
+                        />
+                      </div>
+                    )}
                     {doneCount > 0 && (
                       <button
                         type="button"
                         className="link"
-                        onClick={() => { clearProcedure(proc); setActiveStep(0) }}
+                        onClick={() => clearProcedure(proc)}
                       >
                         <RotateCcw />
                         Limpar marcações deste procedimento

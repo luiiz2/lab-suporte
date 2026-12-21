@@ -1,8 +1,8 @@
-# Histórico de Mudanças — Lab de Suporte (v3.2 → v3.3 → v4.0 → v5.0 → v5.0.1)
+# Histórico de Mudanças — Lab de Suporte (v3.2 → v3.3 → v4.0 → v5.0 → v5.0.1 → v5.1 → v6.0.0)
 
 **Data:** 20 de dezembro de 2026  
 **Projeto:** Lab de Suporte (PWA 100% offline na [Vercel](https://lab-suporte.vercel.app/) + HTML portátil `Lab-de-Suporte.html`)  
-**Commits de referência:** `1b6da24` (v3.2.0) → `779b2a4` (v3.3.0) → `43b6632` (v4.0.0) → `5ae96df` (v4.0.1) → `04ee68e` (v4.0.2) → `d3f2b6c` (v5.0.0) → `ac5feb5` → `3ddf870` → `dfde2b7` → **v5.0.1**
+**Commits de referência:** `1b6da24` (v3.2.0) → `779b2a4` (v3.3.0) → `43b6632` (v4.0.0) → `5ae96df` (v4.0.1) → `04ee68e` (v4.0.2) → `d3f2b6c` (v5.0.0) → `1a19efb` (v5.0.1) → `bb88500` (v5.1.0) → `6443a2c` → `5e1db24` → **v6.0.0**
 
 ---
 
@@ -10,25 +10,25 @@
 
 O aplicativo evoluiu de um guia de atendimento N1 focado em Windows para uma **plataforma completa de diagnóstico, aprendizado técnico e operação N1/N2**, mantendo execução **100% offline**, **privacidade estritamente em memória** e **zero dependência externa**.
 
-| Indicador | v3.2.0 | v3.3.0 | v4.0.2 | v5.0.0 | v5.0.1 | Evolução até v5.0.1 |
+| Indicador | v3.2.0 | v3.3.0 | v4.0.2 | v5.0.1 | v6.0.0 | Evolução até v6.0.0 |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
-| Roteiros de diagnóstico | 100 | 100 | 150 | 150 | **150** | +50 roteiros (106 N1 + 44 N2) com perguntas revisadas |
-| Categorias de problemas | 7 | 7 | 12 | 12 | **12** | 12 categorias + seção Problemas comuns + filtros retráteis |
-| Perguntas de diagnóstico | 212 | 212 | 358 | 358 | **358** | +146 perguntas; textos alinhados ao Windows 11 |
-| Soluções práticas | 307 | 307 | 504 | 504 | **504** | +197 soluções (296 com comando copiável) |
-| Caminhos completos / Saídas parciais | 319 / 438 | 319 / 438 | 514 / 728 | 514 / 728 | **514 / 728** | 100% dos 150 roteiros com referência visual rastreável |
+| Roteiros de diagnóstico | 100 | 100 | 150 | 150 | **150** | 106 N1 + 44 N2 com busca leiga e Plano B |
+| Categorias de problemas | 7 | 7 | 12 | 12 | **12** | 12 categorias + Problemas comuns + legenda de filtros |
+| Perguntas de diagnóstico | 212 | 212 | 358 | 358 | **358** | 100% com explicação, dica e Normal vs. Anormal |
+| Soluções práticas | 307 | 307 | 504 | 504 | **504** | Comando por `commandId` exato e resumo limpo |
+| Caminhos completos / Saídas parciais | 319 / 438 | 319 / 438 | 514 / 728 | 514 / 728 | **514 / 728** | 100% dos 150 roteiros com referência visual |
 | Explicações estruturadas + Normal vs. Anormal | 149 exemplos | 212 / 212 | 358 / 358 | 358 / 358 | **358 / 358** | 100% de cobertura em todas as perguntas |
-| Imagens ativas no bundle offline | 64 | 74 | 86 | 129 WebP + 72 SVG | **111 (89 WebP + 22 PNG)** | 60 oficiais + 21 Windows 11 + 11 hardware + 19 didáticas (sem SVG simulado) |
-| Biblioteca de procedimentos (SOPs) | — | — | 42 | 42 | **42** | Acordeão por etapa + referências visuais contextuais |
-| Ferramentas na aba Ferramentas | 11 | 11 | 12 | 12 | **12** | Abas roláveis + seletor visual em Infra e links oficiais em Multi-fabricante |
-| Comandos na biblioteca (CMD / PS / Bash) | 38 | 38 | 60 | 60 | **60** | +22 comandos (incluindo Linux Bash e N2) |
-| Guias de interpretação de comandos | — | 38+ | 71 | 71 | **71** | 100% da biblioteca e dos 131 comandos dos fluxos |
-| Códigos de erro / Glossário | 22 / 27 | 22 / 27 | 36 / 37 | 36 / 37 | **36 / 37** | +14 códigos (AD/M365/Linux/802.1X) / +10 termos |
-| Perfis de fabricantes (PCs + Impressoras) | — | — | 10 | 10 | **10** | Dell, Lenovo, HP, Acer, Apple, Brother, Epson, Ricoh, Kyocera com links oficiais |
-| Situações práticas no Treinamento | 18 | 48 | 75 | 75 | **75** | Filtro `<select>` + explicações extras recolhíveis |
+| Imagens ativas no bundle offline | 64 | 74 | 86 | 111 | **121** | +`cmd-ipconfig-renew.webp`, `cmd-nslookup.webp` e diagramas físicos |
+| Biblioteca de procedimentos (SOPs) | — | — | 42 | 42 | **42** | 19 N1 + 23 N2; 107/107 comandos com `commandId` estrito |
+| Abas na aba Ferramentas | 11 | 11 | 12 | 11 | **11** | Inventário sem persistência removido na v5.1 |
+| Comandos na biblioteca (CMD / PS / Bash) | 38 | 38 | 60 | 60 | **60** | Avisos antes de `Copiar` + bloqueio em host/porta inválidos |
+| Guias de interpretação de comandos | — | 38+ | 71 | 71 | **148** | +77 guias dedicados (todos os SOPs e fluxos sem fallback genérico) |
+| Códigos de erro / Glossário | 22 / 27 | 22 / 27 | 36 / 37 | 36 / 37 | **36 / 47** | +10 termos básicos N1 + `eventvwr.msc` em Códigos de erro |
+| Perfis de fabricantes (PCs + Impressoras) | — | — | 10 | 10 | **10** | Dell, Lenovo, HP, Acer, Apple, Brother, Epson, Ricoh, Kyocera |
+| Situações práticas no Treinamento | 18 | 48 | 75 | 75 | **83** | 33 Iniciante, 25 Intermediário, 25 Avançado |
 | Simulações corporativas multi-etapa | — | 12 | 18 | 18 | **18** | 12 N1 + 6 N2 com debriefing por competência |
-| Testes automatizados (Vitest) | 128 | 133 | 187 | 193 | **192** | 9 arquivos de teste · 0 avisos no Oxlint (81 arquivos) |
-| Arquivo portátil `Lab-de-Suporte.html` | ~4,8 MB | 5,24 MB | 6,55 MB | 8,02 MB | **6,83 MB** | 111/111 imagens embutidas e otimizadas (89 WebP + 22 PNG) |
+| Testes automatizados (Vitest) | 128 | 133 | 187 | 192 | **207** | 8 arquivos · 0 avisos no Oxlint (83 arquivos) |
+| Arquivo portátil `Lab-de-Suporte.html` | ~4,8 MB | 5,24 MB | 6,55 MB | 6,83 MB | **7,47 MB** | 121/121 imagens embutidas e otimizadas |
 
 ---
 
@@ -286,13 +286,31 @@ Revisão consolidada sobre a `v5.0.0` (`ac5feb5`, `3ddf870`, `dfde2b7` e fechame
 
 ---
 
-## 9. Segurança, privacidade e validação técnica
+## 9. Versão 6.0.0 — Consolidação operacional N1/N2, integridade estrita de comandos e Modo iniciante completo
 
-- **Privacidade em memória preservada:** nenhuma informação de atendimento, inventário, busca ou progresso de procedimentos é gravada em `localStorage`/`sessionStorage`/`IndexedDB`; tudo é limpo em `pagehide`, `pageshow (persisted)` e `Encerrar sessão`.
-- **Segurança operacional garantida por testes:** comandos destrutivos (`ipconfig /release`, `netsh winsock/int ip reset`, limpeza de `spool/printers`, `rm -rf`, `chmod 777`) são proibidos por teste automatizado em roteiros e procedimentos.
-- **Resultado da suíte completa de validação na v5.0.1:**
-  - `npm run lint` (Oxlint): **0 warnings, 0 errors** em 81 arquivos.
-  - `npm test` (Vitest): **192/192 testes passando** em 9 arquivos (incluindo cobertura visual dos 150 roteiros, rastreabilidade de fontes oficiais e bloqueio de telas Windows em Linux/macOS).
+Consolida as evoluções da v5.1 (`bb88500`), Diagnóstico (`6443a2c`), Guia e Treino (`5e1db24`) e as auditorias completas de **Ferramentas** e **Procedimentos**:
+
+### 9.1. Ferramentas (11 abas) e proteção de sessão
+- **Proteção centralizada na atualização (`src/trainingState.ts`, `src/App.tsx`):** `isSessionDirty({ draft, checksCount, training })` protege `beforeunload`, o rodapé `Sessão em memória` e o banner `waitingSw` (ocultando **Atualizar agora** sempre que há diagnóstico pausado/ativo, marcações de checklist/procedimento ou progresso no treino).
+- **Sub-rede e Comandos (`src/subnet.ts`, `src/utils.ts`, `src/shared.tsx`, `src/Tools.tsx`):** `compareSubnetPeer` alerta quando o IP comparado é endereço de rede ou broadcast (preservando `/31` RFC 3021 e `/32`) e acrescenta próximo passo prático quando fora da sub-rede; `CopyButton` aceita `disabled` e bloqueia cópia com `<porta-inválida>` / `<destino-inválido>` quando porta ou host estão inválidos (sem fallback silencioso para `443`).
+- **Segurança antes de copiar e buscas leigas (`src/commandGuides.ts`, `src/beginnerGuides.ts`, `src/library.ts`):** `gpupdate /force` atualizado para `Depende da política`; `commandCopyWarning` exibe faixa de aviso antes do botão **Copiar** em `sfc /scannow`, `gpupdate /force`, comandos sensíveis e comandos `Administrador`; adicionados **10 novos termos N1** ao Glossário (`Administrador`, `Backup`, `BIOS`, `Bluetooth`, `Firewall`, `N1 / N2`, `Ping`, `SSID`, `UEFI`, `WAN` — total **47 termos**); aliases leigos (`"lento"`, `"reiniciar"`, `"internet"`, `"impressora"` incluindo `Get-Service Spooler`, `"senha"`) e chips clicáveis em `0` resultados.
+- **Modo iniciante, Códigos de erro e Checklists (`src/Tools.tsx`, `src/Guide.tsx`):** orientação `eventvwr.msc` no topo de **Códigos de erro**; tooltips `title` nas 11 sub-abas; **Redes e Avançado** recolhido por padrão no Modo iniciante; link **Abrir Glossário completo** nos popups inline (`Session`, `Examples`, `BeginnerTermsBar`, `Procedures`); linhas **Quando usar:** em **Glossário** e **Hardware**; nota sobre camadas OSI `1, 2, 3, 4 e 7` em **Cabeamento e Infra**; placeholder mobile em **Comandos**; confirmação em **Limpar marcações** e persistência em memória dos itens **Como conferir**.
+
+### 9.2. Procedimentos (42 SOPs em 7 especialidades)
+- **Integridade estrita por `commandId` (`src/commandGuides.ts`, `src/procedures/data.ts`, `src/Procedures.tsx`, `src/v4.test.ts`):** +35 novos guias específicos (total **148 guias**); `mdmdiagnosticstool` corrigido para PowerShell Admin com aspas em `-area`; **106 → 107/107** etapas com `commandId` exato validado por teste automatizado com regras semânticas (`Security` `4740` Admin, `DISM` próprio, `systemctl --failed`, porta `9100`, `sudo` Admin, passos 3 e 4 distintos de `systemd`).
+- **Privilégio, risco e clareza operacional:** `sudo systemctl restart` promovido para bloco copiável com aviso âmbar; `risk: 'Moderado'` + `riskNote` em impressora offline, `systemd`, CUPS e quarentena Exchange; terminal, elevação e contexto de sessão explicitados em 107/107 passos com comando (incluindo os 11 passos na sessão do usuário); `placeholderHint` nos 24 passos com `<...>`; caminho completo WSD → TCP/IP e `query user` / `services.msc` / `taskschd.msc` no bloqueio AD.
+- **Busca ranqueada, atalho `/`, conclusão `N/N` e Modo iniciante interno (`src/procedures/search.ts`, `src/shared.tsx`, `src/Procedures.tsx`):** `filterAndRankProcedures` com pesos por campo e sinônimos; suporte a `AltGr + Q` (ABNT2) no atalho `/` da `SearchBox`; card de conclusão ao marcar `N/N` etapas com **Copiar resumo para chamado** e confirmação ao limpar; banner **Procedimento N2** e `<BeginnerTermsBar />` (+9 termos técnicos: `FQDN`, `ICMP`, `EWS`, `Pull Print`, `PDC Emulator`, `badPwdCount`, `sAMAccountName`, `PST / OST`, `OWA`); selo de plataforma nos cartões fechados; persistência do acordeão aberto em memória; e linha de fronteira com **Ferramentas › Checklists**.
+- **Mídia e consistência (`src/visuals/official.ts`, `windowsScreens.ts`, `stepReferences.ts`, `data.ts`):** registradas `cmd-ipconfig-renew.webp` e `cmd-nslookup.webp` em `didacticByVisual` (total **121 imagens offline**); `hw-printer-body` no passo 5 da impressora laser (sem falso positivo `Microsoft Print to PDF`); Evento 4740 (`n2-ad-kerberos`) no passo 2 do bloqueio AD; `cmd-tnc` na porta 9100; `flowId: 'mac_corporativo'` evitando tela Windows no macOS; falso positivo `Sistema · Recuperação` removido; espaço mínimo de **15 GB** unificado entre DISM/SFC e `get-psdrive`; especialidade renomeada para **Windows e Sistema** (6 itens em cada especialidade, 19 N1 + 23 N2).
+
+---
+
+## 10. Segurança, privacidade e validação técnica
+
+- **Privacidade em memória preservada:** nenhuma informação de atendimento, busca, treino ou progresso de procedimentos/checklists é gravada em `localStorage`/`sessionStorage`/`IndexedDB`; apenas preferências neutras (`lab-tema`, `lab-iniciante`, `lab-onboarding-visto`) podem ser persistidas, e toda a sessão é limpa em `pagehide`, `pageshow (persisted)` ou recarga (`F5`).
+- **Segurança operacional garantida por testes:** comandos destrutivos (`ipconfig /release`, `rm -rf`, `chmod 777`) são proibidos por teste automatizado em roteiros e procedimentos; `v4.test.ts` garante `commandId` estrito e privilégio coerente nos 42 SOPs.
+- **Resultado da suíte completa de validação na v6.0.0:**
+  - `npm run lint` (Oxlint): **0 warnings, 0 errors** em 83 arquivos (116 regras).
+  - `npm test` (Vitest): **207/207 testes passando** em 8 arquivos.
   - `npm run audit:catalog -- --check`: **150 roteiros, 504 soluções, 86 guias** sem divergências (`docs/COBERTURA.md`).
-  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (**6,83 MB**, **111/111 imagens** embutidas — 89 WebP + 22 PNG).
-  - `npm run test:e2e` (Playwright, `CAPTURE_DIR=docs/telas`): **150 roteiros percorridos** (`514` caminhos, `728` saídas parciais, zero SVG simulado), **111/111 imagens** validadas no portátil (`file://`) e no cache PWA offline, 10 larguras (320–1366 px) sem overflow, 0 erros de console ou página e 7 capturas de `docs/telas/` atualizadas.
+  - `npm run build`: PWA (12 chunks JS) + `Lab-de-Suporte.html` (**7,47 MB**, **121/121 imagens** embutidas).
+  - `npm run test:e2e` (Playwright): **150 roteiros percorridos** (`514` caminhos, `728` saídas parciais, `104` referências, zero erros).

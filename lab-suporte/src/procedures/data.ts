@@ -6,7 +6,7 @@ export const procedureSpecialties = [
   'Redes e Infraestrutura',
   'Active Directory e Identidade',
   'Microsoft 365 e Colaboração',
-  'Windows Avançado (N2)',
+  'Windows e Sistema',
   'Hardware e Multi-fabricante',
   'Linux Corporativo',
   'Segurança e Operações',
@@ -19,6 +19,8 @@ export interface ProcedureStep {
   title: string
   detail: string
   command?: string
+  commandId?: string
+  placeholderHint?: string
 }
 
 export interface Procedure {
@@ -30,6 +32,7 @@ export interface Procedure {
   estimatedMin: number
   privilege: 'Usuário padrão' | 'Administrador local' | 'Admin de Domínio / M365' | 'Acesso físico autorizado'
   risk: 'Baixo' | 'Moderado' | 'Alto (requer aprovação)'
+  riskNote?: string
   summary: string
   prerequisites: string[]
   steps: ProcedureStep[]
@@ -63,29 +66,37 @@ export const procedures: Procedure[] = [
         title: 'Camadas 1 e 2 — Verificar enlace físico ou Wi-Fi',
         visual: 'cmd-netadapter',
         detail:
-          'Confirme se o adaptador de rede está ativo, conectado e negociando velocidade adequada (ex.: 1 Gbps no cabo ou banda estável no Wi-Fi), descartando cabo solto ou modo avião.',
+          'No PowerShell (usuário padrão), confirme se o adaptador de rede está ativo, conectado e negociando velocidade adequada (ex.: 1 Gbps no cabo ou banda estável no Wi-Fi), descartando cabo solto ou modo avião.',
         command: 'Get-NetAdapter | Select-Object Name, Status, LinkSpeed',
+        commandId: 'get-netadapter',
       },
       {
         title: 'Camada 3 — Validar IPv4, máscara, gateway e DNS',
         visual: 'cmd-ipconfig',
         detail:
-          'Consulte a pilha IP do adaptador em uso e descarte endereço APIPA (169.254.x.x), ausência de gateway padrão ou servidores DNS incompatíveis com a rede corporativa.',
+          'No Prompt de Comando (CMD, usuário padrão), consulte a pilha IP do adaptador em uso e descarte endereço APIPA (169.254.x.x), ausência de gateway padrão ou servidores DNS incompatíveis com a rede corporativa.',
         command: 'ipconfig /all',
+        commandId: 'ipconfig-all',
       },
       {
         title: 'Camada 3 — Testar alcançabilidade do gateway padrão',
         visual: 'cmd-ping',
         detail:
-          'Envie pacotes ICMP para o gateway exibido no passo anterior para confirmar comunicação na sub-rede local e observar perda de pacotes ou latência alta.',
+          'No Prompt de Comando (CMD, usuário padrão), envie pacotes ICMP para o gateway exibido no passo anterior para confirmar comunicação na sub-rede local e observar perda de pacotes ou latência alta.',
         command: 'ping -n 4 <gateway>',
+        commandId: 'ping',
+        placeholderHint:
+          '<gateway>: use o IPv4 listado em Gateway Padrão na saída do ipconfig /all do passo anterior.',
       },
       {
         title: 'Camadas 4 e 7 — Testar resolução DNS e porta TCP do serviço',
         visual: 'cmd-tnc',
         detail:
-          'Verifique se o nome do sistema resolve para o IP esperado e se a porta TCP de destino (ex.: 443, 445, 3389) responde sem timeout ou recusa.',
+          'No PowerShell (usuário padrão), verifique se o nome do sistema resolve para o IP esperado e se a porta TCP de destino (ex.: 443, 445, 3389) responde sem timeout ou recusa.',
         command: 'Test-NetConnection -ComputerName <host> -Port <porta>',
+        commandId: 'test-netconnection',
+        placeholderHint:
+          '<host>: informe o FQDN ou IP do sistema afetado. <porta>: use a porta TCP do serviço (ex.: 443 para HTTPS, 445 para SMB/pastas, 3389 para RDP).',
       },
       {
         title: 'Camada 7 — Validar comportamento na aplicação ou navegador',
@@ -125,8 +136,9 @@ export const procedures: Procedure[] = [
         title: 'Mapear adaptadores e registrar estado atual',
         visual: 'cmd-netadapter',
         detail:
-          'Identifique o nome exato do adaptador ativo e anote IPv4, máscara, gateway, servidor DHCP e DNS atuais antes de qualquer renovação.',
+          'No Prompt de Comando (CMD, usuário padrão), identifique o nome exato do adaptador ativo e anote IPv4, máscara, gateway, servidor DHCP e DNS atuais antes de qualquer renovação.',
         command: 'ipconfig /all',
+        commandId: 'ipconfig-all',
       },
       {
         title: 'Confirmar modo DHCP habilitado',
@@ -138,21 +150,26 @@ export const procedures: Procedure[] = [
         title: 'Renovar a concessão apenas na interface alvo',
         visual: 'cmd-ipconfig-renew',
         detail:
-          'Solicite a renovação direcionada ao adaptador identificado (sem liberar globalmente a pilha de rede) para reduzir o risco de desconexão definitiva em atendimento remoto.',
+          'No Prompt de Comando (CMD, usuário padrão), solicite a renovação direcionada ao adaptador identificado (sem liberar globalmente a pilha de rede) para reduzir o risco de desconexão definitiva em atendimento remoto.',
         command: 'ipconfig /renew "<Nome do Adaptador>"',
+        commandId: 'ipconfig-renew-targeted',
+        placeholderHint:
+          '<Nome do Adaptador>: copie exatamente o nome após Adaptador Ethernet ou Adaptador de Rede sem Fio no ipconfig /all, mantendo as aspas.',
       },
       {
         title: 'Atualizar o cache local de resolução de nomes',
         detail:
-          'Limpe registros DNS antigos armazenados localmente na estação para eliminar respostas negativas ou IPs desatualizados.',
+          'No Prompt de Comando (CMD, usuário padrão), limpe registros DNS antigos armazenados localmente na estação para eliminar respostas negativas ou IPs desatualizados.',
         command: 'ipconfig /flushdns',
+        commandId: 'ipconfig-flushdns',
       },
       {
         title: 'Revalidar IPv4, gateway e tradução DNS ponta a ponta',
-        visual: 'cmd-ipconfig',
+        visual: 'cmd-nslookup',
         detail:
-          'Confirme que a interface recebeu IP corporativo válido e teste a resolução de um FQDN interno ou externo autorizado antes de encerrar.',
+          'No Prompt de Comando (CMD, usuário padrão), confirme que a interface recebeu IP corporativo válido e teste a resolução de um FQDN interno ou externo autorizado antes de encerrar.',
         command: 'nslookup example.com',
+        commandId: 'nslookup',
       },
     ],
     validation: [
@@ -193,8 +210,9 @@ export const procedures: Procedure[] = [
         title: 'Isolar estação versus infraestrutura de cabeamento',
         visual: 'hw-rj45-leds',
         detail:
-          'Conecte um notebook de teste na mesma tomada e confira se o enlace sobe, a velocidade negociada e o endereço MAC para descartar falha na placa de rede original.',
+          'Conecte um notebook de teste na mesma tomada. No PowerShell (usuário padrão), confira se o enlace sobe, a velocidade negociada e o endereço MAC para descartar falha na placa de rede original.',
         command: 'Get-NetAdapter | Select-Object Name, Status, LinkSpeed, MacAddress',
+        commandId: 'get-netadapter',
       },
       {
         title: 'Rastrear o ponto no patch panel até o switch',
@@ -245,22 +263,29 @@ export const procedures: Procedure[] = [
         title: 'Registrar IP de origem e configuração de proxy',
         visual: 'cmd-ipconfig',
         detail:
-          'Anote o IPv4 local da estação, se está em rede interna ou VPN e consulte a configuração de proxy do sistema para identificar se o tráfego passa por PAC ou servidor explícito.',
+          'Anote o IPv4 local da estação (se está em rede interna ou VPN) e, no Prompt de Comando (CMD, usuário padrão), consulte a configuração de proxy do sistema para identificar se o tráfego passa por PAC ou servidor explícito.',
         command: 'netsh winhttp show proxy',
+        commandId: 'netsh-winhttp',
       },
       {
         title: 'Resolver o destino no DNS corporativo',
         visual: 'cmd-nslookup',
         detail:
-          'Consulte o FQDN solicitado para registrar os endereços IP retornados e verificar se o nome resolve corretamente antes de atribuir a falha ao firewall.',
+          'No PowerShell (usuário padrão), consulte o FQDN solicitado para registrar os endereços IP retornados e verificar se o nome resolve corretamente antes de atribuir a falha ao firewall.',
         command: 'Resolve-DnsName <destino>',
+        commandId: 'resolve-dnsname',
+        placeholderHint:
+          '<destino>: informe o FQDN (domínio) fornecido pelo fabricante ou pela área solicitante, sem https:// nem barra final.',
       },
       {
         title: 'Testar a porta TCP de destino com detalhes',
         visual: 'cmd-tnc',
         detail:
-          'Execute o teste de conectividade na porta exigida e salve a saída indicando interface de origem, IP resolvido e falha/timeout de handshake TCP.',
+          'No PowerShell (usuário padrão), execute o teste de conectividade na porta exigida e salve a saída indicando interface de origem, IP resolvido e falha/timeout de handshake TCP.',
         command: 'Test-NetConnection -ComputerName <destino> -Port <porta> -InformationLevel Detailed',
+        commandId: 'test-netconnection-detailed',
+        placeholderHint:
+          '<destino>: mesmo FQDN ou IP do passo anterior. <porta>: porta TCP informada pelo fornecedor ou solicitante (ex.: 443, 8443, 1433).',
       },
       {
         title: 'Capturar resposta HTTP/TLS e horário exato',
@@ -305,28 +330,36 @@ export const procedures: Procedure[] = [
         title: 'Checar sobreposição de faixa IP local versus corporativa',
         visual: 'win-vpn',
         detail:
-          'Compare o endereço IPv4 do Wi-Fi/Ethernet doméstico com o IP do adaptador VPN e a sub-rede dos servidores internos para identificar colisão (ex.: rede doméstica em 192.168.0.0/24 igual à matriz).',
+          'No Prompt de Comando (CMD, usuário padrão), compare o endereço IPv4 do Wi-Fi/Ethernet doméstico com o IP do adaptador VPN e a sub-rede dos servidores internos para identificar colisão (ex.: rede doméstica em 192.168.0.0/24 igual à matriz).',
         command: 'ipconfig /all',
+        commandId: 'ipconfig-all',
       },
       {
         title: 'Inspecionar a tabela de rotas IPv4',
         detail:
-          'Verifique se a sub-rede corporativa aponta para a interface do túnel VPN e se a rota padrão (0.0.0.0) segue o perfil esperado de split-tunnel ou full-tunnel.',
+          'No Prompt de Comando (CMD, usuário padrão), verifique se a sub-rede corporativa aponta para a interface do túnel VPN e se a rota padrão (0.0.0.0) segue o perfil esperado de split-tunnel ou full-tunnel.',
         command: 'route print -4',
+        commandId: 'route-print',
       },
       {
         title: 'Validar servidor DNS utilizado para nomes internos',
-        visual: 'cmd-ipconfig',
+        visual: 'cmd-nslookup',
         detail:
-          'Teste a resolução de um servidor corporativo com a VPN ativa e confirme se a consulta está indo para o DNS interno do túnel e não para o roteador doméstico.',
+          'No Prompt de Comando (CMD, usuário padrão), teste a resolução de um servidor corporativo com a VPN ativa e confirme se a consulta está indo para o DNS interno do túnel e não para o roteador doméstico.',
         command: 'nslookup <servidor.empresa.local>',
+        commandId: 'nslookup',
+        placeholderHint:
+          '<servidor.empresa.local>: substitua pelo FQDN interno de um servidor de arquivos, intranet ou aplicação acessível pela VPN.',
       },
       {
         title: 'Traçar rota e testar porta do recurso corporativo',
         visual: 'cmd-tnc',
         detail:
-          'Verifique pelo primeiro salto do rastreamento se o tráfego realmente entra pelo túnel VPN e se a porta de destino responde sem bloqueio ou fragmentação.',
+          'No PowerShell (usuário padrão), verifique pelo primeiro salto do rastreamento se o tráfego realmente entra pelo túnel VPN e se a porta de destino responde sem bloqueio ou fragmentação.',
         command: 'Test-NetConnection -ComputerName <servidor-interno> -Port 445 -TraceRoute',
+        commandId: 'test-netconnection-vpn-smb',
+        placeholderHint:
+          '<servidor-interno>: informe o hostname ou FQDN do servidor de arquivos corporativo que usa SMB (porta 445), obtido no caminho da pasta de rede.',
       },
       {
         title: 'Isolar influência da rede local e documentar evidências',
@@ -368,31 +401,37 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Localizar o controlador de domínio PDC Emulator',
-        visual: 'n2-ad-kerberos',
         detail:
-          'Identifique o PDC Emulator do domínio, pois ele concentra o registro autoritativo de bloqueios de conta e validação de senhas recentes.',
+          'No Prompt de Comando (CMD, usuário padrão), identifique o PDC Emulator do domínio, pois ele concentra o registro autoritativo de bloqueios de conta e validação de senhas recentes.',
         command: 'nltest /dsgetdc:<dominio> /pdc',
+        commandId: 'nltest-pdc',
+        placeholderHint:
+          '<dominio>: informe o domínio interno da empresa (ex.: empresa.local), exibido em Sufixo DNS Primário no ipconfig /all ou em echo %USERDNSDOMAIN%.',
       },
       {
         title: 'Consultar o Evento 4740 no log de Segurança do PDC',
-        visual: 'win-eventvwr',
+        visual: 'n2-ad-kerberos',
         detail:
-          'Filtre o Evento ID 4740 para o usuário afetado e extraia o campo "Caller Computer Name" (estação, servidor de aplicação ou gateway que originou o bloqueio).',
+          'Abra o PowerShell como Administrador no PDC Emulator e filtre o Evento ID 4740 para o usuário afetado, extraindo o campo "Caller Computer Name" (estação, servidor de aplicação ou gateway que originou o bloqueio).',
         command:
           "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740} -MaxEvents 15 | Select-Object TimeCreated, Message",
+        commandId: 'get-winevent-lockout-4740',
       },
       {
         title: 'Auditar credenciais em cache na estação de origem',
         visual: 'win-credman',
         detail:
-          'No computador apontado pelo evento, liste credenciais salvas no Gerenciador de Credenciais do Windows, unidades mapeadas com credencial antiga e tarefas agendadas.',
+          'No computador apontado pelo evento, abra o Prompt de Comando (CMD) na sessão do usuário afetado (sem executar como outro Administrador) e liste credenciais salvas no Gerenciador de Credenciais do Windows, além de conferir unidades mapeadas e tarefas agendadas.',
         command: 'cmdkey /list',
+        commandId: 'cmdkey',
       },
       {
         title: 'Verificar sessões RDP desconectadas, serviços e dispositivos móveis',
         visual: 'cmd-netuse',
         detail:
-          'Confira se o usuário deixou sessões RDP desconectadas em servidores, aplicativos configurados com senha antiga no celular corporativo (e-mail/Wi-Fi) ou serviços rodando sob sua conta.',
+          'No Prompt de Comando (CMD; pode exigir Administrador) dos servidores acessados pelo usuário, execute query user (ou qwinsta) para identificar sessões RDP em estado Disc (desconectadas). Confira também services.msc (coluna Fazer Logon Como), o Agendador de Tarefas (taskschd.msc) em busca da conta nominal do usuário e apps com senha antiga no celular corporativo (e-mail/Wi-Fi).',
+        command: 'query user',
+        commandId: 'query-user-rdp',
       },
       {
         title: 'Eliminar a origem antes de desbloquear a conta',
@@ -431,36 +470,43 @@ export const procedures: Procedure[] = [
       {
         title: 'Confirmar controlador de domínio ativo',
         detail:
-          'Verifique qual controlador de domínio está respondendo à estação e confirme se o compartilhamento SYSVOL está acessível sem erro de rede ou DNS.',
+          'No Prompt de Comando (CMD, usuário padrão), verifique qual controlador de domínio está respondendo à estação e confirme se o compartilhamento SYSVOL está acessível sem erro de rede ou DNS.',
         command: 'nltest /dsgetdc:<dominio>',
+        commandId: 'nltest',
+        placeholderHint:
+          '<dominio>: informe o domínio interno da empresa (ex.: empresa.local), exibido em echo %USERDNSDOMAIN% ou no ipconfig /all.',
       },
       {
         title: 'Gerar relatório HTML completo de RSoP',
         visual: 'cmd-gpupdate',
         detail:
-          'Exporte o relatório consolidado de diretivas de computador e usuário para revisar precedência, ordem de vínculo e motivos de filtragem.',
+          'Abra o PowerShell como Administrador e exporte o relatório consolidado de diretivas de computador e usuário para revisar precedência, ordem de vínculo e motivos de filtragem.',
         command: 'gpresult /h "$env:TEMP\\gpo-relatorio.html" /f',
+        commandId: 'gpresult-html',
       },
       {
         title: 'Conferir OU, grupos de segurança e GPOs negadas',
         detail:
-          'Revise no resumo em texto a Unidade Organizacional (OU) atual do objeto, os grupos em que a conta participa e se a GPO esperada foi aplicada ou filtrada.',
+          'No Prompt de Comando (CMD, usuário padrão; execute como Administrador para incluir diretivas de computador), revise no resumo em texto a Unidade Organizacional (OU) atual do objeto, os grupos em que a conta participa e se a GPO esperada foi aplicada ou filtrada.',
         command: 'gpresult /r',
+        commandId: 'gpresult',
       },
       {
         title: 'Inspecionar o log operacional de Group Policy',
         visual: 'win-eventvwr',
         detail:
-          'Consulte os eventos recentes de aplicação de diretivas para detectar lentidão de link, falha de leitura no SYSVOL ou erro de extensão do lado do cliente (CSE).',
+          'No PowerShell (usuário padrão), consulte os eventos recentes de aplicação de diretivas para detectar lentidão de link, falha de leitura no SYSVOL ou erro de extensão do lado do cliente (CSE).',
         command:
           "Get-WinEvent -LogName 'Microsoft-Windows-GroupPolicy/Operational' -MaxEvents 20 | Select-Object TimeCreated, Id, LevelDisplayName, Message",
+        commandId: 'get-winevent-gpo',
       },
       {
         title: 'Executar atualização controlada de diretivas',
         visual: 'cmd-gpupdate',
         detail:
-          'Aplique a atualização das políticas de computador sem forçar reinicialização inesperada e confirme se a configuração entra em vigor.',
+          'Abra o Prompt de Comando (CMD) como Administrador e aplique a atualização das políticas de computador sem forçar reinicialização inesperada, confirmando se a configuração entra em vigor.',
         command: 'gpupdate /target:computer /wait:0',
+        commandId: 'gpupdate-computer',
       },
     ],
     validation: [
@@ -494,15 +540,19 @@ export const procedures: Procedure[] = [
         title: 'Validar alcance ao DC e horário do sistema',
         visual: 'cmd-nslookup',
         detail:
-          'Antes de intervir na confiança do domínio, confirme que o controlador de domínio é alcançável e que o relógio não está defasado em mais de 5 minutos.',
+          'No Prompt de Comando (CMD, usuário padrão), antes de intervir na confiança do domínio, confirme que o controlador de domínio é alcançável e que o relógio não está defasado em mais de 5 minutos.',
         command: 'nltest /dsgetdc:<dominio>',
+        commandId: 'nltest',
+        placeholderHint:
+          '<dominio>: informe o domínio interno da empresa (ex.: empresa.local), conforme o cadastro do Active Directory ou echo %USERDNSDOMAIN%.',
       },
       {
         title: 'Testar o canal seguro em modo somente leitura',
         visual: 'n2-ad-kerberos',
         detail:
-          'Verifique o status atual da relação de confiança sem alterar a senha da conta de computador para confirmar se o erro é de canal seguro quebrado.',
+          'Abra o PowerShell como Administrador e verifique o status atual da relação de confiança sem alterar a senha da conta de computador para confirmar se o erro é de canal seguro quebrado.',
         command: 'Test-ComputerSecureChannel -Verbose',
+        commandId: 'test-securechannel',
       },
       {
         title: 'Conferir integridade do objeto no Active Directory',
@@ -512,8 +562,9 @@ export const procedures: Procedure[] = [
       {
         title: 'Reparar o canal seguro mantendo ingresso no domínio',
         detail:
-          'Com credencial delegada de domínio, execute o reparo do canal seguro — ação segura que reestabelece a confiança sem perder perfil local nem exigir saída do domínio.',
+          'Abra o PowerShell como Administrador e, com credencial delegada de domínio, execute o reparo do canal seguro — ação segura que reestabelece a confiança sem perder perfil local nem exigir saída do domínio.',
         command: 'Test-ComputerSecureChannel -Repair -Credential (Get-Credential)',
+        commandId: 'test-securechannel-repair',
       },
       {
         title: 'Validar logs Netlogon e logon de domínio',
@@ -553,16 +604,18 @@ export const procedures: Procedure[] = [
         title: 'Coletar o estado atual de ingresso e PRT',
         visual: 'cmd-net-dsreg',
         detail:
-          'Execute o diagnóstico no contexto da sessão afetada e analise AzureAdJoined, DomainJoined, AzureAdPrt e a seção Diagnostic Data.',
+          'Abra o Prompt de Comando (CMD) na sessão do usuário afetado (sem executar como outro Administrador) e analise AzureAdJoined, DomainJoined, AzureAdPrt e a seção Diagnostic Data.',
         command: 'dsregcmd /status',
+        commandId: 'dsregcmd',
       },
       {
         title: 'Ler o log operacional de registro de dispositivo',
         visual: 'win-eventvwr',
         detail:
-          'Verifique erros recentes no canal User Device Registration (ex.: falha de certificado, erro TPM 80090016 ou bloqueio de conectividade na porta 443).',
+          'No PowerShell (usuário padrão), verifique erros recentes no canal User Device Registration (ex.: falha de certificado, erro TPM 80090016 ou bloqueio de conectividade na porta 443).',
         command:
           "Get-WinEvent -LogName 'Microsoft-Windows-User Device Registration/Admin' -MaxEvents 20 | Select-Object TimeCreated, Id, Message",
+        commandId: 'get-winevent-entra-registration',
       },
       {
         title: 'Validar relógio e exceções de inspeção SSL/proxy',
@@ -573,15 +626,17 @@ export const procedures: Procedure[] = [
       {
         title: 'Solicitar atualização controlada do PRT',
         detail:
-          'Quando o dispositivo estiver ingressado (AzureAdJoined : YES) mas sem token ativo (AzureAdPrt : NO), acione a renovação do PRT sem desvincular o equipamento.',
+          'No Prompt de Comando (CMD) na sessão do usuário afetado (sem executar como outro Administrador), quando o dispositivo estiver ingressado (AzureAdJoined : YES) mas sem token ativo (AzureAdPrt : NO), acione a renovação do PRT sem desvincular o equipamento.',
         command: 'dsregcmd /refreshprt',
+        commandId: 'dsregcmd-refreshprt',
       },
       {
         title: 'Revalidar status após bloqueio/desbloqueio da sessão',
         visual: 'cmd-net-dsreg',
         detail:
-          'Peça ao usuário para bloquear e desbloquear a tela (ou reiniciar a sessão) e execute novamente dsregcmd /status na sessão dele para confirmar AzureAdPrt : YES.',
+          'Peça ao usuário para bloquear e desbloquear a tela (ou reiniciar a sessão). Em seguida, abra o Prompt de Comando (CMD) na sessão do usuário afetado (sem executar como outro Administrador) e execute novamente dsregcmd /status para confirmar AzureAdPrt : YES.',
         command: 'dsregcmd /status',
+        commandId: 'dsregcmd',
       },
     ],
     validation: [
@@ -616,28 +671,34 @@ export const procedures: Procedure[] = [
         title: 'Consultar status atual do serviço de horário e fuso',
         visual: 'cmd-w32tm',
         detail:
-          'Verifique a fonte de tempo atual (Source), último sincronismo e se o fuso horário configurado em tzutil /g corresponde à localidade correta.',
+          'No Prompt de Comando (CMD, usuário padrão), verifique a fonte de tempo atual (Source), último sincronismo e se o fuso horário configurado em tzutil /g corresponde à localidade correta.',
         command: 'w32tm /query /status',
+        commandId: 'w32tm',
       },
       {
         title: 'Medir o desvio real em relação ao controlador de domínio',
         detail:
-          'Compare o relógio da estação diretamente com o controlador de domínio para confirmar se a diferença ultrapassa o limite tolerado pelo Kerberos.',
+          'No Prompt de Comando (CMD, usuário padrão), compare o relógio da estação diretamente com o controlador de domínio para confirmar se a diferença ultrapassa o limite tolerado pelo Kerberos.',
         command: 'w32tm /stripchart /computer:<controlador-de-dominio> /dataonly /samples:3',
+        commandId: 'w32tm-stripchart',
+        placeholderHint:
+          '<controlador-de-dominio>: use o FQDN ou hostname retornado por nltest /dsgetdc:<dominio> ou listado em Source no w32tm /query /status.',
       },
       {
         title: 'Validar execução do serviço W32Time',
         visual: 'cmd-services',
         detail:
-          'Confirme se o serviço Horário do Windows está em execução e configurado corretamente para sincronizar com a hierarquia do domínio (NT5DS).',
+          'No PowerShell (usuário padrão), confirme se o serviço Horário do Windows está em execução e configurado corretamente para sincronizar com a hierarquia do domínio (NT5DS).',
         command: 'Get-Service W32Time | Select-Object Name, Status, StartType',
+        commandId: 'get-service',
       },
       {
         title: 'Forçar ressincronização controlada com o domínio',
         visual: 'cmd-w32tm',
         detail:
-          'Execute a redescoberta e sincronização de tempo sem sobrescrever configurações gerenciadas por GPO.',
+          'Abra o Prompt de Comando (CMD) como Administrador e execute a redescoberta e sincronização de tempo sem sobrescrever configurações gerenciadas por GPO.',
         command: 'w32tm /resync /rediscover',
+        commandId: 'w32tm-resync',
       },
       {
         title: 'Verificar recorrência por bateria CMOS ou BIOS',
@@ -686,16 +747,18 @@ export const procedures: Procedure[] = [
       {
         title: 'Inventariar assinaturas locais e caminhos de arquivos PST',
         detail:
-          'Liste os arquivos de assinatura salvos localmente e anote o caminho completo de qualquer arquivo PST conectado para reanexá-los sem risco de perda.',
+          'No PowerShell, na sessão do usuário afetado (sem executar como outro Administrador), liste os arquivos de assinatura salvos localmente e anote o caminho completo de qualquer arquivo PST conectado para reanexá-los sem risco de perda.',
         command:
           'Get-ChildItem "$env:APPDATA\\Microsoft\\Signatures" -ErrorAction SilentlyContinue | Select-Object Name, LastWriteTime',
+        commandId: 'get-signatures',
       },
       {
         title: 'Abrir o gerenciador de perfis do Outlook',
         visual: 'win-outlook-office',
         detail:
-          'Feche o Outlook clássico. No Painel de Controle, abra Correio e selecione Mostrar Perfis. Preserve o perfil existente.',
+          'No Executar (Windows + R, usuário padrão), feche o Outlook clássico antes e rode o comando para abrir Correio e selecionar Mostrar Perfis. Preserve o perfil existente.',
         command: 'control mlcfg32.cpl',
+        commandId: 'mlcfg32',
       },
       {
         title: 'Criar novo perfil paralelo e configurar a conta',
@@ -740,8 +803,9 @@ export const procedures: Procedure[] = [
         title: 'Encerrar completamente o Microsoft Teams',
         visual: 'win-taskmgr',
         detail:
-          'Clique com o botão direito no ícone do Teams na bandeja do sistema, selecione "Sair" e confirme que nenhum processo ms-teams permanece em execução.',
+          'Clique com o botão direito no ícone do Teams na bandeja do sistema e selecione "Sair". Em seguida, no PowerShell (usuário padrão), confirme que nenhum processo ms-teams permanece em execução.',
         command: 'Get-Process ms-teams -ErrorAction SilentlyContinue | Select-Object Name, Id',
+        commandId: 'get-process-teams',
       },
       {
         title: 'Reparar ou redefinir o aplicativo pelo recurso oficial do Windows',
@@ -814,8 +878,9 @@ export const procedures: Procedure[] = [
       {
         title: 'Executar a redefinição oficial do cliente OneDrive',
         detail:
-          'Execute o reset oficial via Executar (Win + R) ou Prompt de Comando; o comando reconstrói o banco de sincronização local sem apagar documentos existentes.',
+          'No Executar (Windows + R) ou no Prompt de Comando (CMD), na sessão do usuário afetado (sem executar como outro Administrador), execute o reset oficial; o comando reconstrói o banco de sincronização local sem apagar documentos existentes.',
         command: '%LOCALAPPDATA%\\Microsoft\\OneDrive\\OneDrive.exe /reset',
+        commandId: 'onedrive-reset',
       },
       {
         title: 'Acompanhar reconexão e reconciliação completa',
@@ -843,7 +908,9 @@ export const procedures: Procedure[] = [
     platform: 'Nuvem/M365',
     estimatedMin: 15,
     privilege: 'Admin de Domínio / M365',
-    risk: 'Baixo',
+    risk: 'Moderado',
+    riskNote:
+      'Liberação de quarentena afeta a segurança do tenant — execute somente após confirmar cabeçalhos e legitimidade do remetente.',
     summary:
       'Analisa códigos SMTP em mensagens de devolução (NDR), executa rastreamento de mensagens no Exchange Online e avalia quarentena sem comprometer a segurança.',
     prerequisites: [
@@ -916,15 +983,17 @@ export const procedures: Procedure[] = [
         title: 'Verificar o serviço Intune Management Extension (IME)',
         visual: 'cmd-services',
         detail:
-          'Confirme se o agente responsável por aplicativos Win32 e scripts de remediação do Intune está em execução sem falhas.',
+          'No PowerShell (usuário padrão), confirme se o agente responsável por aplicativos Win32 e scripts de remediação do Intune está em execução sem falhas.',
         command: 'Get-Service IntuneManagementExtension | Select-Object Name, Status, StartType',
+        commandId: 'get-service',
       },
       {
         title: 'Validar estado de registro MDM e Entra ID',
         visual: 'cmd-net-dsreg',
         detail:
-          'Consulte o vínculo corporativo e confirme que há URLs MDM configuradas e PRT ativo para comunicação com o serviço Intune.',
+          'No Prompt de Comando (CMD), na sessão do usuário afetado (sem executar como outro Administrador), consulte o vínculo corporativo e confirme que há URLs MDM configuradas e PRT ativo para comunicação com o serviço Intune.',
         command: 'dsregcmd /status',
+        commandId: 'dsregcmd',
       },
       {
         title: 'Forçar sincronização MDM pelo Windows ou Portal da Empresa',
@@ -935,9 +1004,10 @@ export const procedures: Procedure[] = [
       {
         title: 'Coletar pacote de diagnóstico MDM se a falha persistir',
         detail:
-          'Caso a conformidade ou instalação de aplicativo não normalize após 15 minutos, gere o pacote oficial de logs MDM para análise pelo N3/Endpoint.',
+          'Caso a conformidade ou instalação de aplicativo não normalize após 15 minutos, abra o PowerShell como Administrador e gere o pacote oficial de logs MDM para análise pelo N3/Endpoint.',
         command:
-          'mdmdiagnosticstool.exe -area DeviceEnrollment;DeviceProvisioning;Autopilot -zip "$env:TEMP\\mdm-diag.zip"',
+          'mdmdiagnosticstool.exe -area "DeviceEnrollment;DeviceProvisioning;Autopilot" -zip "$env:TEMP\\mdm-diag.zip"',
+        commandId: 'mdmdiagnosticstool',
       },
     ],
     validation: [
@@ -952,12 +1022,12 @@ export const procedures: Procedure[] = [
   },
 
   // =========================================================================
-  // 4. WINDOWS AVANÇADO (N2) (5)
+  // 4. WINDOWS E SISTEMA (5)
   // =========================================================================
   {
     id: 'win-coleta-eventviewer-timestamp',
     title: 'Coleta correlacionada de logs no Event Viewer por timestamp',
-    specialty: 'Windows Avançado (N2)',
+    specialty: 'Windows e Sistema',
     tier: 'N2',
     platform: 'Windows',
     estimatedMin: 15,
@@ -975,16 +1045,18 @@ export const procedures: Procedure[] = [
         title: 'Confirmar data, hora e fuso da estação',
         visual: 'win-datetime',
         detail:
-          'Verifique o relógio local para garantir que o timestamp relatado pelo usuário esteja alinhado ao horário gravado no Visualizador de Eventos.',
+          'No PowerShell (usuário padrão), verifique o relógio local para garantir que o timestamp relatado pelo usuário esteja alinhado ao horário gravado no Visualizador de Eventos.',
         command: 'Get-Date',
+        commandId: 'get-date',
       },
       {
         title: 'Filtrar erros e alertas na janela exata do incidente',
         visual: 'win-eventvwr',
         detail:
-          'Extraia eventos críticos, erros e avisos dos logs System e Application limitados à janela recente da ocorrência para eliminar ruído.',
+          'Abra o PowerShell como Administrador (pode depender da política local para leitura completa) e extraia eventos críticos, erros e avisos dos logs System e Application limitados à janela recente da ocorrência para eliminar ruído.',
         command:
           "Get-WinEvent -FilterHashtable @{LogName='System','Application'; Level=1,2,3; StartTime=(Get-Date).AddMinutes(-30)} | Select-Object TimeCreated, LogName, ProviderName, Id, LevelDisplayName, Message -First 30",
+        commandId: 'get-winevent-window',
       },
       {
         title: 'Correlacionar eventos antecedentes à falha visível',
@@ -995,8 +1067,9 @@ export const procedures: Procedure[] = [
         title: 'Cruzar com o Monitor de Confiabilidade do Windows',
         visual: 'n2-resmon-minidump',
         detail:
-          'Abra a linha do tempo de estabilidade para verificar se o início das falhas coincide com atualização do Windows, driver recém-instalado ou novo software.',
+          'No Executar (Windows + R, usuário padrão), abra a linha do tempo de estabilidade para verificar se o início das falhas coincide com atualização do Windows, driver recém-instalado ou novo software.',
         command: 'perfmon /rel',
+        commandId: 'perfmon-rel',
       },
       {
         title: 'Consolidar recorte limpo de evidências',
@@ -1017,7 +1090,7 @@ export const procedures: Procedure[] = [
   {
     id: 'win-integridade-dism-sfc',
     title: 'Verificação de integridade do Windows com DISM e SFC',
-    specialty: 'Windows Avançado (N2)',
+    specialty: 'Windows e Sistema',
     tier: 'N2',
     platform: 'Windows',
     estimatedMin: 25,
@@ -1026,7 +1099,7 @@ export const procedures: Procedure[] = [
     summary:
       'Avalia e repara corrupção na imagem de componentes (WinSxS) e nos arquivos protegidos do Windows executando DISM antes do SFC na sequência recomendada.',
     prerequisites: [
-      'Mínimo de 10 GB livres na unidade C: e carregador conectado em notebooks.',
+      'Mínimo de 15 GB livres na unidade C: e carregador conectado em notebooks.',
       'Janela combinada com o usuário, evitando reinício brusco durante o reparo.',
       'Conectividade com Windows Update ou servidor WSUS corporativo caso o DISM precise baixar arquivos íntegros.',
     ],
@@ -1035,29 +1108,33 @@ export const procedures: Procedure[] = [
         title: 'Conferir espaço livre e descartar erro físico grave de disco',
         visual: 'win-storage-clean',
         detail:
-          'Verifique o espaço disponível na unidade C: e certifique-se de que não há falhas críticas de leitura/SMART no disco antes de iniciar reparos de arquivos.',
+          'No PowerShell (usuário padrão), verifique se há ao menos 15 GB livres na unidade C: e certifique-se de que não há falhas críticas de leitura/SMART no disco antes de iniciar reparos de arquivos.',
         command:
           "Get-PSDrive C | Select-Object Name, @{N='LivreGB';E={[math]::Round($_.Free/1GB,2)}}",
+        commandId: 'get-psdrive',
       },
       {
         title: 'Avaliar integridade do repositório WinSxS sem alterar arquivos',
         visual: 'cmd-dism-sfc',
         detail:
-          'Execute primeiro a varredura de integridade para confirmar se há corrupção reparável na imagem de componentes do Windows.',
+          'Abra o Prompt de Comando (CMD) como Administrador e execute primeiro a varredura de integridade para confirmar se há corrupção reparável na imagem de componentes do Windows.',
         command: 'DISM /Online /Cleanup-Image /ScanHealth',
+        commandId: 'dism-scanhealth',
       },
       {
         title: 'Restaurar a imagem de componentes quando necessário',
         detail:
-          'Se o ScanHealth apontar corrupção reparável (ou em falhas persistentes do Windows Update/serviços), execute o reparo do repositório WinSxS.',
+          'Abra o Prompt de Comando (CMD) como Administrador e, se o ScanHealth apontar corrupção reparável (ou em falhas persistentes do Windows Update/serviços), execute o reparo do repositório WinSxS.',
         command: 'DISM /Online /Cleanup-Image /RestoreHealth',
+        commandId: 'dism-restorehealth',
       },
       {
         title: 'Verificar e reparar arquivos protegidos do sistema',
         visual: 'cmd-dism-sfc',
         detail:
-          'Com o repositório saudável, rode o Verificador de Arquivos do Sistema para substituir binários corrompidos a partir da imagem íntegra.',
+          'No Prompt de Comando (CMD) como Administrador, com o repositório saudável, rode o Verificador de Arquivos do Sistema para substituir binários corrompidos a partir da imagem íntegra.',
         command: 'sfc /scannow',
+        commandId: 'sfc-dism',
       },
       {
         title: 'Registrar resultado e planejar reinicialização controlada',
@@ -1078,7 +1155,7 @@ export const procedures: Procedure[] = [
   {
     id: 'win-triagem-bsod-minidump',
     title: 'Triagem N2 de BSOD e coleta de Minidump para N3',
-    specialty: 'Windows Avançado (N2)',
+    specialty: 'Windows e Sistema',
     tier: 'N2',
     platform: 'Windows',
     estimatedMin: 20,
@@ -1096,25 +1173,28 @@ export const procedures: Procedure[] = [
         title: 'Extrair eventos BugCheck (1001) e Kernel-Power (41)',
         visual: 'win-eventvwr',
         detail:
-          'Consulte o log de Sistema para obter o código Stop exato, parâmetros de parada, horário e confirmação se o dump de memória foi gravado.',
+          'No PowerShell (usuário padrão), consulte o log de Sistema para obter o código Stop exato, parâmetros de parada, horário e confirmação se o dump de memória foi gravado.',
         command:
           "Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001,41} -MaxEvents 10 | Select-Object TimeCreated, Id, ProviderName, Message",
+        commandId: 'get-winevent-bsod',
       },
       {
         title: 'Localizar arquivos Minidump recentes',
         visual: 'n2-resmon-minidump',
         detail:
-          'Verifique a existência de arquivos .dmp recentes em C:\\Windows\\Minidump; se a pasta estiver vazia, confira em Propriedades do Sistema se o despejo de memória pequeno (256 KB) está habilitado.',
+          'Abra o PowerShell como Administrador e verifique a existência de arquivos .dmp recentes em C:\\Windows\\Minidump; se a pasta estiver vazia, confira em Propriedades do Sistema se o despejo de memória pequeno (256 KB) está habilitado.',
         command:
           'Get-ChildItem C:\\Windows\\Minidump -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object Name, Length, LastWriteTime',
+        commandId: 'get-minidump',
       },
       {
         title: 'Correlacionar atualizações e drivers recentes',
         visual: 'win-update',
         detail:
-          'Liste os pacotes de atualização mais recentes e verifique no Gerenciador de Dispositivos se houve instalação recente de driver de vídeo, rede, dock ou antivírus.',
+          'No PowerShell (usuário padrão), liste os pacotes de atualização mais recentes e verifique no Gerenciador de Dispositivos se houve instalação recente de driver de vídeo, rede, dock ou antivírus.',
         command:
           'Get-HotFix | Sort-Object InstalledOn -Descending | Select-Object -First 10 HotFixID, Description, InstalledOn',
+        commandId: 'get-hotfix',
       },
       {
         title: 'Testar estabilidade sem periféricos externos',
@@ -1141,7 +1221,7 @@ export const procedures: Procedure[] = [
   {
     id: 'win-migracao-troca-computador',
     title: 'Preparação segura de troca/migração de computador (backup + BitLocker)',
-    specialty: 'Windows Avançado (N2)',
+    specialty: 'Windows e Sistema',
     tier: 'N2',
     platform: 'Windows',
     estimatedMin: 30,
@@ -1171,15 +1251,17 @@ export const procedures: Procedure[] = [
         title: 'Verificar status e custódia da chave BitLocker',
         visual: 'win-bitlocker',
         detail:
-          'Confira o status da criptografia na estação antiga e assegure que a chave de recuperação correspondente está salva no Entra ID ou Active Directory antes de recolher o equipamento.',
+          'Abra o Prompt de Comando (CMD) como Administrador e confira o status da criptografia na estação antiga, assegurando que a chave de recuperação correspondente está salva no Entra ID ou Active Directory antes de recolher o equipamento.',
         command: 'manage-bde -status C:',
+        commandId: 'manage-bde',
       },
       {
         title: 'Documentar impressoras, unidades mapeadas e aplicativos',
         visual: 'win-printer-queue',
         detail:
-          'Exporte a lista de impressoras locais/rede, compartilhamentos e softwares específicos da função do usuário para conferência no computador substituto.',
+          'No PowerShell (usuário padrão), exporte a lista de impressoras locais/rede, compartilhamentos e softwares específicos da função do usuário para conferência no computador substituto.',
         command: 'Get-Printer | Select-Object Name, PortName, DriverName',
+        commandId: 'get-printer',
       },
       {
         title: 'Validar o novo computador e manter período de guarda do antigo',
@@ -1201,7 +1283,7 @@ export const procedures: Procedure[] = [
   {
     id: 'win-recuperacao-inicializacao-winre',
     title: 'Recuperação controlada de inicialização no WinRE',
-    specialty: 'Windows Avançado (N2)',
+    specialty: 'Windows e Sistema',
     tier: 'N2',
     platform: 'Windows',
     estimatedMin: 25,
@@ -1231,14 +1313,16 @@ export const procedures: Procedure[] = [
       {
         title: 'Inspecionar entradas de boot no Prompt do WinRE',
         detail:
-          'Se abrir o Prompt de Comando do WinRE, verifique a configuração do carregador de inicialização e a letra real atribuída ao volume do Windows (que pode diferir de C: nesse ambiente).',
+          'No Prompt de Comando do WinRE (já elevado), verifique a configuração do carregador de inicialização e a letra real atribuída ao volume do Windows (que pode diferir de C: nesse ambiente).',
         command: 'bcdedit /enum osloader',
+        commandId: 'bcdedit-enum',
       },
       {
         title: 'Consultar o log SrtTrail.txt para identificar a causa raiz',
         detail:
-          'Verifique a existência e o conteúdo final do log gerado pelo Reparo de Inicialização (ajustando a letra do volume do Windows conforme observado no WinRE) para apontar driver ou arquivo corrompido.',
+          'No Prompt de Comando do WinRE (já elevado), verifique a existência e o conteúdo final do log gerado pelo Reparo de Inicialização (ajustando a letra do volume do Windows conforme observado no WinRE) para apontar driver ou arquivo corrompido.',
         command: 'dir C:\\Windows\\System32\\Logfiles\\Srt\\SrtTrail.txt',
+        commandId: 'srttrail-check',
       },
       {
         title: 'Testar Modo de Segurança ou escalar preservando os dados',
@@ -1281,9 +1365,10 @@ export const procedures: Procedure[] = [
       {
         title: 'Coletar fabricante, modelo e Service Tag / Número de Série',
         detail:
-          'Consulte os identificadores pelo sistema operacional (ou pela etiqueta física/tela de BIOS caso o equipamento não carregue o Windows).',
+          'No Windows, abra o PowerShell (usuário padrão) e consulte os identificadores pelo sistema operacional (ou use a etiqueta física/tela de BIOS caso o equipamento não carregue o Windows).',
         command:
           'Get-CimInstance Win32_ComputerSystemProduct | Select-Object Vendor, Name, IdentifyingNumber',
+        commandId: 'get-cim-system',
       },
       {
         title: 'Acessar o diagnóstico pré-boot do fabricante',
@@ -1356,9 +1441,10 @@ export const procedures: Procedure[] = [
         title: 'Isolar a dock testando monitor e periféricos direto no notebook',
         visual: 'hw-laptop-bottom-ports',
         detail:
-          'Teste o carregador original e um monitor diretamente nas portas nativas do notebook e verifique se há dispositivos com erro reportado no Windows.',
+          'Teste o carregador original e um monitor diretamente nas portas nativas do notebook. No Windows, abra o PowerShell (usuário padrão) e verifique se há dispositivos com erro reportado.',
         command:
           "Get-PnpDevice -Class Display,USB,Monitor | Where-Object Status -ne 'OK' | Select-Object Class, FriendlyName, Status",
+        commandId: 'get-pnpdevice',
       },
       {
         title: 'Conferir necessidade de firmware ou driver homologado da dock',
@@ -1397,17 +1483,19 @@ export const procedures: Procedure[] = [
         title: 'Inventariar módulos de memória RAM instalados sem abrir o equipamento',
         visual: 'hw-ram-modules',
         detail:
-          'Consulte capacidade reconhecida por slot, fabricante e frequência para detectar se algum módulo deixou de ser reconhecido pelo sistema.',
+          'No Windows, abra o PowerShell (usuário padrão) e consulte capacidade reconhecida por slot, fabricante e frequência para detectar se algum módulo deixou de ser reconhecido pelo sistema.',
         command:
           "Get-CimInstance Win32_PhysicalMemory | Select-Object DeviceLocator, Manufacturer, @{N='GB';E={[math]::Round($_.Capacity/1GB,0)}}, Speed",
+        commandId: 'get-cim-ram',
       },
       {
         title: 'Consultar saúde e contadores SMART/confiabilidade do SSD',
         visual: 'hw-storage-drives',
         detail:
-          'Verifique estado de saúde, temperatura, erros acumulados de leitura/escrita e nível de desgaste (Wear) dos discos físicos NVMe ou SATA.',
+          'No Windows, abra o PowerShell como Administrador e verifique estado de saúde, temperatura, erros acumulados de leitura/escrita e nível de desgaste (Wear) dos discos físicos NVMe ou SATA.',
         command:
           'Get-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType, HealthStatus, OperationalStatus; Get-PhysicalDisk | Get-StorageReliabilityCounter | Select-Object DeviceId, Temperature, ReadErrorsTotal, WriteErrorsTotal, Wear',
+        commandId: 'get-physicaldisk-reliability',
       },
       {
         title: 'Executar teste de memória e armazenamento fora do sistema',
@@ -1478,7 +1566,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Imprimir página de teste diretamente pelo painel',
-        visual: 'win-print-prefs',
+        visual: 'hw-printer-body',
         detail:
           'Gere uma Página de Configuração/Qualidade pelo menu físico da impressora para validar mecânica de tração e qualidade do toner independentemente da rede ou driver.',
       },
@@ -1514,8 +1602,9 @@ export const procedures: Procedure[] = [
         title: 'Validar Wi-Fi corporativo e resolução DNS no macOS',
         visual: 'n2-macos-network',
         detail:
-          'Conecte o Mac ao SSID corporativo (verificando se o Endereço Wi-Fi Privado não conflita com controle NAC) e confirme os servidores DNS e domínio de busca ativos no Terminal.',
+          'Conecte o Mac ao SSID corporativo (verificando se o Endereço Wi-Fi Privado não conflita com controle NAC). No Terminal do macOS (usuário padrão, sem sudo), confirme os servidores DNS e domínio de busca ativos.',
         command: 'scutil --dns | head -n 40',
+        commandId: 'macos-scutil-dns',
       },
       {
         title: 'Confirmar conectividade básica e relógio automático',
@@ -1530,8 +1619,9 @@ export const procedures: Procedure[] = [
       {
         title: 'Configurar impressora corporativa via IPP/AirPrint',
         detail:
-          'Em Ajustes do Sistema → Impressoras e Scanners, adicione a impressora por IP usando protocolo IPP (Internet Printing Protocol) ou driver homologado do fabricante e confira a fila no Terminal.',
+          'Em Ajustes do Sistema → Impressoras e Scanners, adicione a impressora por IP usando protocolo IPP (Internet Printing Protocol) ou driver homologado do fabricante. No Terminal do macOS (usuário padrão, sem sudo), confira a fila configurada.',
         command: 'lpstat -p -d',
+        commandId: 'macos-lpstat',
       },
       {
         title: 'Realizar validação fim a fim com o usuário',
@@ -1575,33 +1665,42 @@ export const procedures: Procedure[] = [
         title: 'Conferir estado das interfaces e endereçamento IP',
         visual: 'n2-linux-network',
         detail:
-          'Verifique se a interface física ou Wi-Fi está conectada no NetworkManager e se possui endereço IPv4/IPv6 válido atribuído.',
+          'No Terminal Linux (Bash, usuário padrão), verifique se a interface física ou Wi-Fi está conectada no NetworkManager e se possui endereço IPv4/IPv6 válido atribuído.',
         command: 'nmcli device status && ip -br addr',
+        commandId: 'linux-nmcli-ip',
       },
       {
         title: 'Inspecionar tabela de roteamento',
         detail:
-          'Confirme a existência de rota padrão (default via) apontando para o gateway correto e rotas adicionais para redes corporativas ou VPN.',
+          'No Terminal Linux (Bash, usuário padrão), confirme a existência de rota padrão (default via) apontando para o gateway correto e rotas adicionais para redes corporativas ou VPN.',
         command: 'ip route show',
+        commandId: 'linux-ip-route',
       },
       {
         title: 'Consultar servidores DNS e domínios de busca ativos',
         detail:
-          'Analise quais servidores DNS estão associados a cada interface no systemd-resolved (ou verifique /etc/resolv.conf em sistemas sem resolved).',
+          'No Terminal Linux (Bash, usuário padrão), analise quais servidores DNS estão associados a cada interface no systemd-resolved (ou verifique /etc/resolv.conf em sistemas sem resolved).',
         command: 'resolvectl status',
+        commandId: 'linux-resolvectl',
       },
       {
         title: 'Testar resolução de nomes internos e externos',
         visual: 'n2-linux-network',
         detail:
-          'Valide a tradução do FQDN corporativo diretamente pelo resolvedor do sistema para detectar falha de sufixo DNS ou servidor inacessível.',
+          'No Terminal Linux (Bash, usuário padrão), valide a tradução do FQDN corporativo diretamente pelo resolvedor do sistema para detectar falha de sufixo DNS ou servidor inacessível.',
         command: 'resolvectl query <servidor.empresa.local>',
+        commandId: 'linux-resolvectl-query',
+        placeholderHint:
+          '<servidor.empresa.local>: substitua pelo FQDN interno ou endereço do serviço afetado que falhou na resolução de nomes.',
       },
       {
         title: 'Validar alcance ao gateway e registrar evidências',
         detail:
-          'Teste a resposta do gateway com ping controlado (-c 4) e confirme portas de escuta locais (ss -tulpn) quando o host atuar como serviço, registrando o ponto exato da falha.',
+          'No Terminal Linux (Bash, usuário padrão), teste a resposta do gateway com ping controlado (-c 4) e confirme portas de escuta locais (ss -tulpn) quando o host atuar como serviço, registrando o ponto exato da falha.',
         command: 'ping -c 4 <gateway>',
+        commandId: 'ping-linux',
+        placeholderHint:
+          '<gateway>: use o IPv4 listado após default via na saída do comando ip route show.',
       },
     ],
     validation: [
@@ -1622,7 +1721,9 @@ export const procedures: Procedure[] = [
     platform: 'Linux',
     estimatedMin: 15,
     privilege: 'Administrador local',
-    risk: 'Baixo',
+    risk: 'Moderado',
+    riskNote:
+      'Estação ou serviço isolado: impacto breve; em host compartilhado ou servidor de produção, reinicie serviços apenas em janela aprovada.',
     summary:
       'Localiza unidades falhas no systemd, lê erros recentes filtrados por serviço e janela de tempo no journalctl e valida reinício controlado quando autorizado.',
     prerequisites: [
@@ -1635,33 +1736,44 @@ export const procedures: Procedure[] = [
         title: 'Listar unidades em estado de falha no sistema',
         visual: 'n2-linux-systemd',
         detail:
-          'Obtenha uma visão rápida de todos os serviços systemd que falharam desde o último boot para identificar dependências quebradas.',
+          'No Terminal Linux (Bash, usuário padrão), obtenha uma visão rápida de todos os serviços systemd que falharam desde o último boot para identificar dependências quebradas.',
         command: 'systemctl --failed',
+        commandId: 'linux-systemctl-failed',
       },
       {
         title: 'Inspecionar status detalhado da unidade alvo',
         detail:
-          'Verifique estado atual, PID, código de saída (ExecMainStatus), consumo de memória e caminho do arquivo de unidade.',
+          'No Terminal Linux (Bash, usuário padrão), verifique estado atual, PID, código de saída (ExecMainStatus), consumo de memória e caminho do arquivo de unidade.',
         command: 'systemctl status <servico> --no-pager',
+        commandId: 'linux-systemctl-status',
+        placeholderHint:
+          '<servico>: nome exato da unidade exibida em systemctl --failed (ex.: nginx, cups, sshd).',
       },
       {
         title: 'Consultar logs do serviço filtrados por janela de tempo',
         visual: 'n2-linux-systemd',
         detail:
-          'Leia o histórico recente da unidade no boot atual para capturar a mensagem exata de erro de configuração, permissão ou porta em uso.',
+          'No Terminal Linux (Bash; pode exigir sudo ou grupo systemd-journal), leia o histórico recente da unidade no boot atual para capturar a mensagem exata de erro de configuração, permissão ou porta em uso.',
         command: 'journalctl -u <servico> -b --since "30 min ago" --no-pager',
+        commandId: 'linux-journalctl-unit-since',
+        placeholderHint:
+          '<servico>: mesmo nome exato da unidade consultada no passo anterior (ex.: nginx, cups, sshd).',
       },
       {
         title: 'Verificar erros críticos do sistema ou OOM Killer',
         detail:
-          'Cheque se o kernel encerrou o processo por falta de memória ou falha de armazenamento na mesma janela de horário.',
+          'No Terminal Linux (Bash; pode exigir sudo ou grupo systemd-journal), cheque se o kernel encerrou o processo por falta de memória ou falha de armazenamento na mesma janela de horário.',
         command: 'journalctl -p err -b --since "1 hour ago" --no-pager',
+        commandId: 'linux-journalctl-err',
       },
       {
         title: 'Executar reinício controlado e confirmar estabilidade',
         detail:
-          'Se aprovado e após confirmar que não há erro de sintaxe de configuração, reinicie o serviço (sudo systemctl restart <servico>) e revalide imediatamente o status e os novos logs.',
-        command: 'systemctl status <servico> --no-pager',
+          'No Terminal Linux (Bash) com sudo (Administrador), após aprovação e validação de que não há erro de sintaxe de configuração, reinicie o serviço e confira imediatamente o status e os novos logs.',
+        command: 'sudo systemctl restart <servico> && systemctl status <servico> --no-pager',
+        commandId: 'linux-systemctl-restart',
+        placeholderHint:
+          '<servico>: nome exato da unidade systemd validada nos passos anteriores (substitua nas duas ocorrências).',
       },
     ],
     validation: [
@@ -1693,26 +1805,30 @@ export const procedures: Procedure[] = [
       {
         title: 'Avaliar CPU, carga média, RAM e processos ofensores',
         detail:
-          'Consulte uso de memória física, swap, load average e os processos com maior consumo momentâneo de CPU/RAM.',
+          'No Terminal Linux (Bash, usuário padrão), consulte uso de memória física, swap, load average e os processos com maior consumo momentâneo de CPU/RAM.',
         command: 'free -h && uptime && ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu | head -n 12',
+        commandId: 'linux-free-uptime-ps',
       },
       {
         title: 'Conferir ocupação de espaço e esgotamento de inodes',
         detail:
-          'Analise tanto o percentual de blocos livres quanto o uso de inodes, pois partições com inodes em 100% impedem gravação mesmo com GB livres.',
+          'No Terminal Linux (Bash, usuário padrão), analise tanto o percentual de blocos livres quanto o uso de inodes, pois partições com inodes em 100% impedem gravação mesmo com GB livres.',
         command: 'df -hT && df -ih',
+        commandId: 'linux-df-inodes',
       },
       {
         title: 'Mapear diretórios que mais consomem espaço na partição cheia',
         detail:
-          'Identifique os maiores diretórios sem atravessar outros pontos de montagem (-x) para localizar logs crescentes, caches ou arquivos temporários.',
+          'No Terminal Linux (Bash) com sudo (Administrador), identifique os maiores diretórios sem atravessar outros pontos de montagem (-x) para localizar logs crescentes, caches ou arquivos temporários.',
         command: 'sudo du -xh --max-depth=1 /var | sort -hr | head -n 15',
+        commandId: 'linux-du-var',
       },
       {
         title: 'Aplicar retenção segura nos logs do systemd journal',
         detail:
-          'Verifique o volume ocupado pelo journal e reduza apenas arquivos rotacionados antigos utilizando o mecanismo oficial do journalctl.',
+          'No Terminal Linux (Bash) com sudo (Administrador), verifique o volume ocupado pelo journal e reduza apenas arquivos rotacionados antigos utilizando o mecanismo oficial do journalctl.',
         command: 'journalctl --disk-usage && sudo journalctl --vacuum-time=14d',
+        commandId: 'linux-journalctl-vacuum',
       },
       {
         title: 'Limpar somente cache oficial de pacotes quando necessário',
@@ -1749,21 +1865,30 @@ export const procedures: Procedure[] = [
       {
         title: 'Conferir identidade e grupos efetivos do usuário',
         detail:
-          'Valide UID, GID e todos os grupos vinculados à conta, lembrando que inclusões recentes em grupos exigem abertura de nova sessão/logon.',
+          'No Terminal Linux (Bash, usuário padrão), valide UID, GID e todos os grupos vinculados à conta, lembrando que inclusões recentes em grupos exigem abertura de nova sessão/logon.',
         command: 'id <usuario>',
+        commandId: 'linux-id-user',
+        placeholderHint:
+          '<usuario>: informe o login (username) Linux afetado pelo erro de permissão, conforme o chamado.',
       },
       {
         title: 'Auditar permissões em toda a árvore até o recurso',
         visual: 'n2-linux-cups-perm',
         detail:
-          'Verifique o bit de travessia (x) e a propriedade em cada diretório pai do caminho, pois uma pasta intermediária restrita bloqueia o acesso mesmo que o arquivo final esteja liberado.',
+          'No Terminal Linux (Bash, usuário padrão), verifique o bit de travessia (x) e a propriedade em cada diretório pai do caminho, pois uma pasta intermediária restrita bloqueia o acesso mesmo que o arquivo final esteja liberado.',
         command: 'namei -l <caminho-do-arquivo>',
+        commandId: 'linux-namei',
+        placeholderHint:
+          '<caminho-do-arquivo>: caminho absoluto completo (iniciado por /) do arquivo ou diretório que retornou permissão negada.',
       },
       {
         title: 'Verificar permissões detalhadas e ACLs estendidas',
         detail:
-          'Confira proprietário, grupo e modo do item; se houver o símbolo "+" nas permissões, inspecione também a lista de controle de acesso estendida (ACL).',
+          'No Terminal Linux (Bash, usuário padrão), confira proprietário, grupo e modo do item; se houver o símbolo "+" nas permissões, inspecione também a lista de controle de acesso estendida (ACL).',
         command: 'ls -la <caminho> && getfacl <caminho>',
+        commandId: 'linux-ls-getfacl',
+        placeholderHint:
+          '<caminho>: mesmo caminho absoluto completo do arquivo ou diretório do passo anterior (substitua nas duas ocorrências).',
       },
       {
         title: 'Aplicar apenas o privilégio mínimo necessário',
@@ -1794,7 +1919,9 @@ export const procedures: Procedure[] = [
     platform: 'Linux',
     estimatedMin: 12,
     privilege: 'Administrador local',
-    risk: 'Baixo',
+    risk: 'Moderado',
+    riskNote:
+      'Estação local: impacto restrito à fila; em servidor CUPS compartilhado, cancele apenas o trabalho afetado sem reiniciar o daemon em horário crítico.',
     summary:
       'Verifica o daemon CUPS, estado das filas, trabalhos pendentes e logs de erro de impressão no Linux sem descartar documentos de terceiros.',
     prerequisites: [
@@ -1807,27 +1934,33 @@ export const procedures: Procedure[] = [
         title: 'Verificar se o serviço CUPS está ativo',
         visual: 'n2-linux-systemd',
         detail:
-          'Confirme que o daemon de impressão está rodando no systemd sem travamentos ou erros de inicialização.',
+          'No Terminal Linux (Bash, usuário padrão), confirme que o daemon de impressão está rodando no systemd sem travamentos ou erros de inicialização.',
         command: 'systemctl status cups --no-pager',
+        commandId: 'linux-systemctl',
       },
       {
         title: 'Listar filas, impressora padrão, URIs e status',
         visual: 'n2-linux-cups-perm',
         detail:
-          'Verifique se a fila está habilitada (idle/printing) ou pausada/desabilitada, além de conferir o endereço IPP/LPD/Socket configurado.',
+          'No Terminal Linux (Bash, usuário padrão), verifique se a fila está habilitada (idle/printing) ou pausada/desabilitada, além de conferir o endereço IPP/LPD/Socket configurado.',
         command: 'lpstat -p -d -v',
+        commandId: 'linux-lpstat',
       },
       {
         title: 'Consultar documentos presos na fila afetada',
         detail:
-          'Liste os trabalhos pendentes identificando dono, ID e tamanho para distinguir um documento corrompido do usuário de trabalhos legítimos de outros colegas.',
+          'No Terminal Linux (Bash, usuário padrão), liste os trabalhos pendentes identificando dono, ID e tamanho para distinguir um documento corrompido do usuário de trabalhos legítimos de outros colegas.',
         command: 'lpstat -o <nome-da-fila>',
+        commandId: 'linux-lpstat-jobs',
+        placeholderHint:
+          '<nome-da-fila>: nome exato da fila exibido após printer na saída do comando lpstat -p -d -v.',
       },
       {
         title: 'Analisar erros recentes nos logs do CUPS',
         detail:
-          'Consulte as últimas mensagens do serviço para detectar falha de filtro/PPD, autenticação rejeitada ou impressora inacessível na rede.',
+          'No Terminal Linux (Bash; pode exigir sudo ou grupo systemd-journal), consulte as últimas mensagens do serviço para detectar falha de filtro/PPD, autenticação rejeitada ou impressora inacessível na rede.',
         command: 'journalctl -u cups -n 30 --no-pager',
+        commandId: 'linux-journalctl-cups',
       },
       {
         title: 'Liberar apenas o trabalho travado e reativar a fila',
@@ -1942,8 +2075,9 @@ export const procedures: Procedure[] = [
       {
         title: 'Encerrar sessões técnicas e limpar a área de transferência',
         detail:
-          'Ao concluir o atendimento, feche portais administrativos e terminais elevados abertos, limpe a área de transferência caso algum dado sensível tenha sido copiado e oriente bloquear a tela (Win + L) se o usuário sair da mesa.',
+          'Ao concluir o atendimento, feche portais administrativos e terminais elevados abertos, oriente bloquear a tela (Win + L) se o usuário sair da mesa e, no Windows, abra o PowerShell (usuário padrão) para limpar a área de transferência caso algum dado sensível tenha sido copiado.',
         command: 'Set-Clipboard -Value $null',
+        commandId: 'set-clipboard-clear',
       },
     ],
     validation: [
@@ -1993,8 +2127,9 @@ export const procedures: Procedure[] = [
       {
         title: 'Auditar status do BitLocker e identificar o gatilho do pedido',
         detail:
-          'Após o logon, verifique o status de proteção e os protetores do volume C:, investigando se o disparo ocorreu por atualização de BIOS/firmware, alteração de ordem de boot ou dock conectada.',
+          'Após o logon, abra o Prompt de Comando (CMD) como Administrador e verifique o status de proteção e os protetores do volume C:, investigando se o disparo ocorreu por atualização de BIOS/firmware, alteração de ordem de boot ou dock conectada.',
         command: 'manage-bde -status C:',
+        commandId: 'manage-bde',
       },
       {
         title: 'Confirmar estabilidade e rotação de chave conforme política',
@@ -2038,17 +2173,21 @@ export const procedures: Procedure[] = [
       {
         title: 'Calcular hash SHA-256 e validar assinatura digital do binário',
         detail:
-          'Extraia a impressão digital criptográfica e o certificado de assinatura do arquivo legítimo (quando acessível) para validação objetiva pela equipe de Segurança.',
+          'No PowerShell (usuário padrão), extraia a impressão digital criptográfica e o certificado de assinatura do arquivo legítimo (quando acessível) para validação objetiva pela equipe de Segurança.',
         command:
           'Get-FileHash -Path "<caminho-do-arquivo>" -Algorithm SHA256; Get-AuthenticodeSignature -FilePath "<caminho-do-arquivo>" | Select-Object Status, SignerCertificate',
+        commandId: 'get-filehash-signature',
+        placeholderHint:
+          '<caminho-do-arquivo>: caminho completo do executável ou DLL legítima identificado no passo anterior (substitua nas duas ocorrências mantendo as aspas).',
       },
       {
         title: 'Coletar histórico recente de detecções sem alterar políticas',
         visual: 'win-defender',
         detail:
-          'Extraia os eventos de detecção do Microsoft Defender (ou status/ID de alerta do agente EDR corporativo) correlacionados ao horário do bloqueio.',
+          'Abra o PowerShell como Administrador (pode depender da política do Defender/EDR) e extraia os eventos de detecção do Microsoft Defender correlacionados ao horário do bloqueio.',
         command:
           'Get-MpThreatDetection | Select-Object -First 10 InitialDetectionTime, ProcessName, Resources, ActionSuccess',
+        commandId: 'get-mpthreatdetection',
       },
       {
         title: 'Documentar impacto de desempenho quando não houver bloqueio explícito',
@@ -2144,27 +2283,33 @@ export const procedures: Procedure[] = [
         title: 'Ler BSSID, canal, tipo de rádio e percentual real de sinal',
         visual: 'cmd-wlan',
         detail:
-          'Execute o comando abaixo e anote SSID, BSSID (MAC do AP), Canal (1–13 = 2,4 GHz congestionado; 36+ = 5/6 GHz) e Sinal (%) — não confie apenas nos ícones visuais de barra do Windows.',
+          'No Prompt de Comando (CMD, usuário padrão), anote SSID, BSSID (MAC do AP), Canal (1–13 = 2,4 GHz congestionado; 36+ = 5/6 GHz) e Sinal (%) — não confie apenas nos ícones visuais de barra do Windows.',
         command: 'netsh wlan show interfaces',
+        commandId: 'netsh-wlan',
       },
       {
         title: 'Medir perda de pacotes e jitter até o gateway local',
         visual: 'cmd-ping',
         detail:
-          'Dispare 10 pacotes até o gateway padrão: picos acima de 50 ms ou perda acima de 1% já no primeiro salto local provam degradação no enlace sem fio antes da internet.',
+          'No Prompt de Comando (CMD, usuário padrão), dispare 10 pacotes até o gateway padrão: picos acima de 50 ms ou perda acima de 1% já no primeiro salto local provam degradação no enlace sem fio antes da internet.',
         command: 'ping <gateway> -n 10',
+        commandId: 'ping',
+        placeholderHint:
+          '<gateway>: use o IPv4 listado em Gateway Padrão na saída do comando ipconfig.',
       },
       {
         title: 'Validar comportamento de roaming ao trocar de sala',
         detail:
-          'Se a queda ocorre ao circular pelo escritório, rode netsh wlan show interfaces na sala A, caminhe até a sala B e rode novamente para ver se o BSSID trocou ou ficou preso a um AP distante (sticky client).',
+          'Se a queda ocorre ao circular pelo escritório, no Prompt de Comando (CMD, usuário padrão), rode netsh wlan show interfaces na sala A, caminhe até a sala B e rode novamente para ver se o BSSID trocou ou ficou preso a um AP distante (sticky client).',
         command: 'netsh wlan show interfaces',
+        commandId: 'netsh-wlan',
       },
       {
         title: 'Comparar com outro equipamento ou cabo na mesma mesa',
         detail:
-          'Compare o sinal e o ping com um segundo dispositivo autorizado no mesmo ponto (ou teste cabo Ethernet na estação) para isolar cobertura de AP de driver/placa Wi-Fi deste notebook.',
+          'Compare o sinal e o ping com um segundo dispositivo autorizado no mesmo ponto (ou teste cabo Ethernet na estação). No PowerShell (usuário padrão), confira o adaptador ativo e o link negociado para isolar cobertura de AP de driver/placa Wi-Fi deste notebook.',
         command: 'Get-NetAdapter',
+        commandId: 'get-netadapter',
       },
       {
         title: 'Conferir MAC aleatório e montar evidência para Redes',
@@ -2208,8 +2353,11 @@ export const procedures: Procedure[] = [
         title: 'Confirmar alcance a um Controlador de Domínio pela VPN/LAN',
         visual: 'n2-ad-kerberos',
         detail:
-          'Antes de tentar atualizar a senha em cache ou renovar grupos, valide que a estação alcança de fato um DC ativo.',
-        command: 'nltest /dsgetdc:empresa.local',
+          'No Prompt de Comando (CMD, usuário padrão), antes de tentar atualizar a senha em cache ou renovar grupos, valide que a estação alcança de fato um DC ativo.',
+        command: 'nltest /dsgetdc:<dominio>',
+        commandId: 'nltest',
+        placeholderHint:
+          '<dominio>: informe o domínio interno da empresa (ex.: empresa.local), exibido em echo %USERDNSDOMAIN% ou em Sufixo DNS Primário no ipconfig /all.',
       },
       {
         title: 'Atualizar o cache local via bloqueio/desbloqueio (Win + L)',
@@ -2219,15 +2367,17 @@ export const procedures: Procedure[] = [
       {
         title: 'Auditar os grupos ativos no token da sessão atual',
         detail:
-          'Para acessos recém-liberados em pastas ou sistemas, confira se o novo grupo já consta no token; se não aparecer, oriente salvar os arquivos e fazer logoff/logon completo conectado à rede/VPN.',
+          'Para acessos recém-liberados em pastas ou sistemas, abra o Prompt de Comando (CMD) na sessão do usuário afetado (sem executar como outro Administrador) e confira se o novo grupo já consta no token; se não aparecer, oriente salvar os arquivos e fazer logoff/logon completo conectado à rede/VPN.',
         command: 'whoami /groups',
+        commandId: 'whoami',
       },
       {
         title: 'Revisar credenciais salvas antigas para evitar bloqueios',
         visual: 'win-credman',
         detail:
-          'Liste entradas salvas no Cofre do Windows e remova com o titular qualquer credencial corporativa anterior à troca de senha (servidores SMB, RDP, proxy ou Office).',
+          'No Prompt de Comando (CMD) na sessão do usuário afetado (sem executar como outro Administrador), liste entradas salvas no Cofre do Windows e remova com o titular qualquer credencial corporativa anterior à troca de senha (servidores SMB, RDP, proxy ou Office).',
         command: 'cmdkey /list',
+        commandId: 'cmdkey',
       },
     ],
     validation: [
@@ -2270,21 +2420,24 @@ export const procedures: Procedure[] = [
       {
         title: 'Isolar suplementos COM no Outlook Clássico com Modo Seguro',
         detail:
-          'Caso o Outlook Clássico esteja travando ou lento, feche o processo OUTLOOK.EXE e abra em Modo de Segurança para separar suplemento problemático de arquivo .ost corrompido.',
+          'Caso o Outlook Clássico esteja travando ou lento, feche o processo OUTLOOK.EXE e, no Executar (Windows + R, usuário padrão), abra em Modo de Segurança para separar suplemento problemático de arquivo .ost corrompido.',
         command: 'outlook /safe',
+        commandId: 'app-safe-mode',
       },
       {
         title: 'Checar espaço em C: e teto de 50 GB do arquivo .ost',
         detail:
-          'Confira o espaço livre em C: e o tamanho do arquivo .ost em %localappdata%\\Microsoft\\Outlook: acima de 45 GB, reduza a janela do Modo Cache (ex.: 6–12 meses) e desmarque “Baixar pastas compartilhadas”.',
+          'No PowerShell (usuário padrão), confira o espaço livre em C: e verifique também o tamanho do arquivo .ost em %localappdata%\\Microsoft\\Outlook: acima de 45 GB, reduza a janela do Modo Cache (ex.: 6–12 meses) e desmarque “Baixar pastas compartilhadas”.',
         command: 'Get-Volume',
+        commandId: 'get-volume',
       },
       {
         title: 'Validar SSO/OAuth2 em loops de senha persistentes',
         visual: 'cmd-net-dsreg',
         detail:
-          'Se o problema for pedido contínuo de senha ou janela branca fechando, valide o estado do Primary Refresh Token na sessão do titular antes de recriar perfil.',
+          'Se o problema for pedido contínuo de senha ou janela branca fechando, abra o Prompt de Comando (CMD) na sessão do usuário afetado (sem executar como outro Administrador) e valide o estado do Primary Refresh Token antes de recriar perfil.',
         command: 'dsregcmd /status',
+        commandId: 'dsregcmd',
       },
     ],
     validation: [
@@ -2300,7 +2453,7 @@ export const procedures: Procedure[] = [
   {
     id: 'win-recuperacao-perfil-temporario',
     title: 'Recuperação segura de Perfil Temporário (C:\\Users\\TEMP) preservando dados',
-    specialty: 'Windows Avançado (N2)',
+    specialty: 'Windows e Sistema',
     tier: 'N1',
     platform: 'Windows',
     estimatedMin: 15,
@@ -2317,8 +2470,9 @@ export const procedures: Procedure[] = [
         title: 'Confirmar se a sessão atual está carregada em C:\\Users\\TEMP',
         visual: 'win-temp-profile',
         detail:
-          'Execute o comando abaixo na sessão do usuário: se retornar C:\\Users\\TEMP (ou TEMP.<DOMINIO>), o Windows falhou ao carregar o perfil original e qualquer arquivo salvo agora será apagado no logoff.',
+          'No Prompt de Comando (CMD) na sessão do usuário afetado (sem executar como outro Administrador), execute o comando abaixo: se retornar C:\\Users\\TEMP (ou TEMP.<DOMINIO>), o Windows falhou ao carregar o perfil original e qualquer arquivo salvo agora será apagado no logoff.',
         command: 'echo %USERPROFILE%',
+        commandId: 'echo-userprofile',
       },
       {
         title: 'Interromper salvamentos locais e resgatar arquivos novos da sessão TEMP',
@@ -2335,8 +2489,9 @@ export const procedures: Procedure[] = [
         title: 'Coletar eventos do User Profile Service antes do reinício limpo',
         visual: 'win-eventvwr',
         detail:
-          'Abra o Visualizador de Eventos › Logs do Windows › Aplicativo e filtre por origem “User Profile Service” (IDs 1500, 1511, 1515) para registrar a causa exata do bloqueio do perfil.',
+          'No Executar (Windows + R, usuário padrão; pode exigir Administrador para logs restritos), abra o Visualizador de Eventos › Logs do Windows › Aplicativo e filtre por origem “User Profile Service” (IDs 1500, 1511, 1515) para registrar a causa exata do bloqueio do perfil.',
         command: 'eventvwr.msc',
+        commandId: 'eventvwr-msc',
       },
       {
         title: 'Executar um único reinício limpo ou acionar N2 para ProfileList (.bak)',
@@ -2362,7 +2517,9 @@ export const procedures: Procedure[] = [
     platform: 'Windows',
     estimatedMin: 12,
     privilege: 'Administrador local',
-    risk: 'Baixo',
+    risk: 'Moderado',
+    riskNote:
+      'Estação local: impacto controlado na fila do usuário; em servidor de impressão compartilhado, nunca altere ou reinicie Spooler sem janela aprovada.',
     summary:
       'Elimina quedas recorrentes de impressoras de rede presas em “Offline” substituindo descoberta WSD instável por porta Standard TCP/IP (ou fila oficial do servidor) e validando o Spooler local.',
     prerequisites: [
@@ -2374,28 +2531,33 @@ export const procedures: Procedure[] = [
         title: 'Auditar fila, status e porta configurada no Windows',
         visual: 'win-printer-queue',
         detail:
-          'Liste as filas instaladas e verifique se PortName começa com “WSD-” ou aponta para um IP antigo diferente da Página de Configuração física.',
+          'No PowerShell (usuário padrão), liste as filas instaladas e verifique se PortName começa com “WSD-” ou aponta para um IP antigo diferente da Página de Configuração física.',
         command: 'Get-Printer | Select-Object Name, PrinterStatus, PortName',
+        commandId: 'get-printer',
       },
       {
         title: 'Confirmar alcance real da estação até o IP atual na porta 9100',
-        visual: 'cmd-ping',
+        visual: 'cmd-tnc',
         detail:
-          'Valide se o IP exibido na folha de status da impressora responde na porta TCP 9100 (RAW) ou 631 (IPP) e abre o painel Web (EWS) no navegador.',
+          'No PowerShell (usuário padrão), valide se o IP exibido na folha de status da impressora responde na porta TCP 9100 (RAW) ou 631 (IPP) e abre o painel Web (EWS) no navegador.',
         command: 'Test-NetConnection -ComputerName <ip-impressora> -Port 9100',
+        commandId: 'test-netconnection-printer-9100',
+        placeholderHint:
+          '<ip-impressora>: use o endereço IPv4 impresso na Página de Configuração / Status de Rede física da impressora.',
       },
       {
         title: 'Conferir serviço Spooler local e modo Offline na fila',
         visual: 'win-services-spooler',
         detail:
-          'Valide se o serviço Spooler está Running e desmarque “Usar impressora offline” e “Pausar impressão” no menu da fila (cancelando apenas jobs travados do próprio usuário).',
+          'No PowerShell (usuário padrão), valide se o serviço Spooler está Running e desmarque “Usar impressora offline” e “Pausar impressão” no menu da fila (cancelando apenas jobs travados do próprio usuário).',
         command: 'Get-Service Spooler',
+        commandId: 'get-service',
       },
       {
         title: 'Migrar de WSD para fila oficial do servidor ou porta Standard TCP/IP',
         visual: 'win-print-prefs',
         detail:
-          'Se a empresa usa servidor de impressão (\\\\servidor\\fila), remova a fila WSD e mapeie a fila oficial; em impressão direta autorizada, aponte para porta Standard TCP/IP no IP atual e use o driver universal do fabricante.',
+          'Se a empresa usa servidor de impressão ou Pull Print (\\\\servidor\\fila), remova a fila WSD e mapeie a fila oficial. Em impressão direta autorizada, abra Configurações › Bluetooth e dispositivos › Impressoras e scanners › selecione a impressora › Propriedades da impressora › aba Portas › Adicionar Porta › Standard TCP/IP Port › Nova Porta, informe o IPv4 da Página de Configuração e selecione o driver universal do fabricante.',
       },
       {
         title: 'Solicitar reserva DHCP quando o IP muda após queda de energia',
@@ -2432,32 +2594,36 @@ export const procedures: Procedure[] = [
       {
         title: 'Verificar se há atualização automática em andamento (lock legítimo)',
         detail:
-          'Se o erro citar lock em /var/lib/dpkg/ ou dnf, aguarde 3–5 minutos e verifique a carga do sistema e se o PID citado ainda está em execução antes de intervir.',
+          'Se o erro citar lock em /var/lib/dpkg/ ou dnf, aguarde 3–5 minutos. No Terminal Linux (Bash, usuário padrão), verifique a carga do sistema e se o PID citado ainda está em execução antes de intervir.',
         command: 'uptime',
+        commandId: 'linux-free-uptime',
       },
       {
         title: 'Checar espaço livre nas partições /, /var e /boot',
         detail:
-          'Confirme se há espaço disponível em todas as partições críticas (especialmente /boot cheia por kernels antigos ou /var cheia por cache de pacotes) antes de retentar instalações.',
+          'No Terminal Linux (Bash, usuário padrão), confirme se há espaço disponível em todas as partições críticas (especialmente /boot cheia por kernels antigos ou /var cheia por cache de pacotes) antes de retentar instalações.',
         command: 'df -h',
+        commandId: 'linux-df',
       },
       {
         title: 'Validar DNS, VPN e conectividade de rede',
         visual: 'n2-linux-network',
         detail:
-          'Antes de culpar o repositório, confira se o resolvedor DNS está íntegro e se o proxy corporativo está configurado nos arquivos do apt (/etc/apt/apt.conf.d/) ou dnf (/etc/dnf/dnf.conf).',
+          'Antes de culpar o repositório, no Terminal Linux (Bash, usuário padrão), confira se o resolvedor DNS está íntegro e se o proxy corporativo está configurado nos arquivos do apt (/etc/apt/apt.conf.d/) ou dnf (/etc/dnf/dnf.conf).',
         command: 'resolvectl status',
+        commandId: 'linux-resolvectl',
       },
       {
         title: 'Testar consulta de metadados sem instalar alterações',
         detail:
-          'Rode a verificação de índices (dnf check-update em RHEL/Fedora ou sudo apt update em Ubuntu/Debian) anotando a URL exata de qualquer espelho/PPA com erro 403/404/407 ou GPG.',
+          'No Terminal Linux (Bash; pode exigir sudo conforme a política do repositório), rode a verificação de índices (dnf check-update em RHEL/Fedora ou sudo apt update em Ubuntu/Debian) anotando a URL exata de qualquer espelho/PPA com erro 403/404/407 ou GPG.',
         command: 'dnf check-update',
+        commandId: 'linux-dnf-check-update',
       },
       {
         title: 'Acionar correção controlada ou escalonar com evidência completa',
         detail:
-          'Em dpkg interrompido ou dependência quebrada (com espaço livre confirmado), execute o reparo nativo autorizado pelo N2 (dpkg --configure -a / apt --fix-broken install / dnf distro-sync em manutenção); para repositórios corporativos/chaves GPG expiradas, escale com a saída literal.',
+          'Em dpkg interrompido ou dependência quebrada (com espaço livre confirmado), execute o reparo nativo autorizado pelo N2 (sudo dpkg --configure -a, sudo apt --fix-broken install ou sudo dnf distro-sync em janela de manutenção); para repositórios corporativos ou chaves GPG expiradas, escale com a saída literal.',
       },
     ],
     validation: [

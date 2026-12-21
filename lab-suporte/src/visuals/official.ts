@@ -19,6 +19,8 @@ import winTaskmgr from '../assets/official/win-taskmgr.webp'
 import winTeamsDevices from '../assets/official/win-teams-devices.webp'
 import winUac from '../assets/official/win-uac.webp'
 import cmdIpconfigDidactic from '../assets/visuals/cmd-ipconfig.webp'
+import cmdIpconfigRenewDidactic from '../assets/visuals/cmd-ipconfig-renew.webp'
+import cmdNslookupDidactic from '../assets/visuals/cmd-nslookup.webp'
 import winNetworkDidactic from '../assets/visuals/win-network.webp'
 
 export type OfficialGuide = {
@@ -170,8 +172,36 @@ export const cmdIpconfigGuide: OfficialGuide = {
   ],
 }
 
+export const cmdIpconfigRenewGuide: OfficialGuide = {
+  src: cmdIpconfigRenewDidactic,
+  title: 'Prompt de Comando · Renovação DHCP e /flushdns',
+  alt: 'Ilustração didática do Prompt de Comando do Windows mostrando a saída de ipconfig /release, ipconfig /renew e ipconfig /flushdns com destaque para gateway vazio durante release, novo IPv4 e gateway após renew e cache DNS liberado.',
+  caption: 'Ilustração didática · Exemplo fictício de renovação de IP e limpeza do cache DNS no Prompt de Comando.',
+  tabLabel: 'Exemplo /renew',
+  points: [
+    'Durante /release (1), o Gateway Padrão ficar vazio é normal porque a concessão atual foi liberada.',
+    'Após /renew (2), confirme IPv4 da rede (fora de 169.254.x.x) e Gateway Padrão preenchido.',
+    'Em /flushdns (3), a confirmação de cache DNS liberado indica sucesso sem apagar dados do usuário.',
+  ],
+}
+
+export const cmdNslookupGuide: OfficialGuide = {
+  src: cmdNslookupDidactic,
+  title: 'Prompt de Comando · Consulta DNS com nslookup',
+  alt: 'Ilustração didática do Prompt de Comando do Windows mostrando consultas nslookup com destaque para o primeiro bloco do servidor DNS, o bloco com Nome e IP resolvido e exemplo de erro Non-existent domain.',
+  caption: 'Ilustração didática · Exemplo fictício de resolução de nomes com nslookup no Prompt de Comando.',
+  tabLabel: 'Exemplo nslookup',
+  points: [
+    'O primeiro bloco (1) mostra apenas o servidor DNS consultado — não é o endereço do site ou sistema.',
+    'O segundo bloco (2) exibe Nome e Address resolvidos confirmando que o DNS respondeu corretamente.',
+    'Mensagens como Non-existent domain (3) indicam nome inexistente, digitação incorreta ou falha no DNS.',
+  ],
+}
+
 const didacticByVisual: Partial<Record<VisualId, OfficialGuide>> = {
   'cmd-ipconfig': cmdIpconfigGuide,
+  'cmd-ipconfig-renew': cmdIpconfigRenewGuide,
+  'cmd-nslookup': cmdNslookupGuide,
   'win-network': networkPtBrGuide,
 }
 

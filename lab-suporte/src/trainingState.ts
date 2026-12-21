@@ -35,3 +35,15 @@ export function hasActiveTraining(state: TrainingState): boolean {
     Object.keys(state.completedSims).length > 0
   )
 }
+
+export function isSessionDirty({
+  draft,
+  checksCount,
+  training,
+}: {
+  draft: unknown
+  checksCount: number
+  training: TrainingState
+}): boolean {
+  return Boolean(draft) || checksCount > 0 || hasActiveTraining(training)
+}

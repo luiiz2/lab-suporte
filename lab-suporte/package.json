@@ -1,7 +1,7 @@
 {
   "name": "lab-suporte",
   "private": true,
-  "version": "5.1.0",
+  "version": "6.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -33,5 +33,5 @@
     "vitest": "^5.1.2"
   },
   "description": "Diagnóstico guiado de suporte técnico no celular, com chamado pronto para copiar.",
-  "author": "Luiz Artur"
+  "author": "Luiz Artur Conceição"
 }

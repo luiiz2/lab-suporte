@@ -2,13 +2,20 @@
 
 Guia offline para técnicos de suporte **N1 e N2** em atendimento a estações Windows 11, Linux, macOS, Redes corporativas, Active Directory e Microsoft 365. Escolha um sintoma, confira as evidências com guias visuais e interprete os comandos passo a passo até chegar à solução ou ao escalonamento estruturado. O aplicativo orienta o técnico e não executa comandos na estação.
 
-**Versão do código 5.1.0** · Luiz Artur · [Abrir a versão publicada na Vercel](https://lab-suporte.vercel.app/) · [Histórico de validações](https://github.com/luiiz2/lab-suporte/actions)
+**Versão do código 6.0.0** · Luiz Artur Conceição · [Abrir a versão publicada na Vercel](https://lab-suporte.vercel.app/) · [Histórico de validações](https://github.com/luiiz2/lab-suporte/actions)
 
 <p>
   <img src="lab-suporte/docs/telas/inicio.png" alt="Lista de sintomas no celular" width="245">
   <img src="lab-suporte/docs/telas/diagnostico.png" alt="Pergunta com orientações para verificar a conexão" width="245">
   <img src="lab-suporte/docs/telas/procedimentos.png" alt="Biblioteca de procedimentos por especialidade" width="245">
 </p>
+
+## O que mudou na versão 6.0
+
+- **Diagnóstico mais seguro e tolerante à linguagem real:** vínculo estrito de comandos por identificador exato (`commandId`) com **148 guias de interpretação**, busca tolerante a acentos, cedilha e sinônimos cotidianos, selo e aviso **N2** visíveis dentro do roteiro aberto, **Plano B** em *Não consegui verificar*, avanço opcional em *Não se aplica*, reidratação da anotação ao clicar em **Voltar**, resumo limpo copiável sem campos `N/A`, ilustrações PT-BR e link **Abrir Glossário completo** nos popups inline.
+- **Procedimentos (42 SOPs em 7 especialidades) auditados de ponta a ponta:** vínculo estrito por `commandId` em **100% dos 107 comandos** protegido por teste automatizado em `v4.test.ts`; privilégios e riscos corrigidos (`Security` Evento `4740` como `Administrador`, `Moderado` com nota de contexto em impressora offline, `systemd`, CUPS e quarentena); `sudo systemctl restart` promovido para bloco copiável com aviso âmbar; terminal, elevação e aviso de `<placeholders>` explícitos nos 24 passos com parâmetros; busca ranqueada por relevância e sinônimos; card de conclusão `N/N` com **Copiar resumo para chamado**; confirmação ao limpar marcações; **Modo iniciante** interno (banner N2 + glossário inline); selo de plataforma nos cartões fechados; persistência do acordeão aberto em memória; especialidade **Windows e Sistema**; e referências visuais corrigidas (`cmd-ipconfig-renew.webp`, `cmd-nslookup.webp`, `hw-printer-body`, Evento 4740 e fim de falsos positivos).
+- **Ferramentas (11 abas) mais precisas e protegidas:** checagem centralizada de sessão ativa (`isSessionDirty`) que bloqueia **Atualizar agora** quando há diagnóstico, checklist ou treino em andamento; validação rigorosa de gateway em **Sub-rede** (avisando quando o IP é rede ou broadcast, preservando `/31` RFC 3021); bloqueio de cópia em porta/host inválidos em **Comandos** (sem fallback silencioso para `443`); faixa de aviso antes do botão **Copiar** em `sfc /scannow`, `gpupdate /force` (`Depende da política`) e comandos `Administrador`; buscas tolerantes a linguagem leiga com chips clicáveis em `0` resultados; **47 termos** no Glossário (+10 básicos N1); guia `eventvwr.msc` no topo de **Códigos de erro**; **Modo iniciante** recolhendo *Redes e Avançado* com tooltips nas 11 sub-abas; confirmação em **Limpar marcações**; e persistência de **Como conferir** nos Checklists.
+- **Treino e Guia integrados:** estado do **Treino** preservado em memória ao trocar de aba com confirmação ao sair; **83 situações práticas** (33 Iniciante, 25 Intermediário, 25 Avançado) e **18 simulações corporativas** com debriefing transparente por competência e badge `Concluída · XX%`; glossário inline no Treino; atalhos `1`–`3` + `Enter`; atalho `/` reforçado (inclusive `AltGr + Q` em teclados ABNT2 compactos); e **Guia** atualizado com mapa das 5 abas, destaque de **Ativar Modo iniciante** fora do acordeão e menção ao bloco **Como abrir o terminal certo**.
 
 ## O que mudou na versão 5.0
 
@@ -40,9 +47,9 @@ São **150 roteiros** (106 N1 e 44 N2) em 12 categorias, filtráveis por nível 
 | Equipamentos | 22 | Linux | 8 |
 | Áudio e vídeo | 10 | Avançado N2 | 8 |
 
-O catálogo inclui **358 pares de exemplos Normal vs. Anormal** e **111 referências visuais offline com zoom** (60 capturas oficiais Microsoft/WinSCP, 21 recortes do Windows 11 em português, 11 referências físicas de hardware e 19 ilustrações didáticas), garantindo ao menos uma referência visual em cada um dos 150 roteiros. Etapas específicas sem captura adicional apresentam as instruções em texto.
+O catálogo inclui **358 pares de exemplos Normal vs. Anormal** e **121 referências visuais offline com zoom** (60 capturas oficiais Microsoft/WinSCP, 21 recortes do Windows 11 em português, 11 referências físicas de hardware e ilustrações didáticas incluindo `cmd-ipconfig-renew.webp` e `cmd-nslookup.webp`), garantindo ao menos uma referência visual em cada um dos 150 roteiros. Etapas específicas sem captura adicional apresentam as instruções em texto.
 
-As **11 ferramentas** incluem **60 comandos** (CMD, PowerShell e Bash) com guia de interpretação, calculadora IPv4/CIDR, analisador de MAC, cabeamento e infraestrutura (PoE/Wi-Fi/OSI), Atlas Visual de Hardware, Matriz Multi-fabricante (10 perfis), checklists, **37 termos** no glossário e **36 códigos de erro**. A aba **Procedimentos** reúne **42 SOPs** em 7 especialidades, e a aba **Treino** reúne **75 situações** em três níveis e **18 simulações corporativas** multi-etapa.
+As **11 ferramentas** incluem **60 comandos** (CMD, PowerShell e Bash) com **148 guias de interpretação**, calculadora IPv4/CIDR, analisador de MAC, cabeamento e infraestrutura (PoE/Wi-Fi/OSI), Atlas Visual de Hardware, Matriz Multi-fabricante (10 perfis), checklists, **47 termos** no glossário e **36 códigos de erro**. A aba **Procedimentos** reúne **42 SOPs** (19 N1 + 23 N2) em 7 especialidades (incluindo *Windows e Sistema*), e a aba **Treino** reúne **83 situações** em três níveis (33 Iniciante, 25 Intermediário, 25 Avançado) e **18 simulações corporativas** multi-etapa.
 
 ## Uso e privacidade
 
@@ -70,7 +77,7 @@ npm run test:e2e
 Use `npm run dev` para desenvolver, `npm run sync:catalog` após alterar metadados dos roteiros e `npm run audit:catalog` para regenerar o relatório de cobertura. O build produz a PWA em `dist/` e o arquivo portátil `Lab-de-Suporte.html`. Os testes de navegador usam a porta 4389 e gravam capturas em `test-results/telas/`.
 
 - [Guia técnico, arquitetura e instalação](lab-suporte/README.md)
-- [Histórico de mudanças (v3.2 → v3.3 → v4.0 → v5.0.1)](lab-suporte/docs/MUDANCAS.md)
+- [Histórico de mudanças (v3.2 → v3.3 → v4.0 → v5.0.1 → v6.0.0)](lab-suporte/docs/MUDANCAS.md)
 - [Resultados e roteiro de homologação em aparelhos físicos](lab-suporte/docs/RELATORIO.md)
 - [Revisão da v5](lab-suporte/docs/VALIDACAO-V5.md) · [Ampliação das referências visuais](lab-suporte/docs/VALIDACAO-IMAGENS-V5.md)
 - [Revisão documental · Windows 11](lab-suporte/docs/VALIDACAO-WINDOWS.md) · [Aplicativos, M365, AD e Linux](lab-suporte/docs/VALIDACAO-APPS.md)

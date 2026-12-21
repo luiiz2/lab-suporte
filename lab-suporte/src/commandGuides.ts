@@ -463,6 +463,36 @@ export const commandGuides: CommandGuide[] = [
     match: /^whoami\b/i,
   },
   {
+    id: 'gpresult-html',
+    shell: 'PowerShell',
+    command: 'gpresult /h "$env:TEMP\\gpo-relatorio.html" /f',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Exporta o Conjunto Resultante de Políticas (RSoP) em um relatório HTML completo para analisar GPOs aplicadas, negadas, ordem de precedência e filtros WMI.',
+    syntaxParts: [
+      ['gpresult', 'Utilitário nativo de consulta às Diretivas de Grupo aplicadas.'],
+      ['/h "$env:TEMP\\gpo-relatorio.html"', 'Gera o relatório em HTML no diretório temporário do PowerShell (entre aspas para caminhos com espaços).'],
+      ['/f', 'Sobrescreve o arquivo anterior se já existir com o mesmo nome.'],
+    ],
+    lookFor: [
+      ['Detalhes e Resumo de Computador/Usuário', 'Mostra erros de extensão (CSE), políticas filtradas e tempo de processamento de cada GPO.'],
+      ['Filtro de segurança e WMI', 'Indica por que uma GPO esperada foi ignorada ou recusada na estação.'],
+    ],
+    normalSample:
+      'Arquivo gpo-relatorio.html gerado sem erros em C:\\Users\\...\\AppData\\Local\\Temp\\gpo-relatorio.html, listando GPOs de Computador e Usuário aplicadas.',
+    abnormalSample:
+      'ACESSO NEGADO (terminal sem elevação) ou HTML exibindo falha em extensões de mapeamento, scripts ou conectividade ao SYSVOL.',
+    pitfalls: [
+      'No PowerShell use $env:TEMP (no CMD a variável é %TEMP%).',
+      'Sem elevação, as configurações de Computador não aparecem no HTML gerado.',
+      'O relatório contém nomes de servidores, OUs e grupos internos — anexe apenas no chamado interno autorizado.',
+    ],
+    visual: 'cmd-gpupdate',
+    relatedFlows: ['dominio', 'gpo'],
+    match: /^gpresult\s+\/h\b/i,
+  },
+  {
     id: 'gpresult',
     shell: 'CMD',
     command: 'gpresult /r',
@@ -492,11 +522,40 @@ export const commandGuides: CommandGuide[] = [
     match: /^gpresult\b/i,
   },
   {
+    id: 'gpupdate-computer',
+    shell: 'CMD',
+    command: 'gpupdate /target:computer /wait:0',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Reaplica exclusivamente as Diretivas de Grupo (GPOs) de Computador sem esperar indefinidamente por prompts interativos ou alterar políticas da sessão do usuário.',
+    syntaxParts: [
+      ['gpupdate', 'Solicita ao cliente de Diretiva de Grupo nova leitura junto ao Controlador de Domínio.'],
+      ['/target:computer', 'Limita a atualização ao escopo de Computador (evita reaplicar GPOs de Usuário).'],
+      ['/wait:0', 'Não trava o terminal aguardando conclusão — retorna imediatamente enquanto o processamento segue em segundo plano.'],
+    ],
+    lookFor: [
+      ['Confirmação ou processamento em segundo plano', 'Como usa /wait:0, confirme o resultado logo depois nos logs GroupPolicy/Operational ou em gpresult /r.'],
+      ['Falha de acesso ao Controlador de Domínio', 'Erro de rede/SYSVOL indica estação fora da LAN/VPN ou DNS apontando para servidor errado.'],
+    ],
+    normalSample:
+      'Atualizando política...\nA atualização da Política de Computador foi iniciada (confirme a conclusão no log Microsoft-Windows-GroupPolicy/Operational).',
+    abnormalSample:
+      'Não foi possível atualizar a Política de Computador devido à falta de conectividade de rede com um controlador de domínio.',
+    pitfalls: [
+      'Políticas de segurança ou instalação de software de computador podem exigir reinício posterior para entrar em vigor.',
+      'Se a máquina estiver fora do escritório, conecte a VPN corporativa antes de rodar o comando.',
+    ],
+    visual: 'cmd-gpupdate',
+    relatedFlows: ['dominio', 'gpo'],
+    match: /^gpupdate\s+\/target:computer\b/i,
+  },
+  {
     id: 'gpupdate',
     shell: 'CMD',
     command: 'gpupdate /force',
     inLibrary: true,
-    privilege: 'Padrão',
+    privilege: 'Depende da política',
     summary:
       'Solicita ao Windows a reaplicação imediata das Diretivas de Grupo (GPOs) de usuário e computador junto ao Controlador de Domínio.',
     syntaxParts: [
@@ -518,6 +577,34 @@ export const commandGuides: CommandGuide[] = [
     visual: 'cmd-gpupdate',
     relatedFlows: ['dominio', 'gpo'],
     match: /^gpupdate\b/i,
+  },
+  {
+    id: 'dsregcmd-refreshprt',
+    shell: 'CMD',
+    command: 'dsregcmd /refreshprt',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Solicita ao Windows a renovação imediata do Primary Refresh Token (PRT) do Microsoft Entra ID na sessão atual para destravar SSO em Teams, Outlook, OneDrive e Edge.',
+    syntaxParts: [
+      ['dsregcmd', 'Utilitário de diagnóstico e manutenção de registro Entra ID no Windows.'],
+      ['/refreshprt', 'Força nova solicitação do token de logon único (PRT) sem reiniciar a máquina nem sair da conta.'],
+    ],
+    lookFor: [
+      ['Confirmação no prompt', 'Deve retornar sucesso ao solicitar a renovação; depois rode dsregcmd /status para checar AzureAdPrt e AzureAdPrtUpdateTime.'],
+      ['Erros de rede, MFA ou relógio', 'Falha aponta bloqueio HTTPS para login.microsoftonline.com, MFA pendente ou desvio de horário local.'],
+    ],
+    normalSample:
+      'PRT refresh queued. Confirm in dsregcmd /status after 1 minute that AzureAdPrt = YES and AzureAdPrtUpdateTime is recent.',
+    abnormalSample:
+      'Falha ao renovar PRT ou AzureAdPrt permanece NO em dsregcmd /status após aguardar e retestar.',
+    pitfalls: [
+      'Execute na sessão do próprio usuário afetado — rodar como outro administrador atualiza apenas o token do administrador.',
+      'Se a senha mudou há pouco ou o Acesso Condicional exigir MFA, pode ser necessário bloquear e desbloquear a tela (Win + L) ou reautenticar.',
+    ],
+    visual: 'cmd-net-dsreg',
+    relatedFlows: ['dominio', 'onedrive', 'teams', 'mfa'],
+    match: /^dsregcmd\s+\/refreshprt\b/i,
   },
   {
     id: 'dsregcmd',
@@ -546,6 +633,63 @@ export const commandGuides: CommandGuide[] = [
     visual: 'cmd-net-dsreg',
     relatedFlows: ['dominio', 'onedrive', 'teams', 'mfa'],
     match: /^dsregcmd\b/i,
+  },
+  {
+    id: 'w32tm-stripchart',
+    shell: 'CMD',
+    command: 'w32tm /stripchart /computer:<controlador-de-dominio> /dataonly /samples:3',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Mede diretamente em segundos a diferença de horário (offset) entre o relógio local e um Controlador de Domínio ou servidor NTP sem alterar a hora do sistema.',
+    syntaxParts: [
+      ['w32tm /stripchart', 'Compara o relógio local com um servidor NTP remoto em modo somente leitura.'],
+      ['/computer:<controlador-de-dominio>', 'FQDN ou IP do DC ou NTP corporativo a consultar.'],
+      ['/dataonly /samples:3', 'Exibe apenas os valores numéricos em 3 medições rápidas.'],
+    ],
+    lookFor: [
+      ['Desvio em segundos (+ ou -)', 'Valores próximos de 0s (ex.: +0.04s) são saudáveis; desvios próximos ou acima de 300s (5 min) derrubam login Kerberos.'],
+      ['Erro 0x800705B4', 'Tempo esgotado — geralmente firewall bloqueando UDP 123 ou nome/IP incorreto.'],
+    ],
+    normalSample:
+      'Controlando dc01.empresa.local [10.20.1.10:123].\n09:12:01, +00.0148231s\n09:12:03, +00.0151024s\n09:12:05, +00.0149812s',
+    abnormalSample:
+      '09:12:01, -342.8154002s (mais de 5 minutos fora — causa falha de Kerberos e alerta de certificado)\nou erro: 0x800705B4.',
+    pitfalls: [
+      'Substitua <controlador-de-dominio> pelo FQDN real do DC obtido em nltest /dsgetdc:<dominio>.',
+      'Usa UDP porta 123; Test-NetConnection não valida NTP por ser apenas TCP.',
+    ],
+    visual: 'cmd-w32tm',
+    relatedFlows: ['certificado', 'relogio', 'dominio'],
+    match: /^w32tm\s+\/stripchart\b/i,
+  },
+  {
+    id: 'w32tm-resync',
+    shell: 'CMD',
+    command: 'w32tm /resync /rediscover',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Força a redescoberta da fonte de horário NTP/Active Directory e sincroniza imediatamente o relógio do Windows quando há desvio afetando Kerberos, MFA ou HTTPS.',
+    syntaxParts: [
+      ['w32tm /resync', 'Dispara sincronização imediata do relógio local com a fonte configurada.'],
+      ['/rediscover', 'Força nova consulta DNS/hierarquia de domínio para reeleger a fonte NTP antes de ajustar a hora.'],
+    ],
+    lookFor: [
+      ['O comando foi concluído com êxito', 'Confirma que o ajuste foi aplicado; valide em seguida com w32tm /query /status.'],
+      ['O computador não sincronizou novamente', 'Indica bloqueio UDP 123, serviço W32Time parado ou ausência de contato com o DC.'],
+    ],
+    normalSample:
+      'Enviando comando resync para o computador local\nO comando foi concluído com êxito.',
+    abnormalSample:
+      'O computador não sincronizou novamente porque não havia dados de hora disponíveis.\n(ou Acesso negado se aberto sem elevação)',
+    pitfalls: [
+      'Em máquinas virtuais, confirme se a sincronização de hora do hypervisor não está sobrescrevendo o ajuste de domínio.',
+      'Requer CMD ou PowerShell como Administrador e o serviço Horário do Windows (W32Time) em execução.',
+    ],
+    visual: 'cmd-w32tm',
+    relatedFlows: ['certificado', 'relogio', 'dominio'],
+    match: /^w32tm\s+\/resync\b/i,
   },
   {
     id: 'w32tm',
@@ -601,6 +745,67 @@ export const commandGuides: CommandGuide[] = [
     visual: 'win-credman',
     relatedFlows: ['pasta', 'login', 'email'],
     match: /^cmdkey\b/i,
+  },
+  {
+    id: 'dism-scanhealth',
+    shell: 'CMD',
+    command: 'DISM /Online /Cleanup-Image /ScanHealth',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Executa varredura aprofundada em modo somente leitura no repositório de componentes do Windows (WinSxS) para detectar corrupção antes de qualquer reparo.',
+    syntaxParts: [
+      ['DISM', 'Deployment Image Servicing and Management — ferramenta nativa de inspeção da imagem do Windows.'],
+      ['/Online /Cleanup-Image', 'Atua diretamente no Windows em execução (online) na área de manutenção da imagem.'],
+      ['/ScanHealth', 'Verifica integridade do repositório WinSxS e registra anomalias sem modificar arquivos.'],
+    ],
+    lookFor: [
+      ['Nenhuma corrupção do repositório de componentes detectada', 'Imagem WinSxS íntegra.'],
+      ['O repositório de componentes é reparável', 'Indica corrupção elegível para correção com DISM /RestoreHealth.'],
+    ],
+    normalSample:
+      'Nenhuma corrupção do repositório de componentes detectada.\nA operação foi concluída com êxito.',
+    abnormalSample:
+      'O repositório de componentes é reparável.\n(ou Erro: 740 — privilégios elevados necessários para executar o DISM.)',
+    pitfalls: [
+      'Apenas varre e diagnostica — não altera nem baixa pacotes de reparo.',
+      'Pode levar de 5 a 15 minutos em discos mais lentos; mantenha o notebook na tomada.',
+      'Sempre requer terminal elevado (Administrador).',
+    ],
+    visual: 'cmd-dism-sfc',
+    relatedFlows: ['atualizacao', 'azul', 'travando', 'iniciar'],
+    match: /^DISM(?:\.exe)?\b.*\/ScanHealth\b/i,
+  },
+  {
+    id: 'dism-restorehealth',
+    shell: 'CMD',
+    command: 'DISM /Online /Cleanup-Image /RestoreHealth',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Repara corrupções detectadas no repositório de componentes do Windows (WinSxS) baixando arquivos íntegros via Windows Update ou WSUS corporativo.',
+    syntaxParts: [
+      ['DISM', 'Deployment Image Servicing and Management — utilitário de manutenção da imagem do SO.'],
+      ['/Online /Cleanup-Image', 'Alveja o repositório WinSxS do sistema operacional em execução.'],
+      ['/RestoreHealth', 'Executa varredura e substitui automaticamente pacotes corrompidos a partir da origem online configurada.'],
+    ],
+    lookFor: [
+      ['Operação de restauração concluída com êxito', 'WinSxS reparado e pronto para uso por atualizações e validações posteriores.'],
+      ['Erro 0x800f081f', 'Os arquivos de origem não foram encontrados (comum em redes com WSUS restrito ou sem acesso ao Windows Update).'],
+      ['C:\\Windows\\Logs\\DISM\\dism.log', 'Log oficial para investigar pacotes faltantes ou falhas de download.'],
+    ],
+    normalSample:
+      '[==========================100.0%==========================]\nA operação de restauração foi concluída com êxito.',
+    abnormalSample:
+      'Erro: 0x800f081f\nNão foi possível encontrar os arquivos de origem.\n(Verifique C:\\Windows\\Logs\\DISM\\dism.log e acesso ao Windows Update/WSUS)',
+    pitfalls: [
+      'Consome rede, disco e CPU por vários minutos; garanta ao menos 15 GB livres em C: e alimentação elétrica.',
+      'Em ambientes gerenciados por WSUS/SCCM sem acesso direto ao Windows Update, o erro 0x800f081f exige origem /Source autorizada pelo N2.',
+      'Consulte C:\\Windows\\Logs\\DISM\\dism.log quando o comando terminar em erro antes de escalar.',
+    ],
+    visual: 'cmd-dism-sfc',
+    relatedFlows: ['atualizacao', 'azul', 'travando', 'iniciar'],
+    match: /^DISM(?:\.exe)?\b.*\/RestoreHealth\b/i,
   },
   {
     id: 'sfc-dism',
@@ -774,6 +979,93 @@ export const commandGuides: CommandGuide[] = [
     match: /^Get-NetConnectionProfile\b/i,
   },
   {
+    id: 'test-netconnection-detailed',
+    shell: 'PowerShell',
+    command: 'Test-NetConnection -ComputerName <destino> -Port <porta> -InformationLevel Detailed',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Executa teste de porta TCP com saída expandida (-InformationLevel Detailed), exibindo IP de origem, interface escolhida pelo roteamento e diagnóstico de rota até o destino.',
+    syntaxParts: [
+      ['Test-NetConnection', 'Cmdlet de diagnóstico de rede e porta TCP do PowerShell.'],
+      ['-ComputerName <destino> -Port <porta>', 'Host/IP alvo e porta TCP do serviço avaliado.'],
+      ['-InformationLevel Detailed', 'Ativa saída completa incluindo interface, endereço de origem e detalhes de resolução/rota.'],
+    ],
+    lookFor: [
+      ['SourceAddress e InterfaceAlias', 'Confirmam se o tráfego saiu pela interface correta (ex.: túnel VPN em vez de Wi-Fi doméstico).'],
+      ['NetRouteDiagnostics', 'Indica o próximo salto (NextHop) e ajuda a identificar rota incorreta ou ausente.'],
+      ['TcpTestSucceeded', 'True = porta TCP aberta; False = bloqueio de firewall, serviço parado ou rota incorreta.'],
+    ],
+    normalSample:
+      'ComputerName     : app.empresa.local\nRemoteAddress    : 10.20.1.40\nRemotePort       : 443\nInterfaceAlias   : VPN-Corp\nSourceAddress    : 10.90.0.15\nTcpTestSucceeded : True',
+    abnormalSample:
+      'WARNING: TCP connect to (10.20.1.40 : 443) failed\nInterfaceAlias   : Wi-Fi\nSourceAddress    : 192.168.0.14\nTcpTestSucceeded : False  (saindo fora do túnel VPN)',
+    pitfalls: [
+      'A saída pode levar alguns segundos a mais quando o TCP falha porque o cmdlet também testa ICMP e detalhes de rota.',
+      'Valida somente portas TCP; não se aplica a serviços exclusivamente UDP (NTP, DHCP ou DNS UDP).',
+    ],
+    visual: 'cmd-tnc',
+    relatedFlows: ['rede', 'vpn', 'sistema'],
+    match: /^Test-NetConnection\b.*-InformationLevel\s+Detailed\b/i,
+  },
+  {
+    id: 'test-netconnection-vpn-smb',
+    shell: 'PowerShell',
+    command: 'Test-NetConnection -ComputerName <servidor-interno> -Port 445 -TraceRoute',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Testa especificamente a porta TCP 445 (SMB / pastas compartilhadas) e traça o caminho de rede para confirmar se o primeiro salto entra pelo túnel VPN corporativo.',
+    syntaxParts: [
+      ['-ComputerName <servidor-interno>', 'FQDN ou IP do servidor de arquivos interno.'],
+      ['-Port 445', 'Porta TCP do protocolo SMB (compartilhamento de arquivos Windows).'],
+      ['-TraceRoute', 'Anexa a lista de saltos percorridos para validar se o tráfego cruza o túnel VPN.'],
+    ],
+    lookFor: [
+      ['1º salto em TraceRoute', 'Em home office com VPN ativa, o tráfego interno deve entrar pelo gateway do túnel VPN (e não escapar direto pela operadora local).'],
+      ['TcpTestSucceeded', 'True confirma alcance ao SMB; False aponta bloqueio de porta 445 na VPN, firewall local ou serviço parado.'],
+    ],
+    normalSample:
+      'ComputerName     : srv-arq.empresa.local\nRemoteAddress    : 10.20.2.15\nRemotePort       : 445\nTcpTestSucceeded : True\nTraceRoute       : 10.90.0.1\n                   10.20.2.15',
+    abnormalSample:
+      'WARNING: TCP connect to (10.20.2.15 : 445) failed\nTcpTestSucceeded : False\nTraceRoute       : 192.168.0.1 (saindo pelo roteador doméstico)',
+    pitfalls: [
+      'Algumas operadoras residenciais bloqueiam saída na porta 445 fora do túnel VPN — confirme sempre o roteamento.',
+      'Um erro no TraceRoute por * ou timeout não invalida um TcpTestSucceeded: True, pois firewalls internos podem bloquear ICMP.',
+    ],
+    visual: 'cmd-tnc',
+    relatedFlows: ['vpn', 'pasta', 'smb'],
+    match: /^Test-NetConnection\b.*-Port\s+445\b.*-TraceRoute\b/i,
+  },
+  {
+    id: 'test-netconnection-printer-9100',
+    shell: 'PowerShell',
+    command: 'Test-NetConnection -ComputerName <ip-impressora> -Port 9100',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Valida se a impressora de rede aceita conexões diretas na porta TCP 9100 (RAW / JetDirect), isolando bloqueio de VLAN/firewall de problemas de driver ou Spooler.',
+    syntaxParts: [
+      ['-ComputerName <ip-impressora>', 'Endereço IPv4 fixo ou hostname da impressora na rede.'],
+      ['-Port 9100', 'Porta TCP padrão RAW/JetDirect utilizada por portas TCP/IP de impressão em rede.'],
+    ],
+    lookFor: [
+      ['TcpTestSucceeded', 'True indica que a impressora está ligada, alcançável e ouvindo na porta 9100; False aponta IP alterado, VLAN isolada ou protocolo RAW desativado.'],
+      ['RemoteAddress', 'Confirma o IP efetivamente testado.'],
+    ],
+    normalSample:
+      'ComputerName     : 10.20.4.50\nRemoteAddress    : 10.20.4.50\nRemotePort       : 9100\nTcpTestSucceeded : True',
+    abnormalSample:
+      'WARNING: TCP connect to (10.20.4.50 : 9100) failed\nTcpTestSucceeded : False',
+    pitfalls: [
+      'Se a impressora estiver configurada exclusivamente via IPP (porta 631), a porta 9100 pode retornar False mesmo com o equipamento funcional.',
+      'TcpTestSucceeded: True prova que a rede chega na fila física; se não imprimir, investigue driver, Spooler ou fila pausada.',
+    ],
+    visual: 'cmd-tnc',
+    relatedFlows: ['impressora', 'compartilhada'],
+    match: /^Test-NetConnection\b.*-Port\s+9100\b/i,
+  },
+  {
     id: 'test-netconnection',
     shell: 'PowerShell',
     command: 'Test-NetConnection -ComputerName example.com -Port 443',
@@ -908,6 +1200,37 @@ export const commandGuides: CommandGuide[] = [
     visual: 'win-storage-clean',
     relatedFlows: ['disco', 'atualizacao', 'spooler'],
     match: /^Get-Volume\b/i,
+  },
+  {
+    id: 'get-physicaldisk-reliability',
+    shell: 'PowerShell',
+    command:
+      'Get-PhysicalDisk | Select-Object FriendlyName, MediaType, BusType, HealthStatus, OperationalStatus; Get-PhysicalDisk | Get-StorageReliabilityCounter | Select-Object DeviceId, Temperature, ReadErrorsTotal, WriteErrorsTotal, Wear',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Combina inventário físico (SSD/HDD, barramento, saúde geral) com contadores detalhados de confiabilidade SMART/NVMe: temperatura, erros de leitura/gravação e desgaste.',
+    syntaxParts: [
+      ['Get-PhysicalDisk | Select-Object ...', 'Lista nome, mídia (SSD/HDD), barramento (NVMe/SATA/RAID) e saúde de cada disco físico.'],
+      ['Get-StorageReliabilityCounter', 'Lê contadores internos de temperatura, ReadErrorsTotal, WriteErrorsTotal e percentual de desgaste (Wear).'],
+    ],
+    lookFor: [
+      ['HealthStatus e OperationalStatus', 'Deve estar Healthy / OK; Warning ou Unhealthy exigem backup imediato.'],
+      ['ReadErrorsTotal / WriteErrorsTotal', 'Contadores crescendo indicam degradação física ou falha de cabo/controladora.'],
+      ['Temperature e Wear', 'Temperatura elevada constante ou Wear próximo de 100% apontam fim de vida útil do SSD.'],
+    ],
+    normalSample:
+      'FriendlyName      MediaType BusType HealthStatus OperationalStatus\nNVMe KXG60ZNV512G SSD       NVMe    Healthy      OK\nDeviceId Temperature ReadErrorsTotal WriteErrorsTotal Wear\n0                 38               0                0    6',
+    abnormalSample:
+      'ST500LM021        HDD       SATA    Warning      Predictive Failure\nDeviceId Temperature ReadErrorsTotal WriteErrorsTotal Wear\n0                 56             148               22   --',
+    pitfalls: [
+      'Get-StorageReliabilityCounter exige PowerShell como Administrador; sem elevação retorna acesso negado.',
+      'Controladoras RAID de hardware ou USB bridges podem omitir ou zerar temperatura e contadores de desgaste.',
+      'Se detectar erros de leitura ou saúde Warning, priorize o backup dos dados antes de rodar chkdsk ou testes de estresse.',
+    ],
+    visual: 'win-storage-clean',
+    relatedFlows: ['disco', 'lento', 'azul'],
+    match: /^Get-PhysicalDisk\b.*Get-StorageReliabilityCounter\b/i,
   },
   {
     id: 'get-physicaldisk',
@@ -1125,6 +1448,154 @@ export const commandGuides: CommandGuide[] = [
     match: /^Get-HotFix\b/i,
   },
   {
+    id: 'get-winevent-lockout-4740',
+    shell: 'PowerShell',
+    command:
+      "Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4740} -MaxEvents 15 | Select-Object TimeCreated, Message",
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Consulta diretamente no log Security do PDC Emulator os 15 eventos mais recentes de bloqueio de conta (Event ID 4740), revelando o computador de origem.',
+    syntaxParts: [
+      ["LogName='Security'; Id=4740", 'Filtra o log de Segurança pelo Event ID 4740 (conta de usuário bloqueada no Active Directory).'],
+      ['-MaxEvents 15', 'Retorna rapidamente os últimos 15 bloqueios registrados.'],
+      ['Select-Object TimeCreated, Message', 'Mostra data/hora exata e o texto completo com usuário e máquina originadora.'],
+    ],
+    lookFor: [
+      ['Caller Computer Name', 'Nome da estação, servidor RDP ou dispositivo onde a credencial antiga provocou o bloqueio.'],
+      ['Account Name e TimeCreated', 'Confirma a conta afetada e a frequência exata das tentativas.'],
+    ],
+    normalSample:
+      'TimeCreated         Message\n14/12/2026 09:04:12 A conta de usuário foi bloqueada.\nNome da Conta: maria.silva | Caller Computer Name: NB-FIN-0142',
+    abnormalSample:
+      'Caller Computer Name em branco (origem provável em serviço externo, Exchange ActiveSync, VPN ou app móvel) ou múltiplos bloqueios por minuto.',
+    pitfalls: [
+      'Deve ser consultado no DC que detém a função FSMO PDC Emulator (localize com nltest /dsgetdc:<dominio> /pdc).',
+      'Ler o log Security exige permissão de Administrador de Domínio ou membro do grupo Event Log Readers.',
+    ],
+    visual: 'win-eventvwr',
+    relatedFlows: ['login', 'dominio'],
+    match: /^Get-WinEvent\b.*LogName='Security'.*Id=4740/i,
+  },
+  {
+    id: 'get-winevent-gpo',
+    shell: 'PowerShell',
+    command:
+      "Get-WinEvent -LogName 'Microsoft-Windows-GroupPolicy/Operational' -MaxEvents 20 | Select-Object TimeCreated, Id, LevelDisplayName, Message",
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Lê o log operacional de Diretiva de Grupo (GroupPolicy/Operational) para diagnosticar GPOs lentas, falhas de leitura do SYSVOL ou erros em extensões.',
+    syntaxParts: [
+      ["-LogName 'Microsoft-Windows-GroupPolicy/Operational'", 'Canal dedicado ao processamento detalhado de GPOs no Windows.'],
+      ['-MaxEvents 20', 'Lista os 20 eventos mais recentes do processamento.'],
+      ['Select-Object TimeCreated, Id, LevelDisplayName, Message', 'Exibe horário, Event ID, severidade e descrição.'],
+    ],
+    lookFor: [
+      ['Eventos 1055 / 1129 / 1130', 'Apontam falta de conectividade com o Controlador de Domínio, erro de rede ou falha de script/extensão GPO.'],
+      ['Eventos 8000 / 8001 / 8004', 'Confirmam ciclo concluído com êxito e o tempo gasto no processamento.'],
+    ],
+    normalSample:
+      'TimeCreated         Id   LevelDisplayName Message\n14/12/2026 08:15:10 8004 Informações      Processamento de política de computador concluído com êxito em 4 segundos.',
+    abnormalSample:
+      '14/12/2026 08:15:22 1129 Erro             O processamento da Diretiva de Grupo falhou devido à falta de conectividade de rede com um controlador de domínio.',
+    pitfalls: [
+      'Algumas mensagens detalhadas de política de computador aparecem com mais completude quando o terminal está elevado.',
+      'Cruze o horário do erro com o momento exato de gpupdate ou do último logon.',
+    ],
+    visual: 'win-eventvwr',
+    relatedFlows: ['dominio', 'gpo'],
+    match: /^Get-WinEvent\b.*GroupPolicy\/Operational/i,
+  },
+  {
+    id: 'get-winevent-entra-registration',
+    shell: 'PowerShell',
+    command:
+      "Get-WinEvent -LogName 'Microsoft-Windows-User Device Registration/Admin' -MaxEvents 20 | Select-Object TimeCreated, Id, Message",
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Consulta o log de registro de dispositivo no Microsoft Entra ID (Azure AD) para identificar erros de ingresso híbrido, renovação de PRT e conformidade.',
+    syntaxParts: [
+      ["-LogName 'Microsoft-Windows-User Device Registration/Admin'", 'Log nativo responsável por eventos de Hybrid Azure AD Join e registro de dispositivo.'],
+      ['-MaxEvents 20', 'Mostra os 20 eventos mais recentes.'],
+    ],
+    lookFor: [
+      ['Event ID 304 / 306 / 307', 'Costumam detalhar código HRESULT ou motivo da falha no registro automático híbrido ou na obtenção do PRT.'],
+      ['Event ID 305 / 335', 'Indica dispositivo registrado com sucesso no locatário Entra ID.'],
+    ],
+    normalSample:
+      'TimeCreated         Id  Message\n14/12/2026 08:20:05 305 O registro automático foi concluído com êxito.',
+    abnormalSample:
+      '14/12/2026 08:20:11 304 Falha no registro automático. Código de saída: Unknown HResult Error code: 0x801c03f2.',
+    pitfalls: [
+      'Combine sempre com dsregcmd /status para diferenciar falha do dispositivo (AzureAdJoined) de falha do token do usuário (AzureAdPrt).',
+    ],
+    visual: 'win-eventvwr',
+    relatedFlows: ['dominio', 'mfa'],
+    match: /^Get-WinEvent\b.*User Device Registration\/Admin/i,
+  },
+  {
+    id: 'get-winevent-window',
+    shell: 'PowerShell',
+    command:
+      "Get-WinEvent -FilterHashtable @{LogName='System','Application'; Level=1,2,3; StartTime=(Get-Date).AddMinutes(-30)} | Select-Object TimeCreated, LogName, ProviderName, Id, LevelDisplayName, Message -First 30",
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Busca em uma única janela temporal (últimos 30 minutos) apenas eventos Críticos (1), Erros (2) e Avisos (3) nos logs System e Application.',
+    syntaxParts: [
+      ["LogName='System','Application'", 'Consulta simultaneamente eventos de sistema/drivers e de aplicativos.'],
+      ['Level=1,2,3', 'Filtra Crítico (1), Erro (2) e Aviso (3), ignorando ruído informativo.'],
+      ['StartTime=(Get-Date).AddMinutes(-30)', 'Restringe a busca à última meia hora para correlacionar diretamente com o incidente recente.'],
+      ['-First 30', 'Limita a exibição aos 30 registros mais recentes encontrados.'],
+    ],
+    lookFor: [
+      ['TimeCreated próximo ao relato', 'Foque em erros repetidos exatamente no minuto em que o sistema travou ou caiu.'],
+      ['ProviderName e Id', 'Separa falhas de disco/driver (disk, storahci, nvlddmkm) de erros de aplicativo (Application Error 1000).'],
+    ],
+    normalSample:
+      'Nenhuma falha correspondente encontrada (ou apenas um aviso isolado de rotina sem relação com o horário do problema).',
+    abnormalSample:
+      '14/12/2026 09:11:03 System storahci 129 Aviso Redefinir para o dispositivo \\Device\\RaidPort0 foi emitido.\n14/12/2026 09:11:18 Application Application Error 1000 Erro Falha no módulo outlook.exe.',
+    pitfalls: [
+      'Se não houver eventos no período, o Get-WinEvent exibe erro informando que nenhum evento correspondeu aos critérios — isso significa ausência de alertas na janela.',
+      'Ignore avisos recorrentes sem impacto como DistributedCOM 10016 se não coincidirem com o sintoma.',
+    ],
+    visual: 'win-eventvwr',
+    relatedFlows: ['azul', 'energia', 'disco', 'lento'],
+    match: /^Get-WinEvent\b.*'System','Application'/i,
+  },
+  {
+    id: 'get-winevent-bsod',
+    shell: 'PowerShell',
+    command:
+      "Get-WinEvent -FilterHashtable @{LogName='System'; Id=1001,41} -MaxEvents 10 | Select-Object TimeCreated, Id, ProviderName, Message",
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Filtra no log System os eventos clássicos de reinicialização inesperada (Kernel-Power 41) e tela azul (BugCheck 1001) para coletar código Stop e arquivo de dump.',
+    syntaxParts: [
+      ["LogName='System'; Id=1001,41", 'Seleciona BugCheck (1001) e desligamento/reinício abrupto sem encerramento limpo (41).'],
+      ['-MaxEvents 10', 'Retorna até 10 ocorrências mais recentes.'],
+    ],
+    lookFor: [
+      ['Event ID 1001 (BugCheck)', 'Traz o código hexadecimal da tela azul (ex.: 0x0000009f) e o caminho do arquivo de dump salvo.'],
+      ['Event ID 41 sem 1001 próximo', 'Sugere queda brusca de energia, superaquecimento ou travamento elétrico antes da gravação do dump.'],
+    ],
+    normalSample:
+      'Nenhum evento 1001 ou 41 recente (ou apenas ocorrência isolada após falta de energia confirmada).',
+    abnormalSample:
+      '14/12/2026 09:41:12 1001 Microsoft-Windows-WER-SystemErrorReporting O computador foi reinicializado após uma verificação de erro: 0x0000009f. Despejo salvo em C:\\Windows\\Minidump\\121426-11234-01.dmp.',
+    pitfalls: [
+      'O Event ID 41 apenas registra que o PC não desligou normalmente — ele não aponta sozinho se a causa foi fonte, bateria, driver ou tela azul.',
+      'Se houver caminho .dmp no evento 1001, preserve o arquivo antes de qualquer limpeza de disco.',
+    ],
+    visual: 'win-bsod',
+    relatedFlows: ['azul', 'energia'],
+    match: /^Get-WinEvent\b.*Id=1001,41/i,
+  },
+  {
     id: 'get-winevent',
     shell: 'PowerShell',
     command:
@@ -1197,6 +1668,34 @@ export const commandGuides: CommandGuide[] = [
     visual: 'win-datetime',
     relatedFlows: ['calendario', 'relogio'],
     match: /^tzutil\b/i,
+  },
+  {
+    id: 'test-securechannel-repair',
+    shell: 'PowerShell',
+    command: 'Test-ComputerSecureChannel -Repair -Credential (Get-Credential)',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Ação corretiva de escrita que redefine a senha da conta de computador no Active Directory para reparar uma relação de confiança quebrada sem remover a máquina do domínio.',
+    syntaxParts: [
+      ['Test-ComputerSecureChannel -Repair', 'Modo de reparo ativo: tenta reestabelecer e gravar nova senha do canal seguro no AD.'],
+      ['-Credential (Get-Credential)', 'Abre janela segura solicitando credencial delegada do domínio com permissão para redefinir conta de computador (ou ingressar estação no AD).'],
+    ],
+    lookFor: [
+      ['True', 'Relação de confiança reparada com sucesso; valide em seguida com novo logon de domínio.'],
+      ['False ou Erro de acesso negado', 'Conta sem delegação necessária no AD, objeto de computador desabilitado/excluído ou DC inacessível.'],
+    ],
+    normalSample: 'True',
+    abnormalSample:
+      'Test-ComputerSecureChannel : Não é possível redefinir a senha da conta segura (Acesso negado ou servidor RPC indisponível).',
+    pitfalls: [
+      'Diferente da checagem simples, -Repair altera a senha da conta do computador no domínio — use apenas após confirmar conectividade com o DC (ping/nltest) e que o comando de leitura retornou False.',
+      'Exige PowerShell elevado na máquina afetada e uma credencial delegada de domínio (não basta administrador local).',
+      'Nunca compartilhe ou cole senhas em chamados ou scripts em texto puro.',
+    ],
+    visual: 'cmd-net-dsreg',
+    relatedFlows: ['dominio', 'login'],
+    match: /^Test-ComputerSecureChannel\b.*-Repair\b/i,
   },
   {
     id: 'test-securechannel',
@@ -1802,6 +2301,34 @@ export const commandGuides: CommandGuide[] = [
   },
   // --- v4.0: Comandos N2 Windows / AD / Infra ---
   {
+    id: 'query-user-rdp',
+    shell: 'CMD',
+    command: 'query user',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Lista todas as sessões de usuários conectadas localmente ou via RDP na máquina/servidor Windows, diferenciando sessões ativas de sessões desconectadas travadas.',
+    syntaxParts: [
+      ['query user', 'Exibe usuários logados, nome da sessão, ID numérico, estado, tempo ocioso e horário de logon (equivalente prático ao qwinsta para listar sessões).'],
+    ],
+    lookFor: [
+      ['ESTADO (Ativo / Disc)', 'Ativo = usuário conectado em uso; Disc = sessão desconectada que ainda mantém processos e arquivos abertos.'],
+      ['ID', 'Número identificador da sessão exigido caso N2 precise encerrar ou inspecionar a sessão correta.'],
+      ['TEMPO OCIOSO', 'Mostra há quanto tempo não há interação de teclado/mouse naquela sessão.'],
+    ],
+    normalSample:
+      'NOMEDEUSUÁRIO         NOMEDASESSÃO    ID  ESTADO  TEMPO OCIOSO  HORA DE LOGON\n>maria.silva          console          1  Ativo          nenhum 14/12/2026 08:02\n joao.souza           rdp-tcp#4        2  Disc            1:45 14/12/2026 07:40',
+    abnormalSample:
+      'Múltiplas sessões em estado Disc consumindo RAM ou falha: Erro 5 (Acesso negado) ao consultar servidor remoto sem permissão.',
+    pitfalls: [
+      'Nunca derrube uma sessão em estado Ativo ou Disc sem confirmar com o usuário — pode causar perda de trabalho não salvo.',
+      'No Windows em inglês o comando exibe Active/Disc e IDLE TIME; para ver também sessões de sistema/escuta use qwinsta.',
+    ],
+    visual: 'win-taskmgr',
+    relatedFlows: ['rdp', 'login'],
+    match: /^(?:query\s+user|qwinsta)\b/i,
+  },
+  {
     id: 'klist',
     shell: 'CMD',
     command: 'klist',
@@ -1825,6 +2352,35 @@ export const commandGuides: CommandGuide[] = [
     ],
     visual: 'cmd-net-dsreg',
     match: /^klist\b/i,
+  },
+  {
+    id: 'nltest-pdc',
+    shell: 'CMD',
+    command: 'nltest /dsgetdc:<dominio> /pdc',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Identifica qual Controlador de Domínio detém a função FSMO PDC Emulator — servidor que concentra imediatamente os bloqueios de conta (Event ID 4740) e mudanças de senha.',
+    syntaxParts: [
+      ['nltest', 'Utilitário de diagnóstico de domínio e localização de Controladores de Domínio.'],
+      ['/dsgetdc:<dominio>', 'Consulta o domínio Active Directory informado via DNS/SRV.'],
+      ['/pdc', 'Restringe a busca especificamente ao DC titular da função FSMO PDC Emulator.'],
+    ],
+    lookFor: [
+      ['DC: \\\\<servidor> e Endereço', 'Nome FQDN e IP do PDC Emulator onde você deve pesquisar o evento 4740 de bloqueio.'],
+      ['Flags: PDC ...', 'Confirma que o servidor retornado detém de fato o papel FSMO PDC Emulator.'],
+    ],
+    normalSample:
+      'DC: \\\\DC01.empresa.local\nEndereço: \\\\10.20.1.10\nFlags: PDC GC DS LDAP KDC TIMESERV WRITABLE\nComando concluído com êxito.',
+    abnormalSample:
+      'Falha ao obter DC: Status = 1355 0x54b ERROR_NO_SUCH_DOMAIN (DNS interno ausente, domínio digitado errado ou VPN desconectada).',
+    pitfalls: [
+      'Substitua <dominio> pelo FQDN real do domínio corporativo (ex.: empresa.local).',
+      'Bloqueios de conta e alterações urgentes de senha propagam primeiro para o PDC Emulator; procurar 4740 em outro DC pode não retornar o evento recente.',
+    ],
+    visual: 'cmd-net-dsreg',
+    relatedFlows: ['dominio', 'login'],
+    match: /^nltest\b.*\/pdc\b/i,
   },
   {
     id: 'nltest',
@@ -1988,6 +2544,32 @@ export const commandGuides: CommandGuide[] = [
     match: /^ip\s+r(oute)?\b/i,
   },
   {
+    id: 'linux-nmcli-ip',
+    shell: 'Bash',
+    command: 'nmcli device status && ip -br addr',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Visão combinada rápida no Linux: exibe o estado gerenciado pelo NetworkManager (Ethernet, Wi-Fi, VPN) junto ao endereço IPv4/IPv6 real de cada interface.',
+    syntaxParts: [
+      ['nmcli device status', 'Mostra qual perfil/conexão está gerenciado em cada placa pelo NetworkManager.'],
+      ['&&', 'Executa o segundo comando logo após o primeiro concluir com sucesso.'],
+      ['ip -br addr', 'Imprime em formato compacto (UP/DOWN) os endereços IP efetivamente atribuídos.'],
+    ],
+    lookFor: [
+      ['STATE connected + estado UP com IPv4', 'Confirma camada física e perfil ativos com IP válido.'],
+      ['unavailable ou ausência de IPv4', 'Indica cabo desconectado, Wi-Fi bloqueado ou falha de DHCP.'],
+    ],
+    normalSample:
+      'DEVICE     TYPE      STATE      CONNECTION\nenp0s31f6  ethernet  connected  Rede-Corp\nenp0s31f6  UP        10.20.4.90/24',
+    abnormalSample:
+      'wlp2s0  wifi  unavailable  --\nwlp2s0  DOWN  (rádio desabilitado via rfkill ou driver ausente)',
+    pitfalls: [
+      'Se a máquina não usar NetworkManager (ex.: netplan/systemd-networkd), nmcli falhará; rode apenas ip -br addr.',
+    ],
+    match: /^nmcli\s+device\s+status\s*&&\s*ip\b/i,
+  },
+  {
     id: 'linux-nmcli',
     shell: 'Bash',
     command: 'nmcli device status',
@@ -2007,6 +2589,33 @@ export const commandGuides: CommandGuide[] = [
     abnormalSample: 'wlp2s0     wifi      unavailable   --  (Wi-Fi bloqueado via rfkill ou driver ausente)',
     pitfalls: ['Use nmcli connection show --active para listar rapidamente perfis e túneis VPN em uso.'],
     match: /^nmcli\b/i,
+  },
+  {
+    id: 'linux-resolvectl-query',
+    shell: 'Bash',
+    command: 'resolvectl query <servidor.empresa.local>',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Resolve um nome específico passando exatamente pelo pipeline do systemd-resolved (incluindo regras de split-DNS da VPN e cache local).',
+    syntaxParts: [
+      ['resolvectl query', 'Consulta o mesmo resolvedor usado pelos aplicativos do sistema no Linux.'],
+      ['<servidor.empresa.local>', 'Hostname ou FQDN interno/externo que você deseja testar.'],
+    ],
+    lookFor: [
+      ['IP retornado e link=<interface>', 'Confirma qual interface (ex.: tun0 da VPN) respondeu à consulta.'],
+      ['resolve call failed', 'Indica domínio não resolvido, servidor DNS inacessível ou split-DNS ausente na VPN.'],
+    ],
+    normalSample:
+      'intranet.empresa.local: 10.20.1.30            -- link: tun0\n\n-- Information acquired via protocol DNS in 14.2ms.',
+    abnormalSample:
+      'intranet.empresa.local: resolve call failed: DNS server returned error: NXDOMAIN',
+    pitfalls: [
+      'Diferente do dig direto, resolvectl query respeita o /etc/hosts e o roteamento split-DNS por interface.',
+      'Substitua <servidor.empresa.local> pelo FQDN real do serviço com problema.',
+    ],
+    visual: 'cmd-nslookup',
+    match: /^resolvectl\s+query\b/i,
   },
   {
     id: 'linux-resolvectl',
@@ -2073,6 +2682,82 @@ export const commandGuides: CommandGuide[] = [
     match: /^ss\b/i,
   },
   {
+    id: 'linux-systemctl-failed',
+    shell: 'Bash',
+    command: 'systemctl --failed',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Lista de uma só vez todas as unidades e serviços do systemd que estão atualmente em estado failed, agilizando a triagem pós-boot ou após queda.',
+    syntaxParts: [
+      ['systemctl --failed', 'Filtra somente unidades do systemd com status de falha (somente leitura).'],
+    ],
+    lookFor: [
+      ['0 loaded units listed', 'Nenhum serviço do systemd em estado de erro.'],
+      ['Linhas com FAILED', 'Anote o nome exato da unidade para investigar com systemctl status e journalctl -u.'],
+    ],
+    normalSample: '  UNIT LOAD ACTIVE SUB DESCRIPTION\n0 loaded units listed.',
+    abnormalSample:
+      '  UNIT             LOAD   ACTIVE SUB    DESCRIPTION\n● nginx.service    loaded failed failed A high performance web server\n1 loaded units listed.',
+    pitfalls: [
+      'Serviços que falharam apenas na sessão do usuário aparecem com systemctl --user --failed (sem sudo).',
+    ],
+    match: /^systemctl\s+--failed\b/i,
+  },
+  {
+    id: 'linux-systemctl-status',
+    shell: 'Bash',
+    command: 'systemctl status <servico> --no-pager',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Consulta o estado detalhado de um serviço systemd e suas últimas linhas de log imprimindo tudo direto no terminal, sem abrir paginador interativo (less).',
+    syntaxParts: [
+      ['systemctl status <servico>', 'Exibe estado Loaded/Active, PID principal, uso de memória e logs recentes do serviço.'],
+      ['--no-pager', 'Imprime toda a saída diretamente na tela, facilitando leitura e cópia no chamado.'],
+    ],
+    lookFor: [
+      ['Active: active (running)', 'Serviço operacional no momento.'],
+      ['Active: failed / activating (auto-restart)', 'Serviço em falha ou reiniciando em loop — leia as linhas de log logo abaixo.'],
+    ],
+    normalSample:
+      '● sshd.service - OpenSSH server daemon\n     Loaded: loaded (/lib/systemd/system/sshd.service; enabled)\n     Active: active (running) since Mon 08:00:05; 2h ago\n   Main PID: 812 (sshd)',
+    abnormalSample:
+      '× nginx.service - A high performance web server\n     Active: failed (Result: exit-code)\n     nginx: [emerg] bind() to 0.0.0.0:443 failed (98: Address already in use)',
+    pitfalls: [
+      'Substitua <servico> pelo nome real da unidade (ex.: sshd, cups, nginx, NetworkManager).',
+      'Sem sudo, as linhas finais de log podem aparecer ocultas em distribuições mais restritas.',
+    ],
+    match: /^systemctl\s+status\b.*--no-pager/i,
+  },
+  {
+    id: 'linux-systemctl-restart',
+    shell: 'Bash',
+    command: 'sudo systemctl restart <servico> && systemctl status <servico> --no-pager',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Reinicia um serviço gerenciado pelo systemd com privilégio elevado e valida imediatamente seu estado ativo e logs iniciais em seguida.',
+    syntaxParts: [
+      ['sudo systemctl restart <servico>', 'Para e inicia novamente a unidade especificada (interrompe conexões ativas do serviço).'],
+      ['&&', 'Só executa a checagem de status se o comando de restart retornar êxito.'],
+      ['systemctl status <servico> --no-pager', 'Confirma logo após se o serviço subiu estável em active (running).'],
+    ],
+    lookFor: [
+      ['Active: active (running) com uptime de segundos', 'Confirma reinício limpo com novo PID.'],
+      ['Job for <servico> failed', 'Abortou ao subir — rode journalctl -u <servico> -n 30 para ver erro de sintaxe ou porta ocupada.'],
+    ],
+    normalSample:
+      '● cups.service - CUPS Scheduler\n     Active: active (running) since Mon 10:22:08; 1s ago',
+    abnormalSample:
+      'Job for nginx.service failed because the control process exited with error code.\nSee "systemctl status nginx.service" and "journalctl -xeu nginx.service".',
+    pitfalls: [
+      'Interrompe conexões, requisições ou tarefas em andamento do serviço alvo — em servidor compartilhado ou produção, execute somente em janela aprovada.',
+      'Valide arquivos de configuração antes de reiniciar (ex.: nginx -t ou sshd -t) para evitar tirar o serviço do ar.',
+    ],
+    match: /^sudo\s+systemctl\s+restart\b/i,
+  },
+  {
     id: 'linux-systemctl',
     shell: 'Bash',
     command: 'systemctl status cups',
@@ -2094,6 +2779,109 @@ export const commandGuides: CommandGuide[] = [
     match: /^systemctl\b/i,
   },
   {
+    id: 'linux-journalctl-unit-since',
+    shell: 'Bash',
+    command: 'journalctl -u <servico> -b --since "30 min ago" --no-pager',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Filtra os logs do journald de um serviço específico apenas no boot atual (-b) e dentro da janela dos últimos 30 minutos para isolar o incidente.',
+    syntaxParts: [
+      ['-u <servico>', 'Seleciona somente mensagens da unidade systemd informada.'],
+      ['-b', 'Restringe ao boot atual, ignorando ruído de inicializações antigas.'],
+      ['--since "30 min ago"', 'Recorta a janela temporal para perto do momento relatado pelo usuário.'],
+      ['--no-pager', 'Exibe toda a saída diretamente no terminal.'],
+    ],
+    lookFor: [
+      ['Timestamp + mensagens error/failed/timeout', 'Correlacione o horário do log com o horário do sintoma.'],
+    ],
+    normalSample:
+      'Dec 14 09:02:11 srv-app nginx[1042]: reloading configuration\n-- No errors logged --',
+    abnormalSample:
+      'Dec 14 09:11:44 srv-app app[2018]: ERROR connection refused to database 10.20.1.50:5432',
+    pitfalls: [
+      'Substitua <servico> pelo nome real da unidade (ex.: NetworkManager, sshd, cups).',
+      'Se retornar -- No entries --, amplie a janela (ex.: "2 hours ago") ou confira se o usuário pertence ao grupo systemd-journal.',
+    ],
+    match: /^journalctl\s+-u\s+[^\s]+\s+-b\b.*--since\b/i,
+  },
+  {
+    id: 'linux-journalctl-err',
+    shell: 'Bash',
+    command: 'journalctl -p err -b --since "1 hour ago" --no-pager',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Mostra apenas erros críticos ou severos (prioridade err ou superior) registrados em todo o sistema desde a última hora no boot atual.',
+    syntaxParts: [
+      ['-p err', 'Filtra prioridades emerg, alert, crit e err, descartando avisos informativos.'],
+      ['-b', 'Mantém o foco apenas no boot atual.'],
+      ['--since "1 hour ago"', 'Limita a busca aos eventos ocorridos na última hora.'],
+      ['--no-pager', 'Imprime o resultado inteiro sem abrir less.'],
+    ],
+    lookFor: [
+      ['Erros de kernel, disco (I/O), OOM killer ou rede', 'Ajuda a achar falhas graves mesmo sem saber previamente qual serviço caiu.'],
+    ],
+    normalSample: '-- No entries -- (nenhum erro de prioridade err na última hora)',
+    abnormalSample:
+      'Dec 14 09:14:02 host kernel: Out of memory: Killed process 4210 (java)\nDec 14 09:14:15 host kernel: blk_update_request: I/O error, dev sda',
+    pitfalls: [
+      'Sem sudo ou grupo systemd-journal/adm, logs de sistema podem não ser exibidos completamente.',
+    ],
+    match: /^journalctl\s+-p\s+err\b/i,
+  },
+  {
+    id: 'linux-journalctl-vacuum',
+    shell: 'Bash',
+    command: 'journalctl --disk-usage && sudo journalctl --vacuum-time=14d',
+    inLibrary: false,
+    privilege: 'Administrador',
+    summary:
+      'Mede quanto espaço o journald está ocupando em disco e remove com segurança apenas arquivos arquivados de log mais antigos que 14 dias.',
+    syntaxParts: [
+      ['journalctl --disk-usage', 'Mostra o tamanho total atual dos logs em /var/log/journal antes da limpeza.'],
+      ['sudo journalctl --vacuum-time=14d', 'Descarta somente logs rotacionados/arquivados com mais de 14 dias, mantendo o diário ativo intacto.'],
+    ],
+    lookFor: [
+      ['Archived and active journals take up ...', 'Tamanho antes da execução.'],
+      ['Vacuuming done, freed ...', 'Quantidade real de espaço recuperado em MB/GB.'],
+    ],
+    normalSample:
+      'Archived and active journals take up 3.8G in the file system.\nVacuuming done, freed 2.6G of archived journals from /var/log/journal.',
+    abnormalSample:
+      'Freed 0B (os logs recentes ainda ocupam espaço ou há outra pasta lotando /var — investigue com du).',
+    pitfalls: [
+      'Nunca apague arquivos manualmente dentro de /var/log/journal com rm — use sempre --vacuum-time ou --vacuum-size.',
+      'Confirme a política de retenção de logs da empresa antes de remover históricos mais antigos em servidores de produção ou auditoria.',
+    ],
+    match: /^journalctl\s+--disk-usage\s*&&\s*sudo\s+journalctl\s+--vacuum-time=/i,
+  },
+  {
+    id: 'linux-journalctl-cups',
+    shell: 'Bash',
+    command: 'journalctl -u cups -n 30 --no-pager',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Exibe as últimas 30 entradas de log do serviço de impressão CUPS para identificar erros de conexão IPP, fila pausada, filtro PPD ou permissão.',
+    syntaxParts: [
+      ['journalctl -u cups', 'Filtra o journald exclusivamente para o serviço cups.service.'],
+      ['-n 30 --no-pager', 'Mostra os 30 registros mais recentes diretamente no terminal.'],
+    ],
+    lookFor: [
+      ['Unable to locate printer / Connection refused', 'Aponta problema de DNS, IP alterado ou porta 631/9100 bloqueada.'],
+      ['Filter failed / Authentication required', 'Indica driver/PPD incompatível ou credencial recusada na fila de impressão.'],
+    ],
+    normalSample:
+      'Dec 14 09:05:11 nb-linux cupsd[742]: REQUEST localhost - "POST /printers/HP-Fin HTTP/1.1" 200',
+    abnormalSample:
+      'Dec 14 09:05:24 nb-linux cupsd[742]: [Job 18] Unable to connect to 10.20.4.50:9100: Connection timed out',
+    pitfalls: [
+      'Em alguns sistemas Linux, detalhes mais profundos dos jobs ficam em /var/log/cups/error_log.',
+    ],
+    match: /^journalctl\s+-u\s+cups\b/i,
+  },
+  {
     id: 'linux-journalctl',
     shell: 'Bash',
     command: 'journalctl -xeu NetworkManager -n 30 --no-pager',
@@ -2113,6 +2901,31 @@ export const commandGuides: CommandGuide[] = [
     abnormalSample: 'Dec 14 09:05:14 nb-linux NetworkManager[712]: <warn> dhcp4 (enp0s31f6): request timed out',
     pitfalls: ['Em algumas distribuições, visualizar logs de sistema exige pertencer ao grupo systemd-journal ou usar sudo.'],
     match: /^journalctl\b/i,
+  },
+  {
+    id: 'linux-df-inodes',
+    shell: 'Bash',
+    command: 'df -hT && df -ih',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Mostra simultaneamente espaço ocupado com o tipo de sistema de arquivos (ext4, xfs, tmpfs) e o consumo de inodes — essencial quando acusa disco cheio mesmo com GB livres.',
+    syntaxParts: [
+      ['df -hT', 'Exibe uso de espaço em formato legível (-h) e coluna Type (-T) do sistema de arquivos.'],
+      ['df -ih', 'Exibe quantidade e percentual de inodes usados em cada partição.'],
+    ],
+    lookFor: [
+      ['Use% >= 95% em df -hT', 'Partição sem espaço em bytes.'],
+      ['IUse% >= 95% em df -ih', 'Milhões de arquivos pequenos esgotaram a tabela de inodes mesmo havendo espaço livre em GB.'],
+    ],
+    normalSample:
+      '/dev/nvme0n1p2 ext4  468G  142G  302G  32% /\n/dev/nvme0n1p2        30M  412K   29M   2% /',
+    abnormalSample:
+      '/dev/sda1 ext4  50G  18G  30G  38% /\n/dev/sda1       3.2M 3.2M  0  100% /  (inodes esgotados)',
+    pitfalls: [
+      'Ignore tmpfs, devtmpfs e squashfs/snap (100% em snap é esperado por ser somente leitura).',
+    ],
+    match: /^df\s+-hT\s*&&\s*df\s+-ih\b/i,
   },
   {
     id: 'linux-df',
@@ -2176,6 +2989,33 @@ export const commandGuides: CommandGuide[] = [
     match: /^(?:lsblk|mount|findmnt)\b/i,
   },
   {
+    id: 'linux-free-uptime-ps',
+    shell: 'Bash',
+    command: 'free -h && uptime && ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu | head -n 12',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Coleta em um único comando memória RAM realmente disponível, load average da CPU e os processos que mais consomem processador no Linux.',
+    syntaxParts: [
+      ['free -h && uptime', 'Mostra RAM/Swap (foco na coluna available) e carga média em 1, 5 e 15 min.'],
+      ['ps -eo pid,ppid,cmd,%mem,%cpu --sort=-%cpu', 'Lista PID, processo pai, comando, %RAM e %CPU ordenados do maior consumidor de CPU para o menor.'],
+      ['| head -n 12', 'Mostra o cabeçalho e os 11 processos no topo do consumo.'],
+    ],
+    lookFor: [
+      ['available baixo + Swap cheio', 'Pressão de memória provocando lentidão e risco de OOM killer.'],
+      ['Processo único com %CPU ou %MEM alto', 'Aponta o serviço ou aplicação exata travando a estação/servidor.'],
+    ],
+    normalSample:
+      'Mem: 15Gi 5.1Gi available: 9.9Gi | load average: 0.42, 0.35, 0.30\n  PID  PPID CMD            %MEM %CPU\n 1842  1800 /usr/bin/code   3.4  4.2',
+    abnormalSample:
+      'load average: 16.40, 14.20, 11.80 | available: 180Mi\n 4210     1 /opt/app/worker 68.5 198.0',
+    pitfalls: [
+      'Em máquinas com vários núcleos, %CPU no ps pode passar de 100% (ex.: 200% = usando 2 núcleos inteiros).',
+      'Não finalize processos desconhecidos com kill -9 sem identificar qual serviço/usuário os mantém.',
+    ],
+    match: /^free\s+-h\s*&&\s*uptime\s*&&\s*ps\b/i,
+  },
+  {
     id: 'linux-free-uptime',
     shell: 'Bash',
     command: 'free -h && uptime',
@@ -2195,6 +3035,56 @@ export const commandGuides: CommandGuide[] = [
     abnormalSample: 'Mem:   7.7Gi  7.2Gi   120Mi  available: 240Mi | Swap: 2.0Gi/2.0Gi\nload average: 14.80, 12.10, 9.50',
     pitfalls: ['Iniciantes frequentemente acham que RAM está lotada olhando a coluna “free”; olhe sempre a coluna “available”.'],
     match: /^(?:free|uptime|top|htop|ps)\b/i,
+  },
+  {
+    id: 'linux-id-user',
+    shell: 'Bash',
+    command: 'id <usuario>',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Consulta UID, GID e todos os grupos primários e secundários de um usuário específico no Linux para diagnosticar falhas de permissão em pastas, sudo ou serviços.',
+    syntaxParts: [
+      ['id <usuario>', 'Retorna identificador numérico e lista completa de grupos associados à conta informada.'],
+    ],
+    lookFor: [
+      ['Grupos necessários', 'Confirme se o usuário pertence ao grupo exigido (ex.: sudo, wheel, docker, lpadmin ou grupo da pasta).'],
+      ['No such user', 'Conta não existe localmente nem foi resolvida via SSSD/AD/LDAP.'],
+    ],
+    normalSample:
+      'uid=1001(ana) gid=1001(ana) groups=1001(ana),27(sudo),1020(financeiro)',
+    abnormalSample:
+      'uid=1002(carlos) gid=1002(carlos) groups=1002(carlos) (grupo corporativo ausente)\nou id: carlos: no such user',
+    pitfalls: [
+      'Adicionar um usuário a um grupo só surte efeito em uma nova sessão (faça logoff/logon ou nova conexão SSH).',
+    ],
+    match: /^id\s+\S+/i,
+  },
+  {
+    id: 'linux-ls-getfacl',
+    shell: 'Bash',
+    command: 'ls -la <caminho> && getfacl <caminho>',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Compara permissões POSIX tradicionais (rwx) com listas de controle de acesso estendidas (ACLs) quando o acesso falha mesmo aparentemente liberado no ls -la.',
+    syntaxParts: [
+      ['ls -la <caminho>', 'Mostra dono, grupo e permissões básicas (note o sinal + ao final das permissões indicando ACL ativa).'],
+      ['getfacl <caminho>', 'Exibe entradas estendidas por usuário/grupo, ACLs default herdadas e a máscara (mask) efetiva.'],
+    ],
+    lookFor: [
+      ['Sinal + no ls -la (ex.: drwxrwx---+)', 'Indica existência de ACLs que podem restringir ou conceder acesso além do padrão rwx.'],
+      ['mask:: e effective:', 'Mesmo com user:ana:rwx, se mask::r-- estiver restrita, o acesso efetivo cai para somente leitura.'],
+    ],
+    normalSample:
+      'drwxrwx---+ 2 root financeiro 4096 Dez 14 09:00 relatorios\nuser:ana:rwx\nmask::rwx',
+    abnormalSample:
+      'user:ana:rwx            #effective:r-x\nmask::r-x  (máscara ACL impedindo gravação apesar da regra)',
+    pitfalls: [
+      'Substitua <caminho> pelo diretório ou arquivo real. Se o comando getfacl não estiver instalado, verifique o pacote acl.',
+      'Nunca use chmod 777 para contornar ACLs — ajuste apenas a permissão ou grupo mínimo necessário.',
+    ],
+    match: /^ls\s+-la\b.*&&\s*getfacl\b/i,
   },
   {
     id: 'linux-permissions',
@@ -2218,6 +3108,31 @@ export const commandGuides: CommandGuide[] = [
     match: /^(?:ls\s+-l|id\b|groups\b|chmod\b|chown\b)/i,
   },
   {
+    id: 'linux-dnf-check-update',
+    shell: 'Bash',
+    command: 'dnf check-update',
+    inLibrary: false,
+    privilege: 'Depende da política',
+    summary:
+      'Verifica em distribuições RHEL, Fedora, Rocky e AlmaLinux quais pacotes possuem atualizações disponíveis nos repositórios configurados sem instalar nada.',
+    syntaxParts: [
+      ['dnf check-update', 'Consulta metadados de repositórios em modo somente leitura e lista pacotes atualizáveis.'],
+    ],
+    lookFor: [
+      ['Lista de pacotes e código de saída', 'No dnf, saída limpa sem pacotes retorna 0; quando há atualizações disponíveis retorna código 100 (normal, não é erro).'],
+      ['Erros de SSL, proxy ou Cannot download repomd.xml', 'Indica bloqueio de firewall/proxy ou repositório corporativo indisponível.'],
+    ],
+    normalSample:
+      'openssl.x86_64   1:3.0.7-28.el9   baseos\ncurl.x86_64      7.76.1-29.el9    baseos',
+    abnormalSample:
+      'Error: Failed to download metadata for repo "baseos": Cannot prepare internal mirrorlist: Curl error (7)',
+    pitfalls: [
+      'Comando usado na família Red Hat/Fedora; em Ubuntu/Debian use apt list --upgradable.',
+      'Se o cache estiver desatualizado ou exigir acesso a repositório autenticado, pode solicitar sudo.',
+    ],
+    match: /^dnf\s+check-update\b/i,
+  },
+  {
     id: 'linux-packages',
     shell: 'Bash',
     command: 'apt list --upgradable',
@@ -2239,6 +3154,32 @@ export const commandGuides: CommandGuide[] = [
     match: /^(?:apt|apt-get|dpkg|dnf)\b/i,
   },
   {
+    id: 'linux-lpstat-jobs',
+    shell: 'Bash',
+    command: 'lpstat -o <nome-da-fila>',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Lista os trabalhos (jobs) pendentes ou travados na fila especificada do serviço CUPS para identificar ID do job, usuário, tamanho e horário de envio.',
+    syntaxParts: [
+      ['lpstat -o', 'Exibe apenas trabalhos aguardando ou sendo processados no CUPS.'],
+      ['<nome-da-fila>', 'Nome exato da impressora obtido em lpstat -p -d.'],
+    ],
+    lookFor: [
+      ['ID do job (ex.: HP-Fin-42)', 'Usado para consultar ou cancelar somente um trabalho preso autorizado sem derrubar toda a fila.'],
+      ['Saída vazia', 'Não há documentos travados na fila — se não imprime, cheque status da impressora e rede.'],
+    ],
+    normalSample:
+      '(sem saída — nenhum trabalho pendente ou travado na fila HP-Financeiro)',
+    abnormalSample:
+      'HP-Financeiro-42  ana  245760  Seg 14 Dez 2026 09:05:12 (parado há vários minutos)',
+    pitfalls: [
+      'Use lpstat -o sem argumento se quiser listar jobs pendentes em todas as filas.',
+      'Não cancele trabalhos de outros usuários em filas compartilhadas sem autorização.',
+    ],
+    match: /^lpstat\s+-o\b/i,
+  },
+  {
     id: 'linux-lpstat',
     shell: 'Bash',
     command: 'lpstat -p -d',
@@ -2258,6 +3199,34 @@ export const commandGuides: CommandGuide[] = [
     abnormalSample: 'lpstat: Bad file descriptor (serviço cups parado) ou printer HP-Financeiro disabled',
     pitfalls: ['Use lpstat -o para ver trabalhos pendentes na fila e lpstat -v para conferir o endereço IPP/socket da impressora.'],
     match: /^(?:lpstat|lpq|cupsenable)\b/i,
+  },
+  {
+    id: 'macos-lpstat',
+    shell: 'Bash',
+    command: 'lpstat -p -d',
+    inLibrary: false,
+    privilege: 'Padrão',
+    summary:
+      'Consulta no Terminal do macOS o subsistema de impressão CUPS nativo, exibindo todas as impressoras configuradas (IPP/AirPrint), o estado de cada fila e a impressora padrão.',
+    syntaxParts: [
+      ['lpstat', 'Utilitário nativo do CUPS no macOS para diagnóstico de filas de impressão.'],
+      ['-p', 'Lista cada impressora instalada e informa se está ociosa (idle), imprimindo ou pausada (disabled).'],
+      ['-d', 'Exibe qual fila está definida como destino padrão do sistema no macOS.'],
+    ],
+    lookFor: [
+      ['is idle. enabled', 'Fila pronta para enviar trabalhos via IPP/AirPrint.'],
+      ['disabled since ...', 'Fila pausada automaticamente pelo CUPS após queda de rede, falta de papel ou falha de autenticação.'],
+      ['system default destination', 'Confirma se o Mac está apontando para a fila correta.'],
+    ],
+    normalSample:
+      'printer Impressora_Andar2 is idle.  enabled since Mon Dec 14 09:01:12 2026\nsystem default destination: Impressora_Andar2',
+    abnormalSample:
+      'printer Impressora_Andar2 disabled since Mon Dec 14 09:12:40 2026 -\n\tUnable to locate printer "impressora-andar2.local".',
+    pitfalls: [
+      'No macOS, filas AirPrint usam mDNS/Bonjour (.local); se a rede bloquear descoberta ou mudar de VLAN, prefira configurar via IPP/IP fixo autorizado.',
+      'Combine com lpstat -v para conferir o endereço IPP/URI real e lpstat -o para listar trabalhos travados na fila do Mac.',
+    ],
+    match: /^lpstat\s+-p\s+-d$/i,
   },
   {
     id: 'linux-ssh',
@@ -2521,7 +3490,7 @@ export const commandGuides: CommandGuide[] = [
     ],
     normalSample: 'Name LivreGB\nC      84.52',
     abnormalSample: 'Name LivreGB\nC       2.14 (espaço crítico — limpe temporários antes de atualizar)',
-    pitfalls: ['Não execute reparos pesados de imagem com menos de 10 GB livres em C:.'],
+    pitfalls: ['Não execute reparos pesados de imagem com menos de 15 GB livres em C:.'],
     visual: 'win-storage-clean',
     match: /^Get-PSDrive\b/i,
   },
@@ -2587,22 +3556,27 @@ export const commandGuides: CommandGuide[] = [
   },
   {
     id: 'mdmdiagnosticstool',
-    shell: 'CMD',
-    command: 'mdmdiagnosticstool.exe -area DeviceEnrollment;DeviceProvisioning;Autopilot -zip "$env:TEMP\\mdm-diag.zip"',
+    shell: 'PowerShell',
+    command: 'mdmdiagnosticstool.exe -area "DeviceEnrollment;DeviceProvisioning;Autopilot" -zip "$env:TEMP\\mdm-diag.zip"',
     inLibrary: false,
     privilege: 'Administrador',
     summary:
-      'Gera um pacote .zip oficial de diagnóstico MDM/Intune/Autopilot na pasta temporária para escalonamento N2/N3 de falhas de registro ou conformidade.',
+      'Gera no PowerShell elevado um pacote .zip oficial de diagnóstico MDM/Intune/Autopilot na pasta temporária para escalonamento N2/N3 de falhas de registro ou conformidade.',
     syntaxParts: [
-      ['mdmdiagnosticstool.exe', 'Ferramenta nativa do Windows para coletar logs de gerenciamento MDM/Intune.'],
-      ['-area ... -zip ...', 'Seleciona as áreas de registro/Autopilot e compacta os logs no caminho indicado.'],
+      ['mdmdiagnosticstool.exe', 'Ferramenta nativa do Windows para coletar logs, eventos e estados de gerenciamento MDM/Intune.'],
+      ['-area "DeviceEnrollment;DeviceProvisioning;Autopilot"', 'Lista de áreas separadas por ponto e vírgula entre aspas — no PowerShell, as aspas são obrigatórias para que o ; não encerre e quebre o comando.'],
+      ['-zip "$env:TEMP\\mdm-diag.zip"', 'Compacta o diagnóstico na variável de ambiente $env:TEMP do PowerShell (pasta Temp do usuário atual).'],
     ],
     lookFor: [
-      ['Arquivo mdm-diag.zip criado', 'Confirme que o .zip foi gerado em %TEMP% para anexar ao chamado N2/N3.'],
+      ['Arquivo mdm-diag.zip criado', 'Confirme que o .zip existe em $env:TEMP e possui tamanho maior que zero antes de anexar ao chamado N2/N3.'],
+      ['Erros de permissão ou sintaxe', 'Falta de aspas no parâmetro -area faz o PowerShell tentar executar DeviceProvisioning como cmdlet separado.'],
     ],
     normalSample: 'Pacote mdm-diag.zip gerado com sucesso em C:\\Users\\...\\AppData\\Local\\Temp\\mdm-diag.zip.',
-    abnormalSample: 'Acesso negado (execute como Administrador) ou área indisponível em máquina sem MDM.',
-    pitfalls: ['O pacote contém metadados da estação — envie apenas pelo canal interno autorizado de suporte.'],
+    abnormalSample: 'Erro de sintaxe (DeviceProvisioning não reconhecido por falta de aspas) ou Acesso negado por falta de elevação Administrador.',
+    pitfalls: [
+      'Execute sempre no PowerShell como Administrador: as aspas em "DeviceEnrollment;DeviceProvisioning;Autopilot" impedem o PowerShell de interpretar o ; como separador de comandos.',
+      'O pacote contém metadados da estação e registros de usuário — envie apenas pelo canal interno autorizado de suporte.',
+    ],
     visual: 'cmd-net-dsreg',
     match: /^mdmdiagnosticstool\.exe\b/i,
   },

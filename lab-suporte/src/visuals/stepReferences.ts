@@ -76,7 +76,7 @@ export function stepReferences(props: StepReferenceProps): OfficialGuide[] {
   }
   if (windows && /não incomodar/i.test(text)) guides.push(supportReference('dnd'))
   if (windows && /economia de (?:energia|bateria)/i.test(text)) guides.push(supportReference('batterySaver'))
-  if (windows && /sistema.*recuperação/i.test(text)) guides.push(supportReference('recoverySettings'))
+  if (windows && /sistema\s*[›>]\s*recuperação|configurações.*sistema.*recuperação/i.test(text)) guides.push(supportReference('recoverySettings'))
   if (windows && /adaptadores de v.deo/i.test(text)) guides.push(supportReference('display'))
   if (windows && /descoberta de rede/i.test(text)) guides.push(supportReference('discovery'))
   if (windows && /wlan-autoconfig/i.test(text)) guides.push(supportReference('wlan'))

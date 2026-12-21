@@ -2,7 +2,8 @@
 import '@testing-library/jest-dom/vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import App from './App'
+import App, { Workspace } from './App'
+import Tools from './Tools'
 
 const sessionRender = vi.hoisted(() => ({ shouldFail: false }))
 
@@ -164,4 +165,215 @@ it('preserva o progresso do Treino e filtro Tema ao trocar de aba e confirma ant
   fireEvent.click(screen.getByRole('button', { name: 'Escolher nível' }))
   expect(confirmSpy).toHaveBeenCalledTimes(2)
   expect(screen.getByLabelText('Tema')).toHaveValue('Impressão')
+})
+
+it('bloqueia Atualizar agora quando há marcação ativa em Checklists', async () => {
+  const waitingSw = { postMessage: vi.fn() } as unknown as ServiceWorker
+  render(
+    <Workspace
+      dark={false}
+      toggleTheme={() => {}}
+      beginner={false}
+      toggleBeginner={() => {}}
+      showOnboarding={false}
+      activateBeginner={() => {}}
+      dismissOnboarding={() => {}}
+      online
+      ready
+      waitingSw={waitingSw}
+    />,
+  )
+  expect(screen.getByRole('button', { name: 'Atualizar agora' })).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ferramentas' }))
+  fireEvent.click(await screen.findByRole('tab', { name: 'Checklists' }, { timeout: 10000 }))
+  const firstSummary = document.querySelector<HTMLElement>('.record summary')!
+  fireEvent.click(firstSummary)
+  const firstCheckbox = screen.getAllByRole('checkbox')[0]
+  fireEvent.click(firstCheckbox)
+
+  expect(screen.queryByRole('button', { name: 'Atualizar agora' })).not.toBeInTheDocument()
+  expect(screen.getByText('Nova versão pronta. Conclua ou encerre a sessão para atualizar.')).toBeInTheDocument()
+
+  fireEvent.click(firstCheckbox)
+  expect(screen.getByRole('button', { name: 'Atualizar agora' })).toBeInTheDocument()
+})
+
+it('remove fallback silencioso de porta e desabilita Copiar quando porta é inválida em Comandos', () => {
+  render(<Tools tab={0} change={() => {}} checks={[]} setChecks={() => {}} />)
+  fireEvent.click(screen.getByText('Personalizar destino e porta'))
+  fireEvent.change(screen.getByLabelText('Porta TCP'), { target: { value: '999999' } })
+
+  expect(screen.getByText(/Test-NetConnection -ComputerName example.com -Port <porta-inválida>/)).toBeInTheDocument()
+  const cmdCard = screen
+    .getByText(/Test-NetConnection -ComputerName example.com -Port <porta-inválida>/)
+    .closest('.cmd')!
+  expect(cmdCard.querySelector('button.secondary')).toBeDisabled()
+})
+
+it('abre Glossário completo a partir do popup inline do Modo iniciante mantendo diagnóstico pausado', async () => {
+  render(
+    <Workspace
+      dark={false}
+      toggleTheme={() => {}}
+      beginner={true}
+      toggleBeginner={() => {}}
+      showOnboarding={false}
+      activateBeginner={() => {}}
+      dismissOnboarding={() => {}}
+      online
+      ready
+      waitingSw={null}
+    />,
+  )
+  startDiagnosis()
+  const chip = (await screen.findAllByRole('button', { name: /^O que é / }, { timeout: 10000 }))[0]
+  fireEvent.click(chip)
+  fireEvent.click(screen.getByRole('button', { name: 'Abrir Glossário completo' }))
+
+  expect(await screen.findByRole('tab', { name: 'Glossário', selected: true }, { timeout: 10000 })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Diagnóstico' }))
+  expect(screen.getByText('Diagnóstico pausado')).toBeInTheDocument()
+})
+
+it('preserva Como conferir expandido ao trocar de aba e exige confirmação em Limpar marcações', async () => {
+  const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  render(<App />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Ferramentas' }))
+  fireEvent.click(await screen.findByRole('tab', { name: 'Checklists' }, { timeout: 10000 }))
+
+  const firstRecord = document.querySelector<HTMLDetailsElement>('.record')!
+  fireEvent.click(firstRecord.querySelector('summary')!)
+  const firstCheckbox = firstRecord.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+  fireEvent.click(firstCheckbox)
+  const firstTip = firstRecord.querySelector<HTMLDetailsElement>('.check-tip')!
+  fireEvent.click(firstTip.querySelector('summary')!)
+  expect(firstTip).toHaveAttribute('open')
+
+  // Troca de aba e volta: checklist e item "Como conferir" permanecem abertos
+  fireEvent.click(screen.getByRole('button', { name: 'Guia' }))
+  expect(screen.getByRole('heading', { name: 'Como usar' })).toBeInTheDocument()
+  fireEvent.click(screen.getByRole('button', { name: 'Ferramentas' }))
+  fireEvent.click(await screen.findByRole('tab', { name: 'Checklists' }))
+  expect(screen.getByRole('tab', { name: 'Checklists', selected: true })).toBeInTheDocument()
+
+  const restoredRecord = document.querySelector<HTMLDetailsElement>('.record')!
+  const restoredTip = restoredRecord.querySelector<HTMLDetailsElement>('.check-tip')!
+  const restoredCheckbox = restoredRecord.querySelector<HTMLInputElement>('input[type="checkbox"]')!
+  expect(restoredRecord).toHaveAttribute('open')
+  expect(restoredTip).toHaveAttribute('open')
+  expect(restoredCheckbox).toBeChecked()
+
+  // Limpar marcações pede confirmação antes de limpar
+  fireEvent.click(screen.getByRole('button', { name: 'Limpar marcações' }))
+  expect(confirmSpy).toHaveBeenCalledTimes(1)
+  expect(restoredCheckbox).toBeChecked()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Limpar marcações' }))
+  expect(confirmSpy).toHaveBeenCalledTimes(2)
+  expect(restoredCheckbox).not.toBeChecked()
+})
+
+it('exibe conclusão, exige confirmação ao limpar e mostra banner N2 com glossário rápido em Procedimentos', async () => {
+  const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
+  render(
+    <Workspace
+      dark={false}
+      toggleTheme={() => {}}
+      beginner={true}
+      toggleBeginner={() => {}}
+      showOnboarding={false}
+      activateBeginner={() => {}}
+      dismissOnboarding={() => {}}
+      online
+      ready
+      waitingSw={null}
+    />,
+  )
+
+  fireEvent.click(screen.getByRole('button', { name: 'Procedimentos' }))
+  fireEvent.click(
+    await screen.findByRole('button', { name: /Diagnóstico estruturado em camadas/ }, { timeout: 10000 }),
+  )
+
+  // Marca etapas fora de ordem até N/N
+  const checkboxes = screen.getAllByRole('checkbox', { name: /^Concluir etapa / })
+  expect(checkboxes.length).toBeGreaterThan(1)
+  for (let i = checkboxes.length - 1; i >= 0; i--) {
+    fireEvent.click(checkboxes[i])
+  }
+
+  expect(
+    screen.getByText(
+      `Todas as ${checkboxes.length} etapas concluídas. Confirme o resultado com o usuário e registre no sistema de chamados.`,
+    ),
+  ).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Copiar resumo para chamado' })).toBeInTheDocument()
+
+  // Limpar marcações exige confirmação (cancelar mantém; confirmar limpa)
+  fireEvent.click(screen.getByRole('button', { name: 'Limpar marcações deste procedimento' }))
+  expect(confirmSpy).toHaveBeenCalledTimes(1)
+  expect(checkboxes[0]).toBeChecked()
+  expect(screen.getByRole('button', { name: 'Copiar resumo para chamado' })).toBeInTheDocument()
+
+  fireEvent.click(screen.getByRole('button', { name: 'Limpar marcações deste procedimento' }))
+  expect(confirmSpy).toHaveBeenCalledTimes(2)
+  expect(checkboxes[0]).not.toBeChecked()
+  expect(screen.queryByRole('button', { name: 'Copiar resumo para chamado' })).not.toBeInTheDocument()
+
+  // Com Modo iniciante ativo, exibe N2 e abre um procedimento N2 com banner e glossário rápido
+  fireEvent.click(screen.getByRole('button', { name: /Mostrar também N2/ }))
+  fireEvent.click(screen.getByRole('button', { name: /Investigação de origem de bloqueio recorrente de conta AD/ }))
+
+  expect(screen.getByText(/Procedimento N2 — exige permissão elevada/)).toBeInTheDocument()
+  const termChips = screen.getAllByRole('button', { name: /^O que é / })
+  expect(termChips.length).toBeGreaterThan(0)
+  fireEvent.click(termChips[0])
+  expect(screen.getByRole('button', { name: 'Abrir Glossário completo' })).toBeInTheDocument()
+})
+
+it('exibe selos de plataforma nos cartões fechados e preserva procedimento aberto e etapa marcada ao trocar de aba', async () => {
+  render(<App />)
+
+  fireEvent.click(screen.getByRole('button', { name: 'Procedimentos' }))
+  const toggleBtn = await screen.findByRole(
+    'button',
+    { name: /Diagnóstico estruturado em camadas/ },
+    { timeout: 10000 },
+  )
+
+  // Cartões fechados já exibem o selo de plataforma
+  const closedToggles = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('.proc-toggle[aria-expanded="false"]'),
+  )
+  expect(closedToggles.length).toBeGreaterThan(0)
+  const closedBadgeTexts = closedToggles.flatMap((btn) =>
+    Array.from(btn.querySelectorAll('.badge')).map((badge) => badge.textContent?.trim()),
+  )
+  expect(closedBadgeTexts).toContain('Windows')
+  expect(closedBadgeTexts).toContain('Linux')
+  expect(closedBadgeTexts).toContain('Rede/Infra')
+
+  // Abre procedimento, marca etapa 1 (que avança para etapa 2) e troca para Guia
+  fireEvent.click(toggleBtn)
+  expect(toggleBtn).toHaveAttribute('aria-expanded', 'true')
+  const stepCheckboxes = screen.getAllByRole('checkbox', { name: /^Concluir etapa / })
+  fireEvent.click(stepCheckboxes[0])
+  expect(stepCheckboxes[0]).toBeChecked()
+  const step2Btn = screen.getByRole('button', { name: /^2\. / })
+  expect(step2Btn).toHaveAttribute('aria-expanded', 'true')
+
+  fireEvent.click(screen.getByRole('button', { name: 'Guia' }))
+  expect(screen.getByRole('heading', { name: 'Como usar' })).toBeInTheDocument()
+
+  // Ao voltar para Procedimentos, mesmo procedimento, etapa ativa e marcação seguem preservados
+  fireEvent.click(screen.getByRole('button', { name: 'Procedimentos' }))
+  const restoredToggle = await screen.findByRole('button', {
+    name: /Diagnóstico estruturado em camadas/,
+  })
+  expect(restoredToggle).toHaveAttribute('aria-expanded', 'true')
+  const restoredCheckboxes = screen.getAllByRole('checkbox', { name: /^Concluir etapa / })
+  expect(restoredCheckboxes[0]).toBeChecked()
+  expect(screen.getByRole('button', { name: /^2\. / })).toHaveAttribute('aria-expanded', 'true')
 })
