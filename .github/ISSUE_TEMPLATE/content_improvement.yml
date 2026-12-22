@@ -1,0 +1,56 @@
+name: Sugestão ou revisão técnica
+description: Sugira um novo roteiro/SOP ou proponha correção em comandos, caminhos do Windows 11, Linux, AD, M365 ou Redes.
+title: "[Conteúdo]: "
+labels: ["conteudo"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use este formulário para sugerir melhorias no catálogo técnico (roteiros, procedimentos, comandos, glossário ou referências visuais).
+
+  - type: dropdown
+    id: content_type
+    attributes:
+      label: Tipo de conteúdo
+      options:
+        - Novo roteiro de diagnóstico
+        - Correção em roteiro existente
+        - Novo procedimento (SOP)
+        - Correção em procedimento existente
+        - Comando ou guia de interpretação
+        - Glossário, código de erro ou matriz multi-fabricante
+        - Referência visual ou captura oficial
+    validations:
+      required: true
+
+  - type: input
+    id: scope
+    attributes:
+      label: Nível e plataforma
+      placeholder: "Ex.: N1 · Windows 11 | N2 · Active Directory | N2 · Linux (systemd)"
+    validations:
+      required: true
+
+  - type: input
+    id: target
+    attributes:
+      label: Roteiro, procedimento ou comando relacionado (se já existir)
+      placeholder: "Ex.: Sem internet · Pergunta 3 / SOP Renovação controlada de IP/DNS"
+    validations:
+      required: false
+
+  - type: textarea
+    id: details
+    attributes:
+      label: Detalhes da sugestão ou correção
+      description: Explique o sintoma, o passo que mudou ou o erro encontrado, sempre evitando comandos destrutivos.
+    validations:
+      required: true
+
+  - type: textarea
+    id: references
+    attributes:
+      label: Referência técnica oficial (opcional)
+      placeholder: "Ex.: Link do Microsoft Learn, man page, RFC ou documentação do fabricante."
+    validations:
+      required: false

@@ -6,7 +6,7 @@ Guia offline de atendimento para técnicos de suporte **N1 e N2** em estações 
 
 <img src="docs/telas/inicio.png" alt="Lista de problemas no celular" width="245"> <img src="docs/telas/diagnostico.png" alt="Diagnóstico direto na pergunta com guia visual" width="245"> <img src="docs/telas/procedimentos.png" alt="Biblioteca de procedimentos por especialidade" width="245">
 
-[Solução prática](docs/telas/solucao.png) · [Ferramentas](docs/telas/ferramentas.png) · [Treino](docs/telas/treino.png) · [Desktop](docs/telas/desktop.png) · [Relatório de validação](docs/RELATORIO.md) · [Referências técnicas](docs/REFERENCIAS.md)
+[Solução prática](docs/telas/solucao.png) · [Ferramentas](docs/telas/ferramentas.png) · [Treino](docs/telas/treino.png) · [Desktop](docs/telas/desktop.png) · [Índice de docs](docs/README.md) · [Changelog](../CHANGELOG.md) · [Contribuindo](../CONTRIBUTING.md)
 
 ## Experimente
 
@@ -62,7 +62,7 @@ A aplicação não exige chave de API nem arquivo .env. A variável opcional BRO
 
 Para hospedagem estática, publique **o conteúdo de dist/** com index.html e sw.js na raiz do endereço HTTPS do app. Use uma origem exclusiva para dados reais. Não publique backups, CSV, arquivos pessoais ou a pasta node_modules. O aplicativo usa caminhos relativos.
 
-A hospedagem principal usa **Vercel** em origem exclusiva ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)), configurada via `vercel.json` na raiz do repositório (`installCommand`, `buildCommand`, `outputDirectory: lab-suporte/dist`, headers HTTP de segurança e `Cache-Control` dedicado para `/`, `/sw.js`, `/manifest.webmanifest` e `/assets/*`). A publicação ocorre automaticamente a cada atualização na branch `main` (ou via `npx vercel deploy --prod`). No GitHub, o workflow `.github/workflows/deploy.yml` executa a validação contínua completa (lint, testes unitários, build, conferência de [COBERTURA.md](docs/COBERTURA.md) e Playwright E2E).
+A hospedagem principal usa **Vercel** em origem exclusiva ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)), configurada via `vercel.json` na raiz do repositório (`installCommand`, `buildCommand`, `outputDirectory: lab-suporte/dist`, headers HTTP de segurança e `Cache-Control` dedicado para `/`, `/sw.js`, `/manifest.webmanifest` e `/assets/*`). A publicação ocorre automaticamente a cada atualização na branch `main` (ou via `npx vercel deploy --prod`). No GitHub, o workflow [`.github/workflows/ci.yml`](../.github/workflows/ci.yml) executa a validação contínua completa (lint, testes unitários, auditoria de [COBERTURA.md](docs/COBERTURA.md), build e Playwright E2E) e [`.github/workflows/release.yml`](../.github/workflows/release.yml) gera automaticamente a Release portátil em tags `v*.*.*`.
 
 - **Android (Chrome ou Edge)** — abra o endereço HTTPS, toque no menu (**⋮**) e escolha **Instalar aplicativo** ou **Adicionar à tela inicial › Instalar**.
 - **iPhone / iPad (Safari)** — abra o endereço HTTPS no Safari, toque em **Compartilhar** e escolha **Adicionar à Tela de Início**. Ative **Abrir como App da Web** se disponível e toque em **Adicionar**.
@@ -76,7 +76,7 @@ A hospedagem principal usa **Vercel** em origem exclusiva ([lab-suporte.vercel.a
 | src/App.tsx, ErrorBoundary.tsx, App.css, Home.css e index.css | Navegação de 5 abas, diretório em problemas comuns + categorias, filtros retráteis, recuperação segura de erros, temas e modo iniciante |
 | src/model.ts, flows.ts, additional.ts, catalog/ e catalogIndex.ts | 150 roteiros (N1/N2 Windows 11, Redes, Infra, AD, M365, Multi-fabricante e Linux) e índice sincronizado (`sync-catalog.mjs`) |
 | src/learning/, Examples.tsx, BeginnerTermsBar.tsx, commandGuides.ts e CommandInterpreter.tsx | Explicações didáticas (358/358), exemplos Normal vs. Anormal, glossário inline reutilizável e 151 guias de interpretação de comandos |
-| src/Session.tsx, StepImages.tsx, StepText.tsx, VisualGuide.tsx, sessionLayout.css, stepImages.css, visuals/ e assets/ | Diagnóstico em 2 colunas, destaque de atalhos `<kbd>`, 504 soluções práticas, capturas oficiais, recortes Windows 11, referências de hardware e ilustrações didáticas (121 imagens offline) |
+| src/Session.tsx, StepImages.tsx, StepText.tsx, VisualGuide.tsx, sessionLayout.css, stepImages.css, visuals/ e assets/ | Diagnóstico em 2 colunas, destaque de atalhos `<kbd>`, 504 soluções práticas, capturas oficiais, recortes Windows 11, referências de hardware e ilustrações didáticas (125 imagens offline) |
 | src/procedures/data.ts, src/procedures/search.ts, Procedures.tsx e reference.css | Biblioteca com 42 procedimentos (SOPs) em 7 especialidades, `commandId` estrito nos 109 comandos, busca ranqueada por peso/sinônimos, acordeão persistido em memória e conclusão `N/N` copiável |
 | src/tickets.ts | Busca tolerante a acentos/hifens Unicode, estado do rascunho de diagnóstico e resumo copiável das verificações |
 | src/Training.tsx, src/trainingState.ts e src/training/ | 83 situações práticas (33/25/25) com estado em memória (`isSessionDirty`), filtro por tema, atalhos `1`–`3`/`Enter` e 18 simulações corporativas multi-etapa (12 N1 + 6 N2) |

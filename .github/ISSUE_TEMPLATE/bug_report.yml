@@ -1,0 +1,80 @@
+name: Reportar bug
+description: Relate um erro na interface, no modo offline, em um comando ou em um fluxo de diagnóstico.
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado por reportar um problema! Preencha os campos abaixo para facilitar a reprodução.
+        **Atenção:** não cole senhas, chaves, IPs internos confidenciais ou dados pessoais reais.
+
+  - type: input
+    id: version
+    attributes:
+      label: Versão do aplicativo
+      description: Confira no rodapé ou na aba Guia (ex. 6.0.0).
+      placeholder: "6.0.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Como você estava usando o app?
+      options:
+        - PWA publicado na Vercel (lab-suporte.vercel.app)
+        - Arquivo portátil offline (Lab-de-Suporte.html)
+        - Ambiente local de desenvolvimento (npm run dev)
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área afetada
+      options:
+        - Diagnóstico
+        - Procedimentos (SOPs)
+        - Ferramentas
+        - Treino / Simulações
+        - Guia / Modo iniciante
+        - Modo offline / PWA / Atualização
+        - Layout / Acessibilidade / Teclado
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Dispositivo, sistema e navegador
+      placeholder: "Ex.: Android 15 · Chrome 131 ou Windows 11 · Edge 131"
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Passos para reproduzir
+      placeholder: |
+        1. Abrir a aba...
+        2. Pesquisar ou selecionar...
+        3. Clicar em...
+    validations:
+      required: true
+
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Comportamento esperado vs. observado
+      placeholder: Descreva o que deveria acontecer e o que aconteceu de fato.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Verificação de privacidade
+      options:
+        - label: Confirmo que este relato não contém senhas, chaves, dados pessoais reais ou informações confidenciais de clientes.
+          required: true

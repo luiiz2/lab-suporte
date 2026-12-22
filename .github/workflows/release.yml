@@ -1,0 +1,65 @@
+name: Publicar Release portátil
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Validar e anexar Lab-de-Suporte.html na Release
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: lab-suporte
+
+    steps:
+      - name: Baixar repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: lab-suporte/package-lock.json
+
+      - name: Instalar dependências
+        run: npm ci
+
+      - name: Executar validações pré-release
+        run: |
+          npm run lint
+          npm test
+          npm run audit:catalog -- --check
+          npm run build
+
+      - name: Instalar Chromium para testes E2E
+        run: npx playwright install --with-deps chromium
+
+      - name: Validar versão portátil e PWA (Playwright)
+        env:
+          BROWSER_CHANNEL: chromium
+        run: npm run test:e2e
+
+      - name: Gerar checksum SHA-256 do arquivo portátil
+        run: sha256sum Lab-de-Suporte.html > Lab-de-Suporte.html.sha256
+
+      - name: Publicar GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Lab-de-Suporte.html Lab-de-Suporte.html.sha256 --clobber
+          else
+            gh release create "$TAG" \
+              Lab-de-Suporte.html \
+              Lab-de-Suporte.html.sha256 \
+              --title "Lab de Suporte $TAG" \
+              --generate-notes
+          fi

@@ -17,6 +17,10 @@ import hwStatusLeds from '../assets/visuals/hw-status-leds.webp'
 import hwPowerSupplyCables from '../assets/visuals/hw-power-supply-cables.webp'
 import hwMotherboardMap from '../assets/visuals/hw-motherboard-map.webp'
 import hwLaptopBottomPorts from '../assets/visuals/hw-laptop-bottom-ports.webp'
+import hwPcBackpanel from '../assets/visuals/hw-pc-backpanel.webp'
+import hwAudioWebcam from '../assets/visuals/hw-audio-webcam.webp'
+import hwSafetyDock from '../assets/visuals/hw-safety-dock.webp'
+import hwLaptopKeys from '../assets/visuals/hw-laptop-keys.webp'
 
 export const hardwareReferences: Partial<Record<VisualId, OfficialGuide>> = {
   'hw-ports': {
@@ -215,6 +219,55 @@ export const hardwareReferences: Partial<Record<VisualId, OfficialGuide>> = {
       'Saídas de ar (1): obstrução por tecido, colo ou poeira causa throttling térmico e lentidão progressiva.',
       'Etiqueta Serial/Service Tag (2): referência física para garantia e chamado de hardware.',
       'Pinhole de reset de bateria (3): usado apenas conforme manual do fabricante com o carregador desconectado.',
+    ],
+  },
+  'hw-pc-backpanel': {
+    src: hwPcBackpanel,
+    title: 'Painel traseiro do desktop (vídeo onboard vs. placa dedicada)',
+    tabLabel: 'Traseira do PC',
+    alt: 'Fotografia anotada do painel traseiro de um computador desktop destacando chave da fonte (1), vídeo integrado na placa-mãe (2), portas USB 3.0 e RJ-45 (3), saídas HDMI/DisplayPort da placa de vídeo dedicada (4) e conectores de áudio P2 (5)',
+    caption: 'Compare as saídas verticais da placa-mãe com as horizontais da placa de vídeo dedicada antes de condenar o monitor.',
+    points: [
+      'Chave da fonte (1): confirme que o cabo de força está firme e a chave liga/desliga (quando existir) está na posição I.',
+      'Vídeo onboard (2) vs. placa de vídeo dedicada (4): quando há GPU instalada embaixo, o vídeo integrado superior costuma ficar desativado.',
+      'Portas USB 3.0 e RJ-45 (3) e conectores P2 de áudio (5): verifique encaixe firme (verde para fone/caixa, rosa para microfone).',
+    ],
+  },
+  'hw-audio-webcam': {
+    src: hwAudioWebcam,
+    title: 'Controles físicos de webcam, headset P2/TRRS e periféricos sem fio',
+    tabLabel: 'Áudio e webcam',
+    alt: 'Fotografia anotada em 4 quadros mostrando trava deslizante de privacidade da webcam (1), botão físico de mudo com LED no fio do headset (2), comparação de plugue P2 TRRS de 3 anéis versus TRS de 2 anéis (3) e base do mouse sem fio com chave ON/OFF, pilha e receptor USB (4)',
+    caption: 'Elimine travas físicas, mudo no cabo, incompatibilidade TRRS/TRS e pilha/receptor antes de mexer em drivers.',
+    points: [
+      'Trava da webcam (1): confira se a tampa deslizante sobre a lente está aberta.',
+      'Controle no cabo do headset (2): luz vermelha ou chave travada no fio corta o microfone mesmo com o Windows liberado.',
+      'Plugue P2 TRRS vs. TRS (3): plugue único com 3 anéis exige porta combo ou adaptador divisor P2 Y (verde + rosa) em desktops.',
+      'Mouse/teclado sem fio (4): confirme chave ON/OFF, pilha carregada e receptor USB (dongle) bem encaixado.',
+    ],
+  },
+  'hw-safety-dock': {
+    src: hwSafetyDock,
+    title: 'Inspeção física de bateria, fonte, dock USB-C e ponto de rede',
+    tabLabel: 'Bateria e dock',
+    alt: 'Fotografia anotada em 4 quadros mostrando alerta de bateria inchada (1), LED e encaixe da fonte de energia (2), dock USB-C conectada à lateral do notebook (3) e tomada de rede de parede etiquetada (4)',
+    caption: 'Inspecione sinais físicos de risco elétrico, alimentação e encaixe da dock antes de testar software.',
+    points: [
+      'Bateria inchada ou carcaça estufada (1 — PERIGO): interrompa o uso imediatamente, desligue da tomada e não perfure nem pressione.',
+      'Fonte e LED de carga (2): verifique encaixe do cabo de força, do pino no notebook e a cor/piscada do LED indicador.',
+      'Dock USB-C (3) e ponto de parede (4): teste o cabo direto no notebook para isolar a dock e anote a etiqueta do ponto.',
+    ],
+  },
+  'hw-laptop-keys': {
+    src: hwLaptopKeys,
+    title: 'Teclas de função e atalhos físicos no teclado de notebook (ABNT2)',
+    tabLabel: 'Teclado e atalhos',
+    alt: 'Fotografia anotada de teclado de notebook ABNT2 destacando tecla Fn (1), atalho de trava do touchpad em F6/F7 (2), LED de Caps Lock (3), tecla NumLock (4) e atalhos Win+R e Ctrl+Shift+Esc (5)',
+    caption: 'Verifique Fn, trava do touchpad, Caps Lock e NumLock antes de condenar teclado, senha ou touchpad.',
+    points: [
+      'Tecla Fn (1) e trava do touchpad (2): combine Fn com a tecla que exibe o ícone de touchpad para reativar o cursor.',
+      'Caps Lock (3) e NumLock (4): confirme os LEDs antes de tentar a senha novamente ou quando letras virarem números.',
+      'Atalhos Win + R e Ctrl + Shift + Esc (5): abrem o Executar e o Gerenciador de Tarefas para triagem rápida.',
     ],
   },
 }

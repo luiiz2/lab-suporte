@@ -1,4 +1,6 @@
 import type { VisualId } from '../visuals/types'
+import type { SupportId } from '../visuals/support'
+import type { WindowsScreenKey } from '../visuals/windowsScreens'
 
 export const trainingLevels = ['Iniciante', 'Intermediário', 'Avançado'] as const
 export type TrainingLevel = (typeof trainingLevels)[number]
@@ -23,6 +25,8 @@ export interface TrainingCase {
   prompt: string
   snippet?: string
   visual?: VisualId
+  supportVisual?: SupportId
+  windowsVisual?: WindowsScreenKey
   answers: [option: string, feedback: string][]
   correct: number
   relatedFlowId?: string

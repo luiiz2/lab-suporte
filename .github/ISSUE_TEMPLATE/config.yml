@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Abrir aplicativo publicado (Vercel)
+    url: https://lab-suporte.vercel.app/
+    about: Acesse a versão PWA publicada em produção do Lab de Suporte.
+  - name: Reportar vulnerabilidade de segurança
+    url: https://github.com/luiiz2/lab-suporte/blob/main/SECURITY.md
+    about: Consulte nossa política antes de reportar problemas de segurança ou privacidade.

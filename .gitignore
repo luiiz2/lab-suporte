@@ -1,8 +1,17 @@
+# Pacotes de versão e capturas antigas (fora do versionamento)
 /*.zip
-# Pacotes de vers?o e capturas antigas (fora do versionamento)
 /arquivo/
+
+# Ambiente e deploy local
 .vercel
 .env*
+
+# Configurações e arquivos locais de assistentes
 .gemini/
 .agents/
-.impeccable/config.local.json
+.impeccable/
+PRODUCT.md
+
+# Arquivos do sistema operacional
+.DS_Store
+Thumbs.db

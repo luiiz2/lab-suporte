@@ -19,6 +19,8 @@ import {
 import Simulator from './training/Simulator'
 import { allCorporateSimulations } from './training/allSimulations'
 import VisualGuide from './VisualGuide'
+import { supportReference, visualReference } from './visuals/official'
+import { windowsReferenceByKey } from './visuals/windowsScreens'
 import BeginnerTermsBar from './BeginnerTermsBar'
 import { extractOperationalTerms } from './beginnerGuides'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
@@ -163,6 +165,12 @@ export default function Training({
     return extractOperationalTerms(text, 8)
   }, [beginner, item, answered])
   const currentRelated = item?.relatedFlowId ? flowSummaryById.get(item.relatedFlowId) : undefined
+  const itemVisualRef = useMemo(() => {
+    if (!item) return undefined
+    if (item.supportVisual) return supportReference(item.supportVisual)
+    if (item.windowsVisual) return windowsReferenceByKey(item.windowsVisual)
+    return item.visual ? visualReference(item.visual) : undefined
+  }, [item])
 
   return (
     <>
@@ -276,7 +284,7 @@ export default function Training({
                 <InlineText text={item.prompt} />
               </h2>
               {item.snippet && <pre className="case-snippet">{item.snippet}</pre>}
-              {item.visual && <VisualGuide id={item.visual} compact />}
+              {itemVisualRef && <VisualGuide reference={itemVisualRef} compact />}
               {beginner && itemTerms.length > 0 && (
                 <BeginnerTermsBar
                   scopeKey={item.id}

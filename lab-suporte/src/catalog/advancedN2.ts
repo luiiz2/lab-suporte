@@ -1493,7 +1493,6 @@ export const advancedN2Flows: Flow[] = [
         {
           command:
             'Get-CimInstance Win32_BIOS | Select-Object Manufacturer, SMBIOSBIOSVersion, SerialNumber',
-          visual: 'hw-laptop-bottom-ports',
           learn: {
             purpose:
               'Garante continuidade operacional para o usuário durante a espera e entrega ao N3/fornecedor os dados logísticos para agir sem atrito.',
@@ -1562,7 +1561,6 @@ export const advancedN2Flows: Flow[] = [
         {
           command:
             'Get-CimInstance Win32_BIOS | Select-Object Manufacturer, SMBIOSBIOSVersion, SerialNumber',
-          visual: 'hw-laptop-bottom-ports',
         },
       ),
       handoff_pronto: r(

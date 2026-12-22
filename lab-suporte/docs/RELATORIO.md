@@ -1,12 +1,27 @@
-# Validação do Lab de Suporte 5.0 / 5.0.1
+# Relatório de Validação — Lab de Suporte
 
-A [revisão da v5](VALIDACAO-V5.md) e a [ampliação das referências visuais](VALIDACAO-IMAGENS-V5.md) registram o acervo visual e as instruções atuais da `v5.0.1`. O quadro a seguir resume a última validação completa (`20 de dezembro de 2026`), preservando abaixo o registro original da publicação `5.0.0`.
+Este documento reúne o resumo das validações automatizadas da série atual (`v6.0.0`) e preserva o histórico da série `v5.0` / `v5.0.1`, além do roteiro de homologação física.
 
-## Atualização v5.0.1 (20 de dezembro de 2026)
+## Validação v6.0.0 (20 de dezembro de 2026)
 
 | Verificação | Resultado |
 | --- | --- |
-| Publicação e CI | Hospedagem principal na **Vercel** ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)) via `vercel.json` + validação contínua no GitHub Actions (`.github/workflows/deploy.yml`). |
+| Publicação e CI | Hospedagem principal na **Vercel** ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)) via `vercel.json` + validação contínua no GitHub Actions ([`.github/workflows/ci.yml`](../../.github/workflows/ci.yml)). |
+| Oxlint e TypeScript | **0 warnings, 0 errors** em 83 arquivos e compilação `tsc -b` limpa. |
+| Vitest | **207/207 testes passando** em 8 arquivos (validando grafos dos 150 roteiros, 100% dos 109 comandos de procedimentos com `commandId` estrito, 151 guias, bloqueio de comandos destrutivos, busca tolerante, ciclo de vida da sessão em memória e acessibilidade). |
+| Auditoria do catálogo | `npm run audit:catalog -- --check` validou 150 roteiros, 504 soluções e 86 guias sem divergências com [COBERTURA.md](COBERTURA.md). |
+| Build e otimização | PWA com code splitting e precache resiliente + `Lab-de-Suporte.html` portátil com **121/121 imagens** embutidas. |
+| Playwright E2E | 150 roteiros percorridos integralmente (514 caminhos completos, 728 saídas parciais), zero SVG simulado, validação de privacidade em memória e funcionamento offline aprovados no CI (`bb783aa`). |
+
+---
+
+## Histórico — Atualização v5.0.1 (20 de dezembro de 2026)
+
+A [revisão da v5](VALIDACAO-V5.md) e a [ampliação das referências visuais](VALIDACAO-IMAGENS-V5.md) registram o acervo visual e as instruções consolidados na `v5.0.1`.
+
+| Verificação | Resultado |
+| --- | --- |
+| Publicação e CI | Hospedagem principal na **Vercel** ([lab-suporte.vercel.app](https://lab-suporte.vercel.app/)) via `vercel.json` + validação contínua no GitHub Actions. |
 | Oxlint e TypeScript | **0 warnings, 0 errors** em 81 arquivos e compilação `tsc -b` sem erros. |
 | Vitest | **192/192 testes passando** em 9 arquivos, garantindo referência visual pertinente nos 150 roteiros, fontes oficiais rastreáveis e bloqueio de telas Windows em Linux/macOS. |
 | Build e otimização | PWA (12 chunks JS) + `Lab-de-Suporte.html` (**6,83 MB**) com **111/111 imagens** embutidas (89 WebP + 22 PNG, após conversão WebP das 42 imagens pesadas). |
@@ -68,15 +83,15 @@ npm run build
 npm run test:e2e
 ```
 
-Após alterar os roteiros, execute `npm run sync:catalog` e `npm run audit:catalog` e examine as diferenças em [COBERTURA.md](COBERTURA.md). A instalação do Chromium para o fluxo automatizado está no [workflow](../../.github/workflows/deploy.yml).
+Após alterar os roteiros, execute `npm run sync:catalog` e `npm run audit:catalog` e examine as diferenças em [COBERTURA.md](COBERTURA.md). A instalação do Chromium para o fluxo automatizado está no [workflow de CI](../../.github/workflows/ci.yml).
 
 ## Roteiro de homologação
 
 Pendências para validação física e operacional, com dados fictícios e autorização da equipe responsável.
 
-1. **Android e iPhone.** Instale a versão 5.0 a partir de um endereço HTTPS. Confira a versão em Guia. Aguarde “Offline disponível” e reabra pelo ícone em modo avião. Teste filtros retráteis, Procedimentos com etapas visuais, alternância de imagens/exemplos SVG, zoom e uma solução completa.
-2. **Privacidade.** Cadastre um equipamento, marque etapas em um procedimento e pause um diagnóstico. Alterne entre aplicativos. Navegue para outra página e volte. O inventário, a pesquisa, as marcações e o rascunho devem estar vazios. Repita após recarregar e encerrar a sessão.
-3. **Área de transferência.** Copie um chamado fictício, cole em um editor de teste e verifique Limpar cópia.
-4. **Acessibilidade.** Use NVDA, VoiceOver e TalkBack para percorrer pergunta, resposta, procedimentos, guia ampliado, treino e inventário.
+1. **Android e iPhone.** Instale a versão atual (`6.0.0`) a partir de um endereço HTTPS. Confira a versão em **Guia**. Aguarde “Offline disponível” e reabra pelo ícone em modo avião. Teste filtros retráteis, Procedimentos com etapas visuais, alternância de referências, zoom e uma solução completa.
+2. **Privacidade.** Marque etapas em um procedimento, faça uma questão no Treino e pause um diagnóstico. Alterne entre aplicativos. Navegue para outra página e volte. A pesquisa, as marcações, o progresso do treino e o rascunho devem estar vazios. Repita após recarregar e encerrar a sessão.
+3. **Área de transferência.** Copie um resumo fictício, cole em um editor de teste e verifique o texto sem campos `N/A`.
+4. **Acessibilidade.** Use NVDA, VoiceOver e TalkBack para percorrer pergunta, resposta, procedimentos, guia ampliado, ferramentas e treino.
 5. **Windows, Linux e macOS.** Em máquinas de teste, compare os passos com as políticas internas de AD, M365, VPN, 802.1X, impressão, BitLocker e Linux.
 6. **Entrega.** Após o deploy, confira o resultado do GitHub Actions e atualize uma instalação anterior. Termine o atendimento antes de aceitar a atualização e confira o funcionamento offline da nova versão.

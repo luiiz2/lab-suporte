@@ -1,0 +1,28 @@
+name: Solicitar funcionalidade
+description: Proponha uma nova ferramenta, melhoria de UX/acessibilidade ou recurso para atendimento em campo.
+title: "[Melhoria]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Qual problema de atendimento esta melhoria resolve?
+      placeholder: Descreva o cenário real de suporte N1/N2 onde a funcionalidade faria diferença.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposta de solução
+      placeholder: Como você imagina o recurso funcionando no celular e no desktop?
+    validations:
+      required: true
+
+  - type: textarea
+    id: constraints
+    attributes:
+      label: Impacto em modo offline e privacidade (opcional)
+      placeholder: O recurso funciona 100% offline e sem gravar dados de atendimento no aparelho?
+    validations:
+      required: false

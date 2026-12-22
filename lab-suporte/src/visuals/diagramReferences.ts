@@ -2,7 +2,7 @@ import catalog from './diagramCatalog.json'
 import securePrintReader from '../assets/diagrams/securePrintReader.webp'
 import type { OfficialGuide } from './official'
 
-const assets = import.meta.glob<string>('../assets/diagrams/*.png', {
+const assets = import.meta.glob<string>('../assets/diagrams/*.webp', {
   eager: true,
   query: '?url',
   import: 'default',
@@ -14,7 +14,7 @@ export function diagramReference(flowId: string, nodeId: string): OfficialGuide 
   if (nodeId !== 'start') return undefined
   const guide = entries.get(flowId)
   if (!guide) return undefined
-  const src = assets[`../assets/diagrams/${flowId}.png`]
+  const src = assets[`../assets/diagrams/${flowId}.webp`]
   if (!src) return undefined
 
   return {

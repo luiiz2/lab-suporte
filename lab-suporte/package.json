@@ -32,6 +32,16 @@
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   },
-  "description": "Diagnóstico guiado de suporte técnico no celular, com chamado pronto para copiar.",
-  "author": "Luiz Artur Conceição"
+  "description": "Guia 100% offline de suporte técnico N1/N2 com diagnóstico guiado, procedimentos (SOPs), ferramentas e treinamento.",
+  "license": "MIT",
+  "author": "Luiz Artur Conceição",
+  "homepage": "https://lab-suporte.vercel.app/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/luiiz2/lab-suporte.git",
+    "directory": "lab-suporte"
+  },
+  "bugs": {
+    "url": "https://github.com/luiiz2/lab-suporte/issues"
+  }
 }

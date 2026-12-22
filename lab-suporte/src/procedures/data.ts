@@ -261,7 +261,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Registrar IP de origem e configuração de proxy',
-        visual: 'cmd-ipconfig',
+        visual: 'win-proxy',
         detail:
           'Anote o IPv4 local da estação (se está em rede interna ou VPN) e, no Prompt de Comando (CMD, usuário padrão), consulte a configuração de proxy do sistema para identificar se o tráfego passa por PAC ou servidor explícito.',
         command: 'netsh winhttp show proxy',
@@ -328,7 +328,7 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Checar sobreposição de faixa IP local versus corporativa',
-        visual: 'win-vpn',
+        visual: 'cmd-ipconfig',
         detail:
           'No Prompt de Comando (CMD, usuário padrão), compare o endereço IPv4 do Wi-Fi/Ethernet doméstico com o IP do adaptador VPN e a sub-rede dos servidores internos para identificar colisão (ex.: rede doméstica em 192.168.0.0/24 igual à matriz).',
         command: 'ipconfig /all',
@@ -548,7 +548,6 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Validar alcance ao DC e horário do sistema',
-        visual: 'cmd-nslookup',
         detail:
           'No Prompt de Comando (CMD, usuário padrão), antes de intervir na confiança do domínio, confirme que o controlador de domínio é alcançável e que o relógio não está defasado em mais de 5 minutos.',
         command: 'nltest /dsgetdc:<dominio>',
@@ -1449,7 +1448,7 @@ export const procedures: Procedure[] = [
       },
       {
         title: 'Isolar a dock testando monitor e periféricos direto no notebook',
-        visual: 'hw-laptop-bottom-ports',
+        visual: 'hw-ports',
         detail:
           'Teste o carregador original e um monitor diretamente nas portas nativas do notebook. No Windows, abra o PowerShell (usuário padrão) e verifique se há dispositivos com erro reportado.',
         command:
@@ -2427,7 +2426,6 @@ export const procedures: Procedure[] = [
     steps: [
       {
         title: 'Identificar qual cliente está aberto (Clássico vs. Novo)',
-        visual: 'win-outlook-office',
         detail:
           'Confira o aplicativo no menu Iniciar. O Outlook clássico tem a guia Arquivo. O novo Outlook usa Configurações. A disponibilidade para alternar depende da versão e da política da organização.',
       },

@@ -1141,7 +1141,6 @@ export const identityAdFlows: Flow[] = [
         ],
         'Peça ao titular para concluir um login completo aprovando o desafio de MFA no aparelho definitivo.',
         'Se o método alternativo também falhar com erro AADSTS500121 ou o portal de segurança estiver bloqueado por política, acione IAM informando o código de erro, Correlation ID e horário.',
-        { visual: 'win-datetime' },
       ),
       reset_mfa_seguro: r(
         'Conduzir verificação antifraude e redefinição controlada de MFA / TAP',

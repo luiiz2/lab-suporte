@@ -32,7 +32,7 @@ export const casesIniciante: TrainingCase[] = [
     id: 'ini-monitor-sem-sinal',
     level: 0,
     category: 'Áudio e vídeo',
-    visual: 'win-display-settings',
+    visual: 'hw-monitor-back',
     prompt:
       'O monitor externo exibe “Sem sinal” ao conectar no notebook, mas o menu interno (OSD) do monitor abre normalmente e, em Configurações › Sistema › Tela do notebook, só aparece a Tela 1. Qual é a primeira ação técnica mais lógica?',
     correct: 0,
@@ -102,7 +102,7 @@ export const casesIniciante: TrainingCase[] = [
     id: 'ini-som-hdmi-headset',
     level: 0,
     category: 'Áudio e vídeo',
-    visual: 'win-sound',
+    visual: 'win-teams-devices',
     prompt:
       'O usuário ouve vídeos no YouTube normalmente pelo headset USB, mas assim que entra na reunião do Teams fica completamente mudo — e acabou de plugar um monitor HDMI na mesa. O que conferir primeiro?',
     correct: 0,
@@ -269,7 +269,7 @@ export const casesIniciante: TrainingCase[] = [
     id: 'ini-preservar-trabalho-explorer',
     level: 0,
     category: 'Sistema',
-    visual: 'win-taskmgr',
+    windowsVisual: 'taskmanager',
     prompt:
       'A barra de tarefas do Windows congelou e o Menu Iniciar não abre, mas o Word continua aberto na tela com 10 páginas digitadas sem salvar. Qual é a sequência que devolve a barra de tarefas sem risco aos dados?',
     correct: 2,
@@ -491,7 +491,7 @@ Adaptador Ethernet Ethernet:
     id: 'ini-assinatura-novo-outlook',
     level: 0,
     category: 'Aplicativos',
-    visual: 'win-outlook-office',
+    visual: 'win-outlook-toggle',
     prompt:
       'O usuário liga dizendo que “o Outlook apagou minha assinatura, minhas pastas locais `.pst` e mudou toda a aparência sozinho” hoje cedo. O que verificar primeiro?',
     correct: 2,
@@ -586,6 +586,7 @@ Adaptador Ethernet Ethernet:
     id: 'ini-headset-trrs-desktop-p2',
     level: 0,
     category: 'Áudio e vídeo',
+    visual: 'hw-audio-webcam',
     prompt:
       'Um colaborador trouxe um headset de celular com plugue único P2 (3 anéis pretos / TRRS) e conectou na entrada verde de um desktop corporativo que possui duas portas separadas (verde e rosa). Ele escuta bem, mas o microfone nem aparece nas Configurações. Por quê?',
     correct: 1,
@@ -655,6 +656,7 @@ Adaptador Ethernet Ethernet:
     id: 'ini-teclado-eng-caps-senha',
     level: 0,
     category: 'Acesso e contas',
+    visual: 'hw-laptop-keys',
     prompt:
       'Logo cedo, um colaborador errou a senha de login duas vezes seguidas e afirma que está digitando exatamente a mesma senha de ontem (que contém `@` e `/`). No canto inferior direito da tela de login aparece `ENG`. O que orientar antes da próxima tentativa?',
     correct: 2,

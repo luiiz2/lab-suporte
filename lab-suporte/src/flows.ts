@@ -86,7 +86,7 @@ const internet: Flow = {
       ['IPv4 começa com 169.254.x.x, está em 0.0.0.0 ou Gateway está vazio.', 'dhcp'],
       {
         command: 'ipconfig',
-        visual: 'cmd-ipconfig',
+        visual: 'cmd-ipconfig-basic',
         fallback: {
           title: 'Sem acesso ao Prompt de Comando (CMD bloqueado)?',
           steps: [
@@ -263,7 +263,7 @@ const internet: Flow = {
       ],
       'Rode nslookup <site> sem especificar servidor e confirme se retorna o IP e se o site abre no navegador.',
       'Se o DNS corporativo listado no ipconfig /all continuar dando timeout após limpar o cache, acione Redes/Infra levando o IP do servidor DNS configurado, o domínio testado e o resultado do nslookup.',
-      { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+      { command: 'ipconfig /flushdns', visual: 'cmd-nslookup' },
     ),
     app: result(
       'Conexão normal — isolar falha no navegador ou aplicativo',
@@ -961,7 +961,7 @@ const system: Flow = {
       ],
       'Recarregue a página com Ctrl + F5 após limpar o DNS e conferir rede e relógio.',
       'Se outros sistemas abrirem normalmente mas só este continuar bloqueado nesta máquina, acione o N2 levando a URL exata, o print do erro, a saída do nslookup do domínio e a confirmação de que no PC vizinho abre.',
-      { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+      { command: 'ipconfig /flushdns', visual: 'win-proxy' },
     ),
     app: result(
       'Destravar aplicativo instalado no Windows',

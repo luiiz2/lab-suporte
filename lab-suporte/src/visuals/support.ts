@@ -13,12 +13,11 @@ import displayBrightness from '../assets/support/displayBrightness.webp'
 import dnd from '../assets/support/dnd.webp'
 import recoverySettings from '../assets/support/recoverySettings.webp'
 import ethernet from '../assets/support/ethernet.webp'
-import vpnSettings from '../assets/support/vpnSettings.webp'
 import vpnProfile from '../assets/support/vpnProfile.webp'
 import eapTls from '../assets/support/eapTls.webp'
 import securityHome from '../assets/support/securityHome.png'
 import outlookToggle from '../assets/support/outlookToggle.webp'
-import outlookAccount from '../assets/support/outlookAccount.webp'
+import outlookSharedMailbox from '../assets/support/outlookSharedMailbox.png'
 import intuneSettings from '../assets/support/intuneSettings.webp'
 import intuneSync from '../assets/support/intuneSync.webp'
 import outlookDisconnect from '../assets/support/outlookDisconnect.png'
@@ -31,7 +30,6 @@ import advanced from '../assets/official/win-winre.webp'
 import vpn from '../assets/support/vpn.webp'
 import diskAlert from '../assets/support/diskAlert.webp'
 import drive from '../assets/support/drive.webp'
-import share from '../assets/support/share.webp'
 import map from '../assets/support/map.webp'
 import discovery from '../assets/support/discovery.webp'
 import display from '../assets/support/display.webp'
@@ -72,11 +70,9 @@ export const support = {
     source: 'https://support.microsoft.com/en-us/windows/experience/notifications-and-do-not-disturb-in-windows' },
   recoverySettings: { src: recoverySettings, title: 'Sistema · Recuperação', alt: 'Sistema · Recuperação', publisher: 'Microsoft',
     source: 'https://support.microsoft.com/pt-br/windows/experience/backup-recovery/reset-your-pc' },
-  ethernet: { src: ethernet, title: 'Rede e Internet · Ethernet', alt: 'Rede e Internet · Ethernet', publisher: 'Microsoft',
+  ethernet: { src: ethernet, title: 'Rede e Internet · Ethernet', alt: 'Configurações Ethernet no Windows 11, com autenticação, atribuição de IP e DNS e velocidade do link.', publisher: 'Microsoft',
     source: 'https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/configure-eap-profiles' },
-  vpnSettings: { src: vpnSettings, title: 'Rede e Internet · VPN', alt: 'Rede e Internet · VPN', publisher: 'Microsoft',
-    source: 'https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/configure-eap-profiles' },
-  vpnProfile: { src: vpnProfile, title: 'Detalhes do perfil VPN', alt: 'Detalhes do perfil VPN', publisher: 'Microsoft',
+  vpnProfile: { src: vpnProfile, title: 'Rede e Internet · Perfil VPN', alt: 'Perfil de exemplo nas configurações do Windows 11, com status Não conectado e botão Conectar.', publisher: 'Microsoft',
     source: 'https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/configure-eap-profiles' },
   eapTls: { src: eapTls, title: 'Propriedades de EAP-TLS', alt: 'Propriedades de EAP-TLS', publisher: 'Microsoft',
     source: 'https://learn.microsoft.com/en-us/windows-server/networking/technologies/extensible-authentication-protocol/configure-eap-profiles' },
@@ -84,8 +80,8 @@ export const support = {
     source: 'https://support.microsoft.com/pt-br/windows/security/threat-malware-protection/virus-and-threat-protection-in-the-windows-security-app' },
   outlookToggle: { src: outlookToggle, title: 'Alternância para o novo Outlook no Outlook clássico', alt: 'Alternância para o novo Outlook no Outlook clássico', publisher: 'Microsoft',
     source: 'https://support.microsoft.com/pt-br/outlook/getstarted/getting-started-with-the-new-outlook-for-windows' },
-  outlookAccount: { src: outlookAccount, title: 'Adicionar conta no novo Outlook', alt: 'Adicionar conta no novo Outlook', publisher: 'Microsoft',
-    source: 'https://support.microsoft.com/pt-br/outlook/getstarted/getting-started-with-the-new-outlook-for-windows' },
+  outlookSharedMailbox: { src: outlookSharedMailbox, title: 'Novo Outlook · Adicionar caixa compartilhada', alt: 'Menu de contexto do nome da conta no Novo Outlook com a opção Adicionar pasta ou caixa de correio compartilhada.', publisher: 'Microsoft',
+    source: 'https://support.microsoft.com/pt-br/outlook/sharing/open-and-use-a-shared-mailbox-in-outlook' },
   intuneSettings: { src: intuneSettings, title: 'Portal da Empresa · Configurações', alt: 'Portal da Empresa · Configurações', publisher: 'Microsoft',
     source: 'https://learn.microsoft.com/en-us/intune/user-help/device-actions/sync-device-windows' },
   intuneSync: { src: intuneSync, title: 'Portal da Empresa · Sincronizar', alt: 'Portal da Empresa · Sincronizar', publisher: 'Microsoft',
@@ -110,8 +106,6 @@ export const support = {
     source: 'https://support.microsoft.com/pt-br/windows/experience/storage-filemanagement/what-to-do-about-a-critical-warning-for-a-storage-device' },
   drive: { src: drive, title: 'Integridade da unidade', alt: 'Integridade da unidade', publisher: 'Microsoft',
     source: 'https://support.microsoft.com/pt-br/windows/experience/storage-filemanagement/what-to-do-about-a-critical-warning-for-a-storage-device' },
-  share: { src: share, title: 'Propriedades de compartilhamento da impressora', alt: 'Propriedades de compartilhamento da impressora', publisher: 'Microsoft',
-    source: 'https://support.microsoft.com/pt-br/windows/hardware/printer/share-a-printer-as-a-network-printer' },
   map: { src: map, title: 'Mapear unidade de rede no Explorador', alt: 'Mapear unidade de rede no Explorador', publisher: 'Microsoft',
     source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/file-sharing-over-a-network-in-windows' },
   discovery: { src: discovery, title: 'Aviso de descoberta de rede', alt: 'Aviso de descoberta de rede', publisher: 'Microsoft',
@@ -120,7 +114,7 @@ export const support = {
     source: 'https://support.microsoft.com/pt-br/windows/hardware/display-graphics/troubleshoot-external-monitor-connections-in-windows' },
   startup: { src: startup, title: 'Configurações de Inicialização', alt: 'Configurações de Inicialização', publisher: 'Microsoft',
     source: 'https://support.microsoft.com/pt-br/windows/experience/startup-boot/windows-startup-settings' },
-  wifi: { src: wifi, title: 'Lista de redes Wi-Fi nas configurações rápidas', alt: 'Lista de redes Wi-Fi nas configurações rápidas', publisher: 'Microsoft',
+  wifi: { src: wifi, title: 'Abrir a lista de redes Wi-Fi nas Configurações Rápidas', alt: 'Configurações Rápidas do Windows 11 com a seta ao lado do ícone Wi-Fi destacada.', publisher: 'Microsoft',
     source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/connect-to-a-wi-fi-network-in-windows' },
   nps: { src: nps, title: 'Evento 6273 no servidor NPS', alt: 'Evento 6273 no servidor NPS', publisher: 'Microsoft',
     source: 'https://learn.microsoft.com/ro-ro/troubleshoot/windows-client/networking/802-1x-authentication-issues-troubleshooting' },

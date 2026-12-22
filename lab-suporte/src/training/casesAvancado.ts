@@ -31,7 +31,7 @@ export const casesAvancado: TrainingCase[] = [
     id: 'ava-relacao-confianca-ad',
     level: 2,
     category: 'Acesso e contas',
-    visual: 'n2-ad-kerberos',
+    supportVisual: 'netlogon3210',
     prompt:
       'Um desktop no escritório exibe “Falha na relação de confiança entre esta estação de trabalho e o domínio primário” no logon de rede. Em outro PC do lado o mesmo usuário loga normal. Você tem acesso local e nota que `Test-ComputerSecureChannel` retornou `False`. Como conduzir?',
     correct: 2,
@@ -273,7 +273,6 @@ Message      : Nome do aplicativo com falha: EXCEL.EXE, versão: 16.0.17928.2011
     id: 'ava-whoami-groups-pasta-smb',
     level: 2,
     category: 'Acesso e contas',
-    visual: 'n2-ad-kerberos',
     prompt:
       'A equipe de Acessos confirmou há 10 minutos que incluiu o usuário no grupo `CORP\\GG_Financeiro_Escrita`, mas ele continua recebendo “Acesso negado” ao salvar em `\\\\srv-arq\\Financeiro`. Observe a saída de `whoami /groups`:',
     snippet: `C:\\> whoami /groups | findstr /i Financeiro
@@ -423,7 +422,6 @@ CONFIGURAÇÕES DO USUÁRIO
     id: 'ava-kerberos-spn-ip-vs-fqdn',
     level: 2,
     category: 'Acesso e contas',
-    visual: 'n2-ad-kerberos',
     prompt:
       'Uma estação no domínio abre a pasta `\\\\srv-arq01.empresa.local\\Projetos` perfeitamente sem pedir senha, mas ao tentar abrir exatamente o mesmo servidor pelo IP (`\\\\10.30.1.25\\Projetos`) o acesso é recusado com erro de autenticação. Por quê?',
     snippet: `C:\\> klist
@@ -612,7 +610,6 @@ Filesystem       Inodes   IUsed IFree IUse% Mounted on
     id: 'ava-m365-ost-50gb-compartilhada',
     level: 2,
     category: 'Aplicativos',
-    visual: 'win-outlook-office',
     prompt:
       'Uma analista recebeu acesso a duas caixas compartilhadas movimentadas. Pelo Outlook Web tudo abre rápido e atualizado, mas no Outlook Clássico ela recebe “O arquivo de dados do Outlook atingiu o tamanho máximo” e para de receber e-mails. Em `%localappdata%\\Microsoft\\Outlook`, o `.ost` está com `49,4 GB`. Qual ajuste ataca a raiz?',
     correct: 0,

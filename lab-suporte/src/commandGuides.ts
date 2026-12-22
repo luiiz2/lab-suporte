@@ -74,7 +74,6 @@ export const commandGuides: CommandGuide[] = [
       'Limpar o cache não derruba a conexão ativa, mas também não corrige DNS fora do ar nem falta de gateway.',
       'Após limpar, reteste com nslookup ou recarregando a página com Ctrl + F5.',
     ],
-    visual: 'cmd-ipconfig-renew',
     relatedFlows: ['rede', 'dns', 'site'],
     match: /^ipconfig\s+\/flushdns\b/i,
   },
@@ -102,7 +101,6 @@ export const commandGuides: CommandGuide[] = [
     pitfalls: [
       'A lista costuma ser longa; você pode filtrar com ipconfig /displaydns | findstr /i "nome".',
     ],
-    visual: 'cmd-ipconfig',
     relatedFlows: ['dns', 'rede'],
     match: /^ipconfig\s+\/displaydns\b/i,
   },
@@ -130,7 +128,7 @@ export const commandGuides: CommandGuide[] = [
       'Um IP 169.254.x.x (APIPA) parece um número válido para iniciantes, mas significa falha de DHCP.',
       'Se precisar ver DNS, MAC ou se o IP é fixo, rode ipconfig /all.',
     ],
-    visual: 'cmd-ipconfig',
+    visual: 'cmd-ipconfig-basic',
     relatedFlows: ['rede', 'ip'],
     match: /^ipconfig$/i,
   },
@@ -354,7 +352,6 @@ export const commandGuides: CommandGuide[] = [
     pitfalls: [
       'Requer Prompt como Administrador; se não tiver permissão, use netsh wlan show interfaces primeiro.',
     ],
-    visual: 'cmd-wlan',
     relatedFlows: ['instavel', 'wifi_lento'],
     match: /^netsh\s+wlan\s+show\s+wlanreport\b/i,
   },
@@ -906,7 +903,6 @@ export const commandGuides: CommandGuide[] = [
     normalSample: 'Windows 11 Pro · Versão 24H2 (Compilação do SO 26100.xxxx)',
     abnormalSample: 'Versão antiga sem suporte de segurança ou Windows Home em ambiente que exige domínio AD.',
     pitfalls: ['Não altera nenhuma configuração; pode ser executado pelo próprio usuário com Windows + R.'],
-    visual: 'win-update',
     relatedFlows: ['atualizacao', 'ativacao'],
     match: /^winver\b/i,
   },
@@ -953,7 +949,6 @@ export const commandGuides: CommandGuide[] = [
       'InterfaceAlias       : Ethernet\nIPv4Address          : 10.20.4.85\nIPv4DefaultGateway   : 10.20.4.1\nDNSServer            : 10.20.1.10',
     abnormalSample: 'IPv4DefaultGateway vazio ou IPv4Address 169.254.x.x.',
     pitfalls: ['Em PCs com VPN ou Docker/WSL, observe qual InterfaceAlias corresponde à rede principal.'],
-    visual: 'cmd-ipconfig',
     relatedFlows: ['rede', 'ip', 'dns'],
     match: /^Get-NetIPConfiguration\b/i,
   },
@@ -1174,7 +1169,6 @@ export const commandGuides: CommandGuide[] = [
     pitfalls: [
       'Adicione -Server 10.20.1.10 para comparar a resposta de um DNS específico sem alterar a configuração do PC.',
     ],
-    visual: 'cmd-nslookup',
     relatedFlows: ['dns', 'rede', 'site'],
     match: /^Resolve-DnsName\b/i,
   },
@@ -1229,7 +1223,6 @@ export const commandGuides: CommandGuide[] = [
     pitfalls: [
       'Navegadores como Chrome e Edge abrem vários processos separados — a soma deles pode ser maior que a primeira linha isolada.',
     ],
-    visual: 'win-taskmgr',
     relatedFlows: ['lento', 'ram'],
     match: /^Get-Process\s*\|\s*Sort-Object\b/i,
   },
@@ -1255,7 +1248,6 @@ export const commandGuides: CommandGuide[] = [
     pitfalls: [
       'HealthStatus do volume verifica apenas o sistema de arquivos lógico, não o desgaste físico do SSD (use Get-PhysicalDisk para saúde física).',
     ],
-    visual: 'win-storage-clean',
     relatedFlows: ['disco', 'atualizacao', 'spooler'],
     match: /^Get-Volume\b/i,
   },
@@ -1315,7 +1307,6 @@ export const commandGuides: CommandGuide[] = [
       'Diante de Warning/Unhealthy, priorize o backup dos arquivos do usuário antes de rodar testes pesados.',
       'Controladoras RAID específicas podem ocultar métricas individuais.',
     ],
-    visual: 'win-storage-clean',
     relatedFlows: ['disco', 'lento', 'azul'],
     match: /^Get-PhysicalDisk\b/i,
   },
@@ -1501,7 +1492,6 @@ export const commandGuides: CommandGuide[] = [
     pitfalls: [
       'Nem toda atualização de driver ou app da Microsoft Store aparece em Get-HotFix (confira também Histórico de Atualizações em Configurações).',
     ],
-    visual: 'win-update',
     relatedFlows: ['atualizacao', 'azul', 'impressora'],
     match: /^Get-HotFix\b/i,
   },
@@ -2489,7 +2479,6 @@ export const commandGuides: CommandGuide[] = [
     pitfalls: [
       'A tabela ARP mostra apenas dispositivos da MESMA sub-rede/VLAN — servidores em outras redes aparecem atrás do MAC do gateway.',
     ],
-    visual: 'cmd-ipconfig',
     match: /^arp\b/i,
   },
   {
@@ -2715,7 +2704,6 @@ export const commandGuides: CommandGuide[] = [
     normalSample: '93.184.216.34',
     abnormalSample: ';; connection timed out; no servers could be reached',
     pitfalls: ['Para testar um DNS específico sem alterar nada no sistema, use dig @10.20.1.10 intranet.empresa.local.'],
-    visual: 'cmd-nslookup',
     match: /^dig\b/i,
   },
   {
