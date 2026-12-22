@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react'
-import { ChevronDown, GraduationCap } from 'lucide-react'
+import { useEffect, useState, type ReactNode } from 'react'
+import { CheckCircle2, ChevronDown, Download, GraduationCap } from 'lucide-react'
 import { shortcuts } from './shortcuts'
 import { DataTable } from './shared'
 
@@ -96,6 +96,169 @@ function Accordion({
       <div id={panelId} className="guide-accordion-panel" hidden={!open}>
         {children}
       </div>
+    </div>
+  )
+}
+
+interface OfflinePackStatus {
+  cached: number
+  total: number
+  mediaCached: number
+  mediaTotal: number
+  transferBytes: number
+  done: boolean
+  running?: boolean
+  failed?: number
+  error?: boolean
+}
+
+function formatMb(bytes: number): string {
+  if (!Number.isFinite(bytes) || bytes <= 0) return '4'
+  return (bytes / (1024 * 1024)).toLocaleString('pt-BR', {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
+}
+
+function OfflinePackControl() {
+  const isPortable = location.protocol === 'file:'
+  const hasSw = !isPortable && 'serviceWorker' in navigator
+  const [status, setStatus] = useState<OfflinePackStatus | null>(null)
+  const [downloading, setDownloading] = useState(false)
+  const [errorMsg, setErrorMsg] = useState('')
+
+  useEffect(() => {
+    if (!hasSw) return
+    let active = true
+
+    const queryStatus = async () => {
+      try {
+        const reg = await navigator.serviceWorker.getRegistration()
+        const worker = reg?.active
+        if (!worker || !active) return
+        const channel = new MessageChannel()
+        channel.port1.onmessage = (event) => {
+          const data = event.data as OfflinePackStatus | undefined
+          if (!active || !data || data.error) return
+          setStatus(data)
+        }
+        worker.postMessage({ type: 'GET_OFFLINE_STATUS' }, [channel.port2])
+      } catch {
+        /* Ambiente sem Service Worker ativo */
+      }
+    }
+
+    const onMessage = (event: MessageEvent) => {
+      const data = event.data as (OfflinePackStatus & { type?: string }) | undefined
+      if (!active || !data || data.type !== 'OFFLINE_PROGRESS') return
+      if (data.error) {
+        setDownloading(false)
+        setErrorMsg('Não foi possível baixar o acervo offline agora. Tente novamente.')
+        return
+      }
+      setStatus(data)
+      setDownloading(!!data.running)
+      if (!data.running) {
+        if ((data.failed ?? 0) > 0) {
+          setErrorMsg(
+            !navigator.onLine
+              ? 'Sem conexão. Conecte-se à internet para concluir o download offline.'
+              : `Falha ao baixar ${data.failed} arquivo(s). Toque novamente quando a conexão estabilizar.`,
+          )
+        } else {
+          setErrorMsg('')
+        }
+      }
+    }
+
+    navigator.serviceWorker.addEventListener('message', onMessage)
+    void queryStatus()
+    return () => {
+      active = false
+      navigator.serviceWorker.removeEventListener('message', onMessage)
+    }
+  }, [hasSw])
+
+  async function startDownload() {
+    setErrorMsg('')
+    if (!navigator.onLine) {
+      setErrorMsg('Sem conexão. Conecte-se à internet para baixar o acervo completo.')
+      return
+    }
+    try {
+      const reg = await navigator.serviceWorker.getRegistration()
+      const worker = reg?.active
+      if (!worker) {
+        setErrorMsg('Serviço offline ainda não está ativo. Recarregue a página e tente novamente.')
+        return
+      }
+      setDownloading(true)
+      worker.postMessage({ type: 'CACHE_FULL_OFFLINE' })
+    } catch {
+      setDownloading(false)
+      setErrorMsg('Não foi possível iniciar o download offline neste navegador.')
+    }
+  }
+
+  if (isPortable) {
+    return (
+      <p className="small guide-offline-note">
+        Esta cópia portátil em arquivo único já inclui todos os roteiros e imagens para uso sem internet.
+      </p>
+    )
+  }
+  if (!hasSw || !status) return null
+
+  const mbLabel = formatMb(status.transferBytes)
+  const ratio = status.total > 0 ? Math.min(100, Math.round((status.cached / status.total) * 100)) : 0
+
+  return (
+    <div className="guide-offline-pack" role="region" aria-label="Acervo offline completo">
+      {status.done ? (
+        <p className="guide-offline-done" role="status">
+          <CheckCircle2 aria-hidden="true" />
+          <span>
+            Acervo offline completo salvo ({status.cached}/{status.total} arquivos ·{' '}
+            {status.mediaCached} imagens).
+          </span>
+        </p>
+      ) : (
+        <>
+          <p className="small">
+            Por padrão, imagens e catálogos são baixados sob demanda para economizar dados. Em cache:{' '}
+            <b>
+              {status.cached}/{status.total}
+            </b>{' '}
+            arquivos ({status.mediaCached}/{status.mediaTotal} imagens).
+          </p>
+          <div className="guide-offline-actions">
+            <button
+              type="button"
+              className="secondary"
+              disabled={downloading}
+              onClick={startDownload}
+            >
+              <Download aria-hidden="true" />
+              {downloading
+                ? `Baixando acervo… ${status.cached}/${status.total} (${ratio}%)`
+                : `Baixar acervo offline completo (~${mbLabel} MB)`}
+            </button>
+          </div>
+          {downloading && (
+            <progress
+              className="guide-offline-progress"
+              max={status.total}
+              value={status.cached}
+              aria-label="Progresso do download do acervo offline"
+            />
+          )}
+        </>
+      )}
+      {errorMsg && (
+        <p className="small guide-offline-error" role="alert">
+          {errorMsg}
+        </p>
+      )}
     </div>
   )
 }
@@ -317,6 +480,7 @@ export default function Guide({
             Roteiros, treino e ferramentas funcionam offline.
             Para atualizar o aplicativo ou testar sites, VPN e e-mail, conecte-se à rede.
           </p>
+          <OfflinePackControl />
           {beginner && (
             <GuideInlineTerms
               terms={['HTTPS', 'VPN']}

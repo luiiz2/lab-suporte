@@ -1,22 +1,22 @@
 import { useState } from 'react'
 import { AlertCircle, ArrowUpRight, CheckCircle2, ChevronDown, Monitor } from 'lucide-react'
 import { extractOperationalTerms } from './beginnerGuides'
-import { examples } from './examplesData'
-import { questionLearning, type VerificationExample } from './learning'
+import type { ScreenExample } from './catalog/registry'
+import type { VerificationExample } from './learning/types'
 
 export default function Examples({
-  name,
   inline,
+  screenExample,
   beginner = false,
   openGlossary,
 }: {
-  name: string
   inline?: VerificationExample
+  screenExample?: ScreenExample
   beginner?: boolean
   openGlossary?: () => void
 }) {
   const [openTerm, setOpenTerm] = useState<string | null>(null)
-  const structured = inline ?? questionLearning[name]?.example
+  const structured = inline
   if (structured) {
     const terms = beginner
       ? extractOperationalTerms(
@@ -101,7 +101,7 @@ export default function Examples({
     )
   }
 
-  const sample = examples[name]
+  const sample = screenExample
   if (!sample) return null
   return (
     <details className="why sample">

@@ -28,7 +28,7 @@ export default defineConfig({
   },
   build: {
     assetsInlineLimit: 0,
-    chunkSizeWarningLimit: 1200,
+    chunkSizeWarningLimit: 600,
     ...(singleFile
       ? {
           outDir: portableOut,
@@ -39,35 +39,6 @@ export default defineConfig({
             },
           },
         }
-      : {
-          rolldownOptions: {
-            output: {
-              codeSplitting: {
-                groups: [
-                  {
-                    name: 'catalog-pro',
-                    priority: 20,
-                    test: /[\\/]src[\\/]catalog[\\/](?:corpNetwork|networkInfra|identityAd|microsoft365|multiVendor|linuxSupport|advancedN2)\.ts$/,
-                  },
-                  {
-                    name: 'catalog-core',
-                    priority: 10,
-                    test: /[\\/]src[\\/](?:flows|additional|catalog[\\/](?:networkAccess|printSystem|hardwareMedia|appsCloud))\.ts$/,
-                  },
-                  {
-                    name: 'learning-data',
-                    priority: 15,
-                    test: /[\\/]src[\\/]learning[\\/]/,
-                  },
-                  {
-                    name: 'command-guides',
-                    priority: 15,
-                    test: /[\\/]src[\\/]commandGuides\.ts$/,
-                  },
-                ],
-              },
-            },
-          },
-        }),
+      : {}),
   },
 })

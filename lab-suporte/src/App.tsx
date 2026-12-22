@@ -655,13 +655,6 @@ function App() {
       ?.setAttribute('content', dark ? '#0c0e12' : '#181c22')
   }, [dark])
 
-  useEffect(() => {
-    const t = setTimeout(() => {
-      void import('./Session')
-    }, 1200)
-    return () => clearTimeout(t)
-  }, [])
-
   function toggleTheme() {
     theme(!dark)
     try {

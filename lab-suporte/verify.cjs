@@ -214,11 +214,43 @@ fs.mkdirSync(capture, { recursive: true })
     await ctx.setOffline(true)
     await p.reload()
     await p.locator('.card').first().waitFor()
-    // O cache da PWA precisa conter todas as imagens válidas, sem depender de rede.
+    // Na primeira visita, o SW deve manter no precache apenas o App Shell (zero imagens e zero catálogos pesados).
+    const initialCacheCheck = await p.evaluate(async () => {
+      const pfx = 'lab-suporte-' + location.href + '-'
+      const names = (await caches.keys()).filter(name => name.startsWith(pfx))
+      const shellName = names.find(name => name.includes('-shell-v6-'))
+      if (!shellName) throw Error('Cache do App Shell não encontrado: ' + names.join(', '))
+      const shellCache = await caches.open(shellName)
+      const shellUrls = (await shellCache.keys()).map(req => new URL(req.url).pathname)
+      const shellImages = shellUrls.filter(u => /\/assets\/.*\.(png|webp|jpe?g)$/i.test(u))
+      const shellCatalogs = shellUrls.filter(u => /\/assets\/(?:core|additional|networkAccess|printSystem|hardwareMedia|appsCloud|corpNetwork|networkInfra|identityAd|microsoft365|multiVendor|linuxSupport|advancedN2|batch[1-4])-/i.test(u))
+      const mediaName = pfx + 'media-v6'
+      const mediaCount = names.includes(mediaName) ? (await (await caches.open(mediaName)).keys()).length : 0
+      return { shellCount: shellUrls.length, shellImages: shellImages.length, shellCatalogs: shellCatalogs.length, mediaCount }
+    })
+    assert.equal(initialCacheCheck.shellImages, 0, 'Imagens não devem entrar no precache inicial')
+    assert.equal(initialCacheCheck.shellCatalogs, 0, 'Catálogos pesados não devem entrar no precache inicial')
+    assert.equal(initialCacheCheck.mediaCount, 0, 'Cache de mídia deve iniciar vazio')
+    assert(initialCacheCheck.shellCount <= 10, 'Precache do App Shell grande demais: ' + initialCacheCheck.shellCount)
+
+    // Volta online, baixa explicitamente o acervo completo pelo botão da aba Guia e valida tudo offline.
+    await ctx.setOffline(false)
+    await click('Guia')
+    await p.getByRole('button', { name: 'Instalar e usar offline' }).click()
+    await p.getByRole('button', { name: /Baixar acervo offline completo/ }).click()
+    await p.getByText(/Acervo offline completo salvo/).waitFor({ timeout: 25000 })
+
+    await click('Diagnóstico')
+    await ctx.setOffline(true)
+    await p.reload()
+    await p.locator('.card').first().waitFor()
+    // Após o download explícito, o cache de mídia precisa conter todas as imagens válidas sem depender de rede.
     const offlineImages = await p.evaluate(async () => {
-      const cacheNames = (await caches.keys()).filter(name => name.startsWith('lab-suporte-' + location.href + '-'))
-      if (cacheNames.length !== 1) throw Error('Cache da instalação não encontrado ou duplicado')
-      const cache = await caches.open(cacheNames[0])
+      const reg = await navigator.serviceWorker.getRegistration()
+      const mediaName = 'lab-suporte-' + reg.scope + '-media-v6'
+      const names = await caches.keys()
+      if (!names.includes(mediaName)) throw Error('Cache de mídia não encontrado')
+      const cache = await caches.open(mediaName)
       const files = (await cache.keys()).filter(req => new URL(req.url).pathname.includes('/assets/') && /\.(png|webp)$/.test(req.url))
       for (const file of files) {
         const img = new Image()
@@ -228,6 +260,7 @@ fs.mkdirSync(capture, { recursive: true })
       return files.length
     })
     assert.equal(offlineImages, portableImages)
+    console.log('Precache enxuto do App Shell + botão de acervo completo offline OK', initialCacheCheck)
     const filters = p.locator('#home-filters')
     assert(await filters.isHidden())
     await click('Filtros')
@@ -509,9 +542,19 @@ fs.mkdirSync(capture, { recursive: true })
           await tap(byName('Voltar'))
         }
       }
+      const waitForStep = async () => {
+        const deadline = Date.now() + 5000
+        while (!document.querySelector('.choices, .solution-view')) {
+          if (Date.now() > deadline) {
+            throw Error('Roteiro não carregou a etapa a tempo: ' + (document.querySelector('.session-title')?.textContent ?? ''))
+          }
+          await new Promise((r) => setTimeout(r, 5))
+        }
+      }
       const count = document.querySelectorAll('.card').length
       for (let k = 0; k < count; k++) {
         await tap(document.querySelectorAll('.card')[k])
+        await waitForStep()
         await walk()
         await tap(byName('Descartar diagnóstico'))
       }

@@ -28,19 +28,19 @@ import {
   solutionOperationalTerms,
   type InlineOperationalTerm,
 } from './beginnerGuides'
-import { questionLearning } from './learning'
+import { flowSummaryById } from './catalogIndex'
+import { getCachedFlowData, loadFlowData, type LoadedFlowData } from './flowData'
 import { glossaryByTerm } from './library'
 import { CopyButton } from './shared'
 import {
   answerLabel,
   current,
-  flowById,
   isQuestion,
   type Answer,
   type Flow,
   type Question,
   type Step,
-} from './flows'
+} from './model'
 import { buildSummary, type Draft } from './tickets'
 
 type Props = {
@@ -83,12 +83,48 @@ export default function Session({
   const [noteOpen, setNoteOpen] = useState<Record<string, boolean>>({})
   const [openTerm, setOpenTerm] = useState<{ step: string; term: string } | null>(null)
   const [fallbackStep, setFallbackStep] = useState<string | null>(null)
+  const [loaded, setLoaded] = useState<{ flowId: string; data: LoadedFlowData } | null>(() => {
+    const cached = getCachedFlowData(d.flow)
+    return cached ? { flowId: d.flow, data: cached } : null
+  })
+  const [loadAttempt, setLoadAttempt] = useState(0)
+  const [loadError, setLoadError] = useState<{ flowId: string; attempt: number; message: string } | null>(null)
   const heading = useRef<HTMLHeadingElement>(null)
   const fallbackRef = useRef<HTMLDivElement>(null)
   const { steps, previous } = d
-  const f = flowById.get(d.flow)
+  const cachedNow = getCachedFlowData(d.flow)
+  const flowData = loaded?.flowId === d.flow ? loaded.data : cachedNow
+  const f = flowData?.flow
   const node = f ? current(f, steps) : undefined
   const onQuestion = !!(node && isQuestion(node))
+  const activeLoadError =
+    loadError?.flowId === d.flow && loadError.attempt === loadAttempt ? loadError.message : null
+
+  useEffect(() => {
+    if (cachedNow) return
+    let active = true
+    loadFlowData(d.flow)
+      .then((data) => {
+        if (!active) return
+        if (!data) {
+          setLoadError({ flowId: d.flow, attempt: loadAttempt, message: 'Roteiro não encontrado no catálogo.' })
+          return
+        }
+        setLoaded({ flowId: d.flow, data })
+      })
+      .catch(() => {
+        if (!active) return
+        setLoadError({
+          flowId: d.flow,
+          attempt: loadAttempt,
+          message:
+            'Não foi possível carregar este roteiro. Verifique a conexão ou baixe o acervo offline completo na aba Guia.',
+        })
+      })
+    return () => {
+      active = false
+    }
+  }, [d.flow, cachedNow, loadAttempt])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -133,7 +169,40 @@ export default function Session({
     answer(event.key === '1' ? 'Sim' : 'Não')
   }
 
-  if (!f || !node) return null
+  if (!f || !node || !flowData) {
+    const summary = flowSummaryById.get(d.flow)
+    return (
+      <section className="session">
+        <div className="row top">
+          <button className="link" onClick={pause}>
+            <ArrowLeft />
+            Início
+          </button>
+          <span className="session-title">{summary?.title ?? 'Diagnóstico'}</span>
+          <button className="link" onClick={pause}>
+            Pausar
+          </button>
+        </div>
+        <div className="panel small" role={activeLoadError ? 'alert' : 'status'}>
+          {activeLoadError ? (
+            <>
+              <p>{activeLoadError}</p>
+              <div className="actions">
+                <button type="button" className="primary" onClick={() => setLoadAttempt((n) => n + 1)}>
+                  Tentar novamente
+                </button>
+                <button type="button" className="secondary" onClick={pause}>
+                  Voltar ao início
+                </button>
+              </div>
+            </>
+          ) : (
+            'Carregando roteiro…'
+          )}
+        </div>
+      </section>
+    )
+  }
   const flow = f
   const id = identify(flow, steps)
   const patch = (v: Partial<Draft>) => change({ ...d, ...v })
@@ -166,9 +235,8 @@ export default function Session({
   const commandAlert = commandCopyWarning(node.command, nodeGuide)
   const stepFallback = isQuestion(node) ? node.fallback : undefined
   const showFallback = !!(stepFallback && fallbackStep === id)
-  const learn = isQuestion(node)
-    ? (node.learn ?? questionLearning[flow.id + '.' + id]?.learn)
-    : undefined
+  const learningEntry = flowData.learning[flow.id + '.' + id]
+  const learn = isQuestion(node) ? (node.learn ?? learningEntry?.learn) : undefined
   const questionTerms: InlineOperationalTerm[] = isQuestion(node) && beginner
     ? (() => {
         const seen = new Set<string>()
@@ -401,8 +469,8 @@ export default function Session({
               <div className="step-help">
                 {node.command && <CommandInterpreter command={node.command} commandId={node.commandId} />}
                 <Examples
-                  name={flow.id + '.' + id}
-                  inline={node.example}
+                  inline={node.example ?? learningEntry?.example}
+                  screenExample={flowData.examples[flow.id + '.' + id]}
                   beginner={beginner}
                   openGlossary={openGlossary}
                 />

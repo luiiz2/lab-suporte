@@ -1,6 +1,9 @@
 // Gerado automaticamente por npm run sync:catalog — não editar manualmente.
 import { normalize } from './tickets'
 import type { Platform, Specialty, SupportTier } from './model'
+import type { FlowIndexEntry } from './catalog/registry'
+
+export type { FlowIndexEntry }
 
 export type FlowSummary = {
   id: string
@@ -1308,6 +1311,761 @@ export const flowSummaries: FlowSummary[] = [
     "specialty": "windows-sistema"
   }
 ]
+
+export const flowIndex: Record<string, FlowIndexEntry> = {
+  "rede": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "impressora": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "lento": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "login": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "email": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "sistema": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "pasta": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "video": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "energia": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "som": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "microfone": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "usb": {
+    "source": "core",
+    "learning": [
+      0
+    ]
+  },
+  "instavel": {
+    "source": "additional",
+    "learning": [
+      0,
+      1
+    ]
+  },
+  "ip": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "compartilhada": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "azul": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "ram": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "disco": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "calor": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "driver": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "dominio": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "vpn": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "atualizacao": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "bitlocker": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "onedrive": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "certificado": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "reuniao": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "bluetooth": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "dock": {
+    "source": "additional",
+    "learning": [
+      1
+    ]
+  },
+  "dns": {
+    "source": "networkAccess",
+    "learning": [
+      1
+    ]
+  },
+  "proxy": {
+    "source": "networkAccess",
+    "learning": [
+      1
+    ]
+  },
+  "wifisinal": {
+    "source": "networkAccess",
+    "learning": [
+      1
+    ]
+  },
+  "cativo": {
+    "source": "networkAccess",
+    "learning": [
+      1
+    ]
+  },
+  "macnac": {
+    "source": "networkAccess",
+    "learning": [
+      1
+    ]
+  },
+  "velocidade": {
+    "source": "networkAccess",
+    "learning": [
+      1
+    ]
+  },
+  "ipv6": {
+    "source": "networkAccess",
+    "learning": [
+      1
+    ]
+  },
+  "roteamento": {
+    "source": "networkAccess",
+    "learning": [
+      1,
+      2
+    ]
+  },
+  "redepublica": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "ponto": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "mfa": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "hello": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "senhaexp": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "perfiltemp": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "uac": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "entraid": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "rdp": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "cofre": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "gpo": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "licencawin": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "contaoutro": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "ftp": {
+    "source": "networkAccess",
+    "learning": [
+      2
+    ]
+  },
+  "scanner": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "atolamento": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "qualidade": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "spooler": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "etiqueta": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "liberacao": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "pdfprint": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "configprint": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "bootloop": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "iniciolento": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "explorer": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "menupesq": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "defender": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "relogio": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "c_cheio": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "notificacao": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "area_transf": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "idioma": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "acessibilidade": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "apppadrao": {
+    "source": "printSystem",
+    "learning": [
+      2
+    ]
+  },
+  "bateria": {
+    "source": "hardwareMedia",
+    "learning": [
+      2
+    ]
+  },
+  "touchpad": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "tecladonote": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "usbc": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "telapis": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "suspensao": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "biometria": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "pendrive": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "ruido": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "webcam": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "eco": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "headset": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "projetor": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "compartilha": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "audiobaixo": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "video_trava": {
+    "source": "hardwareMedia",
+    "learning": [
+      3
+    ]
+  },
+  "excel": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "officeativ": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "navegador": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "pdf": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "teamsmsg": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "sharepoint": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "anexo": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "calendario": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "assinatura": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "apptrava": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "instalacao": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "arquivoemuso": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "zip": {
+    "source": "appsCloud",
+    "learning": [
+      3
+    ]
+  },
+  "nac8021x": {
+    "source": "corpNetwork"
+  },
+  "vlan_segmento": {
+    "source": "corpNetwork"
+  },
+  "dns_corporativo": {
+    "source": "corpNetwork"
+  },
+  "proxy_ssl": {
+    "source": "corpNetwork"
+  },
+  "vpn_avancada": {
+    "source": "corpNetwork"
+  },
+  "latencia_jitter": {
+    "source": "corpNetwork"
+  },
+  "dhcp_escopo": {
+    "source": "corpNetwork"
+  },
+  "mtu_fragmentacao": {
+    "source": "corpNetwork"
+  },
+  "ponto_rack": {
+    "source": "networkInfra"
+  },
+  "switch_poe": {
+    "source": "networkInfra"
+  },
+  "wifi_corporativo": {
+    "source": "networkInfra"
+  },
+  "firewall_nat": {
+    "source": "networkInfra"
+  },
+  "nobreak_rack": {
+    "source": "networkInfra"
+  },
+  "telefonia_voip": {
+    "source": "networkInfra"
+  },
+  "confianca_ad": {
+    "source": "identityAd"
+  },
+  "kerberos_ntlm": {
+    "source": "identityAd"
+  },
+  "bloqueio_recorrente": {
+    "source": "identityAd"
+  },
+  "gpo_conflito": {
+    "source": "identityAd"
+  },
+  "entra_hibrido": {
+    "source": "identityAd"
+  },
+  "acesso_condicional": {
+    "source": "identityAd"
+  },
+  "replicacao_dc": {
+    "source": "identityAd"
+  },
+  "certificado_adcs": {
+    "source": "identityAd"
+  },
+  "exchange_ndr": {
+    "source": "microsoft365"
+  },
+  "caixa_compartilhada": {
+    "source": "microsoft365"
+  },
+  "outlook_novo_classico": {
+    "source": "microsoft365"
+  },
+  "teams_corporativo": {
+    "source": "microsoft365"
+  },
+  "onedrive_limites": {
+    "source": "microsoft365"
+  },
+  "sharepoint_permissoes": {
+    "source": "microsoft365"
+  },
+  "licenca_m365": {
+    "source": "microsoft365"
+  },
+  "intune_conformidade": {
+    "source": "microsoft365"
+  },
+  "diagnostico_fabricante": {
+    "source": "multiVendor"
+  },
+  "dock_multifabricante": {
+    "source": "multiVendor"
+  },
+  "mac_corporativo": {
+    "source": "multiVendor"
+  },
+  "impressora_fabricante": {
+    "source": "multiVendor"
+  },
+  "linux_rede": {
+    "source": "linuxSupport"
+  },
+  "linux_desempenho": {
+    "source": "linuxSupport"
+  },
+  "linux_servicos": {
+    "source": "linuxSupport"
+  },
+  "linux_permissoes": {
+    "source": "linuxSupport"
+  },
+  "linux_pacotes": {
+    "source": "linuxSupport"
+  },
+  "linux_disco": {
+    "source": "linuxSupport"
+  },
+  "linux_impressao": {
+    "source": "linuxSupport"
+  },
+  "linux_ssh_desktop": {
+    "source": "linuxSupport"
+  },
+  "n2_eventviewer": {
+    "source": "advancedN2"
+  },
+  "n2_bsod_dump": {
+    "source": "advancedN2"
+  },
+  "n2_migracao_perfil": {
+    "source": "advancedN2"
+  },
+  "n2_edr_conflito": {
+    "source": "advancedN2"
+  },
+  "n2_gargalo_io": {
+    "source": "advancedN2"
+  },
+  "n2_winre_boot": {
+    "source": "advancedN2"
+  },
+  "n2_incidente_recorrente": {
+    "source": "advancedN2"
+  },
+  "n2_handoff_n3": {
+    "source": "advancedN2"
+  }
+}
 
 export const flowSummaryById = new Map<string, FlowSummary>(flowSummaries.map((f) => [f.id, f]))
 export const flowSummarySearch = new Map<string, string>(

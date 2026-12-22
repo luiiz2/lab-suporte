@@ -363,6 +363,56 @@
 .guide-terms {
   margin: 8px 0 4px;
 }
+.guide-offline-pack {
+  margin: 12px 0;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--subtle);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.guide-offline-pack .small {
+  border-top: 0;
+  padding-top: 0;
+  margin: 0;
+}
+.guide-offline-note {
+  margin-top: 10px;
+}
+.guide-offline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-offline-actions button svg {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.guide-offline-progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--blue);
+}
+.guide-offline-done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--green);
+}
+.guide-offline-done svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.guide-offline-error {
+  color: var(--red);
+  margin: 0;
+}
 .quick-guide .small {
   border-top: 1px solid var(--line);
   padding-top: 12px;
