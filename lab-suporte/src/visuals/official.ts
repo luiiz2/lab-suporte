@@ -1,6 +1,7 @@
 import type { VisualId } from './types'
 import { hardwareReferences } from './hardware'
 import { support, type SupportId } from './support'
+import { windowsReferenceByKey, type WindowsScreenKey } from './windowsScreens'
 
 import n2AdKerberos from '../assets/official/n2-ad-kerberos.webp'
 import n2IntuneCompliance from '../assets/official/n2-intune-compliance.webp'
@@ -19,9 +20,10 @@ import winTaskmgr from '../assets/official/win-taskmgr.webp'
 import winTeamsDevices from '../assets/official/win-teams-devices.webp'
 import winUac from '../assets/official/win-uac.webp'
 import cmdIpconfigDidactic from '../assets/visuals/cmd-ipconfig.webp'
+import cmdIpconfigBasicDidactic from '../assets/visuals/cmd-ipconfig-basic.webp'
 import cmdIpconfigRenewDidactic from '../assets/visuals/cmd-ipconfig-renew.webp'
 import cmdNslookupDidactic from '../assets/visuals/cmd-nslookup.webp'
-import winNetworkDidactic from '../assets/visuals/win-network.webp'
+import cmdWlanDidactic from '../assets/visuals/cmd-wlan.webp'
 
 export type OfficialGuide = {
   src: string
@@ -145,20 +147,6 @@ export const officialByVisual: Partial<Record<VisualId, OfficialGuide>> = {
   ),
 }
 
-export const networkPtBrGuide: OfficialGuide = {
-  src: winNetworkDidactic,
-  title: 'Rede e Internet · Ethernet e Wi-Fi (PT-BR)',
-  alt: 'Ilustração didática da tela Configurações › Rede e internet do Windows 11 em português mostrando Wi-Fi, Ethernet, perfil público/privado, proxy e propriedades de IP/DNS.',
-  caption: 'Ilustração didática · Tela Rede e Internet do Windows 11 em português (Ethernet, Wi-Fi e Propriedades).',
-  tabLabel: 'Rede e Internet',
-  source: 'https://support.microsoft.com/pt-br/windows/experience/connectivity-networking/fix-ethernet-connection-problems-in-windows',
-  sourceLabel: 'Documentação oficial',
-  points: [
-    'Em Estado da conexão (1), confira se o PC usa Wi-Fi ou Ethernet (cabo) e o status exibido.',
-    'Em Propriedades (4), confira Atribuição de IP (DHCP), Endereço IPv4 e Servidores DNS sem precisar do CMD.',
-  ],
-}
-
 export const cmdIpconfigGuide: OfficialGuide = {
   src: cmdIpconfigDidactic,
   title: 'Prompt de Comando · Saída do ipconfig /all',
@@ -172,16 +160,25 @@ export const cmdIpconfigGuide: OfficialGuide = {
   ],
 }
 
+const cmdIpconfigBasicGuide: OfficialGuide = {
+  src: cmdIpconfigBasicDidactic,
+  title: 'Prompt de Comando · Saída do ipconfig',
+  alt: 'Trecho fictício da saída de ipconfig mostrando Endereço IPv4, Máscara de Sub-rede e Gateway Padrão do adaptador Ethernet.',
+  caption: 'Ilustração didática · Exemplo fictício da consulta básica de IP no Windows.',
+  tabLabel: 'IPv4 e gateway',
+  points: ['Leia o IPv4, a máscara e o gateway no bloco do adaptador que está em uso.'],
+}
+
 export const cmdIpconfigRenewGuide: OfficialGuide = {
   src: cmdIpconfigRenewDidactic,
-  title: 'Prompt de Comando · Renovação DHCP direcionada e /flushdns',
-  alt: 'Ilustração didática do Prompt de Comando do Windows mostrando exclusivamente ipconfig /renew "Ethernet" e ipconfig /flushdns com destaque para novo IPv4, Gateway Padrão e cache DNS liberado.',
-  caption: 'Ilustração didática · Exemplo fictício de renovação direcionada de IP e limpeza de cache DNS no Prompt de Comando.',
+  title: 'Prompt de Comando · Renovação DHCP por adaptador',
+  alt: 'Exemplo fictício de ipconfig /renew "Ethernet" com as linhas Endereço IPv4 e Gateway Padrão do adaptador Ethernet.',
+  caption: 'Ilustração didática · Trecho fictício da saída de ipconfig /renew para um adaptador.',
   tabLabel: 'Exemplo /renew',
   points: [
-    'Em /renew "Ethernet" (1), confirme IPv4 da rede (fora de 169.254.x.x) e Gateway Padrão preenchido.',
-    'Em /flushdns (2), a confirmação de cache DNS liberado indica sucesso sem apagar dados do usuário.',
-    'Confirme antes no ipconfig /all que DHCP Habilitado = Sim e evite comandos que liberam toda a pilha em acesso remoto (3).',
+    'Use o nome exato do adaptador que tem DHCP habilitado.',
+    'Compare o IPv4 e o gateway com a configuração esperada da rede. O IP pode permanecer o mesmo.',
+    'Em atendimento remoto, combine antes um canal alternativo. A renovação pode interromper a sessão.',
   ],
 }
 
@@ -198,11 +195,21 @@ export const cmdNslookupGuide: OfficialGuide = {
   ],
 }
 
+const cmdWlanGuide: OfficialGuide = {
+  src: cmdWlanDidactic,
+  title: 'Prompt de Comando · Sinal e canal do Wi-Fi',
+  alt: 'Trecho fictício da saída netsh wlan show interfaces, com o SSID, o canal, as taxas de recepção e transmissão e o sinal em porcentagem.',
+  caption: 'Ilustração didática · Exemplo fictício de leitura da interface Wi-Fi no Windows.',
+  tabLabel: 'Sinal e canal',
+  points: ['Use o SSID, o canal e o percentual de sinal da interface ativa para comparar as medições.'],
+}
+
 const didacticByVisual: Partial<Record<VisualId, OfficialGuide>> = {
   'cmd-ipconfig': cmdIpconfigGuide,
+  'cmd-ipconfig-basic': cmdIpconfigBasicGuide,
   'cmd-ipconfig-renew': cmdIpconfigRenewGuide,
   'cmd-nslookup': cmdNslookupGuide,
-  'win-network': networkPtBrGuide,
+  'cmd-wlan': cmdWlanGuide,
 }
 
 const supportByVisual: Partial<Record<VisualId, SupportId>> = {
@@ -211,8 +218,19 @@ const supportByVisual: Partial<Record<VisualId, SupportId>> = {
   'win-display-settings': 'displayBrightness',
   'win-onedrive-web': 'onedriveShare',
   'win-outlook-office': 'outlookOffline',
-  'win-vpn': 'vpnSettings',
+  'win-outlook-toggle': 'outlookToggle',
+  'win-vpn': 'vpnProfile',
   'win-winre': 'advanced',
+}
+
+const windowsByVisual: Partial<Record<VisualId, WindowsScreenKey>> = {
+  'win-printer-queue': 'printerDetails',
+  'win-credman': 'credential',
+  'win-proxy': 'proxy',
+  'win-datetime': 'clock',
+  'win-activation': 'activation',
+  'win-privacy-cam': 'camera',
+  'win-keyboard-lang': 'language',
 }
 
 export const supportByStep: Partial<Record<string, SupportId | SupportId[]>> = {
@@ -222,10 +240,11 @@ export const supportByStep: Partial<Record<string, SupportId | SupportId[]>> = {
   'n2_winre_boot.desinstalar_update_winre': 'advanced',
   'n2_winre_boot.ponto_restauracao': ['advanced', 'startup'],
   'n2_winre_boot.restauracao_ou_safemode': ['startup', 'advanced'],
-  'vpn.estado': ['vpnProfile', 'vpnSettings'],
-  'compartilhada.local': 'share',
+  'vpn.estado': 'vpnProfile',
+  'senhaexp.start': 'vpnProfile',
   'pasta.mapa': 'map',
   'rede.wifi': 'wifi',
+  'wifisinal.local': 'wifi',
   'disco.start': 'diskAlert',
   'disco.risco': 'diskAlert',
   'disco.uso': 'drive',
@@ -233,7 +252,7 @@ export const supportByStep: Partial<Record<string, SupportId | SupportId[]>> = {
   'nac8021x.suplicante': ['ethernet', 'eapTls'],
   'nac8021x.cert_falha': ['cert', 'eapTls'],
   'n2_edr_conflito.start': 'securityHome',
-  'outlook_novo_classico.start': 'outlookToggle',
+  'caixa_compartilhada.adicao_manual_perfil': 'outlookSharedMailbox',
 }
 
 const tabLabels: Partial<Record<SupportId, string>> = {
@@ -241,12 +260,11 @@ const tabLabels: Partial<Record<SupportId, string>> = {
   wifi: 'Wi-Fi',
   nps: 'Evento NPS',
   eapTls: 'EAP-TLS',
-  vpnSettings: 'VPN',
   vpnProfile: 'Perfil VPN',
   intuneSettings: 'Configurações',
   intuneSync: 'Sincronizar',
   outlookToggle: 'Novo Outlook',
-  outlookAccount: 'Nova conta',
+  outlookSharedMailbox: 'Caixa compartilhada',
   outlookOffline: 'Modo offline',
   startup: 'Inicialização',
   advanced: 'Opções avançadas',
@@ -266,6 +284,8 @@ export function visualReference(id: VisualId): OfficialGuide | undefined {
   if (didactic) return didactic
   const supportId = supportByVisual[id]
   if (supportId) return supportReference(supportId)
+  const windowsKey = windowsByVisual[id]
+  if (windowsKey) return windowsReferenceByKey(windowsKey)
   const official = officialByVisual[id]
   if (official) return official
   const hardware = hardwareReferences[id]
@@ -278,8 +298,7 @@ export function visualReference(id: VisualId): OfficialGuide | undefined {
 
 export function referencesForStep(flowId: string, nodeId: string): OfficialGuide[] {
   const stepKey = flowId + '.' + nodeId
-  if (stepKey === 'rede.start') return [networkPtBrGuide, supportReference('wifi')]
-  if (stepKey === 'rede.cabo') return [networkPtBrGuide]
+  if (stepKey === 'rede.start') return [supportReference('ethernet'), supportReference('wifi')]
   const ids = supportByStep[stepKey]
   if (!ids) return []
   return (Array.isArray(ids) ? ids : [ids]).map(supportReference)

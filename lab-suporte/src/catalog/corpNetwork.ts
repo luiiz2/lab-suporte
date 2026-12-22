@@ -529,7 +529,7 @@ export const corpNetworkFlows: Flow[] = [
         ],
         'Execute Resolve-DnsName usando o nome curto e o FQDN e confirme abertura do sistema sem precisar digitar o domínio completo.',
         'Se o sufixo continuar ausente após gpupdate /force (afetando várias máquinas na VLAN ou VPN), acione Redes/AD informando a VLAN/perfil VPN, o ipconfig /all e o sufixo ausente.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig' },
       ),
       cliente_doh_app: r(
         'Desativar desvio de DNS (DoH no navegador) e validar arquivo hosts / proxy',
@@ -934,7 +934,7 @@ export const corpNetworkFlows: Flow[] = [
         ],
         'Confirme resposta do DNS corporativo no nslookup e abertura normal da intranet e pastas SMB pelo nome oficial.',
         'Se o adaptador da VPN continuar sem receber DNS interno ou se a política NRPT/métrica DNS continuar perdendo para o provedor doméstico, acione Redes/VPN com a saída de ipconfig /all (bloco Wi-Fi + VPN) e o nslookup.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig' },
       ),
       acl_vpn: r(
         'Validar porta TCP pelo túnel e escalonar regra de firewall/grupo VPN',

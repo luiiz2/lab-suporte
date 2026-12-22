@@ -47,7 +47,7 @@ export const networkAccessFlows: Flow[] = [
         ],
         'Abra novamente o site ou sistema pelo nome oficial e confirme o carregamento completo sem erros.',
         'Se a porta 443 falhar mesmo com DNS ok, acione Redes/Aplicação enviando o IP retornado no nslookup, a saída do Test-NetConnection e o print do erro no navegador.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+        { command: 'ipconfig /flushdns' },
       ),
       interno: r(
         'DNS interno da empresa não está sendo consultado',
@@ -60,7 +60,7 @@ export const networkAccessFlows: Flow[] = [
         ],
         'Confirme que o nslookup devolve o IP interno e que a intranet ou pasta corporativa abre pelo nome.',
         'Se continuar consultando DNS externo mesmo na rede certa/VPN, encaminhe para Redes com o servidor DNS exibido em ipconfig /all, o nome consultado e o perfil de VPN usado.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+        { command: 'ipconfig /flushdns' },
       ),
       geral: r(
         'Servidor DNS sem resposta ou pilha de rede travada',
@@ -286,7 +286,7 @@ export const networkAccessFlows: Flow[] = [
         ],
         'Confirme que a tela de login do portal abre e libera a navegação após o cadastro.',
         'Se outro aparelho também não conseguir abrir o portal no mesmo Wi-Fi, acione o suporte da rede de visitantes/local informando o nome da rede e o IP obtido.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+        { command: 'ipconfig /flushdns' },
       ),
     },
   },
@@ -521,7 +521,7 @@ export const networkAccessFlows: Flow[] = [
         ],
         'Repita o nslookup no nome interno e abra a intranet ou pasta corporativa pelo nome.',
         'Se o adaptador da VPN continuar sem DNS interno após reconectar, acione Redes/VPN com o bloco da VPN no ipconfig /all, o perfil escolhido e o nome que falhou.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig' },
       ),
       conflito: r(
         'Sobreposição entre a rede doméstica e a faixa interna da VPN',
@@ -703,7 +703,6 @@ export const networkAccessFlows: Flow[] = [
         'Notificações push dependem de internet estável e códigos de 6 dígitos (TOTP) dão inválido se o relógio do celular atrasar poucos segundos.',
         ['Internet e relógio automático estão corretos, mas o MFA ainda falha.', 'alternativo'],
         ['O celular estava sem internet, com notificações bloqueadas ou relógio desajustado.', 'ajustar'],
-        { visual: 'win-taskbar' },
       ),
       redefinir: r(
         'Recadastro de MFA necessário para o novo aparelho',

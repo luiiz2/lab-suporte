@@ -357,6 +357,27 @@
     ]
   },
   {
+    "flowId": "mfa",
+    "title": "Verificar o aplicativo autenticador (MFA)",
+    "items": [
+      [
+        "ShieldCheck",
+        "Aparelho",
+        "Confirme se o autenticador segue no mesmo celular"
+      ],
+      [
+        "Clock3",
+        "Hora e rede",
+        "Valide internet ativa e relógio automático"
+      ],
+      [
+        "ListChecks",
+        "Alternativa",
+        "Use código de 6 dígitos ou método reserva"
+      ]
+    ]
+  },
+  {
     "flowId": "n2_incidente_recorrente",
     "title": "Investigar falhas recorrentes",
     "items": [

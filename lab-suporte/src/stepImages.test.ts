@@ -1,8 +1,18 @@
 import { it, expect } from 'vitest'
+import { findCommandGuide } from './commandGuides'
 import { flowById, flows } from './flows'
+import { hardwareAtlas } from './hardwareVisuals'
 import { procedures } from './procedures/data'
-import { supportByStep } from './visuals/official'
+import { trainingCases } from './training/cases'
+import { allCorporateSimulations } from './training/allSimulations'
+import { cmdIpconfigRenewGuide, supportByStep, supportReference, visualReference } from './visuals/official'
 import { stepReferences } from './visuals/stepReferences'
+import { windowsReferenceByKey } from './visuals/windowsScreens'
+
+function forStep(flowId: string, nodeId: string) {
+  const flow = flowById.get(flowId)!
+  return stepReferences({ ...flow.nodes[nodeId], flowId, nodeId })
+}
 
 it('prioriza uma captura oficial e alterna para outra referência da mesma etapa', () => {
   const flow = flowById.get('rede')!
@@ -39,10 +49,6 @@ it('oferece imagens rastreáveis e omite telas Windows fora do contexto', () => 
 })
 
 it('liga caminhos do Windows 11 à tela correspondente e identifica a origem', () => {
-  const forStep = (flowId: string, nodeId: string) => {
-    const flow = flowById.get(flowId)!
-    return stepReferences({ ...flow.nodes[nodeId], flowId, nodeId })
-  }
   expect(forStep('impressora', 'instalada')).toContainEqual(expect.objectContaining({
     title: 'Impressoras e scanners',
     sourceLabel: 'Documentação oficial',
@@ -71,18 +77,39 @@ it('mantém uma referência visual pertinente em cada um dos 150 casos', () => {
   expect(references[0]?.source).toBeUndefined()
 })
 
-it('mostra ilustração de ipconfig em rede.ip, PT-BR em rede.start e rótulo curto em hw-network-physical', () => {
-  const rede = flowById.get('rede')!
-  const ipRefs = stepReferences({ ...rede.nodes.ip, flowId: 'rede', nodeId: 'ip' })
-  expect(ipRefs[0]?.title).toContain('ipconfig')
-  expect(ipRefs.some((r) => /Wi-Fi nas configurações rápidas/i.test(r.title))).toBe(false)
+it('usa o exemplo do comando executado e separa a porta física da tela de rede', () => {
+  const ipRefs = forStep('rede', 'ip')
+  expect(ipRefs[0]?.title).toBe('Prompt de Comando · Saída do ipconfig')
+  expect(ipRefs.some((r) => r.title.includes('/all'))).toBe(false)
 
-  const startRefs = stepReferences({ ...rede.nodes.start, flowId: 'rede', nodeId: 'start' })
-  expect(startRefs[0]?.caption).toContain('em português')
+  const startRefs = forStep('rede', 'start')
+  expect(startRefs[0]?.caption).toContain('Captura oficial')
 
-  const caboRefs = stepReferences({ ...rede.nodes.cabo, flowId: 'rede', nodeId: 'cabo' })
-  const hwNet = caboRefs.find((r) => r.tabLabel === 'Cabos e portas')
-  expect(hwNet).toBeDefined()
+  const caboRefs = forStep('rede', 'cabo')
+  expect(caboRefs[0]?.tabLabel).toBe('Cabo RJ-45')
+  expect(caboRefs.map((ref) => ref.tabLabel)).toContain('Ethernet')
+  expect(caboRefs.map((ref) => ref.tabLabel)).toContain('Cabos e portas')
+})
+
+it('restringe a referência de renovação a passos que renovam a concessão', () => {
+  expect(forStep('rede', 'dhcp')).toEqual([cmdIpconfigRenewGuide])
+  for (const flow of flows) {
+    for (const [nodeId, node] of Object.entries(flow.nodes)) {
+      if (node.command === 'ipconfig /flushdns') {
+        expect(forStep(flow.id, nodeId).map((ref) => ref.src)).not.toContain(cmdIpconfigRenewGuide.src)
+      }
+    }
+  }
+  expect(findCommandGuide('ipconfig /flushdns')?.visual).toBeUndefined()
+})
+
+it('mostra capturas e equipamentos que correspondem à ação da etapa', () => {
+  expect(forStep('compartilhada', 'local')[0]?.title).toBe('Impressora selecionada')
+  expect(forStep('liberacao', 'start')[0]?.tabLabel).toBe('Leitor de crachá')
+  expect(forStep('caixa_compartilhada', 'adicao_manual_perfil')[0]?.title).toBe('Novo Outlook · Adicionar caixa compartilhada')
+  expect(forStep('wifisinal', 'start')[0]?.tabLabel).toBe('Sinal e canal')
+  expect(forStep('acesso_condicional', 'revalidar_mfa')).toEqual([])
+  expect(forStep('dock_multifabricante', 'atualizar_firmware').map((ref) => ref.title)).not.toContain('Tela de recuperação do BitLocker')
 })
 
 it('evita falsos positivos em referências de procedimentos e diferencia ilustrações de rede', () => {
@@ -120,4 +147,50 @@ it('evita falsos positivos em referências de procedimentos e diferencia ilustra
 
   const macRefs = procRef('hw-integracao-mac-corporativo', 3, 'mac_corporativo')
   expect(macRefs.some((ref) => ref.title === 'Impressoras e scanners')).toBe(false)
+
+  expect(procRef('redes-evidencias-firewall-proxy', 0)[0]?.title).toBe('Rede e Internet › Proxy')
+  expect(procRef('redes-vpn-split-tunnel-rotas', 0)[0]?.title).toContain('ipconfig /all')
+  expect(procRef('ad-relacao-confianca-canal-seguro', 0).some((ref) => ref.title.includes('nslookup'))).toBe(false)
+  expect(procRef('m365-outlook-classico-vs-novo', 0)[0]?.title).toContain('novo Outlook')
+})
+
+it('mantém todas as referências do Atlas de Hardware, Treino, Simulações e casos críticos coerentes', () => {
+  for (const card of hardwareAtlas) {
+    expect(visualReference(card.visual), card.id).toBeDefined()
+  }
+
+  const audioFisicoLabels = forStep('audiobaixo', 'fisico').map((ref) => ref.tabLabel)
+  expect(audioFisicoLabels).toContain('Som')
+  expect(audioFisicoLabels).toContain('Áudio e webcam')
+  expect(audioFisicoLabels).not.toContain('Fontes e potência')
+  expect(forStep('mfa', 'metodo').some((ref) => /Barra de Tarefas/i.test(ref.title))).toBe(false)
+  expect(forStep('mfa', 'start')[0]?.title).toContain('MFA')
+  expect(forStep('biometria', 'politica').filter((ref) => /Opções de entrada/i.test(ref.title))).toHaveLength(1)
+  expect(forStep('nobreak_rack', 'sobrecarga_bateria').some((ref) => ref.tabLabel === 'Cabos e portas')).toBe(false)
+  expect(forStep('contaoutro', 'start')[0]?.title).toContain('Trocar de usuário')
+
+  for (const id of [
+    'ini-preservar-trabalho-explorer',
+    'ini-headset-trrs-desktop-p2',
+    'ini-teclado-eng-caps-senha',
+    'int-onedrive-caminho-longo',
+    'int-sharepoint-limite-300k',
+    'ava-relacao-confianca-ad',
+  ]) {
+    const item = trainingCases.find((c) => c.id === id)!
+    const ref = item.supportVisual
+      ? supportReference(item.supportVisual)
+      : item.windowsVisual
+        ? windowsReferenceByKey(item.windowsVisual)
+        : item.visual
+          ? visualReference(item.visual)
+          : undefined
+    expect(ref?.src, id).toBeDefined()
+  }
+
+  const bitSim = allCorporateSimulations.find((s) => s.steps.some((st) => st.id === 'bit-3'))!
+  const bit3 = bitSim.steps.find((st) => st.id === 'bit-3')!
+  expect(bit3.visual).toBeUndefined()
+  const ndrSim = allCorporateSimulations.find((s) => s.id === 'sim-n2-m365-ndr')!
+  expect(ndrSim.steps[0].visual).toBe('n2-m365-ndr')
 })

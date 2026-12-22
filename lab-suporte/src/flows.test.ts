@@ -22,6 +22,7 @@ import { examples } from './examplesData'
 import { flowSummaries } from './catalogIndex'
 import { visualIds } from './visuals/types'
 import { hardwareAtlas } from './hardwareVisuals'
+import { trainingCases } from './training/cases'
 import {
   commands,
   errorCodes,
@@ -242,6 +243,9 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
   for (const card of hardwareAtlas) {
     usedVisuals.add(card.visual)
   }
+  for (const item of trainingCases) {
+    if (item.visual) usedVisuals.add(item.visual)
+  }
   expect(visualIds.length).toBeGreaterThanOrEqual(86)
   expect(usedVisuals.size).toBe(visualIds.length)
   for (const [key, sample] of Object.entries(examples)) {
@@ -281,7 +285,7 @@ it('garante coerência entre comando exibido e guia visual em todos os 150 rotei
   const rules: [RegExp, RegExp, string][] = [
     [/Test-NetConnection/i, /^(cmd-tnc|cmd-net-dsreg)$/, 'Test-NetConnection deve usar cmd-tnc ou cmd-net-dsreg'],
     [/dsregcmd/i, /^cmd-net-dsreg$/, 'dsregcmd deve usar cmd-net-dsreg'],
-    [/ipconfig \/(release|renew|flushdns)/i, /^(cmd-ipconfig-renew|cmd-wlan)$/, 'ipconfig /release|/renew|/flushdns deve usar cmd-ipconfig-renew'],
+    [/^ipconfig\s+\/renew\b/i, /^cmd-ipconfig-renew$/, 'ipconfig /renew deve usar cmd-ipconfig-renew'],
     [/netsh (winsock|int ip)/i, /^cmd-netreset$/, 'netsh winsock/int ip deve usar cmd-netreset'],
     [/netsh wlan/i, /^cmd-wlan$/, 'netsh wlan deve usar cmd-wlan'],
     [/\b(Get-Service|Restart-Service|Stop-Service|net stop|net start)\b/i, /^(cmd-services|win-services-spooler|win-printer-queue)$/, 'comandos de serviço devem usar cmd-services ou win-services-spooler'],

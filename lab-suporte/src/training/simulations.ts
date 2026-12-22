@@ -552,7 +552,6 @@ export const corporateSimulations: CorporateSimulation[] = [
         stage: '4 · Reteste e encerramento',
         situation:
           'Faltam 6 minutos para a diretoria entrar. Helena comenta que a diretora quer usar o Modo de Apresentador (ver anotações no notebook enquanto os slides aparecem na TV) e percebe que os cantos do slide estão levemente cortados na TV.',
-        visual: 'win-display-settings',
         choices: [
           {
             label:
@@ -879,7 +878,6 @@ export const corporateSimulations: CorporateSimulation[] = [
         stage: '3 · Intervenção segura',
         situation:
           'Com validação da Patrícia, qual sequência segura resolve o travamento, recupera espaço em C: e retoma o envio/recebimento?',
-        visual: 'win-outlook-office',
         choices: [
           {
             label:
@@ -1106,7 +1104,6 @@ export const corporateSimulations: CorporateSimulation[] = [
         stage: '4 · Reteste e encerramento',
         situation:
           'Os dados do Diego estão seguros na nuvem e a troca do armazenamento está agendada com a equipe de bancada. Como encerrar a etapa presencial?',
-        visual: 'hw-power-supply-cables',
         choices: [
           {
             label:
@@ -1170,7 +1167,6 @@ export const corporateSimulations: CorporateSimulation[] = [
         situation:
           'No acesso remoto, o cliente VPN mostra "Conectado" (IP do túnel 10.90.4.18), mas ao clicar na unidade Z: no Explorador aparece "Não foi possível reconectar todas as unidades de rede". O que fazer primeiro?',
         evidence: 'VPN: Conectada (10.90.4.18) | Intranet: abrindo normal | Troca de senha: ontem às 17h40',
-        visual: 'win-vpn',
         choices: [
           {
             label:
@@ -1625,7 +1621,6 @@ export const corporateSimulations: CorporateSimulation[] = [
         stage: '3 · Intervenção segura',
         situation:
           'A chave de 48 dígitos correspondente ao ID 7F3A91C4 foi obtida no portal autorizado. Como entregá-la ao Gustavo para desbloquear o notebook sem violar segurança?',
-        visual: 'hw-safety-dock',
         choices: [
           {
             label:
@@ -1665,7 +1660,6 @@ export const corporateSimulations: CorporateSimulation[] = [
         stage: '4 · Reteste e encerramento',
         situation:
           'O Windows abriu com todos os projetos CAD intactos! Como evitar que a tela azul volte amanhã e encerrar corretamente o registro?',
-        visual: 'win-winre',
         choices: [
           {
             label:
@@ -2039,7 +2033,6 @@ export const corporateSimulations: CorporateSimulation[] = [
         stage: '4 · Reteste e encerramento',
         situation:
           'O chamado está pronto para transição limpa ao N2 enquanto Sérgio precisa finalizar a conferência do balancete hoje. Como encerrar sua etapa presencial?',
-        visual: 'win-storage-clean',
         choices: [
           {
             label:
@@ -2106,7 +2099,6 @@ export const corporateSimulations: CorporateSimulation[] = [
           'A sessão remota está aberta com leve latência. Antes de executar qualquer comando de rede no computador da Larissa, qual precaução e abordagem inicial você adota?',
         evidence:
           'Navegação externa (https://www.exemplo.org): OK\nIntranet (https://intranet.empresa.local): DNS_PROBE_FINISHED_NXDOMAIN',
-        visual: 'win-network',
         choices: [
           {
             label:

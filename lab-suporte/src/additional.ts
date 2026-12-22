@@ -195,7 +195,7 @@ export const additional: Flow[] = [
         ],
         'Reabra o site ou sistema que falhou e confirme o carregamento normal.',
         'Se o gateway não responder ou o DNS falhar, siga o roteiro “Sem internet” ou acione Redes levando o IPv4, Gateway e DNS exibidos no ipconfig.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+        { command: 'ipconfig /flushdns', visual: 'cmd-nslookup' },
       ),
     },
   },
@@ -750,7 +750,7 @@ export const additional: Flow[] = [
         ],
         'Reabra o sistema interno ou pasta de rede que falhou e confirme o acesso normal.',
         'Se o nslookup falhar ou apenas um sistema específico não abrir, acione Redes/VPN informando o cliente de VPN, o IP recebido no túnel (ipconfig) e o endereço que falhou.',
-        { command: 'ipconfig /flushdns', visual: 'cmd-ipconfig-renew' },
+        { command: 'ipconfig /flushdns', visual: 'cmd-nslookup' },
       ),
       falha: r(
         'Cliente de VPN não consegue estabelecer conexão',
@@ -863,7 +863,7 @@ export const additional: Flow[] = [
         'Retirar mídias externas e reiniciar resolve muitos disparos acidentais do BitLocker sem precisar da chave de 48 dígitos.',
         ['Sim, havia pendrive, HD externo ou dock conectado.', 'usb'],
         ['Não, não há nada conectado (ou já testou sem USB).', 'id'],
-        { visual: 'win-bitlocker' },
+        { visual: 'hw-usb-power-ports' },
       ),
       usb: q(
         'Depois de desconectar o USB/dock e reiniciar, o Windows iniciou normalmente?',

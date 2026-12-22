@@ -12,9 +12,11 @@ export const visualIds = [
   'win-bitlocker',
   'win-bsod',
   'win-outlook-office',
+  'win-outlook-toggle',
   'win-cert-proxy-profile',
   // Saídas de terminal (base + comandos operacionais)
   'cmd-ipconfig',
+  'cmd-ipconfig-basic',
   'cmd-ipconfig-renew',
   'cmd-netreset',
   'cmd-ping',

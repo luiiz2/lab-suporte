@@ -153,7 +153,7 @@ export const n2Simulations: CorporateSimulation[] = [
         stage: '1 · Leitura da devolução (NDR)',
         situation: 'O que você solicita primeiro para diagnosticar com precisão?',
         evidence: 'Diagnostic information for administrators:\nRemote server returned 550 5.7.1 Message rejected due to SPF/DMARC policy',
-        visual: 'win-outlook-office',
+        visual: 'n2-m365-ndr',
         choices: [
           {
             label: 'Ler o código exato da NDR, confirmar se ocorre também pelo Outlook Web (OWA) e verificar se afeta um domínio ou todos os externos.',
@@ -418,7 +418,6 @@ export const n2Simulations: CorporateSimulation[] = [
         id: 'triagem',
         stage: '1 · Verificação do serviço CUPS e fila',
         situation: 'Qual conjunto de comandos somente leitura diagnostica rapidamente o problema no Linux?',
-        visual: 'hw-printer-sensors-rollers',
         choices: [
           {
             label: 'Rodar systemctl status cups e lpstat -p -d para checar se o daemon CUPS está ativo e qual o estado das filas.',

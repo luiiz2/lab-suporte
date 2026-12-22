@@ -303,7 +303,7 @@ Address:  8.8.8.8
     id: 'int-onedrive-caminho-longo',
     level: 1,
     category: 'Aplicativos',
-    visual: 'win-onedrive-web',
+    visual: 'win-onedrive-tray',
     prompt:
       'O ícone do OneDrive exibe X vermelho indicando falha de sincronização apenas em 4 arquivos salvos dentro de uma biblioteca SharePoint com 7 níveis de subpastas extensas e símbolos no nome. O usuário pede para rodar `onedrive.exe /reset`. Qual é a conduta correta?',
     correct: 1,
@@ -532,7 +532,7 @@ Destino: LegacyGeneric:target=MicrosoftOffice16_Data:ADAL:...`,
     id: 'int-sharepoint-limite-300k',
     level: 1,
     category: 'Aplicativos',
-    visual: 'win-onedrive-web',
+    supportVisual: 'oneDriveAccount',
     prompt:
       'O OneDrive de um coordenador fica há 3 dias travado em “Processando alterações”, consumindo CPU/disco e sem baixar arquivos novos. Não há erros de nome proibido, mas você descobre que ele sincronizou 6 bibliotecas inteiras do SharePoint somando ~380.000 itens no mesmo PC. Qual é a causa raiz e solução correta?',
     correct: 1,

@@ -440,7 +440,7 @@ export const microsoft365Flows: Flow[] = [
           'novo_outlook_compat',
         ],
         {
-          visual: 'win-outlook-office',
+          visual: 'win-outlook-toggle',
           yesLabel: 'Outlook Clássico',
           noLabel: 'Novo Outlook',
           learn: {

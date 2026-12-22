@@ -300,7 +300,6 @@ export const printSystemFlows: Flow[] = [
         ['Imprime deslocado, cortando o código ou pulando etiquetas em branco.', 'tamanho'],
         ['Sai totalmente em branco ou com LED vermelho de erro.', 'midia'],
         {
-          visual: 'hw-printer-body',
           yesLabel: 'Desalinhada ou pulando',
           noLabel: 'Em branco ou LED vermelho',
         },
@@ -330,7 +329,6 @@ export const printSystemFlows: Flow[] = [
         ],
         'Confirme LED verde estável e imprima duas etiquetas de teste conferindo nitidez e leitura do código de barras.',
         'Se o LED vermelho continuar piscando com mídia e ribbon corretos ou surgirem falhas brancas fixas na vertical (cabeça térmica danificada), acione a manutenção informando o modelo e o padrão de piscadas.',
-        { visual: 'hw-printer-body' },
       ),
     },
   },

@@ -12,7 +12,6 @@ export type StepImageProps = {
 // Pares de referências complementares. Evite sugerir comandos de alteração
 // de estado apenas porque estão relacionados ao mesmo assunto.
 const related: Partial<Record<VisualId, VisualId>> = {
-  'cmd-ipconfig-renew': 'cmd-ipconfig',
   'cmd-wlan': 'win-network',
   'cmd-netadapter': 'win-network',
   'cmd-w32tm': 'win-datetime',
@@ -46,7 +45,6 @@ const related: Partial<Record<VisualId, VisualId>> = {
   'hw-storage-drives': 'hw-internal-parts',
   'hw-internal-parts': 'hw-motherboard-map',
   'hw-printer-body': 'hw-printer-sensors-rollers',
-  'hw-printer-sensors-rollers': 'hw-printer-consumables',
   'hw-printer-consumables': 'hw-printer-body',
   'n2-resmon-minidump': 'win-eventvwr',
   'n2-infra-rack-switch': 'hw-network-physical',
@@ -54,7 +52,7 @@ const related: Partial<Record<VisualId, VisualId>> = {
 }
 
 const specific: Record<string, Partial<Record<VisualId, VisualId>>> = {
-  rede: { 'win-network': 'win-taskbar', 'cmd-ping': 'cmd-ipconfig' },
+  rede: { 'win-network': 'win-taskbar' },
   lento: { 'win-taskmgr': 'n2-resmon-minidump' },
   ram: { 'win-eventvwr': 'hw-ram-modules' },
   disco: { 'win-eventvwr': 'hw-storage-drives', 'win-storage-clean': 'win-explorer' },
@@ -79,11 +77,12 @@ const specific: Record<string, Partial<Record<VisualId, VisualId>>> = {
   apptrava: { 'win-eventvwr': 'n2-resmon-minidump', 'win-taskmgr': 'win-eventvwr' },
   latencia_jitter: { 'cmd-ping': 'n2-network-osi-vlan' },
   mtu_fragmentacao: { 'cmd-ping': 'n2-network-osi-vlan', 'cmd-tnc': 'win-proxy' },
-  nobreak_rack: { 'cmd-ping': 'n2-infra-rack-switch' },
+  nobreak_rack: { 'cmd-ping': 'hw-network-physical', 'n2-infra-rack-switch': 'hw-status-leds' },
   replicacao_dc: { 'cmd-net-dsreg': 'n2-ad-kerberos' },
   exchange_ndr: { 'n2-m365-ndr': 'win-outlook-office' },
   n2_edr_conflito: { 'win-defender': 'win-eventvwr' },
   impressora: { 'cmd-services': 'win-services-spooler' },
+  etiqueta: { 'hw-printer-body': 'hw-printer-body' },
   spooler: { 'cmd-services': 'win-services-spooler' },
   scanner: { 'hw-printer-body': 'hw-printer-consumables' },
   qualidade: { 'hw-printer-body': 'hw-printer-consumables' },
@@ -93,7 +92,6 @@ const specific: Record<string, Partial<Record<VisualId, VisualId>>> = {
   headset: { 'hw-audio-webcam': 'win-sound' },
   eco: { 'win-sound': 'win-teams-devices' },
   video: { 'win-project': 'hw-monitor-back' },
-  bateria: { 'hw-safety-dock': 'hw-power-supply-cables' },
   calor: { 'hw-safety-dock': 'hw-cooling-vents' },
   energia: { 'hw-status-leds': 'hw-safety-dock' },
   ponto_rack: { 'cmd-netadapter': 'hw-network-physical' },
@@ -102,7 +100,6 @@ const specific: Record<string, Partial<Record<VisualId, VisualId>>> = {
   vlan_segmento: { 'cmd-ipconfig': 'n2-network-osi-vlan' },
   vpn_avancada: { 'cmd-netadapter': 'win-vpn', 'cmd-ipconfig': 'n2-network-osi-vlan' },
   proxy_ssl: { 'win-cert-proxy-profile': 'win-proxy' },
-  rdp: { 'cmd-tnc': 'win-rdp' },
   gpo_conflito: { 'cmd-gpupdate': 'n2-ad-kerberos' },
   kerberos_ntlm: { 'cmd-w32tm': 'n2-ad-kerberos' },
   bloqueio_recorrente: { 'win-eventvwr': 'n2-ad-kerberos' },
@@ -115,6 +112,7 @@ const specific: Record<string, Partial<Record<VisualId, VisualId>>> = {
 
 const byNode: Record<string, VisualId> = {
   'rede.start': 'hw-rj45-leds',
+  'rede.fisico': 'hw-network-physical',
   'impressora.teste': 'win-print-prefs',
   'impressora.programa': 'win-print-prefs',
   'bitlocker.usb': 'hw-usb-power-ports',
@@ -125,7 +123,6 @@ const byNode: Record<string, VisualId> = {
   'uac.loja': 'n2-intune-compliance',
   'licencawin.kms': 'win-vpn',
   'relogio.fuso': 'win-taskbar',
-  'bateria.modo': 'hw-status-leds',
   'bateria.desgaste': 'win-taskmgr',
   'webcam.conflito': 'win-privacy-cam',
   'webcam.driver': 'hw-audio-webcam',
@@ -149,7 +146,8 @@ const byNode: Record<string, VisualId> = {
 }
 
 const references: [RegExp, VisualId][] = [
-  [/\bipconfig\b/i, 'cmd-ipconfig'],
+  [/\bipconfig\s+\/all\b/i, 'cmd-ipconfig'],
+  [/\bipconfig\b(?!\s*\/)/i, 'cmd-ipconfig-basic'],
   [/\bnslookup\b/i, 'cmd-nslookup'],
   [/\btest-netconnection\b/i, 'cmd-tnc'],
   [/\bget-netadapter\b/i, 'cmd-netadapter'],
@@ -161,10 +159,10 @@ const references: [RegExp, VisualId][] = [
   [/\bspooler\b/i, 'win-services-spooler'],
   [/\bRJ-?45\b/i, 'hw-rj45-leds'],
   [/\bHDMI\b|DisplayPort|\bVGA\b/i, 'hw-video-connectors'],
-  [/\bUSB-[AC]\b/i, 'hw-usb-power-ports'],
+  [/(?:porta|conector|cabo|carregador)\s+USB-[AC]|USB-[AC]\s+(?:com\s+s[ií]mbolo|s[oó]\s+dados|PD|v[ií]deo)/i, 'hw-usb-power-ports'],
   [/\bBluetooth\b/i, 'win-bluetooth'],
   [/\bBitLocker\b/i, 'win-bitlocker'],
-  [/\bWindows Update\b/i, 'win-update'],
+  [/(?:configurações|windows\s*\+\s*i).{0,35}Windows Update|verificar (?:se há )?atualizações|histórico de atualizações/i, 'win-update'],
   [/\bWinRE\b/i, 'win-winre'],
   [/\bVLAN|802\.1X/i, 'n2-network-osi-vlan'],
   [/\bPoE\b|patch panel/i, 'n2-infra-rack-switch'],
@@ -175,10 +173,9 @@ const references: [RegExp, VisualId][] = [
 
 function candidates({ visual, flowId, nodeId, steps, command }: StepImageProps): VisualId[] {
   if (!visual) return []
-  // A ilustração específica de renovação evita sugerir /release.
-  if (flowId === 'rede' && nodeId === 'dhcp') return [visual]
+  if (visual === 'cmd-ipconfig-renew') return [visual]
   const extra = byNode[flowId + '.' + nodeId] ?? specific[flowId]?.[visual]
-  if (extra && extra !== visual) return [visual, extra]
+  if (extra) return extra === visual ? [visual] : [visual, extra]
   // Não ilustrar comandos Unix com telas do Windows.
   if (!flowId.startsWith('linux_') && flowId !== 'mac_corporativo') {
     const text = [command, ...steps].join(' ')
