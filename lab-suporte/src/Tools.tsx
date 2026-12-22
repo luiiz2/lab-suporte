@@ -9,6 +9,7 @@ import {
   resolveToolCommand,
   convertStorage,
   analyzeMac,
+  isSafeHttpsUrl,
   type StorageUnit,
 } from './utils'
 import {
@@ -1285,8 +1286,8 @@ export default function Tools({
                     <span>Ferramenta oficial</span>
                     <b>{v.managementTool}</b>
                   </div>
-                  {v.source && (
-                    <a href={v.source} target="_blank" rel="noreferrer">Suporte do fabricante</a>
+                  {v.source && isSafeHttpsUrl(v.source) && (
+                    <a href={v.source} target="_blank" rel="noopener noreferrer">Suporte do fabricante</a>
                   )}
                   <details className="why">
                     <summary>

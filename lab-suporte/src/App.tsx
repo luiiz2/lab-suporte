@@ -60,7 +60,15 @@ import {
 } from './tickets'
 import { SearchBox } from './shared'
 import ErrorBoundary from './ErrorBoundary'
+import TabErrorBoundary from './TabErrorBoundary'
 import Guide from './Guide'
+import {
+  clearLegacyStorage,
+  readFlagPreference,
+  readThemePreference,
+  writeFlagPreference,
+  writeThemePreference,
+} from './storage'
 import {
   hasActiveTraining,
   initialTrainingState,
@@ -545,29 +553,18 @@ function Home({
 
 function App() {
   const [dark, theme] = useState(() => {
+    const saved = readThemePreference()
+    if (saved) return saved === 'dark'
     try {
-      return (
-        (localStorage.getItem('lab-tema') ??
-          (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')) === 'dark'
-      )
+      return matchMedia('(prefers-color-scheme: dark)').matches
     } catch {
       return false
     }
   })
-  const [beginner, setBeginner] = useState(() => {
-    try {
-      return localStorage.getItem('lab-iniciante') === '1'
-    } catch {
-      return false
-    }
-  })
-  const [onboardingDismissed, setOnboardingDismissed] = useState(() => {
-    try {
-      return localStorage.getItem('lab-onboarding-visto') === '1'
-    } catch {
-      return false
-    }
-  })
+  const [beginner, setBeginner] = useState(() => readFlagPreference('lab-iniciante'))
+  const [onboardingDismissed, setOnboardingDismissed] = useState(() =>
+    readFlagPreference('lab-onboarding-visto'),
+  )
   const [online, connected] = useState(navigator.onLine),
     [ready, offline] = useState(location.protocol === 'file:')
   const [waitingSw, setWaitingSw] = useState<ServiceWorker | null>(null)
@@ -597,12 +594,7 @@ function App() {
   }, [resetSession])
 
   useEffect(() => {
-    try {
-      localStorage.removeItem('lab-suporte-dados-v2')
-      localStorage.removeItem('lab-suporte-chamados')
-    } catch {
-      /* Sem acesso ao localStorage: não há dados antigos para apagar */
-    }
+    clearLegacyStorage()
     function update() {
       connected(navigator.onLine)
     }
@@ -657,45 +649,31 @@ function App() {
 
   function toggleTheme() {
     theme(!dark)
-    try {
-      localStorage.setItem('lab-tema', dark ? 'light' : 'dark')
-    } catch {
-      /* Tema só nesta sessão */
-    }
+    writeThemePreference(dark ? 'light' : 'dark')
   }
 
   function toggleBeginner() {
     setBeginner((prev) => {
       const next = !prev
-      try {
-        localStorage.setItem('lab-iniciante', next ? '1' : '0')
-        if (next) localStorage.setItem('lab-onboarding-visto', '1')
-      } catch {
-        /* Preferência só nesta sessão */
+      writeFlagPreference('lab-iniciante', next)
+      if (next) {
+        writeFlagPreference('lab-onboarding-visto', true)
+        setOnboardingDismissed(true)
       }
-      if (next) setOnboardingDismissed(true)
       return next
     })
   }
 
   function dismissOnboarding() {
     setOnboardingDismissed(true)
-    try {
-      localStorage.setItem('lab-onboarding-visto', '1')
-    } catch {
-      /* Preferência só nesta sessão */
-    }
+    writeFlagPreference('lab-onboarding-visto', true)
   }
 
   function activateBeginner() {
     setBeginner(true)
     setOnboardingDismissed(true)
-    try {
-      localStorage.setItem('lab-iniciante', '1')
-      localStorage.setItem('lab-onboarding-visto', '1')
-    } catch {
-      /* Preferência só nesta sessão */
-    }
+    writeFlagPreference('lab-iniciante', true)
+    writeFlagPreference('lab-onboarding-visto', true)
   }
 
   return (
@@ -938,84 +916,128 @@ export function Workspace({
             </p>
           )}
           {active && draftState ? (
-            <Suspense fallback={<div className="panel small">Carregando diagnóstico…</div>}>
-              <Session
-                d={draftState}
+            <TabErrorBoundary
+              tabName="Diagnóstico"
+              resetKey={draftState.flow}
+              onResetTabState={() => {
+                setDraftState(null)
+                setActive(false)
+              }}
+            >
+              <Suspense fallback={<div className="panel small">Carregando diagnóstico…</div>}>
+                <Session
+                  d={draftState}
+                  beginner={beginner}
+                  toggleBeginner={toggleBeginner}
+                  change={updateDraft}
+                  exit={discard}
+                  pause={() => navigate(0)}
+                  finish={finish}
+                  openGlossary={() => navigate(2, 2)}
+                />
+              </Suspense>
+            </TabErrorBoundary>
+          ) : page === 0 ? (
+            <TabErrorBoundary
+              tabName="Diagnóstico"
+              resetKey="home"
+              onResetTabState={() => setDraftState(null)}
+            >
+              <Home
+                draft={draftState}
+                go={navigate}
+                beginner={beginner}
+                showOnboarding={showOnboarding}
+                activateBeginner={activateBeginner}
+                dismissOnboarding={dismissOnboarding}
+                start={(f) => open(begin(f))}
+                resume={() => {
+                  setActive(true)
+                  window.scrollTo(0, 0)
+                }}
+                discard={discard}
+              />
+            </TabErrorBoundary>
+          ) : page === 1 ? (
+            <TabErrorBoundary
+              tabName="Procedimentos"
+              resetKey="procedures"
+              onResetTabState={() => {
+                setOpenProcedureId(null)
+                setActiveProcedureStep(0)
+                setChecks((prev) => prev.filter((k) => !k.startsWith('proc-')))
+              }}
+            >
+              <Suspense fallback={<div className="panel small">Carregando procedimentos…</div>}>
+                <Procedures
+                  key={initial}
+                  checks={checks}
+                  setChecks={setChecks}
+                  beginner={beginner}
+                  initial={initial}
+                  openId={openProcedureId}
+                  setOpenId={setOpenProcedureId}
+                  activeStep={activeProcedureStep}
+                  setActiveStep={setActiveProcedureStep}
+                  startFlow={(f) => open(begin(f))}
+                  openGlossary={() => navigate(2, 2)}
+                />
+              </Suspense>
+            </TabErrorBoundary>
+          ) : page === 2 ? (
+            <TabErrorBoundary
+              tabName="Ferramentas"
+              resetKey="tools"
+              onResetTabState={() => {
+                change(0)
+                search('')
+                setOpenCheckTips([])
+                setChecks((prev) => prev.filter((k) => k.startsWith('proc-')))
+              }}
+            >
+              <Suspense fallback={<div className="panel small">Carregando ferramentas…</div>}>
+                <Tools
+                  key={initial}
+                  tab={tab}
+                  change={(n) => {
+                    change(n)
+                    search('')
+                  }}
+                  checks={checks}
+                  setChecks={setChecks}
+                  openCheckTips={openCheckTips}
+                  setOpenCheckTips={setOpenCheckTips}
+                  initial={initial}
+                  beginner={beginner}
+                  startFlow={(f) => open(begin(f))}
+                  openProcedure={(query) => navigate(1, 0, query)}
+                />
+              </Suspense>
+            </TabErrorBoundary>
+          ) : page === 3 ? (
+            <TabErrorBoundary
+              tabName="Treino"
+              resetKey="training"
+              onResetTabState={() => setTrainingState(initialTrainingState)}
+            >
+              <Suspense fallback={<div className="panel small">Carregando treinamento…</div>}>
+                <Training
+                  state={trainingState}
+                  setState={setTrainingState}
+                  beginner={beginner}
+                  startFlow={(f) => open(begin(f))}
+                  openGlossary={() => navigate(2, 2)}
+                />
+              </Suspense>
+            </TabErrorBoundary>
+          ) : (
+            <TabErrorBoundary tabName="Guia" resetKey="guide">
+              <Guide
                 beginner={beginner}
                 toggleBeginner={toggleBeginner}
-                change={updateDraft}
-                exit={discard}
-                pause={() => navigate(0)}
-                finish={finish}
-                openGlossary={() => navigate(2, 2)}
+                goTraining={() => navigate(3)}
               />
-            </Suspense>
-          ) : page === 0 ? (
-            <Home
-              draft={draftState}
-              go={navigate}
-              beginner={beginner}
-              showOnboarding={showOnboarding}
-              activateBeginner={activateBeginner}
-              dismissOnboarding={dismissOnboarding}
-              start={(f) => open(begin(f))}
-              resume={() => {
-                setActive(true)
-                window.scrollTo(0, 0)
-              }}
-              discard={discard}
-            />
-          ) : page === 1 ? (
-            <Suspense fallback={<div className="panel small">Carregando procedimentos…</div>}>
-              <Procedures
-                key={initial}
-                checks={checks}
-                setChecks={setChecks}
-                beginner={beginner}
-                initial={initial}
-                openId={openProcedureId}
-                setOpenId={setOpenProcedureId}
-                activeStep={activeProcedureStep}
-                setActiveStep={setActiveProcedureStep}
-                startFlow={(f) => open(begin(f))}
-                openGlossary={() => navigate(2, 2)}
-              />
-            </Suspense>
-          ) : page === 2 ? (
-            <Suspense fallback={<div className="panel small">Carregando ferramentas…</div>}>
-              <Tools
-                key={initial}
-                tab={tab}
-                change={(n) => {
-                  change(n)
-                  search('')
-                }}
-                checks={checks}
-                setChecks={setChecks}
-                openCheckTips={openCheckTips}
-                setOpenCheckTips={setOpenCheckTips}
-                initial={initial}
-                beginner={beginner}
-                startFlow={(f) => open(begin(f))}
-                openProcedure={(query) => navigate(1, 0, query)}
-              />
-            </Suspense>
-          ) : page === 3 ? (
-            <Suspense fallback={<div className="panel small">Carregando treinamento…</div>}>
-              <Training
-                state={trainingState}
-                setState={setTrainingState}
-                beginner={beginner}
-                startFlow={(f) => open(begin(f))}
-                openGlossary={() => navigate(2, 2)}
-              />
-            </Suspense>
-          ) : (
-            <Guide
-              beginner={beginner}
-              toggleBeginner={toggleBeginner}
-              goTraining={() => navigate(3)}
-            />
+            </TabErrorBoundary>
           )}
         </main>
         <footer className="wrap row">

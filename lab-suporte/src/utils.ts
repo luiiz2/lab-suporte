@@ -165,6 +165,14 @@ export function analyzeMac(raw: string): MacInfo | undefined {
   }
 }
 
+export function isSafeHttpsUrl(raw: string): boolean {
+  try {
+    return new URL(raw).protocol === 'https:'
+  } catch {
+    return false
+  }
+}
+
 export const tabSlugs = ['diagnostico', 'procedimentos', 'ferramentas', 'treino', 'guia'] as const
 
 const slugMap = new Map<string, number>([
@@ -176,22 +184,32 @@ const slugMap = new Map<string, number>([
   ['guia', 4],
 ])
 
-function normalizeSlug(raw: string): string {
-  return raw
+const MAX_SLUG_LENGTH = 64
+const SAFE_SLUG_RE = /^[a-z0-9_-]+$/
+
+function normalizeSlug(raw: string): string | null {
+  if (!raw || raw.length > MAX_SLUG_LENGTH) return null
+  const normalized = raw
     .trim()
+    .replace(/^#/, '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
-    .replace(/^#/, '')
+  if (!normalized || !SAFE_SLUG_RE.test(normalized)) return null
+  return normalized
 }
 
 export function parseTabFromLocation(hash: string, search = ''): number {
-  const fromHash = slugMap.get(normalizeSlug(hash))
-  if (fromHash !== undefined) return fromHash
+  const cleanHash = normalizeSlug(hash)
+  if (cleanHash !== null) {
+    const fromHash = slugMap.get(cleanHash)
+    if (fromHash !== undefined) return fromHash
+  }
   try {
     const param = new URLSearchParams(search).get('aba')
-    if (param) {
-      const fromQuery = slugMap.get(normalizeSlug(param))
+    const cleanQuery = param ? normalizeSlug(param) : null
+    if (cleanQuery !== null) {
+      const fromQuery = slugMap.get(cleanQuery)
       if (fromQuery !== undefined) return fromQuery
     }
   } catch {
