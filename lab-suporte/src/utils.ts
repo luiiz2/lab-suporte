@@ -18,7 +18,8 @@ export function sanitizeHost(raw: string): string | undefined {
     }
     return s
   }
-  if (/^\d+$/.test(labels[labels.length - 1])) return
+  const lastLabel = labels[labels.length - 1]
+  if (!lastLabel || /^\d+$/.test(lastLabel)) return
   return s
 }
 
@@ -48,18 +49,29 @@ export function formatCommand(cmd: string, host?: string, port?: number): string
   return out
 }
 
+export type ToolCommandResult =
+  | {
+      text: string
+      blocked: false
+      blockedByHost: false
+      blockedByPort: false
+      hostInvalid: boolean
+      portInvalid: boolean
+    }
+  | {
+      text: string
+      blocked: true
+      blockedByHost: boolean
+      blockedByPort: boolean
+      hostInvalid: boolean
+      portInvalid: boolean
+    }
+
 export function resolveToolCommand(
   cmd: string,
   targetHost: string,
   targetPort: string,
-): {
-  text: string
-  blocked: boolean
-  blockedByHost: boolean
-  blockedByPort: boolean
-  hostInvalid: boolean
-  portInvalid: boolean
-} {
+): ToolCommandResult {
   const safeHost = sanitizeHost(targetHost)
   const safePort = sanitizePort(targetPort)
   const hostInvalid = targetHost.length > 0 && !safeHost
@@ -75,11 +87,21 @@ export function resolveToolCommand(
   if (blockedByPort) {
     text = text.replace('-Port 443', '-Port <porta-inválida>')
   }
+  if (blockedByHost || blockedByPort) {
+    return {
+      text,
+      blocked: true,
+      blockedByHost,
+      blockedByPort,
+      hostInvalid,
+      portInvalid,
+    }
+  }
   return {
     text,
-    blocked: blockedByHost || blockedByPort,
-    blockedByHost,
-    blockedByPort,
+    blocked: false,
+    blockedByHost: false,
+    blockedByPort: false,
     hostInvalid,
     portInvalid,
   }
@@ -134,8 +156,10 @@ export function analyzeMac(raw: string): MacInfo | undefined {
     /^[0-9a-fA-F]{12}$/.test(s)
   if (!validFormat) return
   const hex = s.replace(/[^0-9a-fA-F]/g, '').toUpperCase()
-  const octets = hex.match(/.{2}/g)!
-  const first = parseInt(octets[0], 16)
+  const octets = hex.match(/.{2}/g)
+  const ciscoGroups = hex.toLowerCase().match(/.{4}/g)
+  if (!octets || octets.length !== 6 || !ciscoGroups || ciscoGroups.length !== 3) return
+  const first = parseInt(octets[0] ?? '0', 16)
   const isBroadcast = hex === 'FFFFFFFFFFFF'
   const isMulticast = !isBroadcast && (first & 1) === 1
   const isLocal = !isBroadcast && (first & 2) === 2
@@ -157,7 +181,7 @@ export function analyzeMac(raw: string): MacInfo | undefined {
   return {
     colon: octets.join(':'),
     windows: octets.join('-'),
-    cisco: hex.toLowerCase().match(/.{4}/g)!.join('.'),
+    cisco: ciscoGroups.join('.'),
     oui: octets.slice(0, 3).join(':'),
     cast,
     admin,

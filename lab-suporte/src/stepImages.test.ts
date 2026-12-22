@@ -11,23 +11,27 @@ import { windowsReferenceByKey } from './visuals/windowsScreens'
 
 function forStep(flowId: string, nodeId: string) {
   const flow = flowById.get(flowId)!
-  return stepReferences({ ...flow.nodes[nodeId], flowId, nodeId })
+  const node = flow.nodes[nodeId]
+  if (!node) throw Error(`Etapa ausente: ${flowId}.${nodeId}`)
+  return stepReferences({ ...node, flowId, nodeId })
 }
 
 it('prioriza uma captura oficial e alterna para outra referência da mesma etapa', () => {
   const flow = flowById.get('rede')!
-  const props = { ...flow.nodes.start, flowId: flow.id, nodeId: 'start' }
+  const startNode = flow.nodes.start
+  if (!startNode) throw Error('Etapa rede.start ausente')
+  const props = { ...startNode, flowId: flow.id, nodeId: 'start' }
   const [first, second] = stepReferences(props)
-  expect(first.title).toContain('Ethernet')
-  expect(second.title).toContain('Wi-Fi')
-  expect(stepReferences({ ...props, previousSource: first.src })[0]).toEqual(second)
+  expect(first?.title).toContain('Ethernet')
+  expect(second?.title).toContain('Wi-Fi')
+  expect(stepReferences({ ...props, previousSource: first?.src })[0]).toEqual(second)
 })
 
 it('oferece imagens rastreáveis e omite telas Windows fora do contexto', () => {
   const sources = new Set<string>()
   for (const key of Object.keys(supportByStep)) {
     const [flowId, nodeId] = key.split('.')
-    expect(flowById.get(flowId)?.nodes[nodeId], key).toBeDefined()
+    expect(flowId && nodeId ? flowById.get(flowId)?.nodes[nodeId] : undefined, key).toBeDefined()
   }
   for (const flow of flows) {
     for (const [nodeId, node] of Object.entries(flow.nodes)) {
@@ -72,7 +76,9 @@ it('mantém uma referência visual pertinente em cada um dos 150 casos', () => {
     expect(references.length, flow.title).toBeGreaterThan(0)
   }
   const linux = flowById.get('linux_servicos')!
-  const references = stepReferences({ ...linux.nodes.start, flowId: linux.id, nodeId: 'start' })
+  const linuxStart = linux.nodes.start
+  if (!linuxStart) throw Error('Etapa linux_servicos.start ausente')
+  const references = stepReferences({ ...linuxStart, flowId: linux.id, nodeId: 'start' })
   expect(references[0]?.caption).toContain('Ilustração didática')
   expect(references[0]?.source).toBeUndefined()
 })
@@ -116,6 +122,7 @@ it('evita falsos positivos em referências de procedimentos e diferencia ilustra
   const procRef = (id: string, stepIdx: number, flowId = id) => {
     const proc = procedures.find((item) => item.id === id)!
     const step = proc.steps[stepIdx]
+    if (!step) throw Error(`Etapa ${stepIdx} ausente em ${id}`)
     return stepReferences({
       visual: step.visual,
       steps: [step.title, step.detail],
@@ -192,5 +199,5 @@ it('mantém todas as referências do Atlas de Hardware, Treino, Simulações e c
   const bit3 = bitSim.steps.find((st) => st.id === 'bit-3')!
   expect(bit3.visual).toBeUndefined()
   const ndrSim = allCorporateSimulations.find((s) => s.id === 'sim-n2-m365-ndr')!
-  expect(ndrSim.steps[0].visual).toBe('n2-m365-ndr')
+  expect(ndrSim.steps[0]?.visual).toBe('n2-m365-ndr')
 })

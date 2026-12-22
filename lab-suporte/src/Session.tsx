@@ -39,7 +39,6 @@ import {
   isQuestion,
   type Answer,
   type Flow,
-  type Question,
   type Step,
 } from './model'
 import { buildSummary, type Draft } from './tickets'
@@ -58,7 +57,7 @@ type Props = {
 function identify(f: Flow, steps: Step[]) {
   let id = 'start'
   for (const s of steps) {
-    const node = f.nodes[id] as Question | undefined
+    const node = f.nodes[id]
     if (!node || !isQuestion(node)) return ''
     if (s.answer === 'Não se aplica' && node.skipTo) {
       id = node.skipTo
@@ -136,7 +135,8 @@ export default function Session({
     if (!f) return
     const curId = identify(f, d.steps)
     const step = { id: curId, answer: ans, note: d.pending.trim() }
-    const changed = d.previous.length > 0 && d.previous[0].answer !== ans
+    const firstPrev = d.previous[0]
+    const changed = firstPrev !== undefined && firstPrev.answer !== ans
     if (changed) remember({})
     const next = changed ? [] : d.previous.slice(1)
     const path = [...d.steps, step]
@@ -285,14 +285,16 @@ export default function Session({
       )}
     </div>
   )
-  const previousSource = steps.reduce<string | undefined>((previous, step) =>
-    stepReferences({
-      ...flow.nodes[step.id],
+  const previousSource = steps.reduce<string | undefined>((previous, step) => {
+    const stepNode = flow.nodes[step.id]
+    if (!stepNode) return previous
+    return stepReferences({
+      ...stepNode,
       nodeId: step.id,
       flowId: flow.id,
       previousSource: previous,
-    })[0]?.src, undefined,
-  )
+    })[0]?.src
+  }, undefined)
   const images = id && (
     <StepImages
       key={flow.id + '.' + id}
@@ -353,7 +355,7 @@ export default function Session({
                 {instructions}
                 {images}
                 <div className="step-answer">
-                  {previous.length > 0 && (
+                  {previous[0] && (
                     <p className="small">
                       Antes você escolheu “{answerLabel(node, previous[0].answer)}”.
                     </p>

@@ -275,6 +275,7 @@ export function Workspace({
           <nav className="main-tabs" aria-label="Navegação principal">
             {nav.map((s, i) => {
               const Icon = icons[i]
+              if (!Icon) return null
               return (
                 <button
                   key={s}

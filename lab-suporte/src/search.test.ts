@@ -54,9 +54,9 @@ it('encontra e ranqueia fluxos usando linguagem leiga e sinônimos cotidianos', 
 
 it('encontra comandos e termos do glossário por linguagem leiga e inclui os 10 termos N1 básicos', () => {
   const findCmds = (q: string) =>
-    commands.filter((_, i) => matchNormalized(normalizedCommands[i], queryWords(q))).map((r) => r[1])
+    commands.filter((_, i) => matchNormalized(normalizedCommands[i] ?? '', queryWords(q))).map((r) => r[1])
   const findTerms = (q: string) =>
-    glossary.filter((_, i) => matchNormalized(normalizedGlossary[i], queryWords(q))).map((r) => r[0])
+    glossary.filter((_, i) => matchNormalized(normalizedGlossary[i] ?? '', queryWords(q))).map((r) => r[0])
 
   expect(findCmds('lento').length).toBeGreaterThanOrEqual(3)
   expect(findCmds('reiniciar').length).toBeGreaterThanOrEqual(3)

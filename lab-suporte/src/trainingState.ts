@@ -1,9 +1,11 @@
+import type { TrainingCategory } from './training/types'
+
 export type SimLevelFilter = 'Todos' | 'Iniciante' | 'Intermediário' | 'Avançado'
 
 export interface TrainingState {
   mode: 'quiz' | 'sim'
   level: number
-  category: string
+  category: TrainingCategory
   retryIds: string[] | null
   index: number
   results: number[]

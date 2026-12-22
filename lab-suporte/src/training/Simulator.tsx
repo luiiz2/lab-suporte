@@ -42,7 +42,9 @@ export default function Simulator({
   const sim: CorporateSimulation | undefined = allCorporateSimulations.find((s) => s.id === selectedId)
   const currentStep = sim?.steps[stepIdx]
   const answered = picks.length > stepIdx
-  const chosen = answered && currentStep ? currentStep.choices[picks[stepIdx]] : undefined
+  const pickedIdx = picks[stepIdx]
+  const chosen =
+    answered && currentStep && pickedIdx !== undefined ? currentStep.choices[pickedIdx] : undefined
   const stepTerms = useMemo(() => {
     if (!beginner || !sim || !currentStep) return []
     const text = [
@@ -211,7 +213,8 @@ export default function Simulator({
 
         <h3>Revisão das etapas</h3>
         {sim.steps.map((st, idx) => {
-          const picked = st.choices[picks[idx]]
+          const stepPick = picks[idx]
+          const picked = stepPick !== undefined ? st.choices[stepPick] : undefined
           const best = st.choices.find((c) => c.quality === 'best')
           const stepDims = (['triagem', 'seguranca', 'resolucao'] as const)
             .map((dim) => ({
@@ -403,7 +406,8 @@ function scoreSimulation(sim: CorporateSimulation, picks: number[]) {
   const byDim: Record<SimulationDimension, number> = { triagem: 0, seguranca: 0, resolucao: 0 }
   const maxByDim: Record<SimulationDimension, number> = { triagem: 0, seguranca: 0, resolucao: 0 }
   for (const [idx, step] of sim.steps.entries()) {
-    const picked = step.choices[picks[idx]]
+    const pickIdx = picks[idx]
+    const picked = pickIdx !== undefined ? step.choices[pickIdx] : undefined
     for (const dim of ['triagem', 'seguranca', 'resolucao'] as const) {
       maxByDim[dim] += Math.max(...step.choices.map((c) => c.points[dim]))
       if (picked) byDim[dim] += picked.points[dim]

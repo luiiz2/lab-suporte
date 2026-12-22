@@ -1,5 +1,5 @@
 import { ChevronDown, Terminal } from 'lucide-react'
-import { findCommandGuide, type CommandGuide } from './commandGuides'
+import { findCommandGuide, type CommandGuide, type CommandId } from './commandGuides'
 import VisualGuide from './VisualGuide'
 
 function InterpreterBody({ guide, showVisual = false }: { guide: CommandGuide; showVisual?: boolean }) {
@@ -72,7 +72,7 @@ export default function CommandInterpreter({
   showVisual = false,
 }: {
   command?: string
-  commandId?: string
+  commandId?: CommandId
   guide?: CommandGuide
   summaryLabel?: string
   showVisual?: boolean

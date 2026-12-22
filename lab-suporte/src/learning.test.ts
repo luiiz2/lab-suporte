@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { flows, flowById, isQuestion } from './flows'
 import { questionLearning } from './learning'
 import { commands, glossaryByTerm } from './library'
-import { commandGuideById, commandGuides, findCommandGuide } from './commandGuides'
+import { commandGuideById, commandGuides, findCommandGuide, isCommandId } from './commandGuides'
 import {
   commandCopyWarning,
   extractOperationalTerms,
@@ -58,7 +58,7 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
     // Garante que não há chaves órfãs no mapa questionLearning
     for (const key of Object.keys(questionLearning)) {
       const [fid, nid] = key.split('.')
-      const node = flowById.get(fid)?.nodes[nid]
+      const node = fid && nid ? flowById.get(fid)?.nodes[nid] : undefined
       expect(node && isQuestion(node), 'Chave órfã em questionLearning: ' + key).toBe(true)
     }
   })
@@ -83,7 +83,8 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
       }
     }
     // Integridade estrita de commandId e documentação própria por comando
-    expect(findCommandGuide('ping 8.8.8.8', 'id-inexistente')).toBeUndefined()
+    expect(isCommandId('id-inexistente')).toBe(false)
+    expect(commandGuideById.get('id-inexistente')).toBeUndefined()
     expect(findCommandGuide('comando-desconhecido-xyz')).toBeUndefined()
 
     const cleanmgrGuide = findCommandGuide('cleanmgr', 'cleanmgr')
@@ -114,7 +115,7 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
     expect(audioRestart?.summary).toMatch(/[Áá]udio/i)
 
     const dhcpFinding = flowById.get('rede')!.nodes.dhcp
-    if (isQuestion(dhcpFinding)) throw Error('Esperado resultado em rede.dhcp')
+    if (!dhcpFinding || isQuestion(dhcpFinding)) throw Error('Esperado resultado em rede.dhcp')
     const dhcpGuides = solutionBeginnerGuides(dhcpFinding, findCommandGuide(dhcpFinding.command))
     expect(dhcpGuides.map((g) => g.id)).toEqual(
       expect.arrayContaining(['preserve-static-ip', 'adapter-name', 'tcp-ipv4-path']),
@@ -123,7 +124,7 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
     expect(dhcpTerms).toEqual(expect.arrayContaining(['SSID', 'Ponto de parede', 'Endereço físico / MAC']))
 
     const travadaFinding = flowById.get('impressora')!.nodes.travada
-    if (isQuestion(travadaFinding)) throw Error('Esperado resultado em impressora.travada')
+    if (!travadaFinding || isQuestion(travadaFinding)) throw Error('Esperado resultado em impressora.travada')
     const spoolerGuides = solutionBeginnerGuides(
       travadaFinding,
       findCommandGuide(travadaFinding.command),
@@ -161,15 +162,15 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
     )
 
     const ipQuestion = flowById.get('rede')!.nodes.ip
-    expect(isQuestion(ipQuestion) && ipQuestion.fallback?.steps.length).toBeGreaterThanOrEqual(2)
+    expect(ipQuestion && isQuestion(ipQuestion) && ipQuestion.fallback?.steps.length).toBeGreaterThanOrEqual(2)
 
     // Novos termos operacionais inline para Modo iniciante (soluções e exemplos)
     const loginBloqueio = flowById.get('login')!.nodes.bloqueio
-    if (isQuestion(loginBloqueio)) throw Error('Esperado resultado em login.bloqueio')
+    if (!loginBloqueio || isQuestion(loginBloqueio)) throw Error('Esperado resultado em login.bloqueio')
     expect(solutionOperationalTerms(loginBloqueio).map((t) => t.term)).toContain('SSPR')
 
     const energiaBoot = flowById.get('energia')!.nodes.boot
-    if (isQuestion(energiaBoot)) throw Error('Esperado resultado em energia.boot')
+    if (!energiaBoot || isQuestion(energiaBoot)) throw Error('Esperado resultado em energia.boot')
     expect(solutionOperationalTerms(energiaBoot).map((t) => t.term)).toEqual(
       expect.arrayContaining(['BIOS / TPM', 'Docks USB']),
     )
@@ -230,7 +231,7 @@ describe('v3.3 + v4.0 — Aprendizado técnico e treinamento ampliado', () => {
     for (const c of trainingCases) {
       expect(caseIds.has(c.id), 'ID duplicado no treino: ' + c.id).toBe(false)
       caseIds.add(c.id)
-      byLevel[c.level]++
+      byLevel[c.level] = (byLevel[c.level] ?? 0) + 1
       expect(c.answers.length).toBe(3)
       expect(c.correct).toBeGreaterThanOrEqual(0)
       expect(c.correct).toBeLessThan(3)

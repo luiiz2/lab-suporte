@@ -27,6 +27,10 @@ import { flowSummaryById, type FlowSummary } from './catalogIndex'
 import { initialTrainingState, type TrainingState } from './trainingState'
 import { shouldIgnoreShortcutEvent } from './hooks/useGlobalShortcuts'
 
+function isTrainingCategory(value: string): value is TrainingCategory {
+  return trainingCategories.some((cat) => cat === value)
+}
+
 function InlineText({ text }: { text: string }) {
   if (!text.includes('`')) return <>{text}</>
   const parts = text.split(/`([^`]+)`/g)
@@ -61,8 +65,7 @@ export default function Training({
   const [localState, setLocalState] = useState<TrainingState>(initialTrainingState)
   const state = controlledState ?? localState
   const setState = setControlledState ?? setLocalState
-  const { mode, level, retryIds, index, results } = state
-  const category = state.category as TrainingCategory
+  const { mode, level, category, retryIds, index, results } = state
   const patch = (next: Partial<TrainingState>) => setState((prev) => ({ ...prev, ...next }))
 
   const levelCounts = useMemo(
@@ -207,7 +210,12 @@ export default function Training({
         <>
           <label>
             Tema
-            <select value={category} onChange={(e) => patch({ category: e.target.value })}>
+            <select
+              value={category}
+              onChange={(e) => {
+                if (isTrainingCategory(e.target.value)) patch({ category: e.target.value })
+              }}
+            >
               {trainingCategories.map((cat) => (
                 <option key={cat} value={cat}>{cat === 'Todas' ? 'Todos os temas' : cat}</option>
               ))}
@@ -400,8 +408,16 @@ export default function Training({
                       <InlineText text={c.prompt} />
                     </p>
                     <p className="small">
-                      <b>Conduta indicada:</b> <InlineText text={c.answers[c.correct][0]} /> —{' '}
-                      <InlineText text={c.answers[c.correct][1]} />
+                      {(() => {
+                        const correctAnswer = c.answers[c.correct]
+                        if (!correctAnswer) return null
+                        return (
+                          <>
+                            <b>Conduta indicada:</b> <InlineText text={correctAnswer[0]} /> —{' '}
+                            <InlineText text={correctAnswer[1]} />
+                          </>
+                        )
+                      })()}
                     </p>
                     {related && startFlow && (
                       <button type="button" className="link" onClick={() => startFlow(related)}>

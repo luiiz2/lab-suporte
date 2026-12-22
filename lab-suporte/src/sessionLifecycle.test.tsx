@@ -190,7 +190,7 @@ it('bloqueia Atualizar agora quando há marcação ativa em Checklists', async (
   fireEvent.click(await screen.findByRole('tab', { name: 'Checklists' }, { timeout: 10000 }))
   const firstSummary = document.querySelector<HTMLElement>('.record summary')!
   fireEvent.click(firstSummary)
-  const firstCheckbox = screen.getAllByRole('checkbox')[0]
+  const firstCheckbox = screen.getAllByRole('checkbox')[0]!
   fireEvent.click(firstCheckbox)
 
   expect(screen.queryByRole('button', { name: 'Atualizar agora' })).not.toBeInTheDocument()
@@ -228,7 +228,7 @@ it('abre Glossário completo a partir do popup inline do Modo iniciante mantendo
     />,
   )
   startDiagnosis()
-  const chip = (await screen.findAllByRole('button', { name: /^O que é / }, { timeout: 10000 }))[0]
+  const chip = (await screen.findAllByRole('button', { name: /^O que é / }, { timeout: 10000 }))[0]!
   fireEvent.click(chip)
   fireEvent.click(screen.getByRole('button', { name: 'Abrir Glossário completo' }))
 
@@ -302,7 +302,8 @@ it('exibe conclusão, exige confirmação ao limpar e mostra banner N2 com gloss
   const checkboxes = screen.getAllByRole('checkbox', { name: /^Concluir etapa / })
   expect(checkboxes.length).toBeGreaterThan(1)
   for (let i = checkboxes.length - 1; i >= 0; i--) {
-    fireEvent.click(checkboxes[i])
+    const box = checkboxes[i]
+    if (box) fireEvent.click(box)
   }
 
   expect(
@@ -330,7 +331,7 @@ it('exibe conclusão, exige confirmação ao limpar e mostra banner N2 com gloss
   expect(screen.getByText(/Procedimento N2 — exige permissão elevada/)).toBeInTheDocument()
   const termChips = screen.getAllByRole('button', { name: /^O que é / })
   expect(termChips.length).toBeGreaterThan(0)
-  fireEvent.click(termChips[0])
+  fireEvent.click(termChips[0]!)
   expect(screen.getByRole('button', { name: 'Abrir Glossário completo' })).toBeInTheDocument()
 })
 
@@ -360,7 +361,7 @@ it('exibe selos de plataforma nos cartões fechados e preserva procedimento aber
   fireEvent.click(toggleBtn)
   expect(toggleBtn).toHaveAttribute('aria-expanded', 'true')
   const stepCheckboxes = screen.getAllByRole('checkbox', { name: /^Concluir etapa / })
-  fireEvent.click(stepCheckboxes[0])
+  fireEvent.click(stepCheckboxes[0]!)
   expect(stepCheckboxes[0]).toBeChecked()
   const step2Btn = screen.getByRole('button', { name: /^2\. / })
   expect(step2Btn).toHaveAttribute('aria-expanded', 'true')

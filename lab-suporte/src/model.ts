@@ -1,3 +1,4 @@
+import type { CommandId } from './commandGuides'
 import type { VisualId } from './visuals/types'
 import type { QuestionLearn, VerificationExample } from './learning/types'
 
@@ -24,6 +25,7 @@ export interface QuestionFallback {
 }
 
 export interface Question {
+  readonly kind: 'question'
   question: string
   steps: string[]
   why: string
@@ -32,7 +34,7 @@ export interface Question {
   yesLabel?: string
   noLabel?: string
   command?: string
-  commandId?: string
+  commandId?: CommandId
   visual?: VisualId
   learn?: QuestionLearn
   example?: VerificationExample
@@ -41,16 +43,19 @@ export interface Question {
 }
 
 export interface Finding {
+  readonly kind: 'finding'
   title: string
   cause: string
   steps: string[]
   verify: string
   escalate: string
   command?: string
-  commandId?: string
+  commandId?: CommandId
   visual?: VisualId
   danger?: string
 }
+
+export type FlowNode = Question | Finding
 
 export interface Flow {
   id: string
@@ -63,7 +68,7 @@ export interface Flow {
   platform?: Platform
   specialty?: Specialty
   danger?: string
-  nodes: Record<string, Question | Finding>
+  nodes: Record<string, FlowNode>
 }
 
 export type Step = { id: string; answer: Answer; note?: string }
@@ -72,7 +77,7 @@ export type QuestionOptions =
   | string
   | {
       command?: string
-      commandId?: string
+      commandId?: CommandId
       visual?: VisualId
       yesLabel?: string
       noLabel?: string
@@ -91,7 +96,7 @@ export const q = (
   opts?: QuestionOptions,
 ): Question => {
   const extra = typeof opts === 'string' ? { command: opts } : (opts ?? {})
-  return { question, steps, why, yes, no, ...extra }
+  return { kind: 'question', question, steps, why, yes, no, ...extra }
 }
 
 export const result = (
@@ -100,11 +105,11 @@ export const result = (
   steps: string[],
   verify: string,
   escalate: string,
-  opts?: { command?: string; commandId?: string; visual?: VisualId; danger?: string },
-): Finding => ({ title, cause, steps, verify, escalate, ...opts })
+  opts?: { command?: string; commandId?: CommandId; visual?: VisualId; danger?: string },
+): Finding => ({ kind: 'finding', title, cause, steps, verify, escalate, ...opts })
 
-export function isQuestion(node: Question | Finding): node is Question {
-  return 'question' in node
+export function isQuestion(node: FlowNode): node is Question {
+  return node.kind === 'question'
 }
 
 export function answerLabel(node: Question, answer: Answer): string {
@@ -113,7 +118,7 @@ export function answerLabel(node: Question, answer: Answer): string {
   return answer
 }
 
-export function current(f: Flow, steps: Step[]): Question | Finding {
+export function current(f: Flow, steps: Step[]): FlowNode {
   let id = 'start'
   for (const [i, s] of steps.entries()) {
     const node = f.nodes[id]
@@ -151,24 +156,28 @@ export function current(f: Flow, steps: Step[]): Question | Finding {
     }
     id = node[s.answer === 'Sim' ? 'yes' : 'no'][1]
   }
-  if (!f.nodes[id]) throw Error('Destino ausente')
-  return f.nodes[id]
+  const finalNode = f.nodes[id]
+  if (!finalNode) throw Error('Destino ausente')
+  return finalNode
 }
 
 export function trail(f: Flow, steps: Step[]) {
-  return steps.map((s) => {
-    const node = f.nodes[s.id] as Question
-    return (
+  const out: string[] = []
+  for (const s of steps) {
+    const node = f.nodes[s.id]
+    if (!node || !isQuestion(node)) throw Error('Etapa incompatível')
+    out.push(
       node.question +
-      ' ' +
-      answerLabel(node, s.answer) +
-      (s.note?.trim() ? ' — ' + s.note.trim() : '')
+        ' ' +
+        answerLabel(node, s.answer) +
+        (s.note?.trim() ? ' — ' + s.note.trim() : ''),
     )
-  })
+  }
+  return out
 }
 
-const depthCache = new WeakMap<Flow, Map<Question | Finding, number>>()
-export function depth(flow: Flow, node: Question | Finding): number {
+const depthCache = new WeakMap<Flow, Map<FlowNode, number>>()
+export function depth(flow: Flow, node: FlowNode): number {
   let memo = depthCache.get(flow)
   if (!memo) {
     memo = new Map()
@@ -176,9 +185,13 @@ export function depth(flow: Flow, node: Question | Finding): number {
   }
   const hit = memo.get(node)
   if (hit !== undefined) return hit
-  const d = isQuestion(node)
-    ? 1 + Math.max(depth(flow, flow.nodes[node.yes[1]]), depth(flow, flow.nodes[node.no[1]]))
-    : 0
+  let d = 0
+  if (isQuestion(node)) {
+    const yesNode = flow.nodes[node.yes[1]]
+    const noNode = flow.nodes[node.no[1]]
+    if (!yesNode || !noNode) throw Error('Destino ausente')
+    d = 1 + Math.max(depth(flow, yesNode), depth(flow, noNode))
+  }
   memo.set(node, d)
   return d
 }

@@ -134,7 +134,7 @@ export function stepReferences(props: StepReferenceProps): OfficialGuide[] {
   // Mude para outra referência da mesma etapa quando ela existir.
   if (unique[0]?.src === props.previousSource && unique.length > 1) {
     const [first, ...others] = unique
-    return [...others, first]
+    if (first) return [...others, first]
   }
   return unique
 }

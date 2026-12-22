@@ -6,6 +6,9 @@ import { join, relative } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 const root = 'dist'
+const ENTRY_BUDGET_BYTES = Number(process.env.ENTRY_BUDGET_BYTES || 180 * 1024)
+const PRECACHE_BUDGET_BYTES = Number(process.env.PRECACHE_BUDGET_BYTES || 250 * 1024)
+
 const notices = ['react', 'react-dom', 'scheduler', 'lucide-react']
   .map((name) => name + '\n\n' + readFileSync('node_modules/' + name + '/LICENSE', 'utf8'))
   .join('\n\n')
@@ -43,13 +46,47 @@ const mediaSet = new Set(mediaFiles)
 const iconSet = new Set(iconFiles)
 const chunkFiles = files.filter((f) => !shellSet.has(f) && !iconSet.has(f) && !mediaSet.has(f))
 
-const offlineTransferBytes = [...iconFiles, ...chunkFiles, ...mediaFiles].reduce(
+const entryTransferBytes = ['index.html', ...entryAssets].reduce(
   (sum, file) => sum + transferSizeOf(join(root, file), file),
   0,
 )
 const shellTransferBytes = shellFiles.reduce(
   (sum, file) => sum + transferSizeOf(join(root, file), file),
   0,
+)
+const iconTransferBytes = iconFiles.reduce(
+  (sum, file) => sum + transferSizeOf(join(root, file), file),
+  0,
+)
+const precacheTotalBytes = shellTransferBytes + iconTransferBytes
+const offlineTransferBytes = [...iconFiles, ...chunkFiles, ...mediaFiles].reduce(
+  (sum, file) => sum + transferSizeOf(join(root, file), file),
+  0,
+)
+
+const topJsChunks = files
+  .filter((f) => f.endsWith('.js'))
+  .map((f) => ({ file: f, gzip: transferSizeOf(join(root, f), f) }))
+  .sort((a, b) => b.gzip - a.gzip)
+  .slice(0, 5)
+console.log(
+  'Top JS chunks (gzip): ' +
+    topJsChunks.map((c) => `${c.file.replace('assets/', '')}=${(c.gzip / 1024).toFixed(1)}kB`).join(', '),
+)
+
+if (entryTransferBytes > ENTRY_BUDGET_BYTES) {
+  throw Error(
+    `Bundle de entrada excedeu o orçamento: ${(entryTransferBytes / 1024).toFixed(1)} kB gzip > ${(ENTRY_BUDGET_BYTES / 1024).toFixed(1)} kB`,
+  )
+}
+if (precacheTotalBytes > PRECACHE_BUDGET_BYTES) {
+  throw Error(
+    `Precache inicial excedeu o orçamento: ${(precacheTotalBytes / 1024).toFixed(1)} kB > ${(PRECACHE_BUDGET_BYTES / 1024).toFixed(1)} kB`,
+  )
+}
+console.log(
+  `Budget OK: entry ${(entryTransferBytes / 1024).toFixed(1)} kB / ${(ENTRY_BUDGET_BYTES / 1024).toFixed(0)} kB gzip · ` +
+    `precache ${(precacheTotalBytes / 1024).toFixed(1)} kB / ${(PRECACHE_BUDGET_BYTES / 1024).toFixed(0)} kB`,
 )
 
 const toRel = (list) => list.map((x) => './' + x)

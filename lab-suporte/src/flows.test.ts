@@ -152,6 +152,7 @@ it('mantém os comandos de diagnóstico de rede sem liberação de IP nem reset 
     }
   }
   const solution = flowById.get('rede')!.nodes.adaptador
+  if (!solution) throw Error('Etapa rede.adaptador ausente')
   expect(solution.visual).toBe('cmd-netreset')
   expect(solution.steps.join(' ')).toMatch(/canal alternativo/i)
 })
@@ -159,6 +160,7 @@ it('mantém os comandos de diagnóstico de rede sem liberação de IP nem reset 
 it('limita o tratamento de trabalhos presos à fila autorizada e preserva trabalhos de terceiros', () => {
   const printer = flowById.get('impressora')!.nodes.travada
   const spooler = flowById.get('spooler')!.nodes.corrompido
+  if (!printer || !spooler) throw Error('Etapas de impressão ausentes')
   expect(printer.steps.join(' ')).toMatch(/trabalho dele.*terceiros.*autorização.*Spooler local/i)
   expect(spooler.command).toBe('Get-Service Spooler')
   expect(spooler.steps.join(' ')).toMatch(/todas as filas daquela máquina.*autorização.*servidor compartilhado/i)
@@ -189,7 +191,7 @@ it('calcula blocos IPv4 e rejeita entradas inválidas', () => {
     '192.168.1.255',
     '128',
   ])
-  expect(subnet('0.0.0.0/0')?.[3][1]).toBe('4294967296')
+  expect(subnet('0.0.0.0/0')?.[3]?.[1]).toBe('4294967296')
   expect(subnet('256.0.0.1/24')).toBeUndefined()
   expect(subnet('1.1.1.1/33')).toBeUndefined()
 })
@@ -235,7 +237,9 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
   expect(new Set(flows.map((f) => f.title)).size).toBe(150)
   const usedVisuals = new Set<string>()
   for (const f of flows) {
-    expect(depth(f, f.nodes.start)).toBeGreaterThanOrEqual(1)
+    const startNode = f.nodes.start
+    if (!startNode) throw Error('Etapa start ausente em ' + f.id)
+    expect(depth(f, startNode)).toBeGreaterThanOrEqual(1)
     for (const node of Object.values(f.nodes)) {
       if (node.visual) usedVisuals.add(node.visual)
     }
@@ -250,7 +254,7 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
   expect(usedVisuals.size).toBe(visualIds.length)
   for (const [key, sample] of Object.entries(examples)) {
     const [fid, nid] = key.split('.')
-    const node = flowById.get(fid)?.nodes[nid]
+    const node = fid && nid ? flowById.get(fid)?.nodes[nid] : undefined
     expect(node && isQuestion(node), 'Exemplo órfão: ' + key).toBe(true)
     expect(sample[1]).not.toMatch(/Se você observar .+ escolha Sim/i)
   }
@@ -267,16 +271,18 @@ it('exemplos, visuais, códigos de erro e biblioteca mantêm integridade com os 
   expect(matchNormalized(flowSearch.get('bitlocker') ?? '', queryWords('recuperação tpm'))).toBe(true)
   expect(flowSummaries.length).toBe(flows.length)
   for (let i = 0; i < flows.length; i++) {
+    const flow = flows[i]
+    if (!flow) throw Error('Roteiro ausente no índice ' + i)
     expect(flowSummaries[i]).toEqual({
-      id: flows[i].id,
-      title: flows[i].title,
-      description: flows[i].description,
-      keywords: flows[i].keywords,
-      ...(flows[i].category !== undefined ? { category: flows[i].category } : {}),
-      ...(flows[i].icon ? { icon: flows[i].icon } : {}),
-      ...(flows[i].tier ? { tier: flows[i].tier } : {}),
-      ...(flows[i].platform ? { platform: flows[i].platform } : {}),
-      ...(flows[i].specialty ? { specialty: flows[i].specialty } : {}),
+      id: flow.id,
+      title: flow.title,
+      description: flow.description,
+      keywords: flow.keywords,
+      ...(flow.category !== undefined ? { category: flow.category } : {}),
+      ...(flow.icon ? { icon: flow.icon } : {}),
+      ...(flow.tier ? { tier: flow.tier } : {}),
+      ...(flow.platform ? { platform: flow.platform } : {}),
+      ...(flow.specialty ? { specialty: flow.specialty } : {}),
     })
   }
 })
@@ -318,7 +324,7 @@ it('converte os 33 prefixos nas duas direções, inclusive /31 e /32', () => {
   for (let i = 0; i <= 32; i++) {
     const m = cidr('/' + i)!
     expect(cidr(m.mask)?.prefix).toBe(i)
-    expect(subnet('255.255.255.255/' + i)?.[3][1]).toBe(String(2 ** (32 - i)))
+    expect(subnet('255.255.255.255/' + i)?.[3]?.[1]).toBe(String(2 ** (32 - i)))
   }
   expect(cidr('255.0.255.0')).toBeUndefined()
   expect(cidr('/33')).toBeUndefined()
@@ -347,8 +353,10 @@ it('analisa endereços MAC e inicia rascunho limpo em begin() sem campos de cham
     admin: 'Multicast (grupo)',
   })
   expect(analyzeMac('GG:11:22:33:44:55')).toBeUndefined()
-  const d = begin(flows[0])
-  expect(d.flow).toBe(flows[0].id)
+  const firstFlow = flows[0]
+  if (!firstFlow) throw Error('Catálogo vazio')
+  const d = begin(firstFlow)
+  expect(d.flow).toBe(firstFlow.id)
   expect(d.steps).toEqual([])
   expect('id' in d).toBe(false)
   expect('info' in d).toBe(false)
@@ -464,6 +472,7 @@ it('converte unidades de armazenamento e memória', () => {
 
 it('resumo das verificações lista problema, respostas, anotações, etapas puladas e solução', () => {
   const f = flows[0]
+  if (!f) throw Error('Catálogo vazio')
   const skippedSteps: Step[] = [{ id: 'start', answer: 'Não se aplica', note: 'Sem rede local' }]
   const skippedFinding = current(f, skippedSteps)
   if (isQuestion(skippedFinding)) throw Error('Esperado resultado')

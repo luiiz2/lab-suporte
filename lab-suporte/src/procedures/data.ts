@@ -1,3 +1,4 @@
+import type { CommandId } from '../commandGuides'
 import type { VisualId } from '../visuals/types'
 import type { Platform, SupportTier } from '../model'
 
@@ -14,14 +15,15 @@ export const procedureSpecialties = [
 
 export type ProcedureSpecialty = (typeof procedureSpecialties)[number]
 
-export interface ProcedureStep {
+interface ProcedureStepBase {
   visual?: VisualId
   title: string
   detail: string
-  command?: string
-  commandId?: string
-  placeholderHint?: string
 }
+
+export type ProcedureStep =
+  | (ProcedureStepBase & { command: string; commandId: CommandId; placeholderHint?: string })
+  | (ProcedureStepBase & { command?: undefined; commandId?: undefined; placeholderHint?: undefined })
 
 export interface Procedure {
   id: string

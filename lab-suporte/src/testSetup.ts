@@ -1,0 +1,7 @@
+if (typeof window !== 'undefined') {
+  Object.defineProperty(window, 'scrollTo', {
+    value: () => {},
+    writable: true,
+    configurable: true,
+  })
+}

@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest'
 import { flows, flowById } from './flows'
 import { procedures, procedureSpecialties } from './procedures/data'
 import { vendorProfiles } from './vendorMatrix'
-import { commandGuideById, findCommandGuide } from './commandGuides'
+import { commandGuideById, findCommandGuide, type CommandId } from './commandGuides'
 import { commandCopyWarning, sensitiveCommandWarning } from './beginnerGuides'
 import { commands } from './library'
 import { allCorporateSimulations } from './training/allSimulations'
 import { visualIds } from './visuals/types'
 
-function assertCommandSemanticCompatibility(label: string, rawCmd: string, commandId?: string) {
+function assertCommandSemanticCompatibility(label: string, rawCmd: string, commandId?: CommandId) {
   const cmd = rawCmd.trim()
   expect(cmd, label).not.toMatch(/rm\s+-rf|chmod\s+777|ipconfig\s+\/release/i)
   if (/Test-NetConnection\b/i.test(cmd)) {
@@ -132,24 +132,24 @@ describe('v4.0 — Expansão profissional', () => {
       }
     }
     const vpn = procedures.find((x) => x.id === 'redes-vpn-split-tunnel-rotas')!
-    expect(vpn.steps[3].commandId).toBe('test-netconnection-smb-445')
-    expect(vpn.steps[4].commandId).toBe('test-netconnection-traceroute')
+    expect(vpn.steps[3]?.commandId).toBe('test-netconnection-smb-445')
+    expect(vpn.steps[4]?.commandId).toBe('test-netconnection-traceroute')
 
     const disk = procedures.find((x) => x.id === 'linux-lentidao-espaco-disco')!
     expect(disk.summary).not.toMatch(/\brevers[ií]ve/i)
     expect(disk.summary).toMatch(/irrevers[ií]vel/i)
     expect(disk.rollback.join(' ')).toMatch(/irrevers[ií]vel/i)
-    expect(disk.steps[3].commandId).toBe('linux-journalctl-disk-usage')
-    expect(disk.steps[4].commandId).toBe('linux-journalctl-vacuum')
-    expect(commandCopyWarning(disk.steps[4].command)?.severity).toBe('danger')
+    expect(disk.steps[3]?.commandId).toBe('linux-journalctl-disk-usage')
+    expect(disk.steps[4]?.commandId).toBe('linux-journalctl-vacuum')
+    expect(commandCopyWarning(disk.steps[4]?.command)?.severity).toBe('danger')
 
     const sysd = procedures.find((x) => x.id === 'linux-diagnostico-systemd-journalctl')!
     expect(sysd.risk).toBe('Moderado')
-    expect(sysd.steps[2].commandId).toBe('linux-journalctl-unit-since')
-    expect(sysd.steps[3].commandId).toBe('linux-journalctl-err')
-    expect(sysd.steps[2].commandId).not.toBe(sysd.steps[3].commandId)
-    expect(sysd.steps[4].command).toMatch(/sudo systemctl restart/i)
-    expect(sensitiveCommandWarning(sysd.steps[4].command)?.severity).toBe('warn')
+    expect(sysd.steps[2]?.commandId).toBe('linux-journalctl-unit-since')
+    expect(sysd.steps[3]?.commandId).toBe('linux-journalctl-err')
+    expect(sysd.steps[2]?.commandId).not.toBe(sysd.steps[3]?.commandId)
+    expect(sysd.steps[4]?.command).toMatch(/sudo systemctl restart/i)
+    expect(sensitiveCommandWarning(sysd.steps[4]?.command)?.severity).toBe('warn')
 
     const prn = procedures.find((x) => x.id === 'hw-impressora-porta-wsd-tcpip-spooler')!
     expect(prn.risk).toBe('Moderado')

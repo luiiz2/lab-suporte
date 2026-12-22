@@ -1,8 +1,20 @@
-function parseIpv4(ip: string): number[] | undefined {
+type Ipv4Octets = [number, number, number, number]
+
+function parseIpv4(ip: string): Ipv4Octets | undefined {
   const raw = ip.trim().split('.')
   if (raw.length !== 4 || raw.some((s) => !/^\d{1,3}$/.test(s) || +s > 255)) return
-  return raw.map(Number)
+  const nums = raw.map(Number)
+  if (
+    nums[0] === undefined ||
+    nums[1] === undefined ||
+    nums[2] === undefined ||
+    nums[3] === undefined
+  ) {
+    return
+  }
+  return [nums[0], nums[1], nums[2], nums[3]]
 }
+
 const toAddr = (n: number) => [24, 16, 8, 0].map((k) => (n >>> k) & 255).join('.')
 
 export function ipv4Scope(ip: string): string {
@@ -41,6 +53,7 @@ export interface SubnetInfo {
 
 export function subnetDetails(value: string): SubnetInfo | undefined {
   const [ip, rawBits, ...rest] = value.trim().split('/')
+  if (!ip) return
   const bits = rawBits?.trim() ?? ''
   const parts = parseIpv4(ip)
   if (rest.length || !parts || !/^\d{1,2}$/.test(bits) || +bits > 32) return
@@ -85,7 +98,8 @@ export function compareSubnetPeer(cidrValue: string, otherIp: string): SubnetPee
   const info = subnetDetails(cidrValue)
   const other = parseIpv4(otherIp)
   if (!info || !other) return 'invalid'
-  const target = parseIpv4(info.network)!
+  const target = parseIpv4(info.network)
+  if (!target) return 'invalid'
   const numOther = other.reduce((s, n) => s * 256 + n, 0)
   const start = target.reduce((s, n) => s * 256 + n, 0)
   const end = start + info.total - 1
@@ -101,13 +115,14 @@ export function sameSubnet(cidrValue: string, otherIp: string): boolean | undefi
   const info = subnetDetails(cidrValue)
   const other = parseIpv4(otherIp)
   if (!info || !other) return
-  const target = parseIpv4(info.network)!
+  const target = parseIpv4(info.network)
+  if (!target) return
   const numOther = other.reduce((s, n) => s * 256 + n, 0)
   const start = target.reduce((s, n) => s * 256 + n, 0)
   return numOther >= start && numOther < start + info.total
 }
 
-export function subnet(value: string) {
+export function subnet(value: string): [string, string][] | undefined {
   const info = subnetDetails(value)
   if (!info) return
   return [
@@ -124,7 +139,8 @@ export function cidr(raw: string) {
   if (/^\/?(0|[1-9]\d?)$/.test(s)) {
     const prefix = Number(s.replace('/', ''))
     const block = subnet('0.0.0.0/' + prefix)
-    return block ? { prefix, mask: block[0][1] } : undefined
+    const first = block?.[0]
+    return first ? { prefix, mask: first[1] } : undefined
   }
   const octets = s.split('.')
   if (octets.length !== 4 || octets.some((x) => !/^(0|[1-9]\d{0,2})$/.test(x) || +x > 255)) return

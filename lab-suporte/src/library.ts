@@ -1,6 +1,6 @@
 import { normalize } from './searchEngine'
 
-export const commands = [
+export const commands: [string, string, string][] = [
   ['CMD', 'ipconfig', 'Mostra o endereço IP (número do PC na rede) e o gateway (roteador de saída) da conexão ativa.'],
   [
     'CMD',
@@ -282,7 +282,7 @@ export const commands = [
     'Filtra as últimas 20 linhas com “error” em logs de texto no Linux para correlacionar com o horário do incidente.',
   ],
 ]
-export const ports = [
+export const ports: [string, string, string][] = [
   ['SSH', '22 · TCP', 'Acesso remoto seguro por linha de comando a servidores Linux, switches e equipamentos de rede'],
   ['DNS', '53 · UDP/TCP', 'Traduz nomes de sites e servidores (ex.: intranet.local) para o endereço IP correspondente'],
   ['DHCPv4', '67/68 · UDP', 'Entrega automaticamente IP, máscara, gateway e DNS assim que o PC conecta na rede'],
@@ -300,7 +300,7 @@ export const ports = [
   ['RDP', '3389 · TCP/UDP', 'Área de Trabalho Remota do Windows — permite acessar e controlar outro computador pela tela'],
   ['RAW / JetDirect', '9100 · TCP', 'Envio direto da impressão para o IP da impressora na rede'],
 ]
-export const httpCodes = [
+export const httpCodes: [string, string][] = [
   [
     '401 Unauthorized',
     'Faltou autenticar ou a sessão expirou — peça para o usuário entrar de novo com usuário e senha.',
@@ -334,42 +334,42 @@ export const httpCodes = [
     'O servidor de destino demorou demais para responder — veja se acontece com outro colega também.',
   ],
 ]
-export const ranges = [
+export const ranges: [string, string, string][] = [
   ['10.0.0.0/8', '10.0.0.0 – 10.255.255.255', 'Classe A · 16.777.216 endereços'],
   ['172.16.0.0/12', '172.16.0.0 – 172.31.255.255', '16 blocos /16 · 1.048.576 endereços'],
   ['192.168.0.0/16', '192.168.0.0 – 192.168.255.255', '256 blocos /24 · 65.536 endereços'],
 ]
-export const specialRanges = [
+export const specialRanges: [string, string, string][] = [
   ['127.0.0.0/8', 'Loopback IPv4', 'Aponta para o próprio PC; serve para testar se a pilha de rede interna responde'],
   ['169.254.0.0/16', 'APIPA (RFC 3927)', 'IP de emergência que o Windows cria sozinho quando falha a entrega pelo DHCP'],
   ['100.64.0.0/10', 'CGNAT (RFC 6598)', 'Faixa usada por provedores para compartilhar IP entre clientes (não é rede local privada)'],
   ['fe80::/10', 'IPv6 Link-Local', 'Endereço IPv6 automático usado só na rede local (não sai para a internet)'],
   ['::1/128', 'Loopback IPv6', 'Equivalente ao 127.0.0.1 em IPv6 (aponta para a própria máquina)'],
 ]
-export const cableCategories = [
+export const cableCategories: [string, string, string, string][] = [
   ['Cat5e', 'Até 1 Gbps (100 MHz)', 'Até 100 m', 'Cabeamento legado/corporativo básico para estações Gigabit.'],
   ['Cat6', '1 Gbps (100 m) / 10 Gbps (até 55 m)', '250 MHz', 'Padrão corporativo mais comum para mesas, APs e switches de acesso.'],
   ['Cat6A', 'Até 10 Gbps (100 m)', '500 MHz', 'Blindagem/desempenho superior para APs Wi-Fi 6/6E, uplinks e salas críticas.'],
   ['Fibra MM / SM', '10G / 40G / 100G', '300 m a km', 'Uplinks entre racks/andares via módulos SFP/SFP+ (não dobrar nem olhar no laser).'],
 ]
-export const poeStandards = [
+export const poeStandards: [string, string, string][] = [
   ['802.3af (PoE)', '15,4 W (porta) / 12,95 W (dispositivo)', 'Telefones IP básicos e sensores simples.'],
   ['802.3at (PoE+)', '30 W (porta) / 25,5 W (dispositivo)', 'Access Points corporativos Wi-Fi 5/6, telefones com vídeo e câmeras PTZ.'],
   ['802.3bt (PoE++ Tipo 3/4)', '60 W a 90 W (porta)', 'APs Wi-Fi 6E/7 de alta densidade, switches compactos e painéis de sala.'],
 ]
-export const wifiChannels = [
+export const wifiChannels: [string, string, string][] = [
   ['2,4 GHz', 'Canais 1, 6 e 11 (20 MHz)', 'Maior alcance atravessando paredes, mas muito sujeito a interferência e saturação.'],
   ['5 GHz', '36–48, 52–64 (DFS), 100–144 (DFS), 149–165', 'Preferencial em escritórios: muito menos interferência e maior largura de banda.'],
   ['6 GHz (Wi-Fi 6E/7)', 'Espectro dedicado (WPA3 obrigatório)', 'Altíssima capacidade em ambientes densos; alcance menor por obstáculo físico.'],
 ]
-export const osiLayers = [
+export const osiLayers: [string, string, string][] = [
   ['1 · Física', 'Cabo, keystone, LEDs RJ-45, PoE, sinal Wi-Fi', 'Conferir encaixe, LEDs, outro patch cord e etiqueta do ponto.'],
   ['2 · Enlace', 'MAC, VLAN, 802.1X/NAC, ARP, switch', 'Get-NetAdapter, arp -a, MAC aleatório, porta em VLAN correta.'],
   ['3 · Rede', 'IPv4/IPv6, máscara, gateway, roteamento, VPN', 'ipconfig /all, ping gateway, route print -4, calculadora de sub-rede.'],
   ['4 · Transporte', 'Portas TCP/UDP, firewall, NAT, MTU', 'Test-NetConnection -Port, ss -tulpn, ping -f -l (MTU).'],
   ['7 · Aplicação', 'DNS, HTTPS/TLS, SMB, Kerberos, HTTP 4xx/5xx', 'nslookup/dig, certmgr.msc, webmail/aba anônima, logs do app.'],
 ]
-export const pins = [
+export const pins: [string, string][] = [
   ['Branco/verde', 'Branco/laranja'],
   ['Verde', 'Laranja'],
   ['Branco/laranja', 'Branco/verde'],
@@ -379,7 +379,7 @@ export const pins = [
   ['Branco/marrom', 'Branco/marrom'],
   ['Marrom', 'Marrom'],
 ]
-export const parts = [
+export const parts: [string, string][] = [
   [
     'Processador (CPU)',
     'É o “cérebro” que executa programas e cálculos. No Gerenciador de Tarefas, repare se o uso fica travado perto de 100% durante a lentidão — picos rápidos são normais.',
@@ -413,7 +413,7 @@ export const parts = [
     'Tira o calor de dentro do equipamento. Sem abrir a máquina, veja se as saídas de ar não estão tapadas por papel, poeira acumulada ou superfície macia.',
   ],
 ]
-export const glossary = [
+export const glossary: [string, string][] = [
   [
     'Administrador',
     'Conta ou nível de permissão elevado que permite instalar programas, alterar serviços e mexer em configurações protegidas do sistema.',
@@ -1207,7 +1207,7 @@ export const indexes = [
   'T568A T568B cabo RJ45 pinagem cores poe 802.3af 802.3at cat6 cat6a fibra sfp wifi canais osi camada',
 ]
 export const glossaryByTerm = new Map<string, string>(glossary.map(([term, def]) => [term, def]))
-export const normalizedToolIndexes = indexes.map((idx, i) => normalize(tools[i] + ' ' + idx))
+export const normalizedToolIndexes = indexes.map((idx, i) => normalize((tools[i] ?? '') + ' ' + idx))
 export const normalizedCommands = commands.map((row) =>
   normalize(row.join(' ') + ' ' + (commandSearchAliases[row[1]] ?? '')),
 )

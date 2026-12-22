@@ -10,17 +10,17 @@ export interface CommandGuide {
   inLibrary?: boolean
   privilege: CommandPrivilege
   summary: string
-  syntaxParts: [token: string, meaning: string][]
-  lookFor: [field: string, meaning: string][]
+  syntaxParts: readonly (readonly [token: string, meaning: string])[]
+  lookFor: readonly (readonly [field: string, meaning: string])[]
   normalSample: string
   abnormalSample: string
-  pitfalls: string[]
+  pitfalls: readonly string[]
   visual?: VisualId
-  relatedFlows?: string[]
+  relatedFlows?: readonly string[]
   match: RegExp
 }
 
-export const commandGuides: CommandGuide[] = [
+export const commandGuides = [
   {
     id: 'ipconfig-all',
     shell: 'CMD',
@@ -3770,13 +3770,21 @@ export const commandGuides: CommandGuide[] = [
     pitfalls: ['Use para diagnosticar antes de pedir ajuste mínimo de permissão/grupo (nunca aplique chmod 777).'],
     match: /^namei\b/i,
   },
-]
+] as const satisfies readonly CommandGuide[]
 
-export const commandGuideById = new Map(commandGuides.map((g) => [g.id, g]))
+export type CommandId = (typeof commandGuides)[number]['id']
+
+export const commandGuideById: ReadonlyMap<string, CommandGuide> = new Map(
+  commandGuides.map((g) => [g.id, g]),
+)
+
+export function isCommandId(id: string): id is CommandId {
+  return commandGuideById.has(id)
+}
 
 export function findCommandGuide(
   rawCommand?: string,
-  commandId?: string,
+  commandId?: CommandId,
 ): CommandGuide | undefined {
   if (commandId !== undefined) {
     return commandGuideById.get(commandId)
