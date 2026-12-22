@@ -7,6 +7,7 @@ import { type SimLevelFilter, type TrainingState } from '../trainingState'
 import { extractOperationalTerms } from '../beginnerGuides'
 import BeginnerTermsBar from '../BeginnerTermsBar'
 import VisualGuide from '../VisualGuide'
+import { shouldIgnoreShortcutEvent } from '../hooks/useGlobalShortcuts'
 
 const dimensionLabels: Record<SimulationDimension, string> = {
   triagem: 'Triagem e evidências',
@@ -94,26 +95,9 @@ export default function Simulator({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (!sim || !currentStep) return
-    if (
-      event.defaultPrevented ||
-      event.repeat ||
-      event.nativeEvent.isComposing ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey ||
-      event.shiftKey
-    ) {
-      return
-    }
+    if (!sim || !currentStep || shouldIgnoreShortcutEvent(event)) return
     const target = event.target
-    if (
-      !(target instanceof HTMLElement) ||
-      target.isContentEditable ||
-      target.closest('input, textarea, select, dialog[open]')
-    ) {
-      return
-    }
+    if (!(target instanceof HTMLElement)) return
     if (!answered) {
       const idx = Number(event.key) - 1
       if (Number.isInteger(idx) && idx >= 0 && idx < currentStep.choices.length) {

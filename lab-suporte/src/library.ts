@@ -1,4 +1,4 @@
-import { normalize } from './tickets'
+import { normalize } from './searchEngine'
 
 export const commands = [
   ['CMD', 'ipconfig', 'Mostra o endereço IP (número do PC na rede) e o gateway (roteador de saída) da conexão ativa.'],

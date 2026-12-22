@@ -1,4 +1,14 @@
 import { trail, type Flow, type Step, type Finding } from './model'
+import {
+  getSynonyms,
+  match,
+  matchNormalized,
+  meaningfulTokens,
+  normalize,
+  queryWords,
+} from './searchEngine'
+
+export { getSynonyms, match, matchNormalized, meaningfulTokens, normalize, queryWords }
 
 export interface Draft {
   flow: string
@@ -33,82 +43,10 @@ export function buildSummary(f: Flow, steps: Step[], finding: Finding): string {
   ].join('\n')
 }
 
-export const normalize = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .toLowerCase()
-    .replace(/[-\s\u2010-\u2014]/g, '')
-
-const stopWords = new Set([
-  'a', 'o', 'as', 'os', 'de', 'do', 'da', 'dos', 'das', 'no', 'na', 'nos', 'nas',
-  'em', 'para', 'pra', 'com', 'por', 'meu', 'minha', 'um', 'uma', 'esta', 'ta', 'e', 'que',
-])
-
 const softVerbs = new Set([
   'nao', 'sem', 'abre', 'abrir', 'funciona', 'funcionar', 'caiu', 'caindo',
   'entra', 'entrar', 'carrega', 'carregar', 'parou', 'pega', 'liga', 'conecta',
 ])
-
-export const queryWords = (query: string) =>
-  query
-    .trim()
-    .split(/[\s/+,;:!?().]+/)
-    .map(normalize)
-    .filter(Boolean)
-
-function meaningfulTokens(query: string): string[] {
-  const raw = queryWords(query)
-  const filtered = raw.filter((w) => !stopWords.has(w))
-  return filtered.length ? filtered : raw
-}
-
-export const matchNormalized = (haystackNormalized: string, words: string[]) =>
-  words.every((w) => haystackNormalized.includes(w))
-export const match = (v: string, query: string) => {
-  const words = queryWords(query)
-  return !words.length || matchNormalized(normalize(v), words)
-}
-
-const wordSynonyms: Record<string, string[]> = {
-  pc: ['computador', 'pc', 'notebook', 'windows', 'estacao'],
-  notebook: ['computador', 'notebook', 'pc', 'windows', 'estacao'],
-  note: ['computador', 'notebook', 'pc'],
-  laptop: ['computador', 'notebook', 'pc'],
-  maquina: ['computador', 'estacao', 'pc'],
-  travando: ['lento', 'travando', 'travado', 'travou', 'congelou', 'desempenho'],
-  travado: ['lento', 'travando', 'travado', 'travou', 'congelou'],
-  travou: ['lento', 'travando', 'travado', 'travou', 'congelou'],
-  congelando: ['lento', 'travando', 'travado', 'congelou'],
-  congelou: ['lento', 'travando', 'travado', 'congelou'],
-  devagar: ['lento', 'desempenho'],
-  esqueci: ['senha', 'login', 'sspr', 'bloqueio', 'expirada'],
-  esquecida: ['senha', 'login', 'sspr', 'bloqueio', 'expirada'],
-  resetar: ['senha', 'redefinir', 'sspr', 'login'],
-  redefinir: ['senha', 'sspr', 'login'],
-  usuario: ['conta', 'login', 'acesso', 'ad'],
-  bloqueado: ['travado', 'bloqueio', 'lockout', 'conta'],
-  bloqueada: ['travada', 'bloqueio', 'lockout', 'conta'],
-  caiu: ['seminternet', 'instavel', 'offline', 'queda', 'rede', 'desconectado'],
-  caindo: ['instavel', 'oscila', 'queda', 'rede'],
-  net: ['internet', 'rede', 'wifi'],
-  wifi: ['wifi', 'semfio', 'rede', 'internet'],
-  email: ['email', 'outlook', 'exchange', 'correio'],
-  mail: ['email', 'outlook', 'exchange'],
-  outlook: ['outlook', 'email', 'exchange'],
-  abre: ['naoabre', 'abrir', 'sistema', 'aplicativo', 'outlook', 'site'],
-  abrir: ['naoabre', 'abrir', 'sistema', 'aplicativo'],
-  imprime: ['impressora', 'impressao', 'spooler', 'fila'],
-  imprimir: ['impressora', 'impressao', 'spooler', 'fila'],
-  impressora: ['impressora', 'impressao', 'spooler', 'fila'],
-  som: ['som', 'audio', 'headset', 'volume'],
-  audio: ['som', 'audio', 'headset', 'volume'],
-  fone: ['headset', 'fone', 'som', 'audio', 'microfone'],
-  mic: ['microfone', 'headset', 'reuniao'],
-  tela: ['tela', 'video', 'monitor', 'bsod'],
-  hd: ['disco', 'armazenamento', 'ssd'],
-  ssd: ['disco', 'armazenamento', 'ssd'],
-}
 
 interface LaymanIntent {
   triggers: string[]
@@ -254,8 +192,8 @@ export function scoreFlowQuery(
   if (score === 0 && tokens.length > 0) {
     const tokenHits: number[] = tokens.map((tok) => {
       if (haystackNormalized.includes(tok)) return 2
-      const syns = wordSynonyms[tok]
-      if (syns && syns.some((s) => haystackNormalized.includes(s))) return 1
+      const syns = getSynonyms(tok)
+      if (syns.some((s) => haystackNormalized.includes(s))) return 1
       return 0
     })
     const matchedCount = tokenHits.filter((h) => h > 0).length
@@ -265,8 +203,7 @@ export function scoreFlowQuery(
       const domainTokens = tokens.filter((t) => !softVerbs.has(t) && t.length >= 3)
       const matchedDomain = domainTokens.filter((tok) => {
         if (haystackNormalized.includes(tok)) return true
-        const syns = wordSynonyms[tok]
-        return !!(syns && syns.some((s) => haystackNormalized.includes(s)))
+        return getSynonyms(tok).some((s) => haystackNormalized.includes(s))
       })
       if (
         (domainTokens.length > 0 && matchedDomain.length === domainTokens.length && matchedCount >= 1) ||
@@ -277,21 +214,13 @@ export function scoreFlowQuery(
     }
     if (score > 0 && titleNorm) {
       const titleHits = tokens.filter(
-        (t) => !softVerbs.has(t) && (titleNorm.includes(t) || wordSynonyms[t]?.some((s) => titleNorm.includes(s))),
+        (t) => !softVerbs.has(t) && (titleNorm.includes(t) || getSynonyms(t).some((s) => titleNorm.includes(s))),
       ).length
       score += titleHits * 8
     }
   }
 
   return score
-}
-
-export function matchFlowQuery(
-  haystackNormalized: string,
-  rawQuery: string,
-  meta?: { id?: string; title?: string },
-): boolean {
-  return scoreFlowQuery(haystackNormalized, rawQuery, meta) > 0
 }
 
 const suggestedSearches: { label: string; keys: string[] }[] = [

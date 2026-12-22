@@ -25,8 +25,7 @@ footer span,
 .search,
 .pills,
 .over,
-.status,
-.card-head {
+.status {
   display: flex;
   align-items: center;
 }
@@ -138,28 +137,6 @@ header .icon:hover:not(:disabled) {
   color: var(--bar-ink);
 }
 
-/* Cabeçalho operacional compacto da tela inicial */
-.workspace-head {
-  padding: 18px 0 14px;
-  border-bottom: 1px solid var(--line);
-  margin-bottom: 14px;
-}
-.workspace-top {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-.workspace-head h1 {
-  margin: 0;
-}
-.workspace-head p {
-  margin: 2px 0 0;
-  font-size: 13px;
-}
-
 .over,
 .case-meta {
   display: flex;
@@ -233,25 +210,6 @@ header .icon:hover:not(:disabled) {
   flex-shrink: 0;
 }
 
-.sectionTitle {
-  margin-bottom: 10px;
-  gap: 8px;
-}
-.sectionTitle .pills {
-  width: 100%;
-}
-.sectionTitle h2 {
-  font-size: 14.5px;
-  font-weight: 600;
-}
-.sectionTitle small {
-  display: inline-block;
-  font-family: inherit;
-  font-size: 12px;
-  color: var(--muted);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
 .pills {
   gap: 6px;
   flex-wrap: wrap;
@@ -323,33 +281,6 @@ header .icon:hover:not(:disabled) {
 .card:focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: -2px;
-}
-.card-head {
-  width: 100%;
-  justify-content: flex-start;
-  gap: 6px;
-  margin-bottom: 5px;
-}
-.card-ico {
-  color: var(--muted);
-  display: inline-flex;
-  align-items: center;
-  flex-shrink: 0;
-}
-.card-ico svg {
-  width: 13px;
-  height: 13px;
-  stroke-width: 1.85;
-}
-.card:hover .card-ico {
-  color: var(--blue);
-}
-.card-cat {
-  margin-right: auto;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--muted);
 }
 .go {
   color: var(--muted);
@@ -918,9 +849,6 @@ details[open] > summary > svg:last-child {
 }
 
 /* Blocos técnicos de solução (bordas semânticas sutis com ícone de destaque) */
-.progress-two {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
 .solution-cause {
   font-size: 14px;
   color: var(--ink);
@@ -1265,9 +1193,6 @@ th {
 .mt-md {
   margin-top: 12px;
 }
-.flush {
-  margin: 0;
-}
 .pill-count {
   font-family: inherit;
   font-size: 11px;
@@ -1435,17 +1360,6 @@ th {
     height: 30px;
     min-height: 30px;
   }
-  .workspace-head {
-    padding: 14px 0 12px;
-    margin-bottom: 12px;
-  }
-  .workspace-top {
-    margin-bottom: 8px;
-    gap: 6px;
-  }
-  .workspace-head p {
-    display: none;
-  }
   .search {
     min-height: 40px;
     padding: 0 9px;
@@ -1453,10 +1367,6 @@ th {
   .kbd-hint,
   .pill-count {
     display: none;
-  }
-  .sectionTitle {
-    gap: 6px;
-    margin-bottom: 8px;
   }
   .pills {
     width: 100%;
@@ -1475,9 +1385,6 @@ th {
   }
   .card {
     padding: 11px 30px 11px 13px;
-  }
-  .card-head {
-    margin-bottom: 3px;
   }
   .go {
     position: absolute;

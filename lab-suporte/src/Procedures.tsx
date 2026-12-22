@@ -24,9 +24,9 @@ import { filterAndRankProcedures } from './procedures/search'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
 import { CopyButton, SearchBox } from './shared'
 import CommandInterpreter from './CommandInterpreter'
-import { findCommandGuide } from './commandGuides'
+import CommandWarningBanner from './components/CommandWarningBanner'
 import BeginnerTermsBar from './BeginnerTermsBar'
-import { commandCopyWarning, extractOperationalTerms } from './beginnerGuides'
+import { extractOperationalTerms, resolveCommandSafety } from './beginnerGuides'
 
 function buildProcedureSummary(proc: Procedure): string {
   const lines = [
@@ -337,26 +337,10 @@ export default function Procedures({
                               <div>
                                 <p><StepText text={st.detail} /></p>
                                 {st.command && (() => {
-                                  const stepGuide = findCommandGuide(st.command, st.commandId)
-                                  const cmdAlert = commandCopyWarning(st.command, stepGuide)
+                                  const { warning: cmdAlert } = resolveCommandSafety(st.command, st.commandId)
                                   return (
                                     <>
-                                      {cmdAlert && (
-                                        <div
-                                          className={
-                                            cmdAlert.severity === 'danger'
-                                              ? 'command-warning command-warning-danger'
-                                              : 'command-warning'
-                                          }
-                                          role="alert"
-                                        >
-                                          <AlertTriangle aria-hidden="true" />
-                                          <div>
-                                            <b>{cmdAlert.title}</b>
-                                            <p>{cmdAlert.message}</p>
-                                          </div>
-                                        </div>
-                                      )}
+                                      {cmdAlert && <CommandWarningBanner alert={cmdAlert} role="alert" />}
                                       <div className="command">
                                         <code>{st.command}</code>
                                         <CopyButton text={st.command} />

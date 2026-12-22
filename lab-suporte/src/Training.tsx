@@ -25,6 +25,7 @@ import BeginnerTermsBar from './BeginnerTermsBar'
 import { extractOperationalTerms } from './beginnerGuides'
 import { flowSummaryById, type FlowSummary } from './catalogIndex'
 import { initialTrainingState, type TrainingState } from './trainingState'
+import { shouldIgnoreShortcutEvent } from './hooks/useGlobalShortcuts'
 
 function InlineText({ text }: { text: string }) {
   if (!text.includes('`')) return <>{text}</>
@@ -117,26 +118,9 @@ export default function Training({
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (!item) return
-    if (
-      event.defaultPrevented ||
-      event.repeat ||
-      event.nativeEvent.isComposing ||
-      event.ctrlKey ||
-      event.metaKey ||
-      event.altKey ||
-      event.shiftKey
-    ) {
-      return
-    }
+    if (!item || shouldIgnoreShortcutEvent(event)) return
     const target = event.target
-    if (
-      !(target instanceof HTMLElement) ||
-      target.isContentEditable ||
-      target.closest('input, textarea, select, dialog[open]')
-    ) {
-      return
-    }
+    if (!(target instanceof HTMLElement)) return
     if (!answered) {
       const idx = Number(event.key) - 1
       if (Number.isInteger(idx) && idx >= 0 && idx < item.answers.length) {

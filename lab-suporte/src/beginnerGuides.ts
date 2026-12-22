@@ -1,4 +1,4 @@
-import type { CommandGuide } from './commandGuides'
+import { findCommandGuide, type CommandGuide } from './commandGuides'
 import type { Finding } from './model'
 
 export interface CommandSafetyAlert {
@@ -115,6 +115,15 @@ export function commandCopyWarning(
     }
   }
   return undefined
+}
+
+export function resolveCommandSafety(
+  command?: string,
+  commandId?: string,
+): { guide?: CommandGuide; warning?: CommandSafetyAlert } {
+  const guide = findCommandGuide(command, commandId)
+  const warning = commandCopyWarning(command, guide)
+  return { guide, warning }
 }
 
 export interface BeginnerMicroGuide {

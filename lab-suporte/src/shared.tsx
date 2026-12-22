@@ -1,5 +1,6 @@
 import { Check, Copy, Search, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { useSlashSearchShortcut } from './hooks/useGlobalShortcuts'
 
 export function CopyButton({
   text,
@@ -72,39 +73,7 @@ export function SearchBox({
   placeholder: string
 }) {
   const ref = useRef<HTMLInputElement>(null)
-  useEffect(() => {
-    function isEditable(el: Element | null) {
-      if (!el) return false
-      if (el.closest('input, textarea, select, dialog[open], [contenteditable="true"], [contenteditable=""]'))
-        return true
-      return el instanceof HTMLElement && el.isContentEditable
-    }
-    function onKey(e: KeyboardEvent) {
-      const isAltGr =
-        (typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) ||
-        (e.ctrlKey && e.altKey)
-      if (
-        e.key !== '/' ||
-        e.repeat ||
-        e.defaultPrevented ||
-        e.isComposing ||
-        e.metaKey ||
-        (!isAltGr && (e.ctrlKey || e.altKey))
-      )
-        return
-      const target = e.target instanceof Element ? e.target : null
-      const active = document.activeElement instanceof Element ? document.activeElement : null
-      if (isEditable(target) || isEditable(active)) return
-      const input = ref.current
-      if (!input || input.disabled || input.closest('[hidden]')) return
-      if (typeof input.checkVisibility === 'function' && !input.checkVisibility()) return
-      e.preventDefault()
-      e.stopPropagation()
-      input.focus()
-    }
-    window.addEventListener('keydown', onKey, { capture: true })
-    return () => window.removeEventListener('keydown', onKey, { capture: true })
-  }, [])
+  useSlashSearchShortcut(ref)
   return (
     <div className="search">
       <Search />

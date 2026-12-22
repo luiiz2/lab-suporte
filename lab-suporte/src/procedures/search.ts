@@ -1,29 +1,5 @@
 import type { Procedure, ProcedureSpecialty } from './data'
-import { normalize, queryWords } from '../tickets'
-
-const stopWords = new Set(['de', 'da', 'do', 'a', 'o', 'no', 'na', 'em', 'para', 'com'])
-
-const synonymGroups: readonly (readonly string[])[] = [
-  ['lento', 'lentidao', 'travando', 'desempenho', 'disco', 'ram', 'cpu'],
-  ['bloqueado', 'bloqueada', 'bloqueio', 'lockout', 'travada', '4740', 'badpwdcount', 'usuario', 'conta'],
-  ['internet', 'rede', 'conectividade', 'ip', 'dns', 'wifi', 'wi-fi', 'vpn', 'gateway', 'dhcp', 'caiu', 'caindo', 'queda', 'offline', 'conectar'],
-  ['impressora', 'impressao', 'spooler', 'wsd', 'cups', 'fila', '9100', 'laser', 'toner'],
-  ['senha', 'credencial', 'login', 'conta', 'kerberos', 'mfa', 'sso', 'esqueci', 'esquecida', 'esquecer', 'redefinir', 'reset', 'entrar'],
-  ['email', 'e-mail', 'outlook', 'exchange', 'ndr', 'm365', 'quarentena', 'owa'],
-  ['espaco', 'cheio', 'disco', 'armazenamento', 'df', 'du', 'limpeza'],
-]
-
-const synonymMap = new Map<string, string[]>()
-for (const group of synonymGroups) {
-  const normalizedGroup = Array.from(new Set(group.map(normalize).filter(Boolean)))
-  for (const term of normalizedGroup) {
-    const existing = new Set(synonymMap.get(term) ?? [])
-    for (const other of normalizedGroup) {
-      if (other !== term) existing.add(other)
-    }
-    synonymMap.set(term, Array.from(existing))
-  }
-}
+import { getSynonyms, meaningfulTokens, normalize, tokenizeField } from '../searchEngine'
 
 interface IndexedProcedure {
   titleNorm: string
@@ -34,28 +10,6 @@ interface IndexedProcedure {
 }
 
 const indexCache = new WeakMap<Procedure, IndexedProcedure>()
-
-const WORD_SPLIT = /[\s/+,;:!?().\\"'<>[\]{}|=:]+/
-const HYPHEN_SPLIT = /[-\u2010-\u2014]+/
-
-function tokenizeField(parts: readonly string[]): string[] {
-  const tokens = new Set<string>()
-  for (const part of parts) {
-    if (!part) continue
-    for (const raw of part.split(WORD_SPLIT)) {
-      if (!raw) continue
-      const joined = normalize(raw)
-      if (joined) tokens.add(joined)
-      if (HYPHEN_SPLIT.test(raw)) {
-        for (const sub of raw.split(HYPHEN_SPLIT)) {
-          const subNorm = normalize(sub)
-          if (subNorm.length >= 2) tokens.add(subNorm)
-        }
-      }
-    }
-  }
-  return Array.from(tokens)
-}
 
 function getIndexed(proc: Procedure): IndexedProcedure {
   const cached = indexCache.get(proc)
@@ -90,14 +44,8 @@ function matchesAny(words: readonly string[], terms: readonly string[]): boolean
   return false
 }
 
-function getUsefulTokens(query: string): string[] {
-  const raw = queryWords(query)
-  const filtered = raw.filter((w) => !stopWords.has(w))
-  return filtered.length ? filtered : raw
-}
-
 export function scoreProcedureQuery(proc: Procedure, query: string): number {
-  const tokens = getUsefulTokens(query)
+  const tokens = meaningfulTokens(query)
   if (!tokens.length) return 0
 
   const idx = getIndexed(proc)
@@ -109,7 +57,7 @@ export function scoreProcedureQuery(proc: Procedure, query: string): number {
   }
 
   for (const token of tokens) {
-    const synonyms = synonymMap.get(token) ?? []
+    const synonyms = getSynonyms(token)
     let matched = false
 
     if (matchesToken(idx.titleWords, token)) {
@@ -168,7 +116,7 @@ export function filterAndRankProcedures(
         (tier === 'Todos' || proc.tier === tier),
     )
 
-  if (!query.trim() || !getUsefulTokens(query).length) {
+  if (!query.trim() || !meaningfulTokens(query).length) {
     return candidates
       .sort((a, b) => tierRank(a.proc.tier) - tierRank(b.proc.tier) || a.index - b.index)
       .map((item) => item.proc)

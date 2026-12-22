@@ -4,7 +4,6 @@ import {
   X,
   HelpCircle,
   Lightbulb,
-  ClipboardCheck,
   ChevronDown,
   ArrowLeft,
   AlertTriangle,
@@ -20,10 +19,12 @@ import { stepReferences } from './visuals/stepReferences'
 import StepText from './StepText'
 import './sessionLayout.css'
 import CommandInterpreter from './CommandInterpreter'
-import { findCommandGuide } from './commandGuides'
+import CommandWarningBanner from './components/CommandWarningBanner'
+import SessionLog from './components/SessionLog'
+import { shouldIgnoreShortcutEvent } from './hooks/useGlobalShortcuts'
 import {
-  commandCopyWarning,
   extractOperationalTerms,
+  resolveCommandSafety,
   solutionBeginnerGuides,
   solutionOperationalTerms,
   type InlineOperationalTerm,
@@ -155,15 +156,7 @@ export default function Session({
 
   function handleShortcut(event: KeyboardEvent<HTMLElement>) {
     if (!onQuestion || (event.key !== '1' && event.key !== '2')) return
-    if (
-      event.defaultPrevented || event.repeat || event.nativeEvent.isComposing ||
-      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey
-    ) return
-    const target = event.target
-    if (
-      !(target instanceof HTMLElement) || target.isContentEditable ||
-      target.closest('input, textarea, select, dialog[open]')
-    ) return
+    if (shouldIgnoreShortcutEvent(event)) return
 
     event.preventDefault()
     answer(event.key === '1' ? 'Sim' : 'Não')
@@ -231,8 +224,10 @@ export default function Session({
   }
 
   const realDanger = isQuestion(node) ? flow.danger : (node.danger ?? flow.danger)
-  const nodeGuide = findCommandGuide(node.command, node.commandId)
-  const commandAlert = commandCopyWarning(node.command, nodeGuide)
+  const { guide: nodeGuide, warning: commandAlert } = resolveCommandSafety(
+    node.command,
+    node.commandId,
+  )
   const stepFallback = isQuestion(node) ? node.fallback : undefined
   const showFallback = !!(stepFallback && fallbackStep === id)
   const learningEntry = flowData.learning[flow.id + '.' + id]
@@ -281,18 +276,7 @@ export default function Session({
           <li key={index}><StepText text={step} /></li>
         ))}
       </ol>
-      {commandAlert && (
-        <div
-          className={commandAlert.severity === 'danger' ? 'command-warning command-warning-danger' : 'command-warning'}
-          role="alert"
-        >
-          <AlertTriangle aria-hidden="true" />
-          <div>
-            <b>{commandAlert.title}</b>
-            <p>{commandAlert.message}</p>
-          </div>
-        </div>
-      )}
+      {commandAlert && <CommandWarningBanner alert={commandAlert} role="alert" />}
       {node.command && (
         <div className="command">
           <code>{node.command}</code>
@@ -718,47 +702,13 @@ export default function Session({
           )}
         </div>
 
-        <aside className="session-log">
-          <details>
-            <summary>
-              <ClipboardCheck />
-              Resumo do diagnóstico{steps.length > 0 ? ` · ${steps.length} ${steps.length === 1 ? 'resposta' : 'respostas'}` : ''}
-              <ChevronDown />
-            </summary>
-            {steps.length === 0 ? (
-              <p className="small">
-                Nenhuma resposta registrada.
-              </p>
-            ) : (
-              steps.map((s) => {
-                const qNode = flow.nodes[s.id] as Question
-                return (
-                  <div className="entry" key={s.id}>
-                    {qNode.question}
-                    <b>{answerLabel(qNode, s.answer)}</b>
-                    {s.note}
-                  </div>
-                )
-              })
-            )}
-          </details>
-          <div className="row">
-            {toggleBeginner && (
-              <button
-                type="button"
-                className="link"
-                aria-pressed={beginner}
-                onClick={toggleBeginner}
-              >
-                <GraduationCap />
-                {beginner ? 'Modo iniciante: ligado' : 'Ativar modo iniciante'}
-              </button>
-            )}
-            <button className="link danger" onClick={exit}>
-              Descartar diagnóstico
-            </button>
-          </div>
-        </aside>
+        <SessionLog
+          flow={flow}
+          steps={steps}
+          beginner={beginner}
+          toggleBeginner={toggleBeginner}
+          exit={exit}
+        />
       </div>
     </section>
   )
